@@ -1,0 +1,88 @@
+﻿# ElPlus 编辑器规范（与 docs/STANDARDS.md 配套；XAML 规则见第 8 节，此处只做基础格式化约束）
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+tab_width = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{cs,csx,xaml,axaml,csproj,props,targets,xml}]
+indent_size = 4
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# ── 布局与风格（suggestion / warning；不与 Directory.Build.props 的 0 警告门槛冲突） ──
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_prefer_braces = true:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = when_on_single_line:suggestion
+csharp_style_expression_bodied_constructors = false:suggestion
+csharp_style_pattern_matching_over_is_with_cast_check = true:suggestion
+csharp_style_pattern_matching_over_as_with_null_check = true:suggestion
+csharp_style_prefer_null_check_over_type_check = true:suggestion
+csharp_style_prefer_conditional_expression_over_assignment = false:suggestion
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_throw_expression = true:suggestion
+csharp_style_deconstructed_variable_declaration = true:suggestion
+
+# ── using / 修饰符顺序 ──
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_preferred_modifier_order = public,private,protected,internal,file,static,extern,new,virtual,abstract,sealed,override,readonly,unsafe,required,volatile,async:suggestion
+
+# ── 空值检查与类型风格 ──
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:suggestion
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:suggestion
+dotnet_style_readonly_field = true:suggestion
+dotnet_style_object_initializer = true:suggestion
+dotnet_style_collection_initializer = true:suggestion
+dotnet_style_coalesce_expression = true:suggestion
+dotnet_style_null_propagation = true:suggestion
+dotnet_style_explicit_tuple_names = true:suggestion
+dotnet_style_qualification_for_field = false:silent
+dotnet_style_qualification_for_property = false:silent
+dotnet_style_qualification_for_method = false:silent
+dotnet_style_qualification_for_event = false:silent
+
+# ── 命名：私有字段 _camelCase；常量 PascalCase；静态只读字段 PascalCase（同现有代码） ──
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style._camel_style.capitalization = camel_case
+dotnet_naming_style._camel_style.required_prefix = _
+dotnet_naming_rule.private_fields.symbols = private_fields
+dotnet_naming_rule.private_fields.style = _camel_style
+dotnet_naming_rule.private_fields.severity = suggestion
+
+dotnet_naming_symbols.const_fields.applicable_kinds = field
+dotnet_naming_symbols.const_fields.applicable_accessibilities = all
+dotnet_naming_symbols.const_fields.required_modifiers = const
+dotnet_naming_style.pascal_style.capitalization = pascal_case
+dotnet_naming_rule.const_fields.symbols = const_fields
+dotnet_naming_rule.const_fields.style = pascal_style
+dotnet_naming_rule.const_fields.severity = suggestion
+
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.applicable_accessibilities = all
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static,readonly
+dotnet_naming_style.pascal_style.capitalization = pascal_case
+dotnet_naming_rule.static_readonly_fields.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_fields.style = pascal_style
+dotnet_naming_rule.static_readonly_fields.severity = suggestion
+
+# ── 禁用的代码风格 ──
+dotnet_diagnostic.IDE0005.severity = suggestion   # 多余的 using（仅提示，不因它让构建失败）
+dotnet_diagnostic.IDE0058.severity = none         # 不要求显式丢弃表达式结果

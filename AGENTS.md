@@ -1,0 +1,84 @@
+# AGENTS.md · ElPlus 开发约束入口
+
+> 本文件是 **所有开发的最高约束入口**（人、AI 协作者都适用）。动手前先读完本文件，再读 `docs/STANDARDS.md`。
+> 与本文件冲突的写法一律视为错误；如需放宽某条，先在 `docs/STANDARDS.md` 的「变更记录」登记并说明理由。
+
+## 项目一句话
+
+ElPlus = Element Plus 风格的 WPF 组件库。**行为 / API 对齐 Element Plus，底层用 WPF 原生机制重新实现**（不是照搬 CSS/DOM）。
+仓库根：`D:\code\ElPlus`（唯一开发目录，不要再往别处复制代码）。
+
+## 铁律（违反即返工）
+
+1. **令牌是唯一外观来源。** 控件样式 / 模板里禁止出现颜色字面量（`#RRGGBB`、`White`、`Black`…），禁止写死字号、圆角、内边距、控件高度。
+   - 颜色只引用语义令牌 `ElBrush*`（画刷）/ `ElColor*`（非画刷场景，如阴影颜色）；
+   - 尺寸 / 圆角 / 间距 / 字号 / 动效 / 阴影只引用 `Primitives.xaml` 的标量令牌或 `ElComponentTokens.cs` 的组件令牌；
+   - 尺寸三档：控件 `Size`（`ElSize?`，经 `ElSizeScope.AddOwner` 暴露，未设时继承 `ElSizeScope.Size`）；样式默认用 `*Default` 令牌，`Size=Small / Large` 的触发器只允许引用同后缀（`*Small` / `*Large`）的组件令牌，且三档令牌必须成组定义（详见 `docs/STANDARDS.md` §4.6）；
+   - 新令牌必须在 `Primitives.xaml` 或 `ElComponentTokens.cs` 定义（别处定义 = 主题覆盖时直接抛错）。
+2. **令牌一律 `{DynamicResource ...}`。** 在 `Themes/**` 的样式 / 模板里引用令牌，禁止 `{StaticResource}`（运行时换主题不刷新）。`StaticResource` 只允许用于引用非令牌资源（样式键如 `ElPopupSurface`、图标 `x:Static`、几何、模板本身）。
+3. **三级令牌方向不可逆：** 组件令牌默认值优先写 `ElTokenRef.To("...")` 别名指向全局令牌；不得让全局令牌反向依赖组件令牌。
+4. **主题是数据，不是代码。** 新主题 / 换肤 = 写一个 `ElThemeDefinition`（`.WithToken` / `.WithColor` / `.WithPrimary` / `.WithStyles`），并 `ElThemes.Register`。禁止为某个主题改控件模板或加 `if (主题 == ...)`。
+5. **状态×类型的颜色映射不能写死在 C# 里。** 应通过 XAML 模板触发器 / VisualState / 额外样式字典完成；C# 只负责状态、属性、命令、事件。
+6. **浮层只有一个出口：`OverlayManager`。** 控件内禁止 `new Window`、`Popup`、`MessageBox.Show`、`ToolTip` 独立窗口等；Tooltip / Popover / Dropdown / Select / Dialog / Drawer / Message 全部挂在 `OverlayManager`（基于窗口 `AdornerLayer`）。
+7. **每个控件必须成套交付（缺一不可）：**
+   - `src/ElPlus/Controls/ElXxx.cs`（行为 + 依赖属性）
+   - `src/ElPlus/Themes/Controls/ElXxx.xaml`（隐式默认样式：`Style TargetType="{x:Type el:ElXxx}"`，**不带 x:Key**）
+   - `src/ElPlus/Themes/Foundation.xaml` 的 `MergedDictionaries` 里注册该样式字典
+   - `src/ElPlus.Demo` 对应页面/区块（可交互示例 + XAML 片段）
+   - `tests/ElPlus.Tests/ElXxxTests.cs`（模板装载 + 行为）
+   - `ScreenshotRunner` 截图步骤（视觉类改动）
+8. **模板部件用 `PART_` 常量。** `[TemplatePart(Name = PartXxx, Type = ...)]` 列出所有部件，`OnApplyTemplate` 里 `GetTemplateChild`；模板换载时必须先退订旧部件事件再绑定新部件。
+9. **图标只能来自 `assets/icons`。** 通过 `tools/ElPlus.IconGen` 生成 `ElIcons.g.cs`（不要手改生成物）；新增图标就放 SVG 再重新生成。
+10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
+11. **UI 线程假设。** 所有控件、主题、浮层 API 只在 UI 线程调用，不做跨线程同步；后台线程先 `Dispatcher.Invoke`。
+12. **失败必须原子。** 任何主题 / 令牌 / 样式应用先完成全部校验（未知令牌、类型不符、别名环）再写入；抛异常时不得留下半应用状态。
+13. **公共 API 必须有中文 XML 文档**（`GenerateDocumentationFile=true`，无参数名缩写、写清默认值和异常）；标识符英文、注释中文。
+14. **破坏性变更要登记。** 公共类型 / 属性 / 令牌键的重命名、删除、语义变化，在 `docs/STANDARDS.md` 末尾「变更记录」追加一行并写明替代方案。
+
+## 常用命令（在 `D:\code\ElPlus` 下）
+
+```powershell
+dotnet build ElPlus.sln                                   # 必须 0 错误 0 警告
+dotnet test tests\ElPlus.Tests\ElPlus.Tests.csproj        # 全绿，含 StandardsGuardTests
+dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus\Icons\ElIcons.g.cs
+dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # 生成控件三件套并注册 Foundation
+src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
+```
+
+Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
+
+## 合并门槛（Definition of Done）
+
+- [ ] `dotnet build ElPlus.sln`：0 error / 0 warning
+- [ ] `dotnet test`：全部通过（守卫测试会拦住硬编码颜色、静态令牌引用、未注册样式、未成套的控件）
+- [ ] 新 / 改控件：有模板装载测试 + 至少 1 个行为测试 + Demo 示例 + 截图确认（深浅两套主题都看）
+- [ ] 无 `TODO` / 调试输出 / 注释掉的死代码残留
+- [ ] 公共 API 变更同步 XML 文档；破坏性变更已登记
+
+## 文件地图
+
+| 路径 | 职责（一句话） |
+|---|---|
+| `src/ElPlus/Controls/` | 控件行为：依赖属性、状态、命令、事件（**不放视觉**） |
+| `src/ElPlus/Themes/Controls/` | 每个控件的默认样式与模板（**唯一放控件视觉的地方**） |
+| `src/ElPlus/Themes/Primitives.xaml` | 第一级令牌：字号、圆角、间距、控件高度、动效、阴影、字体 |
+| `src/ElPlus/Themes/Foundation.xaml` | 合并所有控件样式 + 通用样式（如 `ElPopupSurface`） |
+| `src/ElPlus/Theme/` | 调色板推导、主题定义、主题引擎、内置主题、`ElTheme` 入口 |
+| `src/ElPlus/Base/` | 跨控件能力：`ElSizeScope`、`ElValidate`、`ElConfig` |
+| `src/ElPlus/Overlay/` | 浮层系统：定位算法、Adorner 宿主、层级与关闭策略 |
+| `src/ElPlus/Icons/` | `ElIcons.g.cs`（生成物）+ `ElIcons.cs`（门面） |
+| `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
+| `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
+| `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
+| `tools/contact_sheet.py` | 把 `artifacts/shots` 的 49 张基线截图拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
+| `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
+
+## 延伸阅读
+
+- **`docs/STANDARDS.md`**：完整规范（令牌、控件、命名、C# / XAML 风格、测试、Demo、依赖、变更记录）
+- **`docs/ROADMAP.md`**：长期规划（里程碑、范围分级、风险、发布节奏；「下一步做什么」看这里）
+- **`docs/COMPARISON.md`**：Element Plus ↔ ElPlus 对照表（通用映射、控件 props 对照、差异与取舍、未交付清单）
+- **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
+- **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）
+- `.editorconfig`：格式化与风格规则
+- `tests/ElPlus.Tests/StandardsGuardTests.cs`：可执行的规范检查（规则改了记得同步这里）

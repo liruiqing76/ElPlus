@@ -1,0 +1,162 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using ElPlus;
+
+namespace ElPlus.Demo;
+
+/// <summary>
+/// 离屏截图验证：对每个页面 / 主题 / 浮层状态，把 Window 模板里的 AdornerDecorator（同时包含页面内容与浮层 AdornerLayer）
+/// 渲染成 PNG，便于回归对比视觉。用法：ElPlus.Demo.exe --screenshot &lt;输出目录&gt;
+/// </summary>
+internal static class ScreenshotRunner
+{
+    public static async Task CaptureAllAsync(MainWindow window, string directory)
+    {
+        Directory.CreateDirectory(directory);
+        await Task.Delay(700);
+
+        var steps = new (string File, string Page, string Theme, ElThemeMode Mode, Color? Primary, Action<MainWindow>? Action)[]
+        {
+            ("01-overview-light.png", "overview", "Light", ElThemeMode.Light, null, null),
+            ("02-overview-dark.png", "overview", "Light", ElThemeMode.Dark, null, null),
+            ("03-theme-light.png", "theme", "Light", ElThemeMode.Light, null, null),
+            ("04-theme-purple.png", "theme", "Light", ElThemeMode.Light, ElPalette.FromHex("#722ED1"), null),
+            ("05-overlay-top-start.png", "overlay", "Light", ElThemeMode.Light, null, w => w.OverlayPage?.ShowPlacementDemo("top-start")),
+            ("06-overlay-left-flip.png", "overlay", "Light", ElThemeMode.Light, null, w => w.OverlayPage?.ShowPlacementDemo("left-start")),
+            ("07-overlay-modal.png", "overlay", "Light", ElThemeMode.Light, null, w => w.OverlayPage?.OpenModal()),
+            ("08-icons-light.png", "icons", "Light", ElThemeMode.Light, null, null),
+            ("09-icons-dark.png", "icons", "Light", ElThemeMode.Dark, null, null),
+            ("10-theme-compact.png", "theme", "Compact", ElThemeMode.Light, null, null),
+            ("11-theme-rounded.png", "theme", "Rounded", ElThemeMode.Light, null, null),
+            ("12-theme-high-contrast.png", "theme", "HighContrast", ElThemeMode.Light, null, null),
+            ("13-theme-high-contrast-dark.png", "theme", "HighContrast", ElThemeMode.Dark, null, null),
+            ("14-components-light.png", "components", "Light", ElThemeMode.Light, null, null),
+            ("15-components-dark.png", "components", "Light", ElThemeMode.Dark, null, null),
+            ("16-components-compact.png", "components", "Compact", ElThemeMode.Light, null, null),
+            ("17-tag-light.png", "tag", "Light", ElThemeMode.Light, null, null),
+            ("18-tag-dark.png", "tag", "Light", ElThemeMode.Dark, null, null),
+            ("19-tag-compact.png", "tag", "Compact", ElThemeMode.Light, null, null),
+            ("20-link-light.png", "link", "Light", ElThemeMode.Light, null, null),
+            ("21-link-dark.png", "link", "Light", ElThemeMode.Dark, null, null),
+            ("22-link-compact.png", "link", "Compact", ElThemeMode.Light, null, null),
+            ("23-typography-light.png", "typography", "Light", ElThemeMode.Light, null, null),
+            ("24-typography-dark.png", "typography", "Light", ElThemeMode.Dark, null, null),
+            ("25-typography-compact.png", "typography", "Compact", ElThemeMode.Light, null, null),
+            ("26-layout-light.png", "layout", "Light", ElThemeMode.Light, null, null),
+            ("27-layout-dark.png", "layout", "Light", ElThemeMode.Dark, null, null),
+            ("28-layout-compact.png", "layout", "Compact", ElThemeMode.Light, null, null),
+            ("29-badge-avatar-light.png", "badge-avatar", "Light", ElThemeMode.Light, null, null),
+            ("30-badge-avatar-dark.png", "badge-avatar", "Light", ElThemeMode.Dark, null, null),
+            ("31-badge-avatar-compact.png", "badge-avatar", "Compact", ElThemeMode.Light, null, null),
+            ("32-card-alert-light.png", "card-alert", "Light", ElThemeMode.Light, null, null),
+            ("33-card-alert-dark.png", "card-alert", "Light", ElThemeMode.Dark, null, null),
+            ("34-card-alert-compact.png", "card-alert", "Compact", ElThemeMode.Light, null, null),
+            ("35-empty-result-light.png", "empty-result", "Light", ElThemeMode.Light, null, null),
+            ("36-empty-result-dark.png", "empty-result", "Light", ElThemeMode.Dark, null, null),
+            ("37-empty-result-compact.png", "empty-result", "Compact", ElThemeMode.Light, null, null),
+            ("38-progress-light.png", "progress", "Light", ElThemeMode.Light, null, null),
+            ("39-progress-dark.png", "progress", "Light", ElThemeMode.Dark, null, null),
+            ("40-progress-compact.png", "progress", "Compact", ElThemeMode.Light, null, null),
+            ("41-skeleton-light.png", "skeleton", "Light", ElThemeMode.Light, null, null),
+            ("42-skeleton-dark.png", "skeleton", "Light", ElThemeMode.Dark, null, null),
+            ("43-skeleton-compact.png", "skeleton", "Compact", ElThemeMode.Light, null, null),
+            ("44-segmented-light.png", "segmented", "Light", ElThemeMode.Light, null, null),
+            ("45-segmented-dark.png", "segmented", "Light", ElThemeMode.Dark, null, null),
+            ("46-segmented-compact.png", "segmented", "Compact", ElThemeMode.Light, null, null),
+            ("47-composite-light.png", "composite", "Light", ElThemeMode.Light, null, null),
+            ("48-composite-dark.png", "composite", "Light", ElThemeMode.Dark, null, null),
+            ("49-composite-compact.png", "composite", "Compact", ElThemeMode.Light, null, null),
+            ("50-form-light.png", "form", "Light", ElThemeMode.Light, null, null),
+            ("51-form-dark.png", "form", "Light", ElThemeMode.Dark, null, null),
+            ("52-form-compact.png", "form", "Compact", ElThemeMode.Light, null, null),
+            ("53-input-light.png", "input", "Light", ElThemeMode.Light, null, null),
+            ("54-input-dark.png", "input", "Light", ElThemeMode.Dark, null, null),
+            ("55-input-compact.png", "input", "Compact", ElThemeMode.Light, null, null),
+            ("56-choice-light.png", "choice", "Light", ElThemeMode.Light, null, null),
+            ("57-choice-dark.png", "choice", "Light", ElThemeMode.Dark, null, null),
+            ("58-choice-compact.png", "choice", "Compact", ElThemeMode.Light, null, null),
+            ("59-select-light.png", "select", "Light", ElThemeMode.Light, null, null),
+            ("60-select-dark.png", "select", "Light", ElThemeMode.Dark, null, null),
+            ("61-select-compact.png", "select", "Compact", ElThemeMode.Light, null, null),
+            ("62-select-dropdown.png", "select", "Light", ElThemeMode.Light, null, w => w.SelectPage?.OpenDemoDropDown()),
+            ("63-slider-rate-light.png", "slider-rate", "Light", ElThemeMode.Light, null, null),
+            ("64-slider-rate-dark.png", "slider-rate", "Light", ElThemeMode.Dark, null, null),
+            ("65-slider-rate-compact.png", "slider-rate", "Compact", ElThemeMode.Light, null, null),
+        };
+
+        foreach (var step in steps)
+        {
+            // 每一步都从指定的主题包重新开始，避免上一步的主色 / 运行时覆盖串场
+            ElTheme.ApplyTheme(step.Theme);
+            if (step.Primary is { } primary)
+            {
+                ElTheme.SetPrimaryColor(primary);
+            }
+
+            window.SetTheme(step.Mode);
+            window.Navigate(step.Page);
+            await Task.Delay(300);
+            step.Action?.Invoke(window);
+            await Task.Delay(450);
+
+            Capture(window, Path.Combine(directory, step.File));
+
+            if (step.Page is "overlay" or "select")
+            {
+                OverlayManager.CloseAll(window);
+                await Task.Delay(80);
+            }
+        }
+
+        ElTheme.ApplyTheme("Light");
+        window.SetTheme(ElThemeMode.Light);
+    }
+
+    private static void Capture(Window window, string file)
+    {
+        var content = (Visual)window.Content;
+        if (FindAncestor<AdornerDecorator>(content) is null)
+        {
+            throw new InvalidOperationException("找不到 AdornerDecorator，无法截图。");
+        }
+
+        // 从页面内容升到 Window 模板根（其 Border.Background 绘制窗口底色），这样页面留白与 AdornerLayer 都能进入画面
+        Visual top = content;
+        while (VisualTreeHelper.GetParent(top) is Visual parent && !ReferenceEquals(parent, window))
+        {
+            top = parent;
+        }
+
+        var visualRoot = (FrameworkElement)top;
+        window.UpdateLayout();
+        var dpi = VisualTreeHelper.GetDpi(visualRoot);
+        var width = (int)Math.Ceiling(visualRoot.ActualWidth * dpi.DpiScaleX);
+        var height = (int)Math.Ceiling(visualRoot.ActualHeight * dpi.DpiScaleY);
+        var bitmap = new RenderTargetBitmap(width, height, 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
+        bitmap.Render(visualRoot);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(file);
+        encoder.Save(stream);
+        Console.WriteLine($"captured {Path.GetFileName(file)} ({width}x{height})");
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? node) where T : DependencyObject
+    {
+        while (node is not null)
+        {
+            if (node is T match)
+            {
+                return match;
+            }
+
+            node = VisualTreeHelper.GetParent(node);
+        }
+
+        return null;
+    }
+}

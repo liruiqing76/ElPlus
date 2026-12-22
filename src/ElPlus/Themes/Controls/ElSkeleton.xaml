@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElSkeleton 的默认样式。
+        约束：TargetType 固定为 el:ElSkeleton 且不带 x:Key；颜色 / 尺寸 / 圆角 / 间距全部引用令牌（DynamicResource）。
+        Loading = True 时隐藏真实内容、显示骨架层：SkeletonContent 非空时显示自定义骨架，否则显示
+        Count × (1 + Rows) 条默认占位线（高 16、上外边距 16、圆角 ElSkeletonRadius、底色 ElBrushFill）。
+        Loading / Animated / Rows / Count / SkeletonContent 的显隐与动画切换在控件代码里完成（同一层只保留一个内容源）。
+    -->
+
+    <Style TargetType="{x:Type el:ElSkeleton}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElSkeleton}">
+                    <Grid x:Name="PART_Root">
+                        <!-- 加载完成后的真实内容 -->
+                        <ContentPresenter x:Name="PART_Content"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                        <!-- 加载中的骨架层 -->
+                        <StackPanel x:Name="PART_Skeleton" Visibility="Collapsed">
+                            <!-- 自定义骨架（ElSkeleton.SkeletonContent） -->
+                            <ContentPresenter x:Name="PART_Placeholder"
+                                              Content="{TemplateBinding SkeletonContent}"
+                                              Visibility="Collapsed" />
+
+                            <!-- 默认占位线：每条 = 高 16 + 上间距 16 -->
+                            <ItemsControl x:Name="PART_Rows">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Height="{DynamicResource ElSkeletonLineHeight}"
+                                                Margin="{DynamicResource ElSkeletonLineMargin}"
+                                                CornerRadius="{DynamicResource ElSkeletonRadius}"
+                                                Background="{DynamicResource ElBrushFill}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

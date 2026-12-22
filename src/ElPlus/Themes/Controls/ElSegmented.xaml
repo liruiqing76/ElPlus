@@ -1,0 +1,103 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElSegmented 的默认样式。
+        约束：TargetType 固定为 el:ElSegmented 且不带 x:Key；颜色 / 尺寸 / 圆角 / 内边距全部引用令牌（DynamicResource）。
+        外观：浅底（ElBrushFillLight）圆角容器 + 2px 内边距，选中段由 ElSegmentedItem 自绘主色圆角块。
+        ItemsPanel 按 Direction / Block 切换：水平 StackPanel（默认）、垂直 StackPanel（全宽 Stretch）；
+        Block 时水平用 UniformGrid(Rows=1) 等分宽度，垂直用 UniformGrid(Columns=1) 等分行高。
+        Size 三档由触发器切到同后缀组件令牌（Small / Large，默认走 *Default）。
+    -->
+
+    <Style TargetType="{x:Type el:ElSegmented}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource ElSegmentedPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElSegmentedFontSizeDefault}" />
+        <Setter Property="MinHeight" Value="{DynamicResource ElSegmentedHeightDefault}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElSegmented}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElSegmentedRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="MinHeight" Value="{DynamicResource ElSegmentedHeightSmall}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElSegmentedFontSizeSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="MinHeight" Value="{DynamicResource ElSegmentedHeightLarge}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElSegmentedFontSizeLarge}" />
+            </Trigger>
+
+            <!-- 垂直排列：竖排 StackPanel（在 Block 触发器之前声明，Block 会覆盖 ItemsPanel） -->
+            <Trigger Property="Direction" Value="Vertical">
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+
+            <!-- Block：撑满可用宽度，水平等分 -->
+            <Trigger Property="Block" Value="True">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+
+            <!-- Block + 垂直：等分行高 -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Block" Value="True" />
+                    <Condition Property="Direction" Value="Vertical" />
+                </MultiTrigger.Conditions>
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="1" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

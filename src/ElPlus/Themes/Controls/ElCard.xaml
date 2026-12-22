@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElCard 的默认样式。
+        约束：TargetType 固定为 el:ElCard 且不带 x:Key；颜色 / 尺寸 / 圆角 / 阴影全部引用令牌（DynamicResource）。
+        阴影画在独立的底层 Border（PART_Shadow）上：正文文字不进入 Effect 渲染管线，保持清晰。
+        Shadow（Always / Hover / Never）与 Header 有无由模板触发器控制。
+    -->
+
+    <Style TargetType="{x:Type el:ElCard}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElCardBorderWidth}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Padding" Value="{DynamicResource ElCardPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElCard}">
+                    <Grid x:Name="PART_Root">
+                        <!-- 阴影层：与表面同底色同圆角，只负责投影 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElCardRadius}"
+                                Effect="{DynamicResource ElCardShadow}" />
+
+                        <!-- 表面层：边框与圆角 -->
+                        <Border x:Name="PART_Surface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ElCardRadius}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border x:Name="PART_Header"
+                                        Grid.Row="0"
+                                        Padding="{DynamicResource ElCardHeaderPadding}"
+                                        BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                                        BorderThickness="{DynamicResource ElCardHeaderBorderThickness}">
+                                    <ContentPresenter x:Name="PART_HeaderContent"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                      TextElement.Foreground="{DynamicResource ElBrushTextPrimary}"
+                                                      TextElement.FontSize="{DynamicResource ElCardHeaderFontSize}"
+                                                      TextElement.FontWeight="{DynamicResource ElCardHeaderFontWeight}" />
+                                </Border>
+
+                                <Border Grid.Row="1" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter x:Name="PART_Body"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Header" Value="{x:Null}">
+                            <Setter TargetName="PART_Header" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <!-- Hover：平时无阴影、悬停出现（必须写在 Always 默认值之外，故先清空再叠加 MultiTrigger） -->
+                        <Trigger Property="Shadow" Value="Hover">
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{x:Null}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Shadow" Value="Hover" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{DynamicResource ElCardShadowHover}" />
+                        </MultiTrigger>
+                        <Trigger Property="Shadow" Value="Never">
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{x:Null}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

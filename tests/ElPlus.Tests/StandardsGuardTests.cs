@@ -1,0 +1,594 @@
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace ElPlus.Tests;
+
+/// <summary>
+/// 规范守卫：把 <c>AGENTS.md</c> / <c>docs/STANDARDS.md</c> 中可被程序判断的条款变成测试。
+/// 规则变更时三处必须同步：AGENTS.md、docs/STANDARDS.md、本文件。
+/// </summary>
+public class StandardsGuardTests
+{
+    private static readonly string Root = FindRoot();
+
+    private static readonly Regex ColorLiteral = new(
+        "=\\s*\"\\s*(#[0-9a-fA-F]{3,8}|White|Black|Red|Green|Blue|Yellow|Orange|Gray|Grey|Purple|Pink|Brown|Cyan|Magenta|Silver|Gold|Transparent)\\s*\"",
+        RegexOptions.Compiled);
+
+    private static readonly Regex StaticResourceRef = new(
+        "\\{StaticResource\\s+([A-Za-z0-9_.]+)\\s*\\}",
+        RegexOptions.Compiled);
+
+    // 模板/样式里直接写死的尺寸类属性（值不以 { 开头）；全 0 的值放行
+    private static readonly Regex HardcodedShapeAttribute = new(
+        "\\b(?:FontSize|CornerRadius|Padding|Margin|BorderThickness|FontWeight)\\s*=\\s*\"([^{\"]+)\"",
+        RegexOptions.Compiled);
+
+    private static readonly Regex HardcodedShapeSetter = new(
+        "Property=\"(?:FontSize|CornerRadius|Padding|Margin|BorderThickness|FontWeight)\"\\s+Value=\"([^{\"]+)\"",
+        RegexOptions.Compiled);
+
+    private static readonly Regex ForbiddenUiCall = new(
+        @"MessageBox\s*\.\s*Show\s*\(" +
+        @"|\bnew\s+(?:System\.Windows\.)?(?:Window|Popup|ToolTip)\s*\(" +
+        @"|\bConsole\s*\.\s*Write(?:Line)?\s*\(" +
+        @"|\bDebug\s*\.\s*Write(?:Line)?\s*\(",
+        RegexOptions.Compiled);
+
+    private static readonly Regex DynamicResourceKey = new(
+        "\\{DynamicResource\\s+([A-Za-z0-9_]+)\\s*\\}",
+        RegexOptions.Compiled);
+
+    private static readonly Regex SizeTriggerBlock = new(
+        "<Trigger[^>]*Property=\"Size\"[^>]*Value=\"(?<size>Small|Large)\"[^>]*>(?<body>.*?)</Trigger>",
+        RegexOptions.Compiled | RegexOptions.Singleline);
+
+    private static readonly Regex SizeMultiTriggerBlock = new(
+        "<MultiTrigger>(?<body>.*?)</MultiTrigger>",
+        RegexOptions.Compiled | RegexOptions.Singleline);
+
+    private static readonly Regex SizeCondition = new(
+        "<Condition[^>]*Property=\"Size\"[^>]*Value=\"(?<size>Small|Large)\"[^>]*/>",
+        RegexOptions.Compiled);
+
+    private static readonly Regex ForbiddenHardcodedColorInCSharp = new(
+        @"\bBrushes\s*\.|\bColor\s*\.\s*From(?:Rgb|Argb|ScRgb|Hex|KnownColor|Name)\s*\(",
+        RegexOptions.Compiled);
+
+    [Fact]
+    public void ThemeXaml_ShouldNotHardcodeColors()
+    {
+        var violations = new List<string>();
+        foreach (var file in ThemeXamlFiles().Where(f => !IsPrimitives(f)))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match match in ColorLiteral.Matches(text))
+            {
+                violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 出现颜色字面量 {match.Value.Trim()}，应改用 {{DynamicResource ElBrush*}}");
+            }
+        }
+
+        Assert.True(violations.Count == 0, "控件样式 / 模板禁止硬编码颜色：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ThemeXaml_ShouldNotUseStaticResourceForTokens()
+    {
+        var tokens = TokenKeys();
+        var violations = new List<string>();
+        foreach (var file in ThemeXamlFiles().Where(f => !IsPrimitives(f)))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match match in StaticResourceRef.Matches(text))
+            {
+                var key = match.Groups[1].Value;
+                if (tokens.Contains(key) || key.StartsWith("ElBrush", StringComparison.Ordinal) || key.StartsWith("ElColor", StringComparison.Ordinal))
+                {
+                    violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 用 StaticResource 引用了令牌 {key}，应改为 DynamicResource（否则换主题不刷新）");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "令牌引用必须用 DynamicResource：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ControlStyles_ShouldNotHardcodeShapeValues()
+    {
+        var violations = new List<string>();
+        foreach (var file in ThemeXamlFiles().Where(f => !IsPrimitives(f)))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            CollectHardcodedShape(text, HardcodedShapeAttribute, file, violations);
+            CollectHardcodedShape(text, HardcodedShapeSetter, file, violations);
+        }
+
+        Assert.True(violations.Count == 0, "模板 / 样式的字号、圆角、间距、边框、字重不能写字面量，应引用令牌：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void EveryControlStyle_ShouldBeMergedInFoundation_AndViceVersa()
+    {
+        var foundation = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Foundation.xaml")));
+        var merged = Regex.Matches(foundation, "Source=\"/ElPlus;component/Themes/Controls/([^\"]+)\"")
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var files = Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Themes/Controls"), "*.xaml")
+            .Select(f => Path.GetFileName(f)!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var notMerged = files.Where(f => !merged.Contains(f)).OrderBy(f => f).ToArray();
+        var missingFiles = merged.Where(f => !files.Contains(f)).OrderBy(f => f).ToArray();
+
+        Assert.True(notMerged.Length == 0, "以下控件样式字典没有在 Themes/Foundation.xaml 中合并：" + string.Join("、", notMerged));
+        Assert.True(missingFiles.Length == 0, "Themes/Foundation.xaml 引用了不存在的样式字典：" + string.Join("、", missingFiles));
+    }
+
+    [Fact]
+    public void EveryConcreteControl_ShouldHaveDefaultStyle()
+    {
+        // 无模板控件（纯逻辑 / 布局容器）必须在此登记并写明理由，否则一律要求有默认样式
+        var noTemplateControls = new HashSet<string>(StringComparer.Ordinal)
+        {
+            // 纯布局面板（Panel 派生）：只负责子元素间距排布，没有模板与样式，间距取组件令牌
+            "ElSpace",
+            // 单选框组 / 复选框组（Panel 派生）：横向排布子项并同步选中值，没有模板与样式
+            "ElRadioGroup",
+            "ElCheckboxGroup",
+        };
+
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Controls"), "*.cs"))
+        {
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, @"public\s+(?<mods>(?:(?:sealed|partial|abstract)\s+)*)class\s+(?<name>El\w+)"))
+            {
+                var mods = match.Groups["mods"].Value;
+                var name = match.Groups["name"].Value;
+                if (mods.Contains("abstract", StringComparison.Ordinal) || noTemplateControls.Contains(name))
+                {
+                    continue;
+                }
+
+                var stylePath = Path.Combine(Root, "src/ElPlus/Themes/Controls", name + ".xaml");
+                if (!File.Exists(stylePath))
+                {
+                    violations.Add($"{name} 缺少 Themes/Controls/{name}.xaml（或其应登记到 noTemplateControls 白名单并注明理由）");
+                    continue;
+                }
+
+                var styleText = StripXamlComments(File.ReadAllText(stylePath));
+                if (!styleText.Contains($"TargetType=\"{{x:Type el:{name}}}\"", StringComparison.Ordinal))
+                {
+                    violations.Add($"{name}.xaml 的默认样式必须使用 TargetType=\"{{x:Type el:{name}}}\"");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "控件必须三件套齐全（控件类 + 样式字典 + Foundation 注册）：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void LibraryCode_ShouldNotCallForbiddenUiApis()
+    {
+        var violations = new List<string>();
+        var controlsDir = Path.Combine(Root, "src/ElPlus/Controls");
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (IsGenerated(file))
+            {
+                continue;
+            }
+
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            foreach (Match match in ForbiddenUiCall.Matches(text))
+            {
+                violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 禁止调用 {match.Value.Trim()}（浮层必须走 OverlayManager，库内禁止弹窗与调试输出）");
+            }
+
+            if (IsUnder(file, controlsDir))
+            {
+                foreach (Match match in ForbiddenHardcodedColorInCSharp.Matches(text))
+                {
+                    violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 控件代码禁止硬编码颜色（{match.Value.Trim()}），颜色只能放进模板用 DynamicResource 引用");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "库代码命中禁用项：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ComponentTokens_ShouldBePrefixed_AndNotShadowPrimitives()
+    {
+        var primitiveKeys = Regex.Matches(
+                StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Primitives.xaml"))),
+                "x:Key=\"([^\"]+)\"")
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var badPrefix = ElComponentTokens.Defaults.Keys
+            .Where(k => !k.StartsWith("El", StringComparison.Ordinal) || k.StartsWith("ElBrush", StringComparison.Ordinal) || k.StartsWith("ElColor", StringComparison.Ordinal))
+            .ToArray();
+        Assert.True(badPrefix.Length == 0, "组件令牌键必须以 El 开头且不得使用 ElBrush / ElColor 前缀：" + string.Join("、", badPrefix));
+
+        var shadowed = ElComponentTokens.Defaults.Keys.Where(primitiveKeys.Contains).OrderBy(k => k).ToArray();
+        Assert.True(shadowed.Length == 0, "组件令牌与 Primitives.xaml 的键重名（同一键不能定义两处）：" + string.Join("、", shadowed));
+    }
+
+    [Fact]
+    public void PrimitiveTokens_ShouldAllStartWithEl()
+    {
+        var primitiveKeys = Regex.Matches(
+                StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Primitives.xaml"))),
+                "x:Key=\"([^\"]+)\"")
+            .Select(m => m.Groups[1].Value)
+            .ToArray();
+
+        Assert.NotEmpty(primitiveKeys);
+        var bad = primitiveKeys.Where(k => !k.StartsWith("El", StringComparison.Ordinal)).ToArray();
+        Assert.True(bad.Length == 0, "Primitives.xaml 的令牌键必须以 El 开头：" + string.Join("、", bad));
+    }
+
+    [Fact]
+    public void ComponentSizeTokens_ShouldComeInCompleteSmallDefaultLargeTriples()
+    {
+        var keys = ElComponentTokens.Defaults.Keys.ToHashSet(StringComparer.Ordinal);
+        var violations = new List<string>();
+        foreach (var key in keys)
+        {
+            foreach (var suffix in new[] { "Small", "Default", "Large" })
+            {
+                if (!key.EndsWith(suffix, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var baseKey = key[..^suffix.Length];
+                foreach (var needed in new[] { "Small", "Default", "Large" })
+                {
+                    var groupKey = baseKey + needed;
+                    if (!keys.Contains(groupKey))
+                    {
+                        violations.Add($"{key} 缺少同组令牌 {groupKey}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "组件令牌的三档尺寸必须成组定义（Small / Default / Large）：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ThemeXaml_SizeTriggers_ShouldMapToMatchingComponentTokens()
+    {
+        var componentTokens = ElComponentTokens.Defaults.Keys.ToHashSet(StringComparer.Ordinal);
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Themes/Controls"), "*.xaml"))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match trigger in SizeTriggerBlock.Matches(text))
+            {
+                CheckSizeMapping(trigger.Groups["body"].Value, trigger.Groups["size"].Value, componentTokens, file, violations);
+            }
+
+            foreach (Match multi in SizeMultiTriggerBlock.Matches(text))
+            {
+                var condition = SizeCondition.Match(multi.Groups["body"].Value);
+                if (condition.Success)
+                {
+                    CheckSizeMapping(multi.Groups["body"].Value, condition.Groups["size"].Value, componentTokens, file, violations);
+                }
+            }
+        }
+
+        Assert.True(
+            violations.Count == 0,
+            "Size 三档触发器必须映射到同后缀的组件令牌（Small → *Small，Large → *Large），且令牌要定义在 ElComponentTokens：\n"
+            + string.Join("\n", violations));
+    }
+
+    private static void CheckSizeMapping(string body, string size, HashSet<string> componentTokens, string file, List<string> violations)
+    {
+        foreach (Match reference in DynamicResourceKey.Matches(body))
+        {
+            var key = reference.Groups[1].Value;
+            if (!componentTokens.Contains(key))
+            {
+                violations.Add($"{Relative(file)} Size={size} 引用了非组件令牌 {key}");
+            }
+            else if (!key.EndsWith(size, StringComparison.Ordinal))
+            {
+                violations.Add($"{Relative(file)} Size={size} 引用了不匹配后缀的令牌 {key}（应为 *{size}）");
+            }
+        }
+    }
+
+    [Fact]
+    public void Controls_ShouldNotResolveValidationColorsInCSharp()
+    {
+        var violations = new List<string>();
+        var controlsDir = Path.Combine(Root, "src/ElPlus/Controls");
+        foreach (var file in Directory.GetFiles(controlsDir, "*.cs"))
+        {
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, @"ElValidate\s*\.\s*Get(?:Border|Light|Accent)Brush\s*\("))
+            {
+                violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 禁止在控件 C# 中解析校验颜色，状态 → 颜色应交给模板触发器 / VisualState");
+            }
+        }
+
+        Assert.True(violations.Count == 0, "状态 × 类型的颜色映射不能写死在 C# 里：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ElSelect_ShouldUseOverlayManagerForDropDown()
+    {
+        var file = Path.Combine(Root, "src/ElPlus/Controls/ElSelect.cs");
+        var text = StripCSharpNoise(File.ReadAllText(file));
+        Assert.Contains("OverlayManager.Show", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("new Window", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("new Popup", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("ToolTip", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FormInputControls_ShouldBindValidationStateInTemplates()
+    {
+        foreach (var name in new[] { "ElInput", "ElInputNumber", "ElSelect" })
+        {
+            var file = Path.Combine(Root, "src/ElPlus/Themes/Controls", name + ".xaml");
+            var text = StripXamlComments(File.ReadAllText(file));
+            Assert.Contains("el:ElValidate.State", text, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void StandardsDocuments_ShouldExist()
+    {
+        foreach (var relative in new[] { "AGENTS.md", "docs/STANDARDS.md", "docs/ROADMAP.md", ".editorconfig" })
+        {
+            Assert.True(File.Exists(Path.Combine(Root, relative)), $"缺少规范文件 {relative}（三处约束必须同步存在）");
+        }
+    }
+
+    // ── helpers ──────────────────────────────────────────────────────────────
+
+    private static string FindRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "ElPlus.sln")))
+            {
+                return dir.FullName;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new InvalidOperationException("找不到 ElPlus.sln，无法定位仓库根目录。");
+    }
+
+    private static IEnumerable<string> ThemeXamlFiles() =>
+        Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Themes"), "*.xaml", SearchOption.AllDirectories);
+
+    private static bool IsPrimitives(string file) =>
+        string.Equals(Path.GetFileName(file), "Primitives.xaml", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsGenerated(string file) =>
+        file.EndsWith(".g.cs", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsUnder(string file, string directory) =>
+        Path.GetFullPath(file).StartsWith(Path.GetFullPath(directory) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+    private static string Relative(string file) =>
+        Path.GetRelativePath(Root, file).Replace('\\', '/');
+
+    private static HashSet<string> TokenKeys()
+    {
+        var text = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Primitives.xaml")));
+        var keys = Regex.Matches(text, "x:Key=\"([^\"]+)\"")
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var key in ElComponentTokens.Defaults.Keys)
+        {
+            keys.Add(key);
+        }
+
+        return keys;
+    }
+
+    private static string StripXamlComments(string text) =>
+        Regex.Replace(text, "<!--.*?-->", string.Empty, RegexOptions.Singleline);
+
+    private static int LineOf(string text, int index)
+    {
+        var line = 1;
+        for (var i = 0; i < index && i < text.Length; i++)
+        {
+            if (text[i] == '\n')
+            {
+                line++;
+            }
+        }
+
+        return line;
+    }
+
+    private static void CollectHardcodedShape(string text, Regex regex, string file, List<string> violations)
+    {
+        foreach (Match match in regex.Matches(text))
+        {
+            var value = match.Groups[1].Value;
+            if (IsAllZero(value))
+            {
+                continue;
+            }
+
+            // 绑定表达式（如 TemplateBinding / Binding）是正则的负向先行遗漏不了的情况，统一放行以 { 开头的值
+            if (value.TrimStart().StartsWith('{'))
+            {
+                continue;
+            }
+
+            violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 写死为 \"{value.Trim()}\"");
+        }
+    }
+
+    private static bool IsAllZero(string value)
+    {
+        foreach (var c in value)
+        {
+            if (c is not ('0' or '.' or ',' or ' '))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>去掉 C# 注释与字符串/字符字面量，只保留代码骨架用于关键字扫描。</summary>
+    private static string StripCSharpNoise(string source)
+    {
+        var sb = new StringBuilder(source.Length);
+        var i = 0;
+        while (i < source.Length)
+        {
+            var c = source[i];
+            if (c == '/' && i + 1 < source.Length && source[i + 1] == '/')
+            {
+                while (i < source.Length && source[i] != '\n')
+                {
+                    i++;
+                }
+
+                continue;
+            }
+
+            if (c == '/' && i + 1 < source.Length && source[i + 1] == '*')
+            {
+                i += 2;
+                while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/'))
+                {
+                    i++;
+                }
+
+                i = Math.Min(source.Length, i + 2);
+                continue;
+            }
+
+            if (c == '\'')
+            {
+                i = SkipToEndOfCharLiteral(source, i);
+                continue;
+            }
+
+            if (c == '"' || (c is '@' or '$' && i + 1 < source.Length && (source[i + 1] == '"' || (source[i + 1] is '@' or '$' && i + 2 < source.Length && source[i + 2] == '"'))))
+            {
+                i = SkipToEndOfStringLiteral(source, i);
+                sb.Append(' ');
+                continue;
+            }
+
+            sb.Append(c);
+            i++;
+        }
+
+        return sb.ToString();
+    }
+
+    private static int SkipToEndOfCharLiteral(string source, int start)
+    {
+        var i = start + 1;
+        while (i < source.Length)
+        {
+            if (source[i] == '\\')
+            {
+                i += 2;
+                continue;
+            }
+
+            if (source[i] == '\'')
+            {
+                return i + 1;
+            }
+
+            if (source[i] == '\n')
+            {
+                return i;
+            }
+
+            i++;
+        }
+
+        return i;
+    }
+
+    private static int SkipToEndOfStringLiteral(string source, int start)
+    {
+        var i = start;
+        var verbatim = false;
+
+        // 前缀：@ / $ / $@ / @$
+        while (i < source.Length && (source[i] is '@' or '$'))
+        {
+            if (source[i] == '@')
+            {
+                verbatim = true;
+            }
+
+            i++;
+        }
+
+        if (i >= source.Length || source[i] != '"')
+        {
+            return start + 1;
+        }
+
+        i++; // 开引号
+        while (i < source.Length)
+        {
+            var c = source[i];
+            if (verbatim)
+            {
+                if (c == '"')
+                {
+                    if (i + 1 < source.Length && source[i + 1] == '"')
+                    {
+                        i += 2;
+                        continue;
+                    }
+
+                    return i + 1;
+                }
+
+                i++;
+                continue;
+            }
+
+            if (c == '\\')
+            {
+                i += 2;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                return i + 1;
+            }
+
+            if (c == '\n')
+            {
+                return i;
+            }
+
+            i++;
+        }
+
+        return i;
+    }
+}

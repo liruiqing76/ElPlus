@@ -1,0 +1,198 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElInputNumber 的默认样式。
+        约束：TargetType 固定为 el:ElInputNumber 且不带 x:Key；颜色 / 尺寸 / 圆角 / 间距全部引用令牌（DynamicResource）。
+        结构：三列两行网格。Default 时减号按钮在左列跨两行、加号按钮在右列跨两行；
+        ControlsPosition=Right 时两个按钮叠放在右列（各占一行）。
+        注意：按钮的默认 Grid 位置写在元素内联 Style Setter 里，以便 ControlsPosition 模板触发器覆盖。
+        校验态：继承的 ElValidate.State 通过模板触发器切换根边框颜色。
+    -->
+
+    <Style x:Key="ElInputNumberButtonBase" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElCornerRadiusCircle}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ElInputNumberDecreaseButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ElInputNumberButtonBase}">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Grid.RowSpan" Value="2" />
+        <Setter Property="Grid.Column" Value="0" />
+    </Style>
+
+    <Style x:Key="ElInputNumberIncreaseButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ElInputNumberButtonBase}">
+        <Setter Property="Grid.Row" Value="0" />
+        <Setter Property="Grid.RowSpan" Value="2" />
+        <Setter Property="Grid.Column" Value="2" />
+    </Style>
+
+    <Style TargetType="{x:Type el:ElInputNumber}">
+        <Setter Property="Height" Value="{DynamicResource ElInputNumberHeightDefault}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElInputNumberFontSizeDefault}" />
+        <Setter Property="Padding" Value="{DynamicResource ElInputNumberPaddingDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElInputNumberBorderWidth}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElInputNumber}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElInputNumberRadius}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button x:Name="PART_Decrease"
+                                    Style="{StaticResource ElInputNumberDecreaseButton}"
+                                    Width="{DynamicResource ElInputNumberButtonWidth}"
+                                    Focusable="False">
+                                <el:ElIcon Data="{x:Static icons:ElIcons.CaretBottom}"
+                                           IconSize="{DynamicResource ElInputNumberButtonFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}" />
+                            </Button>
+
+                            <TextBox x:Name="PART_TextBox"
+                                     Grid.Row="0"
+                                     Grid.RowSpan="2"
+                                     Grid.Column="1"
+                                     Background="{x:Null}"
+                                     BorderThickness="0"
+                                     Foreground="{TemplateBinding Foreground}"
+                                     CaretBrush="{DynamicResource ElBrushPrimary}"
+                                     SelectionBrush="{DynamicResource ElBrushPrimaryLight5}"
+                                     FontSize="{TemplateBinding FontSize}"
+                                     Padding="{TemplateBinding Padding}"
+                                     VerticalAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     IsReadOnly="{TemplateBinding Readonly}"
+                                     FocusVisualStyle="{x:Null}" />
+
+                            <Button x:Name="PART_Increase"
+                                    Style="{StaticResource ElInputNumberIncreaseButton}"
+                                    Width="{DynamicResource ElInputNumberButtonWidth}"
+                                    Focusable="False">
+                                <el:ElIcon Data="{x:Static icons:ElIcons.CaretTop}"
+                                           IconSize="{DynamicResource ElInputNumberButtonFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- 按钮叠放在右侧 -->
+                        <Trigger Property="ControlsPosition" Value="Right">
+                            <Setter TargetName="PART_Decrease" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="PART_Decrease" Property="Grid.RowSpan" Value="1" />
+                            <Setter TargetName="PART_Decrease" Property="Grid.Column" Value="2" />
+                            <Setter TargetName="PART_Increase" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_Increase" Property="Grid.RowSpan" Value="1" />
+                            <Setter TargetName="PART_Increase" Property="Grid.Column" Value="2" />
+                        </Trigger>
+
+                        <!-- 悬停 -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushTextDisabled}" />
+                        </MultiTrigger>
+
+                        <!-- 焦点 -->
+                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=PART_TextBox}" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </DataTrigger>
+
+                        <!-- 校验状态 -->
+                        <Trigger Property="el:ElValidate.State" Value="Error">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Success">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushSuccess}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Warning">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushWarning}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Validating">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+
+                        <!-- 只读 / 禁用 -->
+                        <Trigger Property="Readonly" Value="True">
+                            <Setter TargetName="PART_Decrease" Property="IsEnabled" Value="False" />
+                            <Setter TargetName="PART_Increase" Property="IsEnabled" Value="False" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                            <Setter TargetName="PART_Decrease" Property="IsEnabled" Value="False" />
+                            <Setter TargetName="PART_Increase" Property="IsEnabled" Value="False" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="Height" Value="{DynamicResource ElInputNumberHeightSmall}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElInputNumberFontSizeSmall}" />
+                <Setter Property="Padding" Value="{DynamicResource ElInputNumberPaddingSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="Height" Value="{DynamicResource ElInputNumberHeightLarge}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElInputNumberFontSizeLarge}" />
+                <Setter Property="Padding" Value="{DynamicResource ElInputNumberPaddingLarge}" />
+            </Trigger>
+
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

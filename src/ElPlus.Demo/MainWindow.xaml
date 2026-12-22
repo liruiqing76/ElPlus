@@ -1,0 +1,136 @@
+﻿<Window x:Class="ElPlus.Demo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:el="clr-namespace:ElPlus;assembly=ElPlus"
+        xmlns:icons="clr-namespace:ElPlus.Icons;assembly=ElPlus"
+        Title="ElPlus · WPF 组件库地基"
+        Width="1180" Height="800" MinWidth="1020" MinHeight="680"
+        Background="{DynamicResource ElBrushBgPage}"
+        FontFamily="{DynamicResource ElFontFamily}"
+        FontSize="{DynamicResource ElFontSizeBase}"
+        TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="224" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧导航 -->
+        <Border Grid.Column="0" Background="{DynamicResource ElBrushBgBase}"
+                BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,20,20">
+                    <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource ElBrushPrimary}">
+                        <el:ElIcon Data="{x:Static icons:ElIcons.ElementPlus}" IconSize="18" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="ElPlus" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ElBrushTextPrimary}" />
+                        <TextBlock Text="WPF 组件库 · P0 地基" FontSize="11" Margin="0,2,0,0"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom" Margin="16,0,16,16" Padding="12,10" CornerRadius="8"
+                        Background="{DynamicResource ElBrushFillLight}">
+                    <StackPanel>
+                        <TextBlock Text="M2 · 表单" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ElBrushTextPrimary}" />
+                        <TextBlock Text="输入 / 选择 / 校验体系" FontSize="11" Margin="0,3,0,0"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        <TextBlock Text="ElPlus 0.1.0-preview" FontFamily="{DynamicResource ElFontFamilyMono}"
+                                   FontSize="11" Margin="0,6,0,0" Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="NavPanel" Margin="12,0,12,4">
+                    <TextBlock Text="基础" FontSize="11" FontWeight="SemiBold" Margin="12,4,0,6"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="概览 · 设计令牌" Tag="overview"
+                                 GroupName="MainNav" IsChecked="True" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="主题 · 明暗与主色" Tag="theme"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="浮层 · OverlayManager" Tag="overlay"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="图标 · 293 个" Tag="icons"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · ElButton" Tag="components"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · ElTag" Tag="tag"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · ElLink" Tag="link"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Typography" Tag="typography"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Space / Divider" Tag="layout"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Badge / Avatar" Tag="badge-avatar"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Card / Alert" Tag="card-alert"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Empty / Result" Tag="empty-result"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Progress" Tag="progress"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Skeleton" Tag="skeleton"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组件 · Segmented" Tag="segmented"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="组合 · 表单卡片" Tag="composite"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+
+                    <TextBlock Text="表单 · M2" FontSize="11" FontWeight="SemiBold" Margin="12,14,0,6"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="表单 · ElForm / 校验" Tag="form"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="输入 · ElInput / Number" Tag="input"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="选择 · Radio / Checkbox / Switch" Tag="choice"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="选择 · ElSelect" Tag="select"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="输入 · ElSlider / ElRate" Tag="slider-rate"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- 右侧内容区 -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="{DynamicResource ElBrushBgBase}"
+                    BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,0,0,1">
+                <Grid Margin="24,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="PageTitleText" Text="概览" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ElBrushTextPrimary}" />
+                        <TextBlock x:Name="PageSubtitleText" Margin="12,1,0,0" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    </StackPanel>
+
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Background="{DynamicResource ElBrushFillLight}" CornerRadius="6" Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="LightRadio" Style="{StaticResource SegmentRadioStyle}" Content="浅色"
+                                         GroupName="HeaderTheme" Checked="OnLightChecked" />
+                            <RadioButton x:Name="DarkRadio" Style="{StaticResource SegmentRadioStyle}" Content="深色"
+                                         GroupName="HeaderTheme" Checked="OnDarkChecked" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <ContentControl x:Name="PageHost" Grid.Row="1" Focusable="False" />
+        </Grid>
+    </Grid>
+</Window>

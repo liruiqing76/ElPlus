@@ -1,0 +1,200 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElLink 的默认样式。
+        约束：TargetType 固定为 el:ElLink 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        状态矩阵：Type（6 种）× 悬停 / 禁用、Underline（Always / Hover / Never）全部由触发器完成；
+        Size 三档由样式 Trigger 切到同后缀组件令牌（Small / Large，默认走 *Default）。
+    -->
+
+    <Style TargetType="{x:Type el:ElLink}">
+        <!-- 尺寸默认档：*Default 组件令牌 -->
+        <Setter Property="FontSize" Value="{DynamicResource ElLinkFontSizeDefault}" />
+        <Setter Property="FontWeight" Value="{DynamicResource ElLinkFontWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource ElFocusVisual}" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElLink}">
+                    <Grid x:Name="PART_Root"
+                          Background="{TemplateBinding Background}"
+                          HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <el:ElIcon x:Name="IconElem"
+                                       Data="{TemplateBinding Icon}"
+                                       IconSize="{TemplateBinding FontSize}"
+                                       Margin="{DynamicResource ElLinkIconGap}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       VerticalAlignment="Center" />
+                            <ContentPresenter x:Name="PART_Content"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </StackPanel>
+                        <Border x:Name="PART_Underline"
+                                Height="{DynamicResource ElLinkUnderlineHeight}"
+                                Margin="{DynamicResource ElLinkUnderlineMargin}"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Stretch"
+                                Background="{TemplateBinding Foreground}"
+                                Visibility="Collapsed"
+                                SnapsToDevicePixels="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="IconElem" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Underline" Value="Always">
+                            <Setter TargetName="PART_Underline" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Underline" Value="Hover" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Underline" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <!-- 禁用态：下划线一律隐藏（放在最后覆盖 Always / Hover） -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Underline" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <!-- Size 三档：默认令牌在 Setter，Small / Large 切到同后缀组件令牌 -->
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="FontSize" Value="{DynamicResource ElLinkFontSizeSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="FontSize" Value="{DynamicResource ElLinkFontSizeLarge}" />
+            </Trigger>
+
+            <!-- Type 常态 -->
+            <Trigger Property="Type" Value="Primary">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Success">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Warning">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Danger">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Info">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushInfo}" />
+            </Trigger>
+
+            <!-- 悬停：默认类型转主色；带类型转同色 light-3 -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Default" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Primary" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimaryLight3}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Success" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushSuccessLight3}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Warning" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushWarningLight3}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Danger" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDangerLight3}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Info" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushInfoLight3}" />
+            </MultiTrigger>
+
+            <!-- 禁用态（放在最后，覆盖悬停 / 按下）：默认类型转占位色，带类型转同色 light-5 -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Default" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushTextPlaceholder}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Primary" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimaryLight5}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Success" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushSuccessLight5}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Warning" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushWarningLight5}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Danger" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDangerLight5}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="Info" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushInfoLight5}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

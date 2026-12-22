@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElResult 的默认样式。
+        约束：TargetType 固定为 el:ElResult 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        Icon（4 种）同时决定大图标几何数据与语义色；Title / SubTitle / Content 为空时对应区域收起。
+    -->
+
+    <Style TargetType="{x:Type el:ElResult}">
+        <Setter Property="Padding" Value="{DynamicResource ElResultPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElResult}">
+                    <Border x:Name="PART_Root" Padding="{TemplateBinding Padding}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <el:ElIcon x:Name="PART_Icon"
+                                       Data="{x:Static icons:ElIcons.InfoFilled}"
+                                       IconSize="{DynamicResource ElResultIconSize}"
+                                       Foreground="{DynamicResource ElBrushInfo}"
+                                       HorizontalAlignment="Center" />
+
+                            <TextBlock x:Name="PART_Title"
+                                       Text="{TemplateBinding Title}"
+                                       Margin="{DynamicResource ElResultTitleGap}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="{DynamicResource ElResultTitleFontSize}"
+                                       FontWeight="{DynamicResource ElTitleFontWeight}"
+                                       Foreground="{DynamicResource ElBrushTextPrimary}" />
+
+                            <TextBlock x:Name="PART_SubTitle"
+                                       Text="{TemplateBinding SubTitle}"
+                                       Margin="{DynamicResource ElResultSubtitleGap}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       FontSize="{DynamicResource ElResultSubtitleFontSize}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+
+                            <Border x:Name="PART_Extra"
+                                    Margin="{DynamicResource ElResultExtraGap}"
+                                    HorizontalAlignment="Center">
+                                <ContentPresenter x:Name="PART_Content"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="Success">
+                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.CircleCheckFilled}" />
+                            <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+                        </Trigger>
+                        <Trigger Property="Icon" Value="Warning">
+                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.WarningFilled}" />
+                            <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+                        </Trigger>
+                        <Trigger Property="Icon" Value="Error">
+                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.CircleCloseFilled}" />
+                            <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="SubTitle" Value="{x:Null}">
+                            <Setter TargetName="PART_SubTitle" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="PART_Extra" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

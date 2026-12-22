@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElText 的默认样式（隐式样式；ElText 继承 TextBlock，无模板）。
+        类型配色、Bold / Italic / Underline / Truncated、Size 三档字号全部由 Style 触发器完成。
+    -->
+
+    <Style TargetType="{x:Type el:ElText}">
+        <Setter Property="FontSize" Value="{DynamicResource ElTextFontSizeDefault}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+
+        <Style.Triggers>
+            <!-- Size 三档 -->
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="FontSize" Value="{DynamicResource ElTextFontSizeSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="FontSize" Value="{DynamicResource ElTextFontSizeLarge}" />
+            </Trigger>
+
+            <!-- Type 语义色 -->
+            <Trigger Property="Type" Value="Primary">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Success">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Info">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushInfo}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Warning">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+            </Trigger>
+            <Trigger Property="Type" Value="Danger">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+            </Trigger>
+
+            <!-- 字形强调 -->
+            <Trigger Property="Bold" Value="True">
+                <Setter Property="FontWeight" Value="{x:Static FontWeights.Bold}" />
+            </Trigger>
+            <Trigger Property="Italic" Value="True">
+                <Setter Property="FontStyle" Value="{x:Static FontStyles.Italic}" />
+            </Trigger>
+            <Trigger Property="Underline" Value="True">
+                <Setter Property="TextDecorations" Value="Underline" />
+            </Trigger>
+
+            <!-- 单行省略：截断 + 不换行（需要外部给定宽度约束才可见） -->
+            <Trigger Property="Truncated" Value="True">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

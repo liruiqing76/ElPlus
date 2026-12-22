@@ -1,0 +1,78 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElEmpty 的默认样式。
+        约束：TargetType 固定为 el:ElEmpty 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        内置插画为「圆底 + Box 图标」的纯矢量组合，全部走令牌；Image 非空时由控件代码切换到自定义图片。
+    -->
+
+    <Style TargetType="{x:Type el:ElEmpty}">
+        <Setter Property="Padding" Value="{DynamicResource ElEmptyPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextSecondary}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElEmpty}">
+                    <Border x:Name="PART_Root" Padding="{TemplateBinding Padding}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Grid x:Name="PART_ImageHost"
+                                  Width="{DynamicResource ElEmptyImageSize}"
+                                  Height="{DynamicResource ElEmptyImageSize}"
+                                  HorizontalAlignment="Center">
+                                <Border x:Name="PART_Illustration"
+                                        Width="{DynamicResource ElEmptyIllustrationSize}"
+                                        Height="{DynamicResource ElEmptyIllustrationSize}"
+                                        CornerRadius="{DynamicResource ElCornerRadiusCircle}"
+                                        Background="{DynamicResource ElBrushFillLight}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.Box}"
+                                               IconSize="{DynamicResource ElEmptyIllustrationIconSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <Image x:Name="PART_CustomImage"
+                                       Source="{TemplateBinding Image}"
+                                       Stretch="Uniform"
+                                       Visibility="Collapsed" />
+                            </Grid>
+
+                            <TextBlock x:Name="PART_Description"
+                                       Text="{TemplateBinding Description}"
+                                       Margin="{DynamicResource ElEmptyDescriptionGap}"
+                                       HorizontalAlignment="Center"
+                                       FontSize="{DynamicResource ElEmptyDescriptionFontSize}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       TextWrapping="Wrap" />
+
+                            <Border x:Name="PART_Extra"
+                                    Margin="{DynamicResource ElEmptyExtraGap}"
+                                    HorizontalAlignment="Center">
+                                <ContentPresenter x:Name="PART_Content"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Description" Value="{x:Null}">
+                            <Setter TargetName="PART_Description" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="PART_Extra" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

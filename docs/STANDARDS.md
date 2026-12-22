@@ -1,0 +1,444 @@
+# ElPlus 开发规范（STANDARDS）
+
+> 本文是 `AGENTS.md` 的展开版，规定 ElPlus 的架构边界、令牌体系、控件开发流程与代码风格。
+> **冲突时以更严格的条款为准**；需要例外就在文末「变更记录」登记，不要悄悄绕过。
+
+---
+
+## 1. 目标与边界
+
+- **做什么**：Element Plus 风格的 WPF 控件库。API 与交互行为对齐 Element Plus，让 Vue 使用者能直接找到对应物（`ElButton` ↔ `el-button`，`Disabled/Loading/Type/Round/Circle` 等）。
+- **不做什么**：
+  - 不做 DOM / CSS / Vue 响应式的机械翻译；WPF 没有 CSS 级联，没有浏览器布局引擎，行为等价即可。
+  - 不做响应式断点、SSR、Infinite Scroll 这类浏览器专属能力。需要"触底加载"时用命令 / 事件形式。
+  - 不承担业务逻辑；组件不认识任何业务模型。
+- **拿来就能用**：`App.xaml` 合并一次 + `ElTheme.Apply()`，零额外配置即可用；Demo 应用是正式交付物的一部分，不是随手写的试验场。
+- **参照物优先级**：官方 Element Plus 行为/文档 > 本规范 > 个人偏好。对某处行为拿不准时，以 Web 版 Element Plus 当前行为为准，并在 Demo 注释里注明依据。
+
+---
+
+## 2. 技术基线
+
+| 项 | 规定 |
+|---|---|
+| 目标框架 | `net9.0-windows`（本机 SDK 9.0.x；升级 `net10.0-windows` 时三个 csproj + tools 同步改，不保留多目标） |
+| 语言 | C# `LangVersion=latest`，`Nullable=enable`，`ImplicitUsings=enable`（见 `Directory.Build.props`） |
+| UI 框架 | WPF（`UseWPF=true`），不做 WinUI / Avalonia 交叉编译 |
+| 程序集 | `ElPlus`（库）、`ElPlus.Demo`（文档应用）、`ElPlus.Tests`（xUnit）、`ElPlus.IconGen`（构建工具） |
+| 依赖 | 库本身 **0 运行时依赖**；测试仅 xUnit 家族；不引入 UI 控件库/DI 容器/序列化库 |
+| 许可 | 库 MIT；图标来自 `@element-plus/icons-svg 2.3.2`（MIT），`assets/icons/LICENSE` 必须保留 |
+| 文档生成 | `GenerateDocumentationFile=true`；`CS1591` 已豁免但**实际要求所有 public 成员写中文 XML 文档** |
+
+---
+
+## 3. 架构分层与依赖方向
+
+```
+Controls/ ──▶ Base/ , Overlay/ , Theme/ , Icons/          （控件可依赖全部下层）
+Overlay/  ──▶ Base/ , Theme/                              （浮层可用令牌/尺寸；不依赖具体控件）
+Base/     ──▶ Theme/（只读令牌与配置）                     （不依赖 Controls/Overlay）
+Theme/    ──▶ Icons/ 以外的任何层                          （主题体系不认识任何具体控件类型）
+Icons/    ──▶ （零依赖，纯生成数据）
+```
+
+- **反向依赖禁止**：`Theme/` 里出现 `ElButton` 之类具体控件名 = 违规；`Base/` 引用 `Overlay/` = 违规。
+- **Demo / Tests 只消费 public API**；`InternalsVisibleTo` 只给 `ElPlus.Tests`，Demo 不能使用 internal。
+- 跨控件复用的能力放 `Base/` 或 `Overlay/`，不靠继承某个具体控件来复用。
+
+| 目录 | 放什么 | 不放什么 |
+|---|---|---|
+| `Controls/` | 控件类：依赖属性、状态、命令、事件 | 颜色、尺寸字面量、模板构建代码 |
+| `Theme/` | `ElPalette`、`ElThemeDefinition`、`ElThemeEngine`、`ElThemes`、`ElTheme`、`ElTokenRef`、`ElComponentTokens` | 具体控件的样式逻辑 |
+| `Themes/` | 所有 XAML：令牌、样式、模板 | C# 行为 |
+| `Base/` | `ElSize` / `ElSizeScope` / `ElValidate` / `ElConfig` | 单个控件专用属性 |
+| `Overlay/` | 定位计算、Adorner 宿主、层级/关闭策略 | 具体弹层的业务内容 |
+| `Icons/` | `ElIcons.g.cs`（生成物）、`ElIcons.cs`（门面） | 手写 Geometry 数据 |
+
+---
+
+## 4. 令牌体系规范（最高优先级）
+
+### 4.1 三级令牌
+
+| 级别 | 定义位置 | 键名示例 | 谁可以引用 |
+|---|---|---|---|
+| ① Primitive（与主题无关的尺子） | `Themes/Primitives.xaml` | `ElFontSizeBase`、`ElCornerRadiusBase`、`ElControlHeightDefault`、`ElSpacingMd`、`ElDurationBase`、`ElShadowLight`、`ElFontFamily` | 主题覆盖、组件令牌别名、通用样式 |
+| ② Semantic（语义色） | `ElPalette` 推导，引擎写入 `ElColor*` / `ElBrush*` | `ElBrushPrimary`、`ElBrushPrimaryLight9`、`ElBrushTextRegular`、`ElBrushBorderLight`、`ElBrushBgOverlay`、`ElBrushDanger` | **控件模板与控件代码只用这一级颜色** |
+| ③ Component（组件级） | `ElComponentTokens.cs` | `ElButtonHeightDefault`、`ElButtonRadius`、`ElInputPadding`、`ElPopupShadow` | 对应组件的模板 / 样式 |
+
+### 4.2 键名命名
+
+- **颜色语义令牌**（不含 `ElBrush` / `ElColor` 前缀部分）：
+  - 语义色：`Primary`、`Success`、`Warning`、`Danger`、`Info`，每个推导 `Light3/5/7/8/9`、`Dark2`（如 `PrimaryLight9`、`DangerDark2`）；
+  - 中性色：`TextPrimary`、`TextRegular`、`TextSecondary`、`TextPlaceholder`、`TextDisabled`、`Border`、`BorderLight`、`BorderLighter`、`BorderExtraLight`、`Fill`、`FillLight`、`FillLighter`、`FillExtraLight`、`BgPage`、`BgBase`、`BgOverlay`、`DisabledBg`、`DisabledText`、`DisabledBorder`、`Mask`、`Overlay`、`White`、`Black`。
+  - 完整集合以 `ElPalette` 实际输出为准（`ElThemeTests` 有完整性断言）。**新增语义色必须同时改 AddType/AddNeutrals、文档与测试。**
+- **Primitive 标量**：`El{类别}{档位}`，档位用 `ExtraSmall/Small/Base/Medium/Large/ExtraLarge` 或 `Xs/Sm/Md/Lg/Xl/Xxl` 或 `Small/Default/Large`。新令牌必须落在已有档位体系里，不新造同义档位。
+- **组件令牌**：`El{组件}{属性}`，可选后缀 `Small/Default/Large` 或状态名。如 `ElButtonHeightSmall`、`ElButtonFontWeight`、`ElPopupRadius`。组件名用单数。
+- 所有令牌键以 `El` 开头、大驼峰、无下划线、无中文。
+
+### 4.3 定义与引用规则
+
+1. **新令牌只能定义在两处**：`Primitives.xaml`（全局尺子）或 `ElComponentTokens.cs`（组件令牌）。写进主题的 `TokenOverrides` 却未定义 = 引擎抛「未知令牌」。
+2. **组件令牌优先写别名**：
+   ```csharp
+   ["ElButtonRadius"] = Ref("ElCornerRadiusBase"),
+   ["ElButtonHeightDefault"] = Ref("ElControlHeightDefault"),
+   ```
+   只有当某尺寸与全局体系无关（如纯图标尺寸、装饰常量）才写字面量，并在注释说明理由。
+3. **引用一律 `DynamicResource`**：
+   ```xml
+   <!-- 对 -->
+   <Border Background="{DynamicResource ElBrushBgBase}"
+           CornerRadius="{DynamicResource ElButtonRadius}"
+           Padding="{DynamicResource ElButtonPaddingDefault}"/>
+   <!-- 错（换主题不刷新） -->
+   <Border Background="{StaticResource ElBrushBgBase}" CornerRadius="4"/>
+   ```
+   例外：`{StaticResource}` 用于**非令牌资源**（样式键 `ElPopupSurface`、控件模板自身、`x:Static` 图标字段、`CacheMode` 等）；`{TemplateBinding ...}` 用于绑定控件自身的依赖属性。
+4. **控件代码（C#）不允许 `Color.FromRgb` / `Brushes.*` / 十六进制颜色**。需要颜色时只能：
+   - 在模板里用 `DynamicResource`；
+   - 或者通过 `FindResource` / 附加属性状态由模板触发器消费（见 5.4）。
+5. **禁止把令牌值快照进静态字段**（如 `static readonly Brush Primary = ...`）：换主题后快照就过期了。要读当前值就实时读 `ElTheme.Palette` 或 `try FindResource`，且不得缓存。
+6. **状态色不得在 C# 里分支取 Brush 写回控件属性**。正确做法：控件暴露状态（枚举 / `ElValidate.State` / `IsXxx`），模板用 Trigger / VisualState 切换 `DynamicResource`。`ElValidate.GetBorderBrush` 这类辅助只作为独立调色需求（如自绘控件）使用，模板不要依赖它。
+
+### 4.4 主题定义规范
+
+- 新主题 = `ElThemeDefinition.Create(name, mode, primary?).WithColor(...).WithToken(...).WithStyles(...)`，通过 `ElThemes.Register(theme)` 注册，再 `ElTheme.ApplyTheme("Name")`。
+- 按模式不同的覆盖用 `WithColor(token, color, onlyForMode: ElThemeMode.Dark)`；`WithToken` 不区分模式，若要"仅深色改圆角"就用 `WithStyle` 挂一份深色样式字典，不要引入新的条件 API。
+- 主题名字符串稳定（用于 `ApplyTheme`），注册表大小写不敏感、同名注册视为替换。
+- 主题的样式字典只能放**额外皮肤**（如高对比的 FocusVisual、密度微调），不能放控件模板的完整副本——模板只有 `Themes/Controls/` 一份。
+- 任何应用路径（`Apply*` / `SetMode` / `SetPrimaryColor` / `SetToken` / `ClearToken`）必须：
+  1. 先完成全部校验与解析（`ElThemeEngine.Resolve`），失败直接抛，不改任何状态；
+  2. 只写入真正变化的键（差异写入）；
+  3. 在 UI 线程触发一次 `Changed`。
+  以上均有测试覆盖，新逻辑要保持同样的原子性。
+
+### 4.5 新增一个令牌的清单
+
+- [ ] 在 `Primitives.xaml` 或 `ElComponentTokens.cs` 定义键与默认值（建议默认值为别名）
+- [ ] 若是组件令牌：在类注释分区块里归入对应组件
+- [ ] 在 `Themes/Controls/ElXxx.xaml` 用 `DynamicResource` 引用
+- [ ] 在 `ThemeEngineTests` / `ElPaletteTests` 补相应断言（若引入新类别）
+- [ ] Demo 主题页的令牌预览（如适用）更新
+- [ ] 破坏性改名走「变更记录」
+
+### 4.6 Size 三档机制（Small / Default / Large）
+
+Element Plus 的 `size` 是「组件级 prop + 表单/全局继承」两层，本库用 WPF 附加属性继承等价实现，**所有可调尺寸的控件统一走这套机制，不得各写各的枚举或属性**。
+
+**运行时语义**
+
+| 层级 | 定义 | 说明 |
+|---|---|---|
+| 控件自身 `Size` | `public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElXxx));` | 类型为可空 `ElSize?`；未设置（`null`）表示「继承」 |
+| 作用域默认 | `ElSizeScope.SizeProperty`（附加属性，`Inherits`） | 放在窗口 / 容器 / 表单上，后代替承；同一 `DependencyProperty` 经 `AddOwner` 共享，不是两套值 |
+| 全局默认 | `ElConfig.DefaultSize` | 兜底值（默认 `ElSize.Default`）；变更时向已打开窗口根作用域传播，窗口加载时自动写入未显式设置的根 |
+
+- CLR 包装只转发：`get => ElSizeScope.GetSize(this); set => ElSizeScope.SetSize(this, value);`。
+- 控件内部需要「当前生效档位」时统一调用 `ElSizeScope.GetEffectiveSize(this)`，不要自己读 `Size ?? ElSize.Default`（会漏掉作用域继承）。
+- 读取优先级：控件 `Size`（非空）→ 最近的 `ElSizeScope.Size` → `ElConfig.DefaultSize`。
+- 测试必须覆盖：默认值（`null`）、作用域继承、控件自身覆盖作用域、改 `ElConfig.DefaultSize` 后已打开窗口内的未设值控件跟随变化。
+
+**样式映射（令牌侧）**
+
+- 模板根默认值一律写 `*Default` 组件令牌（如 `ElButtonHeightDefault`）；`Size=Default` 不需要额外 Trigger。
+- `Size=Small` / `Size=Large` 只能在样式 `Triggers` 里用 `Trigger Property="Size" Value="Small"`（或 `MultiTrigger` 的 `Condition`）切换同后缀组件令牌。
+- **守卫测试会检查**：Trigger 内引用的必须是 `ElComponentTokens` 中的组件令牌，且键名后缀与 Value 一致（`Small → *Small`，`Large → *Large`）。禁止用 Primitive 令牌或全局令牌直接顶替组件三档。
+- 组件三档令牌必须成组定义（`Small / Default / Large` 同时存在），只定义其中一档 = 守卫测试失败。
+- 结构差异（如 Circle 是正方形）在对应 Size Trigger 里同时给出宽高，不新增一套尺寸令牌。
+
+---
+
+## 5. 控件开发规范
+
+### 5.1 文件与基础结构
+
+每个控件固定 3 个库内文件 + 2 个外部交付物：
+
+```
+src/ElPlus/Controls/ElXxx.cs
+src/ElPlus/Themes/Controls/ElXxx.xaml     ← 在 Themes/Foundation.xaml 中合并
+src/ElPlus/Themes/Foundation.xaml         ← 注册样式字典
+src/ElPlus.Demo/Pages/... 或区块           ← Demo 示例
+tests/ElPlus.Tests/ElXxxTests.cs          ← 测试
+```
+
+**优先用脚手架生成三件套**（不要手抄文件，防止漏 `AddOwner`、漏 Foundation 注册、生成物不合规）：
+
+```powershell
+dotnet run --project tools\ElPlus.Scaffold -- ElTag --base ContentControl
+# 可选基类：Control | ContentControl | Button | ToggleButton | ItemsControl
+# 目标文件已存在时默认拒绝覆盖；确需覆盖加 --force（-f），会覆盖三件套与 Foundation 中对应注册
+```
+
+脚手架产物：`Controls/ElXxx.cs`（`ElSizeScope.AddOwner` 的 `Size` 属性 + `TemplatePart` 骨架 + 中文 XML 文档）、`Themes/Controls/ElXxx.xaml`（无 `x:Key` 默认样式 + 最小 Structure）、`tests/ElPlus.Tests/ElXxxTests.cs`（默认值 / 模板装载 / Size 继承骨架），并自动向 `Foundation.xaml` 的 `MergedDictionaries` 追加该样式字典（重复不追加）。生成后仍需按 Element Plus 补齐真实状态、令牌与 Demo；脚手架只保证「骨架与规范一致」，不替你写逻辑。
+
+控件类骨架（以 Button 为例）：
+
+```csharp
+[TemplatePart(Name = PartRoot, Type = typeof(Border))]
+public class ElButton : Button   // 或 Control / ContentControl / ItemsControl，按 Element Plus 语义选基类
+{
+    public const string PartRoot = "PART_Root";
+
+    static ElButton()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(ElButton), new FrameworkPropertyMetadata(typeof(ElButton)));
+    }
+
+    public static readonly DependencyProperty TypeProperty = DependencyProperty.Register(
+        nameof(Type), typeof(ElButtonType), typeof(ElButton),
+        new FrameworkPropertyMetadata(ElButtonType.Default));
+
+    /// <summary>按钮类型；默认 <see cref="ElButtonType.Default"/>。</summary>
+    public ElButtonType Type
+    {
+        get => (ElButtonType)GetValue(TypeProperty);
+        set => SetValue(TypeProperty, value);
+    }
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        // 先退订旧部件，再取新部件（GetTemplateChild），再绑定
+    }
+}
+```
+
+- 基类选择：需要 `Command` / `IsDefault` 语义 → `ButtonBase` / `Button`；有内容 + 模板 → `ContentControl`；列表类 → 自定 `ItemsControl`（默认 `ItemsPanel` 为 `VirtualizingStackPanel` 或 `StackPanel` 视语义）；纯状态控件（Switch / CheckBox 风格）→ 继承 `ToggleButton` 或 `Control` + 自管状态。能复用 WPF 基类就复用，别重新造 `IsEnabled` / 键盘焦点。
+- 选择类控件优先复用 `Selector` 家族：`ElSegmented` 直接继承 `ListBox`（免费获得 `SelectedItem` / `SelectedIndex` / `SelectedValue`、方向键切换与 `SelectionChanged`），重写 `GetContainerForItemOverride` / `IsItemItsOwnContainerOverride` 生成自定义容器 `ElSegmentedItem`（继承 `ListBoxItem`）。需要传给子项的状态（如 `Direction`）用 `PrepareContainerForItemOverride` 同步，并在父属性变更回调里刷新已生成容器；不要依赖依赖属性继承跨容器传递。
+- 非继承设计的内部类标 `sealed`；public 控件类保持非 sealed（允许样式继承与派生子类）。
+- 枚举（如 `ElButtonType`）放在 `Controls/` 下与控件同名文件或 `ElXxxEnums.cs`，命名 `El{组件}{维度}`，成员 PascalCase（`Default`、`Primary`）。
+
+### 5.2 依赖属性
+
+- 字段：`public static readonly DependencyProperty XxxProperty = DependencyProperty.Register(nameof(Xxx), ...)`；只读属性用 `RegisterReadOnly` + 私有 `DependencyPropertyKey`。
+- CLR 包装：getter/setter 仅 `GetValue` / `SetValue`，不写业务逻辑。
+- 元数据按需：影响布局 `AffectsMeasure`、影响外观 `AffectsRender`；双向默认值用于 `IsChecked` / `Value` 这类 `v-model` 对等物（`FrameworkPropertyMetadataOptions.BindsTwoWayByDefault`）。
+- 变更逻辑写在静态 `OnXxxChanged(DependencyObject, DependencyPropertyChangedEventArgs)` 回调里，不在 setter 里。
+- 每个 public 依赖属性必须有中文 XML 文档，写明默认值与单位（DIP / px）。
+- 属性命名对齐 Element Plus props 的 PascalCase：`Disabled`、`Loading`、`Round`、`Circle`、`Plain`、`Size`、`Type`、`Placeholder`、`Clearable`、`Readonly`、`MaxLength`、`Multiple`、`Filterable`、`Remote`。不要自创 `IsDisabled` 之类别名；若与 WPF 基类属性冲突（如 `Button.IsDefault`），优先用基类属性并在文档说明对应关系。
+- 与基类成员**同名但类型不同、基类无法表达 Element Plus 语义**时（如 `ElTag.Effect` 对应 Element Plus `effect`，而 `UIElement.Effect` 是位图效果）：用 `new` 隐藏基类成员，并在 XML 文档中写明「有意隐藏哪个基类成员及原因」（需要位图效果请套外层容器）；不要为避让而默默改名，免得 Element Plus 用户找不到对应属性。
+- `Size` 统一走 `ElSizeScope` 继承体系（`ElSize?`），不要每个控件重新定义互不相关的 `Size` 枚举；控件内用 `ElSizeScope.GetEffectiveSize(this)` 计算自己的局部值。尺寸相关模板值用 `{DynamicResource ElControlHeight*}` 或组件令牌三档。
+- 尺寸不由样式触发器消费、需要在代码里按档位换算的控件（如 `ElIcon` 的 `Width/Height` 绑定到只读 `EffectiveSize`）：用 `ElSizeScope.AddOwner(typeof(ElXxx), onChanged)` 带回调的重载拿变更通知（仍是同一条可继承依赖属性）。
+- Element Plus 里同时存在「三档 size」与「显式像素 size」语义的属性（如 `el-icon` 的 `size` 同时接受 `small/default/large` 与 `20`）：`Size` 留给三档，显式像素另起名并写明默认 `NaN` = 自动（如 `ElIcon.IconSize`），不要让同一个属性既当枚举又当像素；像素值优先于档位。
+- 校验状态用 `ElValidate.State` 附加属性，不新增 `IsError` 之类重复属性。
+
+### 5.3 模板与样式
+
+- `Themes/Controls/ElXxx.xaml` 里默认样式 **不带 `x:Key`**，`TargetType="{x:Type el:ElXxx}"`。
+- 样式里只放：令牌 Setter、`Template`、`Triggers`、`Resources`（模板内部局部资源）。
+- 每个模板部件以 `PART_` 开头，控件类用 `[TemplatePart]` 全部声明，常量 `public const string PartXxx = "PART_Xxx";`。
+- 模板状态优先 `VisualStateManager`（`CommonStates` / `CheckStates`…），简单属性切换可用 `Trigger`；颜色变化只改 `DynamicResource` 或 `TemplateBinding`，不写字面量。
+- 模板内不要嵌 `Style` 里再引用主题专属资源；不要依赖某个主题包才有的键。
+- 模板根元素显式设 `SnapsToDevicePixels="True"`、`UseLayoutRounding="True"`（控件默认样式里统一设即可）。
+- 继承 `TextBlock` 的纯文本控件（`ElText` / `ElTitle` / `ElParagraph`）用**隐式 `Style`**（`TargetType="{x:Type el:ElXxx}"`，无 `ControlTemplate`、无模板部件），语义色 / 字重 / 省略 / 六档标题字号全部用 Style 触发器切令牌；保留 `Text` / `Inlines` 等原生能力。
+- 控件样式里不写事件处理器（`Click="..."`），交互走 `Command` / 控件重写 `On*` / 模板部件事件。
+- 若控件无模板（纯布局面板 `Panel` 派生，如 `ElSpace`），必须在 `StandardsGuardTests` 的 `noTemplateControls` 白名单登记并写理由，不能默默缺文件；无模板控件要自行在 `Size` 变化时重新布局，用 `ElSizeScope.AddOwner(ownerType, affectsMeasure: true)` 让尺寸档位变化触发重新测量。
+- 模板触发器（`ControlTemplate.Triggers`）的条件不能写 `Binding`，需要多条件时用 `<MultiTrigger>` + `<Condition>`；同时注意 `Control` 基类上没有 `IsPressed` 之类属性（`ListBoxItem` / `ToggleButton` 各有各的状态属性，写触发器前先确认目标控件类型上确实有该依赖属性）。
+- 模板里同一内容源（如 `ContentControl.Content`）只放一个 `ContentPresenter`；需要两种布局（如 `ElProgress` 的直线文字区与圆环圆心文字区）时，让同一文字层覆盖定位并用触发器切换对齐，不要复制两个 `ContentPresenter` 绑定同一个 `Content`（`Content` 为 `UIElement` 时会因二次挂父级报错）。
+- 透明命中层与可见内容要分层：`Opacity="0"` 作用于整棵子树，不能写在包着图标的容器上（图标会一起隐形，而且 `ActualWidth > 0` 的布局测试发现不了）；把底色单独做一层 `Border` 再叠内容（见 `ElAlert` 关闭按钮），测试要断言「从图标往上没有 `Opacity <= 0` 的祖先」。
+- 静态资源/几何/图标：`Geometry` 从 `ElIcons` 取（`{x:Static icons:ElIcons.Xxx}`），不要内联 path 字符串。
+- **模板字面量会阻塞触发器**：凡会被 `ControlTemplate.Triggers` 覆盖的属性（`Visibility`、对齐、`Grid.Row/Column`、`IconSize`、`Foreground/Fill` 等）默认值必须写在元素内联 `<Style>` 的 `Setter` 里（或引用完整本地样式），不能写成属性字面量——局部值优先级高于模板触发器（M2 的 `ElFormItem` 必填星号 / 错误文案踩过）。
+- **不要给 `el:ElIcon` 写内联 `<el:ElIcon.Style>`**：显式样式会替换隐式样式，丢失 `ElIcon` 的模板与 `Width/Height` 绑定，图标变成 0×0；需要可被触发器切换的图标（复选框勾选、密码切换、选择器箭头、评分星星）改用 `Path` + 内联样式（`Data` 来自 `ElIcons`，`Fill` 用令牌），或完整复制基础样式。
+- **占位符是独立 `TextBlock`**：`ElInput` / `ElSelect` 的 `Placeholder` 由 `PART_Placeholder` 渲染，按 `HasText` / `HasSelection` / `HasFilterText` 等只读属性用触发器切换可见性；`DisplayText` 只表达已选值文本，不混入占位符。
+- 无模板纯布局面板（`ElSpace`、`ElRadioGroup`、`ElCheckboxGroup`）必须登记在 `StandardsGuardTests` 的 `noTemplateControls` 白名单并写理由。
+
+### 5.4 交互、键盘、焦点、可访问性
+
+- 必须支持键盘完成核心操作（Tab 可达、Enter/Space 触发、方向键在组内移动、Esc 关闭浮层）；`Focusable` / `IsTabStop` 显式设定，不要依赖基类默认碰运气。
+- 焦点可见：`:focus-visible` 等价物用 `IsKeyboardFocused` 触发器，FocusVisual 用令牌（不硬编码颜色）。
+- 鼠标捕获/释放、`CaptureMouse` / `ReleaseMouseCapture` 成对；`OnMouseUp` 丢失捕获时复位状态。
+- 禁用态：`IsEnabled=false` 时同时处理文字、背景、边框、光标（`Cursor` 复位）、不响应 hover；不要只降个 Opacity 了事（Element Plus 有独立 disabled 令牌）。
+- 可访问性：控件应提供 `AutomationPeer`（给出正确的 `AutomationControlType`、`Name`、`IsEnabled`、Toggle/Value 模式）；一期可先覆盖 Button / Input / CheckBox / Radio / Switch，其它控件在交付清单里标记待补。
+- 动画：时长引用 `ElDurationFast` / `ElDurationBase` 令牌或组件的时长令牌（如 `ElSkeletonPulseDuration`，单位毫秒），不用魔法数；状态切换动画可中断，不能阻塞操作；`Spin` 这类循环动画在控件卸载/不可见时停止（`ElIcon.Spin` 用代码起停 `RotateTransform` 动画并订阅 `IsVisibleChanged`，不再用模板 Storyboard；`IsVisibleChanged` 不是可重写方法，只能在构造函数里订阅事件）。
+- 循环动画在条件关闭时要显式停掉：`BeginAnimation(OpacityProperty, null)` + 复位基础值，不能只靠隐藏元素。
+- 外部打开不落到库里：涉及打开浏览器、文件、邮件、目录的控件（如 `ElLink.Href`）只暴露地址属性并抛路由事件（如 `RequestNavigate`），由宿主决定如何打开；库内禁止 `Process.Start` / `ShellExecute` 之类调用。
+- IME 组合输入：文本类控件（`ElInput`）用 `TextCompositionManager` 识别组合开始 / 结束，组合期间不触发 `Change` 校验与事件，组合结束后再触发，避免中文输入法拼写过程误报。
+
+### 5.5 事件与内存
+
+- `OnApplyTemplate` 先退订旧部件的事件（`-=` 再 `+=`），避免模板重载重复订阅。
+- 不在控件上订阅全局静态事件而不退订（`ElTheme.Changed`、`ElConfig.Changed` 等）：若必须订阅，在 `Unloaded` 解除、`Loaded` 再挂，并保证不引起控件被静态事件长期持有。
+- 控件不得持有父级/其他控件的强引用（父级引用通过 `VisualTreeHelper`/`ItemsControl.ItemsControlFromItemContainer` 临时取）。
+- 生命周期：`Unloaded` 释放计时器、动画、浮层句柄（`OverlayHandle.Dispose` 或 `Close`）；控件卸载时自动关闭自己打开的浮层。
+- 事件签名遵循 WPF 惯例：`public event EventHandler<TEventArgs>? XxxChanged`；可取消操作用 `CancelEventArgs` / 自定义 `ElXxxEventArgs : EventArgs`（含 `Cancel` 作为属性，不用 `ref bool`）。
+
+### 5.6 浮层类控件
+
+- 只要涉及"浮在其它内容之上"，统一 `OverlayManager.Show(...)` / 模板/选项：定位（12 方位 + 翻转 + 边界收敛）、点击外部、Esc、焦点保持全由 `OverlayManager` 负责；控件只提供 `OverlayOptions`（`Placement`、`ShowArrow`、`Offset`、`CloseOnOutsideClick`、`CloseOnEscape`、`Modal`、`MatchTargetWidth` 等）与内容。
+- `MatchTargetWidth` 的实现约定：`OverlayLayerPanel.MeasureWidth` 附加属性让面板与 `OverlayLayer.Reposition` 使用同一测量宽度约束；`Reposition` 只在约束变化或 `IsMeasureValid == false` 时调用 `Measure`，禁止在 `LayoutUpdated` 里无条件重测，否则列表类内容会陷入布局死循环（M2 的 `ElSelect` 500 项列表踩过）。
+- 下拉类控件（如 `ElSelect`）的选项列表使用 `ListBox` + `VirtualizingStackPanel` 虚拟化，禁止 `new Window` / `Popup` / `ToolTip` 自建浮层；选项模型（`ElSelectOption`）放在 `Models/`，避免被「public `El*` 控件必须有样式」守卫误判。
+- 禁止 `new Window()`（除模态框未来确有独立 HWND 需求的 Dialog，必须经 `OverlayManager` 的模态遮罩实现，不得自行 `ShowDialog`）、禁止 `Popup`、禁止 `MessageBox.Show`。
+- 弹层内容不是控件时，用 `DataTemplate` / `Func<FrameworkElement>` 工厂；每次打开生成新实例或确保内容不重复挂父级（OverlayManager 已对已挂父级抛错）。
+- 目标元素卸载/隐藏时自动关闭；目标滚动或布局变化时跟随（`OverlayManager` 已处理，不要另写 `LayoutUpdated` 定位）。
+- 打开/关闭的顺序：先定位再显示，关闭时先触发关闭中事件再释放。
+
+### 5.7 一个控件的交付清单（DoD）
+
+- [ ] `Controls/ElXxx.cs`（依赖属性 + XML 文档 + `TemplatePart`）
+- [ ] `Themes/Controls/ElXxx.xaml`（无 x:Key 默认样式，全部令牌 DynamicResource）
+- [ ] `Themes/Foundation.xaml` 已合并该样式字典
+- [ ] `tests/ElPlus.Tests/ElXxxTests.cs`：默认值、模板装载（`ApplyTemplate` 后部件存在）、至少一个交互/状态测试、尺寸/禁用/校验态（含三档 Size 与作用域继承）
+- [ ] 控件通过 `ElSizeScope.AddOwner` 暴露 `Size`（`ElSize?`），模板用 `*Default` 组件令牌 + `Size=Small/Large` 同后缀令牌 Trigger
+- [ ] Demo 有示例（可交互 + 说明），Demo 只使用公开 API
+- [ ] 截图确认（浅色 + 深色；主题相关再截一套紧凑/圆角）
+- [ ] `dotnet build` 0 警告，`dotnet test` 全绿
+
+---
+
+## 6. 命名规范
+
+| 对象 | 规则 | 示例 |
+|---|---|---|
+| 控件类 | `El` + Element Plus 组件名 PascalCase | `ElButton`、`ElInputNumber`、`ElDatePicker` |
+| 枚举 | `El` + 组件 + 维度 | `ElButtonType`、`ElSize`、`ElThemeMode`、`ElValidationState` |
+| 依赖属性字段 | 与属性同名 + `Property` | `TypeProperty` |
+| 附着属性包装 | `GetXxx` / `SetXxx`（可空类型另给 `ClearXxx`） | `ElSizeScope.SetSize` |
+| 模板部件常量 | `Part` + 名称 | `PartInput`→`"PART_Input"` |
+| 样式资源键 | `El` + 场景（+ `Style` 可选） | `ElPopupSurface` |
+| 令牌键 | `ElBrush*` / `ElColor*` / Primitive / Component | 见第 4 节 |
+| 事件 | `XxxChanged` / `XxxClick` / `XxxClosing` | `ValueChanged` |
+| 测试类 / 方法 | `ElXxxTests`；`方法_场景_期望` | `Click_WhenDisabled_ShouldNotRaise` |
+| 测试辅助 | 放 `tests/ElPlus.Tests/Wpf.cs` 等共享文件 | `Wpf.Sta(...)` |
+| 图标字段 | Element Plus 图标名 kebab-case → PascalCase | `arrow-down` → `ElIcons.ArrowDown` |
+| 主题名 | PascalCase，全局唯一 | `Light`、`Dark`、`Compact`、`Rounded`、`HighContrast` |
+| 私有字段 | `_camelCase`；静态私有 `_camelCase` / `PascalCase` 只读可 `PascalCase` | `_host`、`Gate` |
+
+英文标识符、中文注释与文档。缩写作为单词处理：`Id`、`Url`、`Px` 不用全大写（`MaxLength` 的 `Length` 保持全拼）。
+
+---
+
+## 7. C# 编码风格
+
+- 文件级命名空间：`namespace ElPlus;`（Demo 为 `namespace ElPlus.Demo;`）。`using` 放文件顶部，`System.*` 在前，空一行后其它。
+- 类型成员顺序：常量 → 静态只读字段 / 依赖属性字段 → 静态构造函数 → 实例构造函数 → CLR 属性 → 公共方法 → 事件 → `protected override` → 私有方法。
+- 花括号一律换行（Allman）；单行 `if` 也写花括号；空行分隔逻辑块。
+- 空值：`is null` / `is not null` / `ArgumentNullException.ThrowIfNull(x)`；可空引用类型按真实可空性标注，不滥用 `!`（仅对已由逻辑保证的非空点用，集中在一处）。
+- 字符串：插值 `$"..."`；比较键用 `StringComparer.Ordinal`；需要大小写不敏感用 `StringComparison.OrdinalIgnoreCase`。
+- 集合：`IReadOnlyList<T>` / `IReadOnlyDictionary<K,V>` 对外暴露；内部 `List<T>` / `Dictionary<K,V>`；不返回可变集合字段。
+- 类型推断：`var` 仅在右侧类型一目了然时用（`new Dictionary<...>(...)`、`(int)` 强制转换等）；简单字面量写显式类型。
+- 模式匹配优先：`switch` 表达式 / `is` 模式；不用 `as` + null 检查。
+- 异常：参数/状态非法立即抛；消息用中文、指出错在哪、怎么改；不要吞异常；公共 API 不抛 `NullReferenceException`。
+- 异步：库内部避免 `async void`（仅 UI 事件处理器允许）；需要等待的逻辑返回 `Task` 并接受 `CancellationToken`。
+- 不使用 `dynamic`、`reflection` 做常规路由、不使用 `ServiceLocator`/静态可变全局（除 `ElTheme` / `ElConfig` / `ElThemes` / `OverlayManager` 这类设计上的单例入口）。
+- 调试代码：禁止 `Console.WriteLine` / `Debug.WriteLine` / `MessageBox` 留在库代码里（`Conditional` 调试特性也先别加）。
+- 代码注释：解释"为什么"而不是"是什么"；公共成员写 XML `<summary>`，含 `<param>` / `<returns>` / `<exception>`（抛出时）。注释与实现同步，过期注释视为 bug。
+
+---
+
+## 8. XAML 编码风格
+
+- 4 空格缩进；属性多时每行一个，`>` 留在最后一个属性行尾。
+- XAML 注释用 `<!-- ... -->`，禁止在注释里写 `--`（如 `DynamicResource -- 颜色`）——会导致 XAML 编译失败（已踩）。
+- `Themes/Controls/ElXxx.xaml` 顶部加注释块说明该文件的控件与约束。
+- 颜色 / 尺寸：只写 `{DynamicResource 令牌}`、`{TemplateBinding 属性}`、`{Binding ...}`；不写字面量。
+- 动画/模板资源用 `x:Name` 前先确认不冲突；模板内 `x:Name` 不要用 `PART_` 前缀（`PART_` 专属于契约部件）。
+- `Style` 的 `BasedOn` 仅继承同组样式（如 `ElButton` 派生样式），跨控件不继承。
+- `ResourceDictionary` 合并顺序：基础（Primitives）→ 控件样式 → 皮肤槽位（运行时主题替换）→ 自定义。`Foundation.xaml` 合并所有控件样式，保持字母/模块顺序并注释。
+- 键大小写敏感且必须与 C# 字符串完全一致；XAML 与 C# 共享的键（如 `"ElButtonRadius"`）集中用常量还是写字符串？——当前约定：`ElComponentTokens.cs` 是键的权威定义，XAML 用同一字面量，改名需全局搜索。
+
+---
+
+## 9. Demo 应用规范
+
+- Demo 是**正式文档**：每个控件至少有独立页面的一个区块，含标题、简介、可交互示例、对应 XAML 片段。
+- Demo 只消费公开 API，不调用 internal，不绕过主题系统。
+- Demo 自身样式也消费 ElPlus 令牌（颜色 `DynamicResource`），从 Demo 里就能看出换主题的效果。
+- 新增控件/主题/浮层状态必须更新 `ScreenshotRunner` 的截图步骤，并实际查看截图：
+  - 浅色 + 深色各一张；
+  - 主题相关：至少紧凑 / 圆角 / 高对比其中一套；
+  - 浮层：至少一张翻转与一张模态；
+  - 截图文件名 `NN-页面-状态.png`，两位序号保持有序。
+- 截图模式（`--screenshot <dir>`）必须不依赖交互，固定窗口尺寸（当前 1164×761），完成后自动退出，退出码 0 才算成功。
+- Demo 不得包含业务机密、真实个人数据、外部网络请求。
+
+---
+
+## 10. 测试规范
+
+- 框架：xUnit。WPF 相关测试必须跑在 STA 线程（用 `tests/ElPlus.Tests/Wpf.cs` 的辅助，不在测试里裸起线程）。
+- **文件对应**：`tests/ElPlus.Tests/ElXxxTests.cs` 对应 `Controls/ElXxx.cs`；跨模块的放 `ThemeEngineTests` / `ElPaletteTests` / `OverlayPlacementCalculatorTests` / `OverlayManagerTests` / `BaseCapabilityTests`。
+- **每个控件至少覆盖**：
+  1. 依赖属性默认值；
+  2. 模板装载：在带主题的窗口中放入控件、`ApplyTemplate()`、`GetTemplateChild("PART_...")` 非空（无模板控件由守卫测试白名单豁免）；
+  3. 行为：至少一个交互 / 状态切换 / 禁用 / 尺寸继承场景；
+  4. 若使用令牌：在浅色与深色下解析出的值不同（或符合预期），并随 `ElTheme.SetMode` 变化。
+- **主题 / 引擎改动**：每个新能力都要有测试证明「失败不留半应用状态」和「切回默认不残留覆盖」。
+- **定位测试**：`OverlayPlacementCalculator` 是纯函数，任何定位规则变化先改纯函数测试，再改集成测试。
+- **好测试的判据**：失败消息能直接告诉人哪里错了（`Assert.True(cond, "...")` 写清期望）；不依赖机器语言/DPI/字体（不得断言具体像素字体宽度）；不依赖网络；等待条件用轮询 + 超时（不要长 `Task.Delay` 赌运气）。
+- 测试之间不共享可变静态状态：凡是改 `ElTheme` / `ElConfig` / `ElThemes.Register` 的测试必须在结束时恢复（或使用 `try/finally`）。
+- 不删除、不 `Skip` 失败的测试来"让它绿"；修实现或修测试的期望值并说明原因。
+
+---
+
+## 11. 性能与体验约束
+
+- Freezable（Brush、Geometry、Effect、Pen）创建后立即 `Freeze()`；图标 Geometry 来自冻结的生成数据。
+- 大列表必须虚拟化（`VirtualizingPanel.IsVirtualizing="True"`、`VirtualizationMode="Recycling"`），并在 Demo 中给出 1000+ 项示例验证。
+- 禁止在 `MeasureOverride` / `ArrangeOverride` / `OnRender` 中分配对象、查资源字典或触发全局主题变更。
+- 不使用 `BitmapEffect`（已废弃）；阴影用 `DropShadowEffect` 且尽量冻结/复用。
+- 不在每个视觉元素上单独挂 `Effect`（性能炸弹），需要时用共享资源。
+- 动效时长 ≤ `ElDurationBase`（250ms），尊重系统设置（可选：未来接 `SystemParameters.ClientAreaAnimation`）。
+- 库代码启动不阻塞 UI 线程；主题应用只做一次（`ElTheme.Apply` 幂等）。
+- 用户可见文本全部资源化前不硬编码？——P0 阶段中文写死作为默认文案，控件须暴露 `Content` / `Text` / `Placeholder` 等可覆写入口；i18n 在 P5 统一处理，不提前造轮子。
+
+---
+
+## 12. 依赖与第三方资源
+
+- `ElPlus.csproj` 不新增 `PackageReference`；确需时：
+  1. 先确认 WPF 原生没有等价能力；
+  2. 只选 MIT / Apache-2.0 / BSD 等宽松许可，且支持 `net9.0-windows`；
+  3. 在下方「依赖登记表」登记用途、版本、许可证；
+  4. 不得引入第二个控件库作为运行时依赖。
+- 图标：只使用 `assets/icons/*.svg`，新增图标来源必须是官方 `@element-plus/icons-svg` 同版本，保留 `LICENSE`；`tools/ElPlus.IconGen` 是唯一生成入口，生成物 `ElIcons.g.cs` 顶部保留「自动生成，勿手改」。
+- 参考其它开源库（HandyControl、WPF UI 等）只可阅读思路，不复制代码、不复制其模板样式；确需借鉴的算法必须重写并注明灵感来源。
+
+### 依赖登记表
+
+| 项目 | 版本 | 用途 | 许可证 |
+|---|---|---|---|
+| `@element-plus/icons-svg`（SVG 资产） | 2.3.2 | 图标几何数据（经 IconGen 编译） | MIT |
+| `xunit` / `Microsoft.NET.Test.Sdk`（仅测试） | 2.9.2 / 17.12.0 | 单元测试 | Apache-2.0 / MIT |
+
+---
+
+## 13. 流程、版本与变更记录
+
+- **工作目录唯一**：`D:\code\ElPlus`。C 盘旧副本（`C:\Users\leslie\WorkBuddy\2026-12-22-18-07-17`）只作为历史归档，不再编辑。
+- **分支 / 提交**（仓库启用 git 后生效）：
+  - 分支：`main`（稳定）+ `feat/xxx` / `fix/xxx` / `docs/xxx`；
+  - 提交信息：`type(scope): 简述`，type ∈ `feat|fix|docs|style|refactor|perf|test|build|chore`，如 `feat(button): 新增 ElButton 的 loading 态`；
+  - 一个提交只做一件事；不同控件的实现与文档尽量同提交，便于回滚。
+  - 不要提交 `bin/` `obj/` `.vs/` `*.user`；`artifacts/shots/` 作为验收证据可随功能提交换图。
+- **版本**：
+  - 预发布期 `0.x.y-preview`；
+  - 新增控件/令牌（向后兼容）= minor；修复 = patch；破坏性变更 = 升 minor 并在「变更记录」写明迁移方式（0.x 阶段公共 API 允许演进，但必须登记）。
+- **破坏性变更的判定**：改公共类型/成员名、改默认值导致视觉变化、删令牌、改事件签名、改某控件依赖属性语义。任何一项都算。
+- **文档同步**：`AGENTS.md`（铁律）/ `docs/STANDARDS.md`（细则）/ `StandardsGuardTests.cs`（可执行部分）三者必须一致；规则变了三处一起改。
+
+## 14. 提交前自检清单
+
+- [ ] 改动只涉及任务范围内的文件，没有顺手重排无关代码
+- [ ] `dotnet build ElPlus.sln`：0 error、0 warning
+- [ ] `dotnet test`：全部通过（含 `StandardsGuardTests`）
+- [ ] 新增 / 修改控件：三件套齐全 + Demo + 测试 + 截图（浅/深）
+- [ ] 无硬编码颜色 / 尺寸；令牌全部 `DynamicResource`；新令牌已定义并（如需）文档化
+- [ ] 公共 API XML 文档完整、中文、写明默认值与异常
+- [ ] 无 `TODO`、`Console.WriteLine`、注释掉的代码、临时文件
+- [ ] 破坏性变更已写进「变更记录」；`AGENTS.md` / `STANDARDS.md` / 守卫测试已同步
+
+---
+
+## 15. 变更记录
+
+| 日期 | 变更 | 原因 / 迁移方式 |
+|---|---|---|
+| 2026-12-22 | 初版发布；确立三级令牌、令牌全 `DynamicResource`、控件三件套、浮层唯一出口、主题即数据、守卫测试等约束 | 对应主题引擎加固完成后的全局约定；代码同步迁至 `D:\code\ElPlus` |
+| 2026-12-22 | M1：新增 §4.6 Size 三档机制（`ElSizeScope.AddOwner` 控件级 `Size` + 作用域继承 + `ElConfig.DefaultSize` 兜底）、`ElPlus.Scaffold` 脚手架、组件 Size 令牌成组与 Trigger 后缀守卫 | 细化三档尺寸的统一实现，避免各控件重复定义尺寸枚举；破坏性变更：无（新增能力） |
+| 2026-12-22 | M1：§5.4 新增「外部打开不落到库里」——涉及打开浏览器 / 文件 / 邮件的控件只抛路由事件（如 `ElLink.RequestNavigate`），库内禁止 `Process.Start` / `ShellExecute` | `ElLink` 交付引入导航语义；破坏性变更：无 |
+| 2026-12-22 | M1：§5.3 补充 Typography 隐式样式约定、`noTemplateControls` 白名单（`ElSpace`）、`ElSizeScope.AddOwner(Type, bool affectsMeasure)`（自绘 Panel 尺寸变化重排）、模板 `MultiTrigger` 与单一 `ContentPresenter` 约定、`new` 隐藏基类 `Effect` 的原因写法；§5.1 补充 `ElSegmented : ListBox` 复用 Selector 与容器同步方式 | 第 3、4、5 批控件（Space/Divider/Typography/Badge/Avatar/Card/Alert/Empty/Result/Progress/Skeleton/Segmented）交付中踩到的坑与沉淀写法；破坏性变更：无（新增能力） |
+| 2026-12-23 | M1 收尾：`ElIcon` 纳入 Size 三档（`Size` 改为 `ElSize?`，像素移至 `IconSize`），§5.2 新增「三档 vs 显式像素」命名约定与 `ElSizeScope.AddOwner(Type, onChanged)`；§5.3 新增「`Opacity=0` 不能包住图标」分层约定；§5.4 补 `ElIcon.Spin` 代码起停动画写法；新增 `docs/COMPARISON.md` 骨架 | ElIcon 增强（Size 继承 + 颜色令牌化）交付。**破坏性变更**：`ElIcon.Size` 由 `double` 改为 `ElSize?`（三档）；原像素用法迁移为 `IconSize="20"`（模板内 `Size="{TemplateBinding FontSize}"` → `IconSize=...`），旧写法会编译报错并直接指向新属性 |
+| 2026-12-23 | M2：新增 §5.3 模板字面量阻塞触发器、不要给 `el:ElIcon` 写内联 Style、占位符独立 `TextBlock`、`noTemplateControls` 白名单增补 `ElRadioGroup` / `ElCheckboxGroup`；§5.4 新增 IME 组合输入约定；§5.6 新增 `MatchTargetWidth` 测量约束与下拉虚拟化约定；新增守卫测试（控件 C# 禁止解析校验颜色、`ElSelect` 必须走 `OverlayManager`、表单输入控件模板必须绑定 `ElValidate.State`）；`ElValidate.State` 改为继承附加属性并新增校验请求冒泡事件，新增 `ElFormRule` / `IElFormControl` / `ElFormValidateResult` / `ElSelectOption`（置于 `Models/`）与 `OverlayOptions.MatchTargetWidth`；测试 294 条，截图 65 张 | M2 表单控件与校验体系交付中沉淀的模板/浮层坑位与守卫；**破坏性变更**：无（均为新增能力，`ElValidate.State` 语义保持兼容并支持继承） |

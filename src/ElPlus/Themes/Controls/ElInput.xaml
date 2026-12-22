@@ -1,0 +1,335 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElInput 的默认样式。
+        约束：TargetType 固定为 el:ElInput 且不带 x:Key；颜色 / 尺寸 / 圆角 / 间距全部引用令牌（DynamicResource）。
+        结构：根 Border 承载背景 / 边框 / 圆角 / 内边距；中间叠加 TextBox 与 PasswordBox（按 Type / PasswordVisible 切换），
+        两侧放前缀图标、字数统计、清除按钮、密码切换按钮与后缀图标。
+        校验态：继承的 ElValidate.State 通过模板触发器切换根 Border 的边框色；不在 C# 中解析颜色。
+        注意：会被模板触发器覆盖的属性默认值写在元素内联 Style Setter 中，不写成模板字面量属性。
+    -->
+
+    <!-- 输入框内图标按钮：默认折叠，由模板触发器按状态显示；样式定义在本字典内以便静态引用 -->
+    <Style x:Key="ElInputIconButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElCornerRadiusCircle}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElInput}">
+        <Setter Property="Height" Value="{DynamicResource ElInputHeightDefault}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElInputFontSizeDefault}" />
+        <Setter Property="Padding" Value="{DynamicResource ElInputPaddingDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElInputBorderWidth}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElInput}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElInputRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <el:ElIcon x:Name="PART_Prefix"
+                                       Grid.Column="0"
+                                       Data="{TemplateBinding PrefixIcon}"
+                                       IconSize="{DynamicResource ElInputIconSize}"
+                                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                       Margin="{DynamicResource ElInputIconGap}"
+                                       VerticalAlignment="Center" />
+
+                            <Grid Grid.Column="1">
+                                <TextBlock x:Name="PART_Placeholder"
+                                           Text="{TemplateBinding Placeholder}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           IsHitTestVisible="False"
+                                           TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="PART_TextBox"
+                                         Background="{x:Null}"
+                                         BorderThickness="0"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         CaretBrush="{DynamicResource ElBrushPrimary}"
+                                         SelectionBrush="{DynamicResource ElBrushPrimaryLight5}"
+                                         FontSize="{TemplateBinding FontSize}"
+                                         Padding="0"
+                                         IsReadOnly="{TemplateBinding Readonly}"
+                                         MaxLength="{TemplateBinding MaxLength}"
+                                         FocusVisualStyle="{x:Null}">
+                                    <TextBox.Style>
+                                        <Style TargetType="{x:Type TextBox}">
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
+                                <PasswordBox x:Name="PART_Password"
+                                             Background="{x:Null}"
+                                             BorderThickness="0"
+                                             Foreground="{TemplateBinding Foreground}"
+                                             CaretBrush="{DynamicResource ElBrushPrimary}"
+                                             SelectionBrush="{DynamicResource ElBrushPrimaryLight5}"
+                                             FontSize="{TemplateBinding FontSize}"
+                                             Padding="0"
+                                             VerticalAlignment="Center"
+                                             VerticalContentAlignment="Center"
+                                             FocusVisualStyle="{x:Null}">
+                                    <PasswordBox.Style>
+                                        <Style TargetType="{x:Type PasswordBox}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </PasswordBox.Style>
+                                </PasswordBox>
+                            </Grid>
+
+                            <StackPanel x:Name="PART_Actions"
+                                        Grid.Column="2"
+                                        Orientation="Horizontal">
+                                <StackPanel.Style>
+                                    <Style TargetType="{x:Type StackPanel}">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock x:Name="PART_WordLimit"
+                                           Text="{TemplateBinding WordLimitText}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           FontSize="{DynamicResource ElInputWordLimitFontSize}"
+                                           Margin="{DynamicResource ElInputWordLimitGap}"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Button x:Name="PART_Clear"
+                                        Style="{StaticResource ElInputIconButton}"
+                                        Width="{DynamicResource ElInputClearBoxSize}"
+                                        Height="{DynamicResource ElInputClearBoxSize}"
+                                        Margin="{DynamicResource ElInputIconGap}">
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.CircleClose}"
+                                               IconSize="{DynamicResource ElInputIconSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}" />
+                                </Button>
+                                <Button x:Name="PART_TogglePassword"
+                                        Style="{StaticResource ElInputIconButton}"
+                                        Width="{DynamicResource ElInputClearBoxSize}"
+                                        Height="{DynamicResource ElInputClearBoxSize}"
+                                        Margin="{DynamicResource ElInputIconGap}">
+                                    <Path x:Name="PART_PasswordIcon"
+                                          Stretch="Uniform"
+                                          Width="{DynamicResource ElInputIconSize}"
+                                          Height="{DynamicResource ElInputIconSize}"
+                                          Fill="{DynamicResource ElBrushTextPlaceholder}"
+                                          VerticalAlignment="Center">
+                                        <Path.Style>
+                                            <Style TargetType="{x:Type Path}">
+                                                <Setter Property="Data" Value="{x:Static icons:ElIcons.View}" />
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                </Button>
+                                <el:ElIcon x:Name="PART_Suffix"
+                                           Data="{TemplateBinding SuffixIcon}"
+                                           IconSize="{DynamicResource ElInputIconSize}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           Margin="{DynamicResource ElInputIconGap}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasText" Value="False">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="PrefixIcon" Value="{x:Null}">
+                            <Setter TargetName="PART_Prefix" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="SuffixIcon" Value="{x:Null}">
+                            <Setter TargetName="PART_Suffix" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ShowWordLimit" Value="True">
+                            <Setter TargetName="PART_WordLimit" Property="Visibility" Value="Visible" />
+                        </Trigger>
+
+                        <!-- 清除按钮：有内容 + 可清空 + 非只读 + 可用 -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasText" Value="True" />
+                                <Condition Property="Clearable" Value="True" />
+                                <Condition Property="Readonly" Value="False" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Clear" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <!-- 密码类型：默认掩码，PasswordVisible=True 显示明文 -->
+                        <Trigger Property="Type" Value="Password">
+                            <Setter TargetName="PART_TextBox" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Password" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Password" />
+                                <Condition Property="ShowPassword" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_TogglePassword" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="Password" />
+                                <Condition Property="PasswordVisible" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_TextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Password" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PasswordIcon" Property="Data" Value="{x:Static icons:ElIcons.Hide}" />
+                        </MultiTrigger>
+
+                        <!-- 多行文本域 -->
+                        <Trigger Property="Type" Value="TextArea">
+                            <Setter TargetName="PART_TextBox" Property="AcceptsReturn" Value="True" />
+                            <Setter TargetName="PART_TextBox" Property="TextWrapping" Value="Wrap" />
+                            <Setter TargetName="PART_TextBox" Property="VerticalScrollBarVisibility" Value="Auto" />
+                            <Setter TargetName="PART_TextBox" Property="VerticalAlignment" Value="Stretch" />
+                            <Setter TargetName="PART_TextBox" Property="VerticalContentAlignment" Value="Top" />
+                            <Setter TargetName="PART_Placeholder" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_Actions" Property="VerticalAlignment" Value="Bottom" />
+                        </Trigger>
+
+                        <!-- 悬停 -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushTextDisabled}" />
+                        </MultiTrigger>
+
+                        <!-- 焦点 -->
+                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=PART_TextBox}" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=PART_Password}" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </DataTrigger>
+
+                        <!-- 校验状态（放在悬停 / 焦点之后，校验态优先） -->
+                        <Trigger Property="el:ElValidate.State" Value="Error">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Success">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushSuccess}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Warning">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushWarning}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Validating">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+
+                        <!-- 禁用 -->
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="Height" Value="{DynamicResource ElInputHeightSmall}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElInputFontSizeSmall}" />
+                <Setter Property="Padding" Value="{DynamicResource ElInputPaddingSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="Height" Value="{DynamicResource ElInputHeightLarge}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElInputFontSizeLarge}" />
+                <Setter Property="Padding" Value="{DynamicResource ElInputPaddingLarge}" />
+            </Trigger>
+
+            <Trigger Property="Type" Value="TextArea">
+                <Setter Property="Height" Value="Auto" />
+                <Setter Property="MinHeight" Value="{DynamicResource ElInputTextAreaMinHeightDefault}" />
+                <Setter Property="Padding" Value="{DynamicResource ElInputTextAreaPadding}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="TextArea" />
+                    <Condition Property="Size" Value="Small" />
+                </MultiTrigger.Conditions>
+                <Setter Property="MinHeight" Value="{DynamicResource ElInputTextAreaMinHeightSmall}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Type" Value="TextArea" />
+                    <Condition Property="Size" Value="Large" />
+                </MultiTrigger.Conditions>
+                <Setter Property="MinHeight" Value="{DynamicResource ElInputTextAreaMinHeightLarge}" />
+            </MultiTrigger>
+
+            <Trigger Property="Readonly" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
+            </Trigger>
+
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

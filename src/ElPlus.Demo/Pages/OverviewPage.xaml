@@ -1,0 +1,72 @@
+<UserControl x:Class="ElPlus.Demo.Pages.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="主色与色阶" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="7 个主色阶，命名对应 Element Plus 的 primary 与 light-3 / 5 / 7 / 8 / 9、dark-2。切换主题或主色后由 ElPalette 按 mix 公式自动重算。" />
+                    <UniformGrid x:Name="PrimaryRow" Rows="1" Columns="7" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="语义色与中性色" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="Success / Warning / Danger / Info 各自推导 7 个色阶；中性色在浅色与深色下是两套独立取值。" />
+                    <UniformGrid x:Name="SemanticRow" Rows="1" Columns="4" />
+                    <TextBlock Style="{StaticResource GroupLabelStyle}" Text="文字" Margin="0,16,0,10" />
+                    <UniformGrid x:Name="TextRow" Rows="1" Columns="5" />
+                    <TextBlock Style="{StaticResource GroupLabelStyle}" Text="边框" Margin="0,16,0,10" />
+                    <UniformGrid x:Name="BorderRow" Rows="1" Columns="4" />
+                    <TextBlock Style="{StaticResource GroupLabelStyle}" Text="填充" Margin="0,16,0,10" />
+                    <UniformGrid x:Name="FillRow" Rows="1" Columns="4" />
+                    <TextBlock Style="{StaticResource GroupLabelStyle}" Text="背景" Margin="0,16,0,10" />
+                    <UniformGrid x:Name="BgRow" Rows="1" Columns="3" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="字体与字号" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="Microsoft YaHei UI, Segoe UI, Arial —— Element Plus 字体栈在 Windows 上的等价物；字号令牌对应 el-font-size-*。" />
+                    <StackPanel x:Name="FontPanel" />
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="圆角与阴影" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                                   Text="CornerRadius 令牌与四档 DropShadowEffect 令牌。" />
+                        <StackPanel x:Name="RadiusRow" Orientation="Horizontal" />
+                        <StackPanel x:Name="ShadowRow" Orientation="Horizontal" Margin="0,20,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="间距阶梯" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                                   Text="4 / 8 / 12 / 16 / 20 / 24，控件内外边距统一取这六档。" />
+                        <StackPanel x:Name="SpacingPanel" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

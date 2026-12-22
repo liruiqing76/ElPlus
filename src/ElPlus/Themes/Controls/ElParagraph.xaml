@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElParagraph 的默认样式（隐式样式；ElParagraph 继承 TextBlock，无模板）。
+        默认换行；Size 三档字号由触发器切换；Truncated 单行省略。
+    -->
+
+    <Style TargetType="{x:Type el:ElParagraph}">
+        <Setter Property="FontSize" Value="{DynamicResource ElParagraphFontSizeDefault}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="FontSize" Value="{DynamicResource ElParagraphFontSizeSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="FontSize" Value="{DynamicResource ElParagraphFontSizeLarge}" />
+            </Trigger>
+            <Trigger Property="Truncated" Value="True">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

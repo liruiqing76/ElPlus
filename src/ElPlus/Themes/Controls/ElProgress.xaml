@@ -1,0 +1,165 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElProgress 的默认样式。
+        约束：TargetType 固定为 el:ElProgress 且不带 x:Key；颜色 / 尺寸 / 圆角 / 字体 / 间距全部引用令牌（DynamicResource）。
+        Foreground 即进度填充色（默认主色，Status = Success / Warning / Exception 时由样式触发器切换为语义色）；
+        轨道色取 ElBrushBorderLighter。填充宽度与圆环圆弧几何由控件代码按 Percentage 计算，本文件只负责外观与部件组织。
+    -->
+
+    <Style TargetType="{x:Type el:ElProgress}">
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElProgressFontSize}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElProgress}">
+                    <Grid x:Name="PART_Root">
+
+                        <!-- 直线模式：左侧轨道 + 右侧文字预留列 -->
+                        <Grid x:Name="PART_Line">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid x:Name="PART_Bar"
+                                  Grid.Column="0"
+                                  Height="{TemplateBinding StrokeWidth}"
+                                  VerticalAlignment="Center">
+                                <Border x:Name="PART_Track"
+                                        Background="{DynamicResource ElBrushBorderLighter}"
+                                        CornerRadius="{DynamicResource ElProgressRadius}" />
+                                <Border x:Name="PART_Fill"
+                                        Width="0"
+                                        HorizontalAlignment="Left"
+                                        Background="{TemplateBinding Foreground}"
+                                        CornerRadius="{DynamicResource ElProgressRadius}" />
+                                <TextBlock x:Name="PART_InnerText"
+                                           Text="{TemplateBinding DisplayText}"
+                                           FontSize="{DynamicResource ElProgressInnerFontSize}"
+                                           Foreground="{DynamicResource ElBrushWhite}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Visibility="Collapsed" />
+                            </Grid>
+
+                            <Border x:Name="PART_TextReserve"
+                                    Grid.Column="1"
+                                    MinWidth="{DynamicResource ElProgressTextMinWidth}"
+                                    Margin="{DynamicResource ElProgressTextMargin}" />
+                        </Grid>
+
+                        <!-- 圆环 / 仪表盘模式 -->
+                        <Grid x:Name="PART_Circle"
+                              Width="{DynamicResource ElProgressCircleSize}"
+                              Height="{DynamicResource ElProgressCircleSize}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Visibility="Collapsed">
+                            <Path x:Name="PART_TrackPath"
+                                  Stroke="{DynamicResource ElBrushBorderLighter}"
+                                  StrokeThickness="{TemplateBinding StrokeWidth}"
+                                  StrokeStartLineCap="Flat"
+                                  StrokeEndLineCap="Flat" />
+                            <Path x:Name="PART_FillPath"
+                                  Stroke="{TemplateBinding Foreground}"
+                                  StrokeThickness="{TemplateBinding StrokeWidth}"
+                                  StrokeStartLineCap="Flat"
+                                  StrokeEndLineCap="Flat" />
+                        </Grid>
+
+                        <!-- 文字层：直线模式靠右垂直居中，圆环 / 仪表盘模式居中覆盖在圆心 -->
+                        <Grid x:Name="PART_Text"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Center"
+                              Margin="{DynamicResource ElProgressTextMargin}"
+                              IsHitTestVisible="False">
+                            <TextBlock x:Name="PART_Percent"
+                                       Text="{TemplateBinding DisplayText}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                            <el:ElIcon x:Name="PART_StatusIcon"
+                                       IconSize="{DynamicResource ElProgressIconSize}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed" />
+                            <ContentPresenter x:Name="PART_CustomText"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Visibility="Collapsed" />
+                        </Grid>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Type" Value="Circle">
+                            <Setter TargetName="PART_Line" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Circle" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Text" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Text" Property="VerticalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Text" Property="Margin" Value="0" />
+                        </Trigger>
+                        <Trigger Property="Type" Value="Dashboard">
+                            <Setter TargetName="PART_Line" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Circle" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Text" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Text" Property="VerticalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Text" Property="Margin" Value="0" />
+                        </Trigger>
+                        <!-- text-inside 只对直线模式生效（圆环 / 仪表盘的文字始终在控件下方居中） -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="TextInside" Value="True" />
+                                <Condition Property="Type" Value="Line" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Text" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_TextReserve" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_InnerText" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="ShowText" Value="False">
+                            <Setter TargetName="PART_Text" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_InnerText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_TextReserve" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Status" Value="Success">
+                            <Setter TargetName="PART_Percent" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+                        </Trigger>
+                        <Trigger Property="Status" Value="Warning">
+                            <Setter TargetName="PART_Percent" Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+                        </Trigger>
+                        <Trigger Property="Status" Value="Exception">
+                            <Setter TargetName="PART_Percent" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <Style.Triggers>
+            <Trigger Property="Status" Value="Success">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+            </Trigger>
+            <Trigger Property="Status" Value="Warning">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+            </Trigger>
+            <Trigger Property="Status" Value="Exception">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

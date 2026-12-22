@@ -1,0 +1,62 @@
+<UserControl x:Class="ElPlus.Demo.Pages.OverlayPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="浮层定位 · 12 个方位" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,24,0"
+                                       Text="点击任意按钮，在该按钮旁显示浮层。宿主挂在窗口的 AdornerLayer 上（不创建新 HWND），跟随目标移动、滚动与窗口缩放。" />
+                        </StackPanel>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{DynamicResource ElBrushPrimaryLight9}"
+                                CornerRadius="10" Padding="10,4">
+                            <TextBlock x:Name="OpenCountText" Text="当前打开 0 个浮层" FontSize="12"
+                                       Foreground="{DynamicResource ElBrushPrimary}" />
+                        </Border>
+                    </Grid>
+
+                    <Grid x:Name="PlacementGrid" Width="640" Height="380" Margin="0,18,0,0" HorizontalAlignment="Left" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <CheckBox x:Name="FlipCheck" Style="{StaticResource DemoCheckBoxStyle}" Content="自动翻转（Flip）"
+                                  IsChecked="True" Margin="0,0,24,0" />
+                        <CheckBox x:Name="ClickOutsideCheck" Style="{StaticResource DemoCheckBoxStyle}" Content="点击外部关闭"
+                                  IsChecked="True" Margin="0,0,24,0" />
+                        <CheckBox x:Name="EscapeCheck" Style="{StaticResource DemoCheckBoxStyle}" Content="Esc 关闭"
+                                  IsChecked="True" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="模态浮层" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,0"
+                                   Text="Options.Modal = true：在浮层之下铺一层全窗口遮罩（令牌 ElBrushOverlay，rgba(0,0,0,.5)）并阻断下层点击；点遮罩或按 Esc 关闭，内容里的按钮也可以自己调用 handle.Close()。" />
+                    </StackPanel>
+                    <Button x:Name="ModalButton" Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
+                            Content="打开模态浮层" VerticalAlignment="Center" Margin="24,0,0,0" Click="OnModalClick" />
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="定位规则" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,6,0,0"
+                               Text="① 按首选方位放置 → ② 主轴放不下且对侧空间更大时翻转 → ③ 交叉轴平移，保证不越出视口 → ④ 仍越界则在主轴贴边。四步是纯函数 OverlayPlacementCalculator.Place(anchor, popup, viewport, placement, offset, flip, padding)，不依赖任何可视元素，已被单元测试覆盖。" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
