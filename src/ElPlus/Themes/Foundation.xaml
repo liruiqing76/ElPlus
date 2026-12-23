@@ -60,6 +60,22 @@
         <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElUpload.xaml" />
         <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTransfer.xaml" />
         <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElColorPicker.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTableRow.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTable.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElPagination.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElDescriptions.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTimeline.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElStatistic.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElCollapse.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElImage.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTree.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTabs.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElBreadcrumb.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElSteps.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElMenu.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElBacktop.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElAffix.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElCarousel.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 无底色图标按钮：输入框清除 / 密码切换 / 数字步进 / 选择器清除等模板共用 -->

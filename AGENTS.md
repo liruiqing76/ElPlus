@@ -70,7 +70,7 @@ Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
 | `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
-| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 94 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
+| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 102 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
 | `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
 
 ## 延伸阅读

@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElTable 默认样式。
+        表头行与数据行由代码创建 ElTableRow 并写入单元格；模板只负责外框、表头宿主、滚动区、空态与加载态。
+        行容器虚拟化由 ScrollViewer + 自定义 ElTableRowsPanel（实现 IScrollInfo）完成，CanContentScroll 必须为 True。
+    -->
+
+    <Style TargetType="{x:Type el:ElTable}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElTableBorderWidth}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElTableFontSizeDefault}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElTable}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElTableRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border x:Name="PART_HeaderBorder"
+                                    Grid.Row="0"
+                                    Background="{DynamicResource ElBrushFillLight}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                                    BorderThickness="{DynamicResource ElTableRowBorderThickness}"
+                                    ClipToBounds="True">
+                                <ContentPresenter x:Name="PART_HeaderHost" />
+                            </Border>
+
+                            <ScrollViewer x:Name="PART_ScrollViewer"
+                                          Grid.Row="1"
+                                          CanContentScroll="True"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto"
+                                          Focusable="False" />
+
+                            <Border x:Name="PART_Empty" Grid.Row="1" Visibility="Collapsed">
+                                <el:ElEmpty x:Name="PART_EmptyView"
+                                            Description="{TemplateBinding EmptyText}" />
+                            </Border>
+
+                            <Border x:Name="PART_Loading"
+                                    Grid.Row="1"
+                                    Background="{DynamicResource ElBrushBgOverlay}"
+                                    Visibility="Collapsed">
+                                <TextBlock Text="加载中…"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="FontSize" Value="{DynamicResource ElTableFontSizeSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="FontSize" Value="{DynamicResource ElTableFontSizeLarge}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

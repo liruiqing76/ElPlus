@@ -195,4 +195,136 @@ public static class ElTreeData
             node.IsLoading = false;
         }
     }
+
+    /// <summary>
+    /// 设置节点勾选状态（级联模式）。会同步设置所有后代节点；调用方随后应调用
+    /// <see cref="RecomputeCheckStates"/> 重新计算祖先节点的全选 / 半选状态。
+    /// </summary>
+    /// <param name="node">目标节点。</param>
+    /// <param name="isChecked">true 勾选，false 取消。</param>
+    /// <param name="cascade">是否级联到所有后代，默认 true。</param>
+    public static void SetChecked(ElTreeNode node, bool isChecked, bool cascade = true)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        node.IsChecked = isChecked;
+        node.IsIndeterminate = false;
+        if (!cascade)
+        {
+            return;
+        }
+
+        foreach (var child in node.Children)
+        {
+            SetChecked(child, isChecked, true);
+        }
+    }
+
+    /// <summary>
+    /// 自底向上重新计算整棵树的勾选 / 半选状态：
+    /// 叶子保留自身勾选状态；有子节点的节点在所有子节点都勾选时为勾选，部分勾选（或含半选子节点）时为半选，其余为未勾选。
+    /// </summary>
+    /// <param name="roots">根节点集合。</param>
+    public static void RecomputeCheckStates(IEnumerable<ElTreeNode>? roots)
+    {
+        if (roots is null)
+        {
+            return;
+        }
+
+        foreach (var root in roots)
+        {
+            RecomputeNode(root);
+        }
+    }
+
+    private static void RecomputeNode(ElTreeNode node)
+    {
+        if (node.Children.Count == 0)
+        {
+            node.IsIndeterminate = false;
+            return;
+        }
+
+        foreach (var child in node.Children)
+        {
+            RecomputeNode(child);
+        }
+
+        var allChecked = true;
+        var noneChecked = true;
+        foreach (var child in node.Children)
+        {
+            if (child.IsIndeterminate)
+            {
+                allChecked = false;
+                noneChecked = false;
+                break;
+            }
+
+            if (child.IsChecked)
+            {
+                noneChecked = false;
+            }
+            else
+            {
+                allChecked = false;
+            }
+        }
+
+        if (allChecked)
+        {
+            node.IsChecked = true;
+            node.IsIndeterminate = false;
+        }
+        else if (noneChecked)
+        {
+            node.IsChecked = false;
+            node.IsIndeterminate = false;
+        }
+        else
+        {
+            node.IsChecked = false;
+            node.IsIndeterminate = true;
+        }
+    }
+
+    /// <summary>收集所有处于勾选状态的节点（含全选的父节点，深度优先）。</summary>
+    /// <param name="roots">根节点集合。</param>
+    public static IReadOnlyList<ElTreeNode> GetCheckedNodes(IEnumerable<ElTreeNode>? roots)
+    {
+        var result = new List<ElTreeNode>();
+        CollectChecked(roots, result);
+        return result;
+    }
+
+    private static void CollectChecked(IEnumerable<ElTreeNode>? nodes, List<ElTreeNode> result)
+    {
+        if (nodes is null)
+        {
+            return;
+        }
+
+        foreach (var node in nodes)
+        {
+            if (node.IsChecked)
+            {
+                result.Add(node);
+            }
+
+            CollectChecked(node.Children, result);
+        }
+    }
+
+    /// <summary>收集所有处于勾选状态的节点的值（深度优先）。</summary>
+    /// <param name="roots">根节点集合。</param>
+    public static IReadOnlyList<object?> GetCheckedValues(IEnumerable<ElTreeNode>? roots)
+    {
+        var result = new List<object?>();
+        foreach (var node in GetCheckedNodes(roots))
+        {
+            result.Add(node.EffectiveValue);
+        }
+
+        return result;
+    }
 }

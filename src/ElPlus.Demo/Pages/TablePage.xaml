@@ -1,0 +1,156 @@
+<UserControl x:Class="ElPlus.Demo.Pages.TablePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="clr-namespace:ElPlus;assembly=ElPlus">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <!-- 表格 -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTable · 虚拟化表格" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
+                               Text="500 行 × 10 列：左侧固定选择列与编号列、右侧固定薪资列、横向滚动不错位；点击表头排序（本地 / 受控）、勾选选择列、行点击事件；行容器按可视区域虚拟化并回收。" />
+
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal">
+                            <el:ElButton Size="Small" Content="选中前两行" Click="OnSelectTwoClick" />
+                            <el:ElButton Size="Small" Type="Primary" Content="按薪资降序" Margin="8,0,0,0" Click="OnSortSalaryClick" />
+                            <el:ElButton Size="Small" Content="清空选择" Margin="8,0,0,0" Click="OnClearSelectionClick" />
+                            <el:ElButton Size="Small" Content="切换加载态" Margin="8,0,0,0" Click="OnToggleLoadingClick" />
+                        </StackPanel>
+                        <TextBlock x:Name="TableStatusText" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}"
+                                   Text="已选 0 行 · 点击表头可排序" />
+                    </Grid>
+
+                    <el:ElTable x:Name="DemoTable" Height="340" ShowSelection="True" Stripe="True"
+                                SelectionChanged="OnTableSelectionChanged" RowClick="OnTableRowClick" SortChanged="OnTableSortChanged">
+                        <el:ElTable.Columns>
+                            <el:ElTableColumn Header="编号" BindingPath="Id" Width="86" Sortable="True" Fixed="Left" />
+                            <el:ElTableColumn Header="姓名" BindingPath="Name" Width="110" />
+                            <el:ElTableColumn Header="部门" BindingPath="Dept" Width="110" />
+                            <el:ElTableColumn Header="职位" BindingPath="Title" Width="160" />
+                            <el:ElTableColumn Header="城市" BindingPath="City" Width="100" />
+                            <el:ElTableColumn Header="邮箱" BindingPath="Email" Width="220" />
+                            <el:ElTableColumn Header="入职日期" BindingPath="HiredAt" Width="130" Sortable="True" />
+                            <el:ElTableColumn Header="状态" BindingPath="Status" Width="100" />
+                            <el:ElTableColumn Header="薪资" BindingPath="Salary" Width="120" Sortable="True" Fixed="Right" Alignment="Right" />
+                        </el:ElTable.Columns>
+                    </el:ElTable>
+                    <TextBlock x:Name="RowClickText" Margin="0,8,0,0"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" Text="行点击：—" />
+                </StackPanel>
+            </Border>
+
+            <!-- 分页 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElPagination · 分页" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                               Text="支持 Layout 组合（total / sizes / prev / pager / next / jumper）、页码折叠、单页隐藏与三档尺寸。" />
+                    <el:ElPagination x:Name="DemoPagination" Total="268" PageSize="10" CurrentPage="1"
+                                     Layout="total, sizes, prev, pager, next, jumper" CurrentChanged="OnPageChanged" />
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                        <el:ElPagination Total="68" PageSize="10" CurrentPage="2" Size="Small" Layout="prev, pager, next" />
+                        <el:ElPagination Total="68" PageSize="10" CurrentPage="3" Size="Large" Margin="16,0,0,0" Layout="prev, pager, next" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 描述列表 / 统计数值 -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElDescriptions · 描述列表" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                                   Text="按列数自动分行，条目可跨列；支持水平 / 垂直方向与带边框样式。" />
+                        <el:ElDescriptions Column="2" Border="True">
+                            <el:ElDescriptionsItem Label="项目名称" Content="ElPlus 组件库" />
+                            <el:ElDescriptionsItem Label="当前里程碑" Content="M5 · 数据展示与导航" />
+                            <el:ElDescriptionsItem Label="目标框架" Content=".NET 9 / WPF" />
+                            <el:ElDescriptionsItem Label="主题" Content="5 套内置 + 运行时主色推导" />
+                            <el:ElDescriptionsItem Label="说明" Span="2"
+                                                   Content="描述列表条目支持 Span 跨列，内容可以是任意对象或控件。" />
+                        </el:ElDescriptions>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElStatistic · 统计数值" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                                   Text="数值千分位 / 精度 / 前后缀 / 日期格式，纯函数格式化。" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <el:ElStatistic Grid.Column="0" Title="累计用户" Value="1234567" Precision="0" Suffix="人" />
+                            <el:ElStatistic Grid.Column="1" Title="转化率" Value="98.65" Precision="2" Suffix="%" />
+                        </Grid>
+                        <el:ElStatistic Margin="0,14,0,0" Title="上线时间" Value="2026-12-23" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 时间线 / 折叠面板 / 图片 -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTimeline · 时间线" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12" Text="节点类型、镂空节点与时间戳。" />
+                        <el:ElTimeline>
+                            <el:ElTimelineItem Timestamp="2026-03-15" Type="Success" Content="完成 M2 表单与校验体系" />
+                            <el:ElTimelineItem Timestamp="2026-04-02" Type="Primary" Content="完成 M3 浮层与反馈" />
+                            <el:ElTimelineItem Timestamp="2026-05-08" Type="Warning" Content="M4 复杂录入联调中" />
+                            <el:ElTimelineItem Timestamp="2026-12-23" Type="Info" Hollow="True" Content="M5 数据展示与导航" />
+                        </el:ElTimeline>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElCollapse · 折叠面板" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12" Text="点击标题展开 / 折叠，支持手风琴与禁用条目。" />
+                        <el:ElCollapse x:Name="DemoCollapse">
+                            <el:ElCollapseItem Header="一致性 Consistency" Name="1">
+                                <TextBlock TextWrapping="Wrap" Text="与 Element Plus 行为对齐，使用 WPF 原生机制重新实现。" />
+                            </el:ElCollapseItem>
+                            <el:ElCollapseItem Header="反馈 Feedback" Name="2">
+                                <TextBlock TextWrapping="Wrap" Text="通过界面样式与交互反馈给用户清晰的操作感知。" />
+                            </el:ElCollapseItem>
+                            <el:ElCollapseItem Header="效率 Efficiency" Name="3">
+                                <TextBlock TextWrapping="Wrap" Text="简化流程，让用户快速完成操作。" />
+                            </el:ElCollapseItem>
+                        </el:ElCollapse>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElImage · 图片预览" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12" Text="点击图片经 OverlayManager 居中预览，Esc 或点击外部关闭。" />
+                        <el:ElImage x:Name="DemoImage" Height="150" Fit="Cover" Previewable="True" Alt="示例图片" />
+                        <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource ElBrushTextSecondary}" Text="Fit=Cover · Previewable=True" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElBreadcrumb 默认样式与条目模板：末项隐藏分隔符并显示为次要文本 -->
+
+    <DataTemplate x:Key="ElBreadcrumbItemTemplate">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Border x:Name="BreadcrumbItem"
+                    Padding="{DynamicResource ElBreadcrumbItemPadding}"
+                    Background="{x:Null}"
+                    Cursor="Hand"
+                    TextElement.Foreground="{DynamicResource ElBrushTextRegular}">
+                <ContentPresenter Content="{Binding Content}" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock x:Name="SeparatorText"
+                       Text="{Binding EffectiveSeparator}"
+                       Margin="{DynamicResource ElBreadcrumbSeparatorMargin}"
+                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                       VerticalAlignment="Center" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="SeparatorText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="BreadcrumbItem" Property="Cursor" Value="Arrow" />
+                <Setter TargetName="BreadcrumbItem" Property="TextElement.Foreground" Value="{DynamicResource ElBrushTextSecondary}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type el:ElBreadcrumb}">
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElBreadcrumbFontSize}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ItemTemplate" Value="{StaticResource ElBreadcrumbItemTemplate}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElBreadcrumb}">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!-- ElCollapse 默认样式与条目模板：标题区可点击（名称为 CollapseHeader），内容区按 IsExpanded 显隐 -->
+
+    <DataTemplate x:Key="ElCollapseItemTemplate">
+        <Border BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                BorderThickness="{DynamicResource ElCollapseItemBorderThickness}">
+            <StackPanel>
+                <Border x:Name="CollapseHeader"
+                        Height="{DynamicResource ElCollapseHeaderHeight}"
+                        Padding="{DynamicResource ElCollapseHeaderPadding}"
+                        Background="{x:Null}"
+                        Cursor="Hand">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" Margin="{DynamicResource ElCollapseIconGap}" VerticalAlignment="Center">
+                            <Path x:Name="ArrowRightIcon"
+                                  Data="{x:Static icons:ElIcons.ArrowRight}"
+                                  Fill="{DynamicResource ElBrushTextSecondary}"
+                                  Stretch="Uniform"
+                                  Width="{DynamicResource ElCollapseIconSize}"
+                                  Height="{DynamicResource ElCollapseIconSize}" />
+                            <Path x:Name="ArrowDownIcon"
+                                  Data="{x:Static icons:ElIcons.ArrowDown}"
+                                  Fill="{DynamicResource ElBrushTextSecondary}"
+                                  Stretch="Uniform"
+                                  Width="{DynamicResource ElCollapseIconSize}"
+                                  Height="{DynamicResource ElCollapseIconSize}"
+                                  Visibility="Collapsed" />
+                        </Grid>
+                        <ContentPresenter Grid.Column="1"
+                                          Content="{Binding Header}"
+                                          VerticalAlignment="Center"
+                                          TextElement.FontWeight="{DynamicResource ElCollapseHeaderFontWeight}" />
+                    </Grid>
+                </Border>
+                <Border x:Name="CollapseContent"
+                        Padding="{DynamicResource ElCollapseContentPadding}"
+                        Visibility="Collapsed">
+                    <ContentPresenter Content="{Binding Content}" />
+                </Border>
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                <Setter TargetName="CollapseContent" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ArrowRightIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ArrowDownIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                <Setter TargetName="CollapseHeader" Property="Cursor" Value="Arrow" />
+                <Setter TargetName="CollapseHeader" Property="Opacity" Value="0.55" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type el:ElCollapse}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElCollapseBorderWidth}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElCollapseFontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ItemTemplate" Value="{StaticResource ElCollapseItemTemplate}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElCollapse}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElCollapseRadius}"
+                            ClipToBounds="True">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

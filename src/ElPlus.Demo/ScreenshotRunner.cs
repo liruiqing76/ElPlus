@@ -114,6 +114,14 @@ internal static class ScreenshotRunner
             ("92-treeselect-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenTreeSelectDemo()),
             ("93-autocomplete-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenAutoCompleteDemo()),
             ("94-colorpicker-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenColorPickerDemo()),
+            ("95-table-light.png", "table", "Light", ElThemeMode.Light, null, w => w.TablePage?.PrepareTableDemo()),
+            ("96-table-dark.png", "table", "Light", ElThemeMode.Dark, null, w => w.TablePage?.PrepareTableDemo()),
+            ("97-table-compact.png", "table", "Compact", ElThemeMode.Light, null, w => w.TablePage?.PrepareTableDemo()),
+            ("98-tree-light.png", "tree", "Light", ElThemeMode.Light, null, w => w.TreePage?.PrepareTreeDemo()),
+            ("99-tree-dark.png", "tree", "Light", ElThemeMode.Dark, null, w => w.TreePage?.PrepareTreeDemo()),
+            ("100-navigation-light.png", "navigation", "Light", ElThemeMode.Light, null, w => w.NavigationPage?.PrepareNavigationDemo()),
+            ("101-navigation-dark.png", "navigation", "Light", ElThemeMode.Dark, null, w => w.NavigationPage?.PrepareNavigationDemo()),
+            ("102-navigation-compact.png", "navigation", "Compact", ElThemeMode.Light, null, w => w.NavigationPage?.PrepareNavigationDemo()),
         };
 
         foreach (var step in steps)

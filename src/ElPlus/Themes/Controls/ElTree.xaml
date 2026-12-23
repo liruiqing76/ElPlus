@@ -1,0 +1,191 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!-- ElTree 默认样式与节点模板：展开箭头 / 勾选框 / 文本三列；列表使用 VirtualizingStackPanel 回收容器 -->
+
+    <Style x:Key="ElTreeFilterBoxStyle" TargetType="{x:Type TextBox}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElTreeFilterBorderWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElTreeFilterPadding}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElTreeFilterRadius}">
+                        <ScrollViewer x:Name="PART_ContentHost"
+                                      Margin="{TemplateBinding Padding}"
+                                      VerticalAlignment="Center"
+                                      Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden"
+                                      VerticalScrollBarVisibility="Hidden" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="ElTreeNodeTemplate">
+        <Border x:Name="NodeRow"
+                Height="{Binding NodeHeight, RelativeSource={RelativeSource AncestorType={x:Type el:ElTree}}}"
+                Padding="{DynamicResource ElTreeNodePadding}"
+                Margin="{Binding IndentMargin}"
+                Background="{x:Null}"
+                CornerRadius="{DynamicResource ElTreeNodeRadius}"
+                Cursor="Hand">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid x:Name="ExpanderHost"
+                      Grid.Column="0"
+                      Width="{DynamicResource ElTreeExpanderSize}"
+                      Height="{DynamicResource ElTreeExpanderSize}"
+                      Margin="{DynamicResource ElTreeExpanderGap}"
+                      Background="{x:Null}"
+                      VerticalAlignment="Center">
+                    <Path x:Name="ExpanderArrow"
+                          Data="{x:Static icons:ElIcons.ArrowRight}"
+                          Fill="{DynamicResource ElBrushTextPlaceholder}"
+                          Stretch="Uniform"
+                          Visibility="Collapsed" />
+                </Grid>
+
+                <el:ElCheckbox x:Name="NodeCheck"
+                               Grid.Column="1"
+                               Size="Small"
+                               Margin="{DynamicResource ElTreeCheckboxGap}"
+                               IsChecked="{Binding IsChecked, Mode=OneWay}"
+                               IsIndeterminate="{Binding IsIndeterminate, Mode=OneWay}"
+                               Focusable="False"
+                               VerticalAlignment="Center"
+                               Visibility="Collapsed" />
+
+                <TextBlock x:Name="LabelText"
+                           Grid.Column="2"
+                           Text="{Binding Label}"
+                           Foreground="{DynamicResource ElBrushTextRegular}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding HasChildren}" Value="True">
+                <Setter TargetName="ExpanderArrow" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                <Setter TargetName="ExpanderArrow" Property="Data" Value="{x:Static icons:ElIcons.ArrowDown}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="NodeRow" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                <Setter TargetName="LabelText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                <Setter TargetName="NodeRow" Property="Opacity" Value="0.55" />
+                <Setter TargetName="NodeRow" Property="Cursor" Value="Arrow" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Checkable, RelativeSource={RelativeSource AncestorType={x:Type el:ElTree}}}" Value="True">
+                <Setter TargetName="NodeCheck" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type el:ElTree}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElTreeBorderWidth}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElTreeFontSizeDefault}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElTree}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElTreeRadius}"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBox x:Name="PART_Filter"
+                                     Grid.Row="0"
+                                     Style="{StaticResource ElTreeFilterBoxStyle}"
+                                     Margin="{DynamicResource ElTreeFilterMargin}"
+                                     Visibility="Collapsed" />
+
+                            <ItemsControl x:Name="PART_List"
+                                          Grid.Row="1"
+                                          ItemTemplate="{StaticResource ElTreeNodeTemplate}"
+                                          Focusable="False"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling"
+                                          VirtualizingPanel.ScrollUnit="Pixel">
+                                <ItemsControl.Template>
+                                    <ControlTemplate TargetType="{x:Type ItemsControl}">
+                                        <ScrollViewer x:Name="PART_ListScrollViewer"
+                                                      CanContentScroll="True"
+                                                      VerticalScrollBarVisibility="Auto"
+                                                      HorizontalScrollBarVisibility="Disabled"
+                                                      Focusable="False">
+                                            <ItemsPresenter />
+                                        </ScrollViewer>
+                                    </ControlTemplate>
+                                </ItemsControl.Template>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+
+                            <TextBlock x:Name="PART_Empty"
+                                       Grid.Row="1"
+                                       Text="暂无数据"
+                                       FontSize="{DynamicResource ElTreeEmptyFontSize}"
+                                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Filterable" Value="True">
+                            <Setter TargetName="PART_Filter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="FontSize" Value="{DynamicResource ElTreeFontSizeSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="FontSize" Value="{DynamicResource ElTreeFontSizeLarge}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

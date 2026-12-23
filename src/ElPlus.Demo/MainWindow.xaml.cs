@@ -17,6 +17,9 @@ public partial class MainWindow : Window
     private FeedbackPage? _feedbackPage;
     private DateTimePage? _dateTimePage;
     private AdvancedPage? _advancedPage;
+    private TablePage? _tablePage;
+    private TreePage? _treePage;
+    private NavigationPage? _navigationPage;
 
     public MainWindow()
     {
@@ -131,6 +134,18 @@ public partial class MainWindow : Window
                     page = _advancedPage = new AdvancedPage();
                     entry = (page, "高级录入", "ElCascader / ElTreeSelect / ElAutoComplete / ElUpload / ElTransfer / ElColorPicker");
                     break;
+                case "table":
+                    page = _tablePage = new TablePage();
+                    entry = (page, "表格", "ElTable / ElPagination / ElDescriptions / ElTimeline / ElStatistic / ElCollapse / ElImage");
+                    break;
+                case "tree":
+                    page = _treePage = new TreePage();
+                    entry = (page, "树", "ElTree · 展开 / 勾选半选 / 懒加载 / 过滤 / 选中 / 虚拟化");
+                    break;
+                case "navigation":
+                    page = _navigationPage = new NavigationPage();
+                    entry = (page, "导航", "ElTabs / ElBreadcrumb / ElSteps / ElMenu / ElCarousel / ElAffix / ElBacktop");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");
@@ -176,6 +191,15 @@ public partial class MainWindow : Window
 
     /// <summary>当前缓存的 M4 高级录入演示页（供截图脚本展开下拉面板）。</summary>
     public AdvancedPage? AdvancedPage => _advancedPage;
+
+    /// <summary>当前缓存的 M5 表格演示页（供截图脚本选中行）。</summary>
+    public TablePage? TablePage => _tablePage;
+
+    /// <summary>当前缓存的 M5 树演示页（供截图脚本展开 / 勾选节点）。</summary>
+    public TreePage? TreePage => _treePage;
+
+    /// <summary>当前缓存的 M5 导航演示页（供截图脚本展开菜单与切换标签）。</summary>
+    public NavigationPage? NavigationPage => _navigationPage;
 
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {

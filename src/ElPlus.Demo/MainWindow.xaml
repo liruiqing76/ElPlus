@@ -38,11 +38,11 @@
                 <Border DockPanel.Dock="Bottom" Margin="16,0,16,16" Padding="12,10" CornerRadius="8"
                         Background="{DynamicResource ElBrushFillLight}">
                     <StackPanel>
-                        <TextBlock Text="M4 · 复杂录入" FontSize="12" FontWeight="SemiBold"
+                        <TextBlock Text="M5 · 数据展示与导航" FontSize="12" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ElBrushTextPrimary}" />
-                        <TextBlock Text="日期 / 级联 / 树选 / 上传 / 穿梭框 / 颜色" FontSize="11" Margin="0,3,0,0"
+                        <TextBlock Text="表格 / 分页 / 树 / 标签页 / 菜单 / 轮播" FontSize="11" Margin="0,3,0,0"
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />
-                        <TextBlock Text="ElPlus 0.1.0-preview" FontFamily="{DynamicResource ElFontFamilyMono}"
+                        <TextBlock Text="ElPlus 0.7.0-preview" FontFamily="{DynamicResource ElFontFamilyMono}"
                                    FontSize="11" Margin="0,6,0,0" Foreground="{DynamicResource ElBrushTextSecondary}" />
                     </StackPanel>
                 </Border>
@@ -107,6 +107,15 @@
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="日期与时间" Tag="datetime"
                                  GroupName="MainNav" Checked="OnNavChecked" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="级联 / 树选 / 上传" Tag="advanced"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+
+                    <TextBlock Text="数据展示与导航 · M5" FontSize="11" FontWeight="SemiBold" Margin="12,14,0,6"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="表格 · 数据展示" Tag="table"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="树 · ElTree" Tag="tree"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="导航 · Tabs / Steps / Menu" Tag="navigation"
                                  GroupName="MainNav" Checked="OnNavChecked" />
                 </StackPanel>
                 </ScrollViewer>

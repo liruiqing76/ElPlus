@@ -1,0 +1,232 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!-- ElSteps 默认样式：水平 / 垂直两套条目模板，状态颜色通过 DataTrigger 切换语义令牌 -->
+
+    <DataTemplate x:Key="ElStepHorizontalTemplate">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="LineLeft"
+                        Grid.Column="0"
+                        Height="{DynamicResource ElStepsLineWidth}"
+                        Background="{DynamicResource ElBrushBorderLighter}"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed" />
+                <Grid x:Name="Circle" Grid.Column="1" Width="{DynamicResource ElStepsIconSize}" Height="{DynamicResource ElStepsIconSize}">
+                    <Ellipse x:Name="CircleBg"
+                             Fill="{x:Null}"
+                             Stroke="{DynamicResource ElBrushBorder}"
+                             StrokeThickness="{DynamicResource ElStepsLineWidth}" />
+                    <TextBlock x:Name="NumberText"
+                               Text="{Binding Number}"
+                               FontSize="{DynamicResource ElStepsIconFontSize}"
+                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                    <Path x:Name="CheckIcon"
+                          Data="{x:Static icons:ElIcons.Check}"
+                          Fill="{DynamicResource ElBrushWhite}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElStepsIconFontSize}"
+                          Height="{DynamicResource ElStepsIconFontSize}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+                    <Path x:Name="ErrorIcon"
+                          Data="{x:Static icons:ElIcons.Close}"
+                          Fill="{DynamicResource ElBrushWhite}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElStepsIconFontSize}"
+                          Height="{DynamicResource ElStepsIconFontSize}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+                </Grid>
+                <Border x:Name="LineRight"
+                        Grid.Column="2"
+                        Height="{DynamicResource ElStepsLineWidth}"
+                        Background="{DynamicResource ElBrushBorderLighter}"
+                        VerticalAlignment="Center" />
+            </Grid>
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="{DynamicResource ElStepsTitleGap}">
+                <TextBlock Text="{Binding Title}"
+                           FontSize="{DynamicResource ElStepsTitleFontSize}"
+                           Foreground="{DynamicResource ElBrushTextRegular}"
+                           HorizontalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Description}"
+                           FontSize="{DynamicResource ElStepsDescFontSize}"
+                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                           HorizontalAlignment="Center"
+                           Margin="{DynamicResource ElStepsDescGap}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsFirst}" Value="False">
+                <Setter TargetName="LineLeft" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="LineRight" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Finish">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Success">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Process">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="NumberText" Property="Foreground" Value="{DynamicResource ElBrushWhite}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Error">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushDanger}" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ErrorIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ElStepVerticalTemplate">
+        <Grid Margin="{DynamicResource ElStepsVerticalGap}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="Circle" Grid.Row="0" Width="{DynamicResource ElStepsIconSize}" Height="{DynamicResource ElStepsIconSize}" HorizontalAlignment="Center">
+                    <Ellipse x:Name="CircleBg"
+                             Fill="{x:Null}"
+                             Stroke="{DynamicResource ElBrushBorder}"
+                             StrokeThickness="{DynamicResource ElStepsLineWidth}" />
+                    <TextBlock x:Name="NumberText"
+                               Text="{Binding Number}"
+                               FontSize="{DynamicResource ElStepsIconFontSize}"
+                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                    <Path x:Name="CheckIcon"
+                          Data="{x:Static icons:ElIcons.Check}"
+                          Fill="{DynamicResource ElBrushWhite}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElStepsIconFontSize}"
+                          Height="{DynamicResource ElStepsIconFontSize}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+                    <Path x:Name="ErrorIcon"
+                          Data="{x:Static icons:ElIcons.Close}"
+                          Fill="{DynamicResource ElBrushWhite}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElStepsIconFontSize}"
+                          Height="{DynamicResource ElStepsIconFontSize}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+                </Grid>
+                <Border x:Name="LineBottom"
+                        Grid.Row="1"
+                        Width="{DynamicResource ElStepsLineWidth}"
+                        Background="{DynamicResource ElBrushBorderLighter}"
+                        HorizontalAlignment="Center" />
+            </Grid>
+            <StackPanel Grid.Column="1" Margin="{DynamicResource ElStepsCircleGap}" VerticalAlignment="Top">
+                <TextBlock Text="{Binding Title}"
+                           FontSize="{DynamicResource ElStepsTitleFontSize}"
+                           Foreground="{DynamicResource ElBrushTextRegular}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Description}"
+                           FontSize="{DynamicResource ElStepsDescFontSize}"
+                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                           Margin="{DynamicResource ElStepsDescGap}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="LineBottom" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Finish">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Success">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Process">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="NumberText" Property="Foreground" Value="{DynamicResource ElBrushWhite}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Error">
+                <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushDanger}" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ErrorIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type el:ElSteps}">
+        <Setter Property="FontSize" Value="{DynamicResource ElStepsTitleFontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ItemTemplate" Value="{StaticResource ElStepHorizontalTemplate}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElSteps}">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Direction" Value="Vertical">
+                <Setter Property="ItemTemplate" Value="{StaticResource ElStepVerticalTemplate}" />
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

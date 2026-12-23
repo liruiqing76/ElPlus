@@ -3,6 +3,56 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [v0.7] · M5 导航与其它（2026-12-23）
+
+### 新增
+
+- **导航控件**：
+  - `ElTabs`：`Items`（`ElTabPane`：`Name / Header / Content / IsDisabled`）、`SelectedName`（双向）、`Type`（Default / Card）、`TabPosition`（Top / Right / Bottom / Left）、`Size`；只读 `ItemHeight` / `ItemPadding` / `SelectedPane`；`SelectPane`。
+  - `ElBreadcrumb` + `ElBreadcrumbItem`：`Separator`（默认 `/`）、`To`、`ItemClick`（通过 `MouseUp` 冒泡处理点击）。
+  - `ElSteps` + `ElStep`：`Active` / `Direction` / `FinishStatus` / `ProcessStatus`，自动同步条目的 `Index / Number / IsFirst / IsLast / Status`；水平 / 垂直双模板。
+  - `ElMenu`（`ElMenuItem` / `ElSubMenu`）：`Mode`（Vertical / Horizontal）、`Collapse`、`SelectedName`（双向）、`UniqueOpened`、`Size`；只读 `ItemHeight` / `ItemPadding`；`SelectItem` / `FindItem` / `ToggleSubMenu`；子菜单经 `OverlayManager` 弹出。
+  - `ElTree`：`Nodes` / `VisibleNodes`、`Checkable` / `CheckStrictly`（级联与半选）、`DefaultExpandAll`、`Filterable` / `FilterText`、`SelectedValue`（双向）、`NodeTemplate`、`Size`、`LoadChildren`；只读 `SelectedNode` / `CheckedValues` / `NodeHeight`；`SelectNode` / `ExpandNodeAsync` / `ToggleCheck`；列表使用 `VirtualizingStackPanel`（回收）虚拟化。
+  - `ElBacktop`（`VisibilityHeight` / `Target` / `ScrollToTop`）、`ElAffix`（`Offset` / `Target`）、`ElCarousel` + `ElCarouselItem`（`ActiveIndex` 双向、`Interval` / `Autoplay` / `Loop` / `IndicatorPosition` / `Arrow`；`Next` / `Prev` / `GoTo`）。
+- **模型**：`Models/ElNavigationModels.cs`（`ElTabsType` / `ElTabsPosition` / `ElTabPane` / `ElBreadcrumbItem` / `ElStepStatus` / `ElStepsDirection` / `ElStep` / `ElMenuMode` / `ElMenuItem` / `ElSubMenu` / `ElCarouselItem`）。
+- **令牌**：`ElComponentTokens` 新增 Tabs / Breadcrumb / Steps / Menu / Tree / Backtop / Affix / Carousel 组件令牌，尺寸类三档成组。
+- **Demo**：新增「导航」`NavigationPage`（面包屑、标签页、步骤条、菜单、轮播、固钉与回到顶部）与「树」`TreePage`（勾选半选 / 过滤 / 懒加载 / 严格模式 / 三档尺寸）；`ScreenshotRunner` 新增 5 步（98–102）。
+- **测试**：`ElTreeTests`、`ElNavigationTests`、`M5BehaviorTests` 等覆盖树勾选半选 / 懒加载 / 过滤、标签页禁用、步骤状态、菜单手风琴、轮播循环边界、分页夹取等。
+
+### 变更（破坏性）
+
+- 无破坏性公共 API 变更；全部为新增控件、模型与令牌。
+
+### 已知取舍
+
+- `ElTree` 拖拽排序 / 拖放节点留待 v1.1；节点过滤为本地 Label 包含匹配并保留祖先链。
+- `ElCarousel` 以固定间隔自动播放，不做过渡动画；`ElAffix` 仅支持相对目标滚动容器顶部偏移。
+- `ElMenu` 折叠态弹出子菜单经 `OverlayManager`，不使用 `ContextMenu`。
+
+## [v0.6] · M5 数据展示（2026-12-23）
+
+### 新增
+
+- **表格引擎与控件**：
+  - `Models/ElTableColumn`（`Header` / `BindingPath` / `Width` / `MinWidth` / `MaxWidth` / `Alignment` / `Sortable` / `Fixed`（`ElTableColumnFixed`：None / Left / Right）/ `SortOrder`（`ElTableSortOrder`）/ `CellTemplate` / `HeaderTemplate` / `Changed` 事件 / `EffectiveHeader`）与 `Models/ElTableRowEventArgs`（含 `ElTableSortEventArgs`）。
+  - `Base/ElTableLayout` 纯函数：列宽计算（显式宽度只受 `MaxWidth` 夹取、自适应列均分并受 `MinWidth` / `MaxWidth`）、固定列偏移、`GetCellValue`、`CompareRows`。
+  - `ElTable`：`ItemsSource` / `ShowSelection` / `AutoSort` / `IsLoading` / `EmptyText` / `Stripe` / `SelectedItems`（双向）/ `Size` / 只读 `SortColumn` / `SortOrder`；`SortChanged` / `SelectionChanged` / `RowClick`；`SelectAll` / `ClearSelection` / `SetRowSelected`；内置虚拟化面板 `ElTableRowsPanel`（`IScrollInfo`、行容器池回收、像素级横纵滚动）与三层行容器 `ElTableRow`（主层 + 左右固定层，横向滚动固定列不错位）。
+- **数据展示控件**：`ElPagination`（`Total` / `PageSize` / `CurrentPage` 双向 / `PagerCount` / `Layout` 组合 total / sizes / prev / pager / next / jumper / `HideOnSinglePage` / `Disabled` / `PageSizes` / `Size`；只读 `PageCount` / `PagerItems`；`CurrentChanged` / `PageSizeChanged`；`GoTo` / `Next` / `Prev`；静态 `BuildPagerItems`）、`ElDescriptions` + `ElDescriptionsItem`（`Column` / `Direction` / `Border` / `Size` / `Span`，内部 `ElDescriptionsPanel` 自动分行与跨列）、`ElTimeline` + `ElTimelineItem`（`Type` / `Hollow` / `Timestamp` / `Content`，自动维护 `IsLast`）、`ElStatistic`（`Title` / `Value` / `Precision` / `Prefix` / `Suffix` / `Format` 与静态 `FormatValue`）、`ElCollapse` + `ElCollapseItem`（`Accordion` / `ExpandedNames` / `ExpandedChanged` / `ToggleItem` / `Expand` / `Collapse`）、`ElImage`（`Source` / `PreviewSource` / `Previewable` / `Fit` / `Alt` / `ErrorText` / `HasError`，点击经 `OverlayManager` 居中预览）。
+- **模型**：`Models/ElPagerItem.cs`、`Models/ElCollapseItem.cs`、`Models/ElDescriptionsItem.cs`、`Models/ElTimelineItem.cs`、`Models/ElTableColumn.cs`、`Models/ElTableRowEventArgs.cs`。
+- **令牌**：`ElComponentTokens` 新增 Table / TableRow / Pagination / Descriptions / Timeline / Statistic / Collapse / Image 组件令牌，尺寸类三档成组。
+- **Demo**：新增「表格」`TablePage`（500 行 × 10 列虚拟化表格、固定列、选择与排序、分页、描述列表、统计数值、时间线、折叠面板、图片预览）；`ScreenshotRunner` 新增 3 步（95–97）。
+- **测试**：`ElTableLayoutTests`（列宽 / 固定列偏移 / 比较）、`ElTableTests`（1 万行虚拟化回收、固定列平移、选择、本地 / 受控排序、表头点击、空态 / 加载、模板、Size、主题切换）、`ElPaginationTests`、`ElDataDisplayTests`、`M5BehaviorTests`；新增守卫：控件 C# 不得拼颜色、Table / Tree 默认样式不得关闭虚拟化。
+
+### 变更（破坏性）
+
+- 无破坏性公共 API 变更；全部为新增控件、模型与令牌。
+
+### 已知取舍
+
+- `ElTable` 列定义通过 `Columns` 集合声明，不提供嵌套 `<el-table-column>` 插槽式子项；单元格模板用 `CellTemplate`。
+- 固定列采用「每行独立固定层 + 主层仅渲染非固定列并平移」方案，避免重复渲染与遮挡；固定列阴影由令牌控制。
+- `ElImage` 预览仅支持单图居中查看，不含缩放 / 旋转 / 多图切换工具栏。
+
 ## [v0.5] · M4 复杂录入（2026-12-23）
 
 ### 新增

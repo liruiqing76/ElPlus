@@ -448,6 +448,43 @@ public class StandardsGuardTests
     }
 
     [Fact]
+    public void Controls_ShouldNotAssembleColorsInCSharp()
+    {
+        var forbidden = new[]
+        {
+            "SolidColorBrush", "Brushes.", "Color.From", "BrushConverter", "GradientBrush", "new Color",
+        };
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Controls"), "*.cs", SearchOption.AllDirectories))
+        {
+            var code = StripCSharpNoise(File.ReadAllText(file));
+            foreach (var token in forbidden)
+            {
+                if (code.Contains(token, StringComparison.Ordinal))
+                {
+                    violations.Add($"{Relative(file)} 出现 {token}（状态 × 类型颜色必须由 XAML 模板 / 令牌决定）");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "控件代码不得直接拼颜色：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void TableAndTreeStyles_ShouldKeepVirtualizationEnabled()
+    {
+        var table = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Controls/ElTable.xaml")));
+        Assert.Contains("CanContentScroll=\"True\"", table, StringComparison.Ordinal);
+        Assert.DoesNotContain("IsVirtualizing=\"False\"", table, StringComparison.Ordinal);
+
+        var tree = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Controls/ElTree.xaml")));
+        Assert.Contains("CanContentScroll=\"True\"", tree, StringComparison.Ordinal);
+        Assert.Contains("VirtualizingPanel.IsVirtualizing=\"True\"", tree, StringComparison.Ordinal);
+        Assert.Contains("VirtualizingPanel.VirtualizationMode=\"Recycling\"", tree, StringComparison.Ordinal);
+        Assert.DoesNotContain("IsVirtualizing=\"False\"", tree, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void StandardsDocuments_ShouldExist()
     {
         foreach (var relative in new[] { "AGENTS.md", "docs/STANDARDS.md", "docs/ROADMAP.md", ".editorconfig" })

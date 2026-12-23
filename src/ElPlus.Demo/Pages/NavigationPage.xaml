@@ -1,0 +1,234 @@
+<UserControl x:Class="ElPlus.Demo.Pages.NavigationPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="clr-namespace:ElPlus;assembly=ElPlus"
+             xmlns:icons="clr-namespace:ElPlus.Icons;assembly=ElPlus">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <!-- 面包屑 / 标签页 -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElBreadcrumb / ElTabs · 面包屑与标签页" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
+                               Text="面包屑支持全局 / 条目分隔符与点击事件；标签页支持受控激活项、禁用面板、卡片风格与四个位置。" />
+
+                    <el:ElBreadcrumb x:Name="DemoBreadcrumb" Margin="0,0,0,16" ItemClick="OnBreadcrumbClick">
+                        <el:ElBreadcrumbItem Content="首页" To="/home" />
+                        <el:ElBreadcrumbItem Content="组件" To="/components" />
+                        <el:ElBreadcrumbItem Content="标签页" To="/components/tabs" />
+                        <el:ElBreadcrumbItem Content="详情" />
+                    </el:ElBreadcrumb>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupLabelStyle}" Text="默认风格（下划线）" />
+                                <el:ElTabs x:Name="DefaultTabs" Margin="0,8,0,0" SelectedName="overview">
+                                    <el:ElTabPane Name="overview" Header="概览">
+                                        <TextBlock TextWrapping="Wrap" Text="ElTabs 默认下划线风格：激活项带主色指示条，内容区按当前面板切换。" />
+                                    </el:ElTabPane>
+                                    <el:ElTabPane Name="config" Header="配置">
+                                        <TextBlock TextWrapping="Wrap" Text="受控 SelectedName 双向绑定，也可在代码中调用 SelectPane。" />
+                                    </el:ElTabPane>
+                                    <el:ElTabPane Name="disabled" Header="禁用" IsDisabled="True">
+                                        <TextBlock Text="禁用面板不可激活。" />
+                                    </el:ElTabPane>
+                                </el:ElTabs>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupLabelStyle}" Text="卡片风格（Card）" />
+                                <el:ElTabs x:Name="CardTabs" Margin="0,8,0,0" Type="Card" Size="Small">
+                                    <el:ElTabPane Name="tab1" Header="用户管理">
+                                        <TextBlock TextWrapping="Wrap" Text="Type=Card + Size=Small，标签头带边框与圆角。" />
+                                    </el:ElTabPane>
+                                    <el:ElTabPane Name="tab2" Header="权限管理">
+                                        <TextBlock TextWrapping="Wrap" Text="支持顶部 / 左侧 / 右侧 / 底部四个标签位置。" />
+                                    </el:ElTabPane>
+                                    <el:ElTabPane Name="tab3" Header="日志">
+                                        <TextBlock TextWrapping="Wrap" Text="当前激活项通过 SelectedName 同步。" />
+                                    </el:ElTabPane>
+                                </el:ElTabs>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 步骤条 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElSteps · 步骤条" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
+                               Text="按 Active 自动计算已完成 / 进行中 / 等待状态，支持水平与垂直方向。" />
+                    <el:ElSteps x:Name="DemoSteps" Active="1">
+                        <el:ElStep Title="填写信息" Description="基础资料" />
+                        <el:ElStep Title="确认信息" Description="核对提交内容" />
+                        <el:ElStep Title="提交审核" Description="等待审批" />
+                        <el:ElStep Title="完成" Description="流程结束" />
+                    </el:ElSteps>
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupLabelStyle}" Text="垂直方向" />
+                                <el:ElSteps x:Name="VerticalSteps" Margin="0,10,0,0" Direction="Vertical" Active="2">
+                                    <el:ElStep Title="创建任务" Description="填写任务名称与描述" />
+                                    <el:ElStep Title="执行任务" Description="处理任务内容" />
+                                    <el:ElStep Title="验收" Description="检查结果" />
+                                </el:ElSteps>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource GroupLabelStyle}" Text="状态与切换" />
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <el:ElButton Size="Small" Content="上一步" Click="OnStepsPrevClick" />
+                                    <el:ElButton Size="Small" Type="Primary" Content="下一步" Margin="8,0,0,0" Click="OnStepsNextClick" />
+                                </StackPanel>
+                                <TextBlock x:Name="StepsStatusText" Margin="0,10,0,0"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}" Text="当前步骤：1" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 菜单 -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElMenu · 菜单" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
+                               Text="垂直 / 水平模式、折叠、内联子菜单与浮层弹出（经 OverlayManager）、受控 SelectedName 与手风琴。" />
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource CardStyle}" Padding="10">
+                            <el:ElMenu x:Name="VerticalMenu" SelectedName="home">
+                                <el:ElMenuItem Name="home" Title="首页" Icon="{x:Static icons:ElIcons.HomeFilled}" />
+                                <el:ElSubMenu Name="system" Title="系统管理" Icon="{x:Static icons:ElIcons.Setting}">
+                                    <el:ElMenuItem Name="users" Title="用户管理" Icon="{x:Static icons:ElIcons.User}" />
+                                    <el:ElMenuItem Name="roles" Title="角色管理" Icon="{x:Static icons:ElIcons.Lock}" />
+                                    <el:ElSubMenu Name="logs" Title="日志" Icon="{x:Static icons:ElIcons.Document}">
+                                        <el:ElMenuItem Name="login-log" Title="登录日志" />
+                                        <el:ElMenuItem Name="op-log" Title="操作日志" />
+                                    </el:ElSubMenu>
+                                </el:ElSubMenu>
+                                <el:ElMenuItem Name="docs" Title="文档" Icon="{x:Static icons:ElIcons.Folder}" />
+                                <el:ElMenuItem Name="disabled" Title="禁用项" Icon="{x:Static icons:ElIcons.Close}" IsDisabled="True" />
+                            </el:ElMenu>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}" Padding="10" Margin="16,0,0,0" VerticalAlignment="Top">
+                            <el:ElMenu x:Name="CollapsedMenu" Collapse="True" SelectedName="home">
+                                <el:ElMenuItem Name="home" Title="首页" Icon="{x:Static icons:ElIcons.HomeFilled}" />
+                                <el:ElSubMenu Name="system" Title="系统" Icon="{x:Static icons:ElIcons.Setting}">
+                                    <el:ElMenuItem Name="users" Title="用户管理" />
+                                    <el:ElMenuItem Name="roles" Title="角色管理" />
+                                </el:ElSubMenu>
+                                <el:ElMenuItem Name="docs" Title="文档" Icon="{x:Static icons:ElIcons.Folder}" />
+                            </el:ElMenu>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}" Padding="10" Margin="16,0,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <el:ElMenu x:Name="HorizontalMenu" Mode="Horizontal" SelectedName="home">
+                                    <el:ElMenuItem Name="home" Title="首页" />
+                                    <el:ElSubMenu Name="products" Title="产品">
+                                        <el:ElMenuItem Name="product-a" Title="产品 A" />
+                                        <el:ElMenuItem Name="product-b" Title="产品 B" />
+                                    </el:ElSubMenu>
+                                    <el:ElMenuItem Name="pricing" Title="定价" />
+                                </el:ElMenu>
+                                <TextBlock x:Name="MenuStatusText" Margin="0,10,0,0"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}" Text="当前选中：home" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- 轮播 / 固钉 / 回到顶部 -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElCarousel · 轮播图" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                                   Text="自动播放、循环、指示器与箭头，受控 ActiveIndex。" />
+                        <el:ElCarousel x:Name="DemoCarousel" Height="200" Interval="2500" Autoplay="False">
+                            <el:ElCarouselItem>
+                                <Border Background="{DynamicResource ElBrushPrimaryLight9}" CornerRadius="4">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="1" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource ElBrushPrimary}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="数据展示" Foreground="{DynamicResource ElBrushTextRegular}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </el:ElCarouselItem>
+                            <el:ElCarouselItem>
+                                <Border Background="{DynamicResource ElBrushSuccessLight9}" CornerRadius="4">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="2" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource ElBrushSuccess}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="导航组件" Foreground="{DynamicResource ElBrushTextRegular}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </el:ElCarouselItem>
+                            <el:ElCarouselItem>
+                                <Border Background="{DynamicResource ElBrushWarningLight9}" CornerRadius="4">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="3" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource ElBrushWarning}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="树与菜单" Foreground="{DynamicResource ElBrushTextRegular}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </el:ElCarouselItem>
+                        </el:ElCarousel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElAffix / ElBacktop" />
+                        <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                                   Text="在下方滚动容器内滚动：固钉栏固定在顶部，滚动超过阈值显示回到顶部按钮。" />
+                        <Grid>
+                            <ScrollViewer x:Name="DemoScroller" Height="190" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel>
+                                    <Border Height="70" Background="{DynamicResource ElBrushFillLight}">
+                                        <TextBlock Text="向上滚动查看固钉效果" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                                    </Border>
+                                    <el:ElAffix Offset="8" Background="{DynamicResource ElBrushPrimaryLight9}">
+                                        <Border Padding="10,8" Background="{DynamicResource ElBrushPrimaryLight9}">
+                                            <TextBlock Text="固钉操作栏 · ElAffix" Foreground="{DynamicResource ElBrushPrimary}" />
+                                        </Border>
+                                    </el:ElAffix>
+                                    <Border Height="380">
+                                        <TextBlock Text="滚动内容区域" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                            <el:ElBacktop Target="{Binding ElementName=DemoScroller}" VisibilityHeight="60"
+                                          HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
