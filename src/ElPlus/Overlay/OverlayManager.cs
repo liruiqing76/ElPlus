@@ -5,12 +5,48 @@ using System.Windows.Controls;
 namespace ElPlus;
 
 /// <summary>
-/// 浮层统一入口。所有弹出层组件（Tooltip / Popover / Dropdown / Select 下拉 / Dialog …）共用同一套宿主与定位：
+/// 浮层统一入口。所有弹出层组件（Tooltip / Popover / Dropdown / Select 下拉 / Dialog / Drawer / Message …）共用同一套宿主与定位：
 /// 不创建新窗口，挂在目标所在窗口的 AdornerLayer 上，自动跟随目标移动、滚动、窗口缩放。
 /// </summary>
 public static class OverlayManager
 {
     private static readonly ConditionalWeakTable<Window, OverlayLayer> Layers = new();
+
+    /// <summary>
+    /// 附加属性：浮层实际生效的方位（翻转后），由 <see cref="OverlayLayer"/> 写入浮层内容根元素，供模板 / 代码读取。
+    /// 默认 <see cref="OverlayPlacement.Bottom"/>。
+    /// </summary>
+    public static readonly DependencyProperty ResolvedPlacementProperty = DependencyProperty.RegisterAttached(
+        "ResolvedPlacement",
+        typeof(OverlayPlacement),
+        typeof(OverlayManager),
+        new FrameworkPropertyMetadata(OverlayPlacement.Bottom));
+
+    /// <summary>
+    /// 附加属性：箭头沿交叉轴相对浮层中心的偏移（DIP），由 <see cref="OverlayLayer"/> 写入浮层内容根元素。
+    /// 默认 0。
+    /// </summary>
+    public static readonly DependencyProperty ArrowOffsetProperty = DependencyProperty.RegisterAttached(
+        "ArrowOffset",
+        typeof(double),
+        typeof(OverlayManager),
+        new FrameworkPropertyMetadata(0d));
+
+    /// <summary>读取浮层内容上记录的实际方位。</summary>
+    /// <param name="element">浮层内容根元素。</param>
+    public static OverlayPlacement GetResolvedPlacement(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (OverlayPlacement)element.GetValue(ResolvedPlacementProperty);
+    }
+
+    /// <summary>读取浮层内容上记录的箭头偏移（DIP）。</summary>
+    /// <param name="element">浮层内容根元素。</param>
+    public static double GetArrowOffset(DependencyObject element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+        return (double)element.GetValue(ArrowOffsetProperty);
+    }
 
     /// <summary>
     /// 在 <paramref name="target"/> 旁显示浮层。
@@ -50,6 +86,18 @@ public static class OverlayManager
     {
         ArgumentNullException.ThrowIfNull(window);
         return Layers.TryGetValue(window, out var layer) ? layer.Count : 0;
+    }
+
+    /// <summary>
+    /// 以窗口内容根为锚点显示视口定位浮层（Message / Notification / Dialog / Drawer / Loading 等命令式服务使用）。
+    /// </summary>
+    internal static OverlayHandle ShowForWindow(Window window, FrameworkElement content, OverlayOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(content);
+        var root = window.Content as FrameworkElement
+                   ?? throw new InvalidOperationException("窗口缺少可视内容根元素，无法承载浮层。");
+        return ShowCore(root, content, options);
     }
 
     private static OverlayHandle ShowCore(FrameworkElement target, FrameworkElement content, OverlayOptions? options)

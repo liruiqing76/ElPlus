@@ -15,10 +15,11 @@ internal sealed class OverlayAdorner : Adorner
     private readonly Grid _root = new();
     private readonly OverlayLayerPanel _popupPanel;
 
-    public OverlayAdorner(FrameworkElement adornedElement, double padding)
+    public OverlayAdorner(FrameworkElement adornedElement)
         : base(adornedElement)
     {
-        _popupPanel = new OverlayLayerPanel { Padding = padding };
+        // 留白由 OverlayLayer 按每个浮层的 OverlayOptions.Padding 在测量约束与定位中处理（全屏 / 贴边抽屉需要 0 留白）
+        _popupPanel = new OverlayLayerPanel { Padding = 0 };
         _root.Children.Add(MaskCanvas);
         _root.Children.Add(_popupPanel);
         AddVisualChild(_root);

@@ -1,0 +1,299 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElTimePicker 默认样式与下拉时间面板资源。
+        下拉面板由 C# 经 OverlayManager 创建：时 / 分 / 秒三列虚拟化 ListBox + 底部「此刻 / 确定」按钮，
+        样式资源定义在本字典内；颜色 / 尺寸 / 圆角 / 间距全部引用令牌。
+    -->
+
+    <DataTemplate x:Key="ElTimePickerItemTemplate">
+        <TextBlock Text="{Binding Label}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="{x:Type TextBlock}">
+                    <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter Property="FontWeight" Value="{DynamicResource ElTimePickerSelectedFontWeight}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </DataTemplate>
+
+    <Style x:Key="ElTimePickerItemStyle" TargetType="{x:Type ListBoxItem}">
+        <Setter Property="Height" Value="{DynamicResource ElTimePickerItemHeight}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElTimePickerItemRadius}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFill}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ElTimePickerColumnStyle" TargetType="{x:Type ListBox}">
+        <Setter Property="Width" Value="{DynamicResource ElTimePickerColumnWidth}" />
+        <Setter Property="Height" Value="{DynamicResource ElTimePickerColumnHeight}" />
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="{DynamicResource ElTimePickerItemFontSize}" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ElTimePickerItemStyle}" />
+        <Setter Property="ItemTemplate" Value="{StaticResource ElTimePickerItemTemplate}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBox}">
+                    <ScrollViewer Focusable="False"
+                                  CanContentScroll="True"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ElTimePickerDropdownSurface" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgOverlay}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElPopupBorderWidth}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ElPopupRadius}" />
+        <Setter Property="Padding" Value="{DynamicResource ElTimePickerDropdownPadding}" />
+        <Setter Property="Effect" Value="{DynamicResource ElPopupShadow}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="TextElement.FontFamily" Value="{DynamicResource ElFontFamily}" />
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource ElTimePickerItemFontSize}" />
+    </Style>
+
+    <Style x:Key="ElTimePickerFooterButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="{DynamicResource ElTimePickerFooterButtonPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElTimePickerFooterFontSize}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight7}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ElTimePickerIconButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElCornerRadiusCircle}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElTimePicker}">
+        <Setter Property="Height" Value="{DynamicResource ElTimePickerHeightDefault}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElTimePickerFontSizeDefault}" />
+        <Setter Property="Padding" Value="{DynamicResource ElTimePickerPaddingDefault}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElTimePickerBorderWidth}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElTimePicker}">
+                    <Border x:Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElTimePickerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock x:Name="PART_Placeholder"
+                                           Text="{TemplateBinding Placeholder}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBox x:Name="PART_TextBox"
+                                         Background="{x:Null}"
+                                         BorderThickness="0"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         CaretBrush="{DynamicResource ElBrushPrimary}"
+                                         SelectionBrush="{DynamicResource ElBrushPrimaryLight5}"
+                                         FontSize="{TemplateBinding FontSize}"
+                                         Padding="0"
+                                         VerticalAlignment="Center"
+                                         VerticalContentAlignment="Center"
+                                         FocusVisualStyle="{x:Null}" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="PART_Clear"
+                                        Style="{StaticResource ElTimePickerIconButton}"
+                                        Width="{DynamicResource ElTimePickerClearBoxSize}"
+                                        Height="{DynamicResource ElTimePickerClearBoxSize}"
+                                        Margin="{DynamicResource ElTimePickerIconGap}">
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.CircleClose}"
+                                               IconSize="{DynamicResource ElTimePickerIconSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}" />
+                                </Button>
+                                <Path x:Name="PART_Icon"
+                                      Data="{x:Static icons:ElIcons.Clock}"
+                                      Fill="{DynamicResource ElBrushTextPlaceholder}"
+                                      Stretch="Uniform"
+                                      Width="{DynamicResource ElTimePickerIconSize}"
+                                      Height="{DynamicResource ElTimePickerIconSize}"
+                                      Margin="{DynamicResource ElTimePickerIconGap}"
+                                      VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasSelection" Value="False">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Editable" Value="False">
+                            <Setter TargetName="PART_TextBox" Property="IsReadOnly" Value="True" />
+                            <Setter TargetName="PART_TextBox" Property="Cursor" Value="Hand" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Clearable" Value="True" />
+                                <Condition Property="HasSelection" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Clear" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushTextDisabled}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="PART_Icon" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Error">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Success">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushSuccess}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Warning">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushWarning}" />
+                        </Trigger>
+                        <Trigger Property="el:ElValidate.State" Value="Validating">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="Height" Value="{DynamicResource ElTimePickerHeightSmall}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElTimePickerFontSizeSmall}" />
+                <Setter Property="Padding" Value="{DynamicResource ElTimePickerPaddingSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="Height" Value="{DynamicResource ElTimePickerHeightLarge}" />
+                <Setter Property="FontSize" Value="{DynamicResource ElTimePickerFontSizeLarge}" />
+                <Setter Property="Padding" Value="{DynamicResource ElTimePickerPaddingLarge}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+</ResourceDictionary>

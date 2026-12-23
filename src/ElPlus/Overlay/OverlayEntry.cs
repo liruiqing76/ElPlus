@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace ElPlus;
 
@@ -24,6 +26,12 @@ internal sealed class OverlayEntry
 
     public bool IsOpen { get; set; } = true;
 
+    public bool Finished { get; set; }
+
+    public DispatcherTimer? CloseTimer { get; set; }
+
+    public bool ClosingPending { get; set; }
+
     public Rect LastRect { get; set; } = Rect.Empty;
 
     public Size LastSize { get; set; }
@@ -33,4 +41,10 @@ internal sealed class OverlayEntry
     public double LastMeasureWidth { get; set; } = double.NaN;
 
     public double LastMeasureHeight { get; set; }
+
+    /// <summary>启用焦点陷阱时记录打开前的焦点元素，关闭后回还。</summary>
+    public IInputElement? PreviousFocus { get; set; }
+
+    /// <summary>焦点陷阱是否已把焦点移入浮层。</summary>
+    public bool FocusEntered { get; set; }
 }

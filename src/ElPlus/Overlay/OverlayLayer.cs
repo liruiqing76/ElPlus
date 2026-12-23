@@ -4,17 +4,17 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace ElPlus;
 
 /// <summary>
-/// 每个窗口一个的浮层宿主：维护浮层栈、遮罩、跟随定位、外部点击 / Esc 关闭。
+/// 每个窗口一个的浮层宿主：维护浮层栈、遮罩、跟随定位、外部点击 / Esc 关闭、焦点陷阱与关闭动画。
 /// </summary>
 internal sealed class OverlayLayer
 {
-    private const double Padding = 4;
-
     private readonly Window _window;
     private readonly FrameworkElement _root;
     private readonly AdornerLayer _adornerLayer;
@@ -23,6 +23,7 @@ internal sealed class OverlayLayer
     private OverlayAdorner? _adorner;
     private bool _attached;
     private bool _repositioning;
+    private bool _windowClosed;
 
     public OverlayLayer(Window window)
     {
@@ -34,7 +35,8 @@ internal sealed class OverlayLayer
         _scrollHandler = OnScrollChanged;
     }
 
-    public int Count => _entries.Count;
+    /// <summary>当前处于打开状态的浮层数量（不含关闭动画进行中的）。</summary>
+    public int Count => _entries.Count(entry => entry.IsOpen);
 
     public OverlayHandle Add(FrameworkElement target, FrameworkElement content, OverlayOptions options)
     {
@@ -61,6 +63,13 @@ internal sealed class OverlayLayer
         _entries.Add(entry);
         _adorner!.PopupPanel.Children.Add(content);
         Reposition(entry);
+
+        if (IsFocusTrap(entry))
+        {
+            entry.PreviousFocus = Keyboard.FocusedElement;
+            ScheduleFocusFirst(entry);
+        }
+
         return entry.Handle;
     }
 
@@ -72,6 +81,52 @@ internal sealed class OverlayLayer
         }
 
         entry.IsOpen = false;
+        var duration = entry.Options.ClosingDuration;
+        if (duration > 0 && !_windowClosed && entry.Content.IsLoaded)
+        {
+            entry.Content.BeginAnimation(UIElement.OpacityProperty, null);
+            var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(duration))
+            {
+                FillBehavior = FillBehavior.HoldEnd,
+            };
+            entry.Content.BeginAnimation(UIElement.OpacityProperty, fade);
+
+            var timer = new DispatcherTimer(DispatcherPriority.Normal, _window.Dispatcher)
+            {
+                Interval = TimeSpan.FromMilliseconds(duration),
+            };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                FinishClose(entry);
+            };
+            entry.CloseTimer = timer;
+            timer.Start();
+            return;
+        }
+
+        FinishClose(entry);
+    }
+
+    public void CloseAll()
+    {
+        foreach (var entry in _entries.ToArray())
+        {
+            FinishClose(entry);
+        }
+    }
+
+    private void FinishClose(OverlayEntry entry)
+    {
+        if (entry.Finished)
+        {
+            return;
+        }
+
+        entry.Finished = true;
+        entry.IsOpen = false;
+        entry.CloseTimer?.Stop();
+        entry.CloseTimer = null;
         _entries.Remove(entry);
         if (_adorner is not null)
         {
@@ -82,20 +137,15 @@ internal sealed class OverlayLayer
             }
         }
 
+        entry.Content.BeginAnimation(UIElement.OpacityProperty, null);
+
         if (_entries.Count == 0)
         {
             Detach();
         }
 
+        RestoreFocus(entry);
         entry.Handle?.RaiseClosed();
-    }
-
-    public void CloseAll()
-    {
-        foreach (var entry in _entries.ToArray())
-        {
-            CloseEntry(entry);
-        }
     }
 
     private void Attach()
@@ -105,7 +155,7 @@ internal sealed class OverlayLayer
             return;
         }
 
-        _adorner = new OverlayAdorner(_root, Padding);
+        _adorner = new OverlayAdorner(_root);
         _adornerLayer.Add(_adorner);
         _window.LayoutUpdated += OnLayoutUpdated;
         _window.AddHandler(ScrollViewer.ScrollChangedEvent, _scrollHandler);
@@ -136,7 +186,11 @@ internal sealed class OverlayLayer
         _attached = false;
     }
 
-    private void OnWindowClosed(object? sender, EventArgs e) => CloseAll();
+    private void OnWindowClosed(object? sender, EventArgs e)
+    {
+        _windowClosed = true;
+        CloseAll();
+    }
 
     private void OnLayoutUpdated(object? sender, EventArgs e) => RepositionAll();
 
@@ -176,7 +230,7 @@ internal sealed class OverlayLayer
 
         if (!entry.Target.IsLoaded || !_root.IsLoaded)
         {
-            CloseEntry(entry);
+            FinishClose(entry);
             return;
         }
 
@@ -195,38 +249,88 @@ internal sealed class OverlayLayer
         catch (InvalidOperationException)
         {
             // 目标已不在当前窗口的可视树中
-            CloseEntry(entry);
+            FinishClose(entry);
             return;
         }
 
-        var maxWidth = Math.Max(0, viewport.Width - 2 * Padding);
-        var maxHeight = Math.Max(0, viewport.Height - 2 * Padding);
-        var matchWidth = entry.Options.MatchTargetWidth && anchor.Width > 0;
-        var measuredWidth = matchWidth ? Math.Min(anchor.Width, maxWidth) : maxWidth;
-        var measureWidth = matchWidth ? measuredWidth : double.NaN;
-        if (!entry.HasMeasured
-            || entry.LastMeasureWidth != measureWidth
-            || entry.LastMeasureHeight != maxHeight
-            || !entry.Content.IsMeasureValid)
+        var options = entry.Options;
+        var padding = Math.Max(0, options.Padding);
+        var maxWidth = Math.Max(0, viewport.Width - 2 * padding);
+        var maxHeight = Math.Max(0, viewport.Height - 2 * padding);
+
+        Rect rect;
+        Size size;
+        if (options.CoverTarget)
         {
-            entry.Content.SetValue(OverlayLayerPanel.MeasureWidthProperty, measureWidth);
-            entry.Content.Measure(new Size(measuredWidth, maxHeight));
-            entry.HasMeasured = true;
-            entry.LastMeasureWidth = measureWidth;
-            entry.LastMeasureHeight = maxHeight;
+            var cover = new Rect(
+                Math.Clamp(anchor.X, viewport.Left, viewport.Right),
+                Math.Clamp(anchor.Y, viewport.Top, viewport.Bottom),
+                Math.Min(anchor.Width, viewport.Width),
+                Math.Min(anchor.Height, viewport.Height));
+            var measureWidth = cover.Width;
+            var sameWidth = SameMeasure(entry.LastMeasureWidth, measureWidth);
+            var sameHeight = SameMeasure(entry.LastMeasureHeight, cover.Height);
+            if (!entry.HasMeasured || !sameWidth || !sameHeight || !entry.Content.IsMeasureValid)
+            {
+                if (!sameWidth)
+                {
+                    entry.Content.SetValue(OverlayLayerPanel.MeasureWidthProperty, measureWidth);
+                }
+
+                entry.Content.Measure(new Size(measureWidth, cover.Height));
+                entry.HasMeasured = true;
+                entry.LastMeasureWidth = measureWidth;
+                entry.LastMeasureHeight = cover.Height;
+            }
+
+            rect = cover;
+            size = cover.Size;
         }
-        var size = new Size(
-            matchWidth ? Math.Min(anchor.Width, maxWidth) : Math.Min(entry.Content.DesiredSize.Width, maxWidth),
-            Math.Min(entry.Content.DesiredSize.Height, maxHeight));
-        var rect = OverlayPlacementCalculator.Place(
-            anchor, size, viewport, entry.Options.Placement, entry.Options.Offset, entry.Options.Flip, Padding);
+        else
+        {
+            var matchWidth = options.MatchTargetWidth && anchor.Width > 0;
+            var measuredWidth = matchWidth ? Math.Min(anchor.Width, maxWidth) : maxWidth;
+            var measureWidth = matchWidth ? measuredWidth : double.NaN;
+            var sameWidth = SameMeasure(entry.LastMeasureWidth, measureWidth);
+            var sameHeight = SameMeasure(entry.LastMeasureHeight, maxHeight);
+            if (!entry.HasMeasured || !sameWidth || !sameHeight || !entry.Content.IsMeasureValid)
+            {
+                if (!sameWidth)
+                {
+                    entry.Content.SetValue(OverlayLayerPanel.MeasureWidthProperty, measureWidth);
+                }
+
+                entry.Content.Measure(new Size(measuredWidth, maxHeight));
+                entry.HasMeasured = true;
+                entry.LastMeasureWidth = measureWidth;
+                entry.LastMeasureHeight = maxHeight;
+            }
+
+            size = new Size(
+                matchWidth ? Math.Min(anchor.Width, maxWidth) : Math.Min(entry.Content.DesiredSize.Width, maxWidth),
+                Math.Min(entry.Content.DesiredSize.Height, maxHeight));
+            rect = OverlayPlacementCalculator.Place(
+                anchor, size, viewport, options.Placement, options.Offset, options.Flip, padding);
+        }
+
+        UpdateResolvedPlacement(entry, anchor, rect);
 
         if (entry.Mask is not null)
         {
-            Canvas.SetLeft(entry.Mask, 0);
-            Canvas.SetTop(entry.Mask, 0);
-            entry.Mask.Width = viewport.Width;
-            entry.Mask.Height = viewport.Height;
+            if (options.CoverTarget)
+            {
+                Canvas.SetLeft(entry.Mask, rect.X);
+                Canvas.SetTop(entry.Mask, rect.Y);
+                entry.Mask.Width = rect.Width;
+                entry.Mask.Height = rect.Height;
+            }
+            else
+            {
+                Canvas.SetLeft(entry.Mask, 0);
+                Canvas.SetTop(entry.Mask, 0);
+                entry.Mask.Width = viewport.Width;
+                entry.Mask.Height = viewport.Height;
+            }
         }
 
         if (entry.LastRect == rect && entry.LastSize == size)
@@ -238,6 +342,26 @@ internal sealed class OverlayLayer
         entry.LastSize = size;
         OverlayAdorner.SetSlotRect(entry.Content, rect);
         adorner.PopupPanel.InvalidateArrange();
+    }
+
+    private static bool SameMeasure(double a, double b) =>
+        (double.IsNaN(a) && double.IsNaN(b)) || Math.Abs(a - b) <= 0.01;
+
+    private static void UpdateResolvedPlacement(OverlayEntry entry, Rect anchor, Rect rect)
+    {
+        var options = entry.Options;
+        var placement = options.Placement;
+        var isAnchorRelative = placement < OverlayPlacement.ViewportCenter && !options.CoverTarget;
+        var resolved = isAnchorRelative
+            ? OverlayPlacementCalculator.ResolvePlacement(anchor, rect)
+            : placement;
+        var arrowOffset = options.ShowArrow && isAnchorRelative
+            ? OverlayPlacementCalculator.ComputeArrowOffset(anchor, rect, resolved, 12)
+            : 0;
+
+        entry.Handle?.UpdatePlacement(resolved, arrowOffset);
+        entry.Content.SetValue(OverlayManager.ResolvedPlacementProperty, resolved);
+        entry.Content.SetValue(OverlayManager.ArrowOffsetProperty, arrowOffset);
     }
 
     private void OnPreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -256,6 +380,11 @@ internal sealed class OverlayLayer
             }
 
             var entry = _entries[i];
+            if (!entry.IsOpen)
+            {
+                continue;
+            }
+
             var options = entry.Options;
 
             // 点在浮层内容上：保留当前及以下全部层级
@@ -275,7 +404,7 @@ internal sealed class OverlayLayer
             {
                 if (options.DismissOnClickOutside)
                 {
-                    CloseEntry(entry);
+                    RequestClose(entry);
                 }
 
                 e.Handled = true;
@@ -293,7 +422,7 @@ internal sealed class OverlayLayer
                 continue;
             }
 
-            CloseEntry(entry);
+            RequestClose(entry);
             if (isModal)
             {
                 e.Handled = true;
@@ -304,22 +433,180 @@ internal sealed class OverlayLayer
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Escape || _entries.Count == 0)
+        if (_entries.Count == 0)
         {
             return;
         }
 
+        if (e.Key == Key.Escape)
+        {
+            for (var i = _entries.Count - 1; i >= 0; i--)
+            {
+                var entry = _entries[i];
+                if (!entry.IsOpen || !entry.Options.DismissOnEscape)
+                {
+                    continue;
+                }
+
+                RequestClose(entry);
+                e.Handled = true;
+                break;
+            }
+
+            return;
+        }
+
+        if (e.Key == Key.Tab)
+        {
+            HandleTabKey(e);
+        }
+    }
+
+    private void HandleTabKey(KeyEventArgs e)
+    {
+        OverlayEntry? target = null;
         for (var i = _entries.Count - 1; i >= 0; i--)
         {
             var entry = _entries[i];
-            if (!entry.Options.DismissOnEscape)
+            if (entry.IsOpen && IsFocusTrap(entry))
             {
-                continue;
+                target = entry;
+                break;
+            }
+        }
+
+        if (target is null)
+        {
+            return;
+        }
+
+        var focusables = CollectFocusable(target.Content);
+        if (focusables.Count == 0)
+        {
+            if (target.Content.Focusable)
+            {
+                Keyboard.Focus(target.Content);
+                e.Handled = true;
             }
 
+            return;
+        }
+
+        var current = Keyboard.FocusedElement as DependencyObject;
+        var index = current is null ? -1 : focusables.FindIndex(item => ReferenceEquals(item, current) || IsInside(current, item));
+        var forward = (Keyboard.Modifiers & ModifierKeys.Shift) == 0;
+        var next = index < 0
+            ? (forward ? 0 : focusables.Count - 1)
+            : (index + (forward ? 1 : -1) + focusables.Count) % focusables.Count;
+        Keyboard.Focus(focusables[next]);
+        e.Handled = true;
+    }
+
+    private void ScheduleFocusFirst(OverlayEntry entry)
+    {
+        _window.Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            new Action(() =>
+            {
+                if (!entry.IsOpen || !entry.Content.IsLoaded)
+                {
+                    return;
+                }
+
+                FocusFirst(entry);
+            }));
+    }
+
+    private static void FocusFirst(OverlayEntry entry)
+    {
+        var focusables = CollectFocusable(entry.Content);
+        if (focusables.Count > 0)
+        {
+            Keyboard.Focus(focusables[0]);
+            entry.FocusEntered = true;
+        }
+        else if (entry.Content.Focusable)
+        {
+            Keyboard.Focus(entry.Content);
+            entry.FocusEntered = true;
+        }
+    }
+
+    private static List<UIElement> CollectFocusable(DependencyObject root)
+    {
+        var result = new List<UIElement>();
+        Collect(root, result);
+        return result;
+    }
+
+    private static void Collect(DependencyObject node, List<UIElement> result)
+    {
+        if (node is UIElement element
+            && element.Focusable
+            && element.IsVisible
+            && element.IsEnabled
+            && KeyboardNavigation.GetIsTabStop(element) != false)
+        {
+            result.Add(element);
+        }
+
+        var count = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            Collect(VisualTreeHelper.GetChild(node, i), result);
+        }
+    }
+
+    private static void RestoreFocus(OverlayEntry entry)
+    {
+        var shouldRestore = entry.Options.RestoreFocus || IsFocusTrap(entry);
+        if (!shouldRestore)
+        {
+            return;
+        }
+
+        if (entry.PreviousFocus is FrameworkElement { IsLoaded: true, IsVisible: true, IsEnabled: true } previous)
+        {
+            Keyboard.Focus(previous);
+        }
+    }
+
+    private static bool IsFocusTrap(OverlayEntry entry) => entry.Options.FocusTrap || entry.Options.Modal;
+
+    /// <summary>外部点击 / Esc 触发的关闭：存在 BeforeClose 时先询问，返回 true 才关闭。</summary>
+    private async void RequestClose(OverlayEntry entry)
+    {
+        if (!entry.IsOpen || entry.ClosingPending)
+        {
+            return;
+        }
+
+        var guard = entry.Options.BeforeClose;
+        if (guard is null)
+        {
             CloseEntry(entry);
-            e.Handled = true;
-            break;
+            return;
+        }
+
+        entry.ClosingPending = true;
+        bool allow;
+        try
+        {
+            allow = await guard();
+        }
+        catch (Exception)
+        {
+            // before-close 回调异常时不关闭浮层，避免把调用方异常吞成关闭动作
+            allow = false;
+        }
+        finally
+        {
+            entry.ClosingPending = false;
+        }
+
+        if (allow && entry.IsOpen)
+        {
+            CloseEntry(entry);
         }
     }
 

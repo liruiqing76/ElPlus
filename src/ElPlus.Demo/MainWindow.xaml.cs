@@ -14,6 +14,9 @@ public partial class MainWindow : Window
     private bool _syncingNav;
     private OverlayPage? _overlayPage;
     private SelectPage? _selectPage;
+    private FeedbackPage? _feedbackPage;
+    private DateTimePage? _dateTimePage;
+    private AdvancedPage? _advancedPage;
 
     public MainWindow()
     {
@@ -116,6 +119,18 @@ public partial class MainWindow : Window
                     page = new SliderRatePage();
                     entry = (page, "输入", "ElSlider / ElRate · 拖动与键盘 / 半星 / 分数 / 三档尺寸");
                     break;
+                case "feedback":
+                    page = _feedbackPage = new FeedbackPage();
+                    entry = (page, "反馈", "ElTooltip / Popover / Dropdown / Dialog / Drawer / MessageBox / Message / Notification / Loading");
+                    break;
+                case "datetime":
+                    page = _dateTimePage = new DateTimePage();
+                    entry = (page, "日期与时间", "ElDatePicker / ElTimePicker / ElTimeSelect / ElCalendar · 面板引擎 / 范围 / 禁用 / 快捷 / 键盘");
+                    break;
+                case "advanced":
+                    page = _advancedPage = new AdvancedPage();
+                    entry = (page, "高级录入", "ElCascader / ElTreeSelect / ElAutoComplete / ElUpload / ElTransfer / ElColorPicker");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");
@@ -152,6 +167,15 @@ public partial class MainWindow : Window
 
     /// <summary>当前缓存的 ElSelect 演示页（供截图脚本展开下拉面板）。</summary>
     public SelectPage? SelectPage => _selectPage;
+
+    /// <summary>当前缓存的 M3 反馈演示页（供截图脚本切换浮层状态）。</summary>
+    public FeedbackPage? FeedbackPage => _feedbackPage;
+
+    /// <summary>当前缓存的 M4 日期与时间演示页（供截图脚本展开下拉面板）。</summary>
+    public DateTimePage? DateTimePage => _dateTimePage;
+
+    /// <summary>当前缓存的 M4 高级录入演示页（供截图脚本展开下拉面板）。</summary>
+    public AdvancedPage? AdvancedPage => _advancedPage;
 
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {

@@ -1,0 +1,149 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElMessageBox 的模态表面资源（Alert / Confirm / Prompt 共用）。
+        约束：颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）；类型图标与配色由 DataTrigger 按 DataContext.Type 切换；
+        按钮、关闭按钮、标题与输入框的显隐由 C# 在 ApplyTemplate 后按选项设置。
+    -->
+
+    <Style x:Key="ElMessageBoxSurface" TargetType="{x:Type ContentControl}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContentControl}">
+                    <Border x:Name="PART_Surface"
+                            Background="{DynamicResource ElBrushBgBase}"
+                            BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                            BorderThickness="{DynamicResource ElDialogBorderWidth}"
+                            CornerRadius="{DynamicResource ElMessageBoxRadius}"
+                            Padding="{DynamicResource ElMessageBoxPadding}"
+                            Effect="{DynamicResource ElDialogShadow}"
+                            TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
+                            TextElement.FontFamily="{DynamicResource ElFontFamily}"
+                            TextElement.FontSize="{DynamicResource ElMessageBoxFontSize}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="PART_Title"
+                                           Grid.Column="0"
+                                           Text="{Binding Title}"
+                                           FontSize="{DynamicResource ElMessageBoxTitleFontSize}"
+                                           FontWeight="{DynamicResource ElMessageBoxTitleFontWeight}"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}"
+                                           Margin="{DynamicResource ElMessageBoxTitleGap}"
+                                           TextWrapping="Wrap" />
+                                <Button x:Name="PART_Close"
+                                        Grid.Column="1"
+                                        Width="{DynamicResource ElMessageBoxCloseSize}"
+                                        Height="{DynamicResource ElMessageBoxCloseSize}"
+                                        Margin="{DynamicResource ElMessageBoxCloseGap}"
+                                        Foreground="{DynamicResource ElBrushTextSecondary}"
+                                        VerticalAlignment="Top"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{DynamicResource ElFocusVisual}"
+                                        AutomationProperties.Name="关闭消息框">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="{x:Type Button}">
+                                            <Grid>
+                                                <Border x:Name="bd"
+                                                        Background="{DynamicResource ElBrushFillLight}"
+                                                        Opacity="0"
+                                                        CornerRadius="{DynamicResource ElCornerRadiusCircle}" />
+                                                <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
+                                                           IconSize="{TemplateBinding Width}"
+                                                           Foreground="{TemplateBinding Foreground}"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="bd" Property="Opacity" Value="1" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="PART_Icon"
+                                      Grid.Column="0"
+                                      Width="{DynamicResource ElMessageBoxIconSize}"
+                                      Height="{DynamicResource ElMessageBoxIconSize}"
+                                      Margin="{DynamicResource ElMessageBoxIconGap}"
+                                      Stretch="Uniform"
+                                      VerticalAlignment="Top">
+                                    <Path.Style>
+                                        <Style TargetType="{x:Type Path}">
+                                            <Setter Property="Data" Value="{x:Static icons:ElIcons.InfoFilled}" />
+                                            <Setter Property="Fill" Value="{DynamicResource ElBrushInfo}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Type}" Value="{x:Static el:ElMessageType.Success}">
+                                                    <Setter Property="Data" Value="{x:Static icons:ElIcons.SuccessFilled}" />
+                                                    <Setter Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="{x:Static el:ElMessageType.Warning}">
+                                                    <Setter Property="Data" Value="{x:Static icons:ElIcons.WarningFilled}" />
+                                                    <Setter Property="Fill" Value="{DynamicResource ElBrushWarning}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Type}" Value="{x:Static el:ElMessageType.Error}">
+                                                    <Setter Property="Data" Value="{x:Static icons:ElIcons.CircleCloseFilled}" />
+                                                    <Setter Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <TextBlock x:Name="PART_Message"
+                                           Grid.Column="1"
+                                           Text="{Binding Message}"
+                                           TextWrapping="Wrap"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource ElBrushTextRegular}" />
+                            </Grid>
+
+                            <el:ElInput x:Name="PART_Input"
+                                        Grid.Row="2"
+                                        Visibility="Collapsed"
+                                        Margin="{DynamicResource ElMessageBoxInputMargin}"
+                                        Text="{Binding InputValue, Mode=OneWay}"
+                                        Placeholder="{Binding InputPlaceholder}" />
+
+                            <StackPanel Grid.Row="3"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        Margin="{DynamicResource ElMessageBoxFooterGap}">
+                                <el:ElButton x:Name="PART_Cancel"
+                                             Content="{Binding CancelButtonText}" />
+                                <el:ElButton x:Name="PART_Confirm"
+                                             Type="Primary"
+                                             Content="{Binding ConfirmButtonText}"
+                                             Margin="{DynamicResource ElMessageBoxButtonGap}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

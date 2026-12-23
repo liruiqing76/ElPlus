@@ -41,6 +41,25 @@
         <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElSelect.xaml" />
         <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElSlider.xaml" />
         <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElRate.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTooltip.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElPopover.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElDropdown.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElDialog.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElDrawer.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElMessageBox.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElMessage.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElNotification.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElLoading.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElCalendar.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTimeSelect.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTimePicker.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElDatePicker.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElCascader.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTreeSelect.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElAutoComplete.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElUpload.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElTransfer.xaml" />
+        <ResourceDictionary Source="/ElPlus;component/Themes/Controls/ElColorPicker.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 无底色图标按钮：输入框清除 / 密码切换 / 数字步进 / 选择器清除等模板共用 -->

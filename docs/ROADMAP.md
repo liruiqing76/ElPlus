@@ -13,8 +13,8 @@
 | M0 | v0.1 | P0 地基 + 主题加固 + 规范落地 | 已完成 | 2026-12-22 | ✅ 完成 |
 | M1 | v0.2 | 基础控件 + 控件开发流水线 | 4 周 | 2026-12-22 ~ 2027-01-18 | ✅ 完成（20 个控件类 + Size 三档 + 脚手架 + 组合样例 + COMPARISON 骨架，测试 211，截图 49） |
 | M2 | v0.3 | 表单控件与校验体系 | 5 周 | 2027-01-19 ~ 2027-02-22 | ✅ 完成（14 个控件类 + 校验引擎 + 选择浮层 + Demo 5 页 + 测试 294，截图 65） |
-| M3 | v0.4 | 浮层与全局反馈 | 3 周 | 2027-02-23 ~ 2027-03-15 | ⬜ |
-| M4 | v0.5 | 复杂录入（日期 / 级联 / 上传…） | 5 周 | 2027-03-16 ~ 2027-04-19 | ⬜ |
+| M3 | v0.4 | 浮层与全局反馈 | 3 周 | 2027-02-23 ~ 2027-03-15 | ✅ 完成（9 个控件 / 服务类 + OverlayManager 专项升级 + Demo 反馈页 + 测试 459，截图 80） |
+| M4 | v0.5 | 复杂录入（日期 / 级联 / 上传…） | 5 周 | 2027-03-16 ~ 2027-04-19 | ✅ 完成（10 个控件类 + 日期面板 / 时间 / 树数据基础设施 + 可注入时钟 + 虚拟化下拉 + Demo 2 页 + 测试 604，截图 94） |
 | M5 | v0.6 / v0.7 | 数据展示与导航 | 6 周 | 2027-04-20 ~ 2027-05-31 | ⬜ |
 | M6 | v1.0 | 交付：文档站、i18n、NuGet、稳定化 | 4 周 | 2027-06-01 ~ 2027-06-28 | ⬜ |
 | **合计** | | | **27 周 ≈ 6.5 个月** | 至 2027-06 底 v1.0 | |
@@ -89,6 +89,8 @@
 
 ### M3 · v0.4 浮层与全局反馈（约 3 周）
 
+> 进度（2026-12-23，已完成）：`OverlayManager` 专项升级（视口定位与贴边拉伸、箭头解析随翻转更新、焦点陷阱与焦点回还、`BeforeClose` 异步拦截、关闭淡出完成回调、`CoverTarget` 元素级覆盖、遮罩按目标收敛）+ 9 个控件 / 服务类（`ElTooltip`、`ElPopover`、`ElDropdown`、`ElDialog`、`ElDrawer`、`ElMessageBox`、`ElMessage`、`ElNotification`、`ElLoading`）全部交付；命令式服务按窗口独立宿主，Message 连续 20 条不丢不乱序；Demo 新增 FeedbackPage（浅色 / 深色 / 紧凑 + 11 张浮层状态截图）；测试 459 条全绿（M2 基线 294 → 净增 165），截图基线 80 张；守卫测试新增命令式服务不得绕过 `OverlayManager`。
+
 **目标**：所有"浮起来的东西"统一、可堆叠、可键盘操作、可服务化调用。
 
 **前置基础设施（第 1 周，专项）**
@@ -115,6 +117,8 @@
 ---
 
 ### M4 · v0.5 复杂录入（约 5 周）
+
+> 进度（2026-12-23，已完成）：基础设施（`ElClock` 可注入时钟、`ElDateEngine` / `ElDatePanel` 自研日期面板状态机、`ElTimeEngine`、`ElTreeData` 扁平化 / 过滤 / 懒加载、`ElDropDown` 虚拟化下拉助手）+ 10 个控件类（`ElDatePicker`、`ElTimePicker`、`ElTimeSelect`、`ElCalendar`、`ElCascader`、`ElTreeSelect`、`ElAutoComplete`、`ElUpload`、`ElTransfer`、`ElColorPicker`）全部交付；Demo 新增「日期与时间」「级联 / 树选 / 上传」两页与 15 张截图（基线 94 张）；测试 604 条全绿（M3 基线 459 → 净增 145）；守卫测试新增日期控件不得直接读取系统时钟、下拉控件必须走 `OverlayManager`。
 
 **目标**：补齐业务表单里最耗时、也最难自研的一类控件。
 
@@ -258,3 +262,5 @@
 | 2026-12-22 | M1 第 5 批：`ElProgress`、`ElSkeleton`、`ElSkeletonItem`、`ElSegmented`、`ElSegmentedItem` 交付；测试 204 条（全量），截图基线 46 张（新增 progress / skeleton / segmented 三页 × 浅色 / 深色 / 紧凑） |
 | 2026-12-23 | M1 收尾并关闭：`ElIcon` 增强（`Size` 改 `ElSize?`、`IconSize` 显式像素、`EffectiveSize` 只读、`Spin` 代码起停并不可见停表；破坏性变更见 STANDARDS §15）；修掉 `ElAlert` 关闭按钮图标被 `Opacity=0` 底色层一起隐藏的缺陷；Demo 新增「组合样例 · 表单卡片 + 按钮组」`CompositePage`（47~49 截图）；新增 `docs/COMPARISON.md` 骨架；测试 211 条，截图 49 张 |
 | 2026-12-23 | M2 收尾并关闭：校验引擎 + 14 个表单控件类交付；`ElSelect` 下拉走 `OverlayManager` 并支持 500 项虚拟化；新增 Form / Input / Choice / Select / SliderRate 五个 Demo 页与完整登录/注册示例；修复 `MatchTargetWidth` 测量约束导致的布局死循环、`ElInput` / `ElSelect` 占位符与内联 `ElIcon.Style` 丢失模板等缺陷；测试 294 条（M1 基线 211 → 净增 83），截图 65 张 |
+| 2026-12-23 | M3 收尾并关闭：`OverlayManager` 升级（视口定位 / 贴边拉伸 / 箭头随翻转更新 / 焦点陷阱与回还 / BeforeClose / 关闭动画回调 / CoverTarget）+ `ElTooltip`、`ElPopover`、`ElDropdown`、`ElDialog`、`ElDrawer`、`ElMessageBox`、`ElMessage`、`ElNotification`、`ElLoading` 全部交付；Demo 新增 FeedbackPage（80 张截图基线）；修复全屏浮层测量约束 NaN 比较导致的布局死循环；测试 459 条（M2 基线 294 → 净增 165） |
+| 2026-12-23 | M4 收尾并关闭：`ElClock` 可注入时钟 + 日期面板 / 时间 / 树数据基础设施 + `ElDatePicker`、`ElTimePicker`、`ElTimeSelect`、`ElCalendar`、`ElCascader`、`ElTreeSelect`、`ElAutoComplete`、`ElUpload`（`IUploadTransport`）、`ElTransfer`、`ElColorPicker` 全部交付；Demo 新增 DateTimePage / AdvancedPage（94 张截图基线）；测试 604 条（M3 基线 459 → 净增 145）；新增日期时钟与下拉浮层守卫 |

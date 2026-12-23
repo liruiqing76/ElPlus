@@ -3,6 +3,82 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [v0.5] · M4 复杂录入（2026-12-23）
+
+### 新增
+
+- **前置基础设施**：
+  - `ElClock`（`Now` / `Today` / `SetProvider`）：可注入时钟，日期 / 时间控件统一读取；守卫测试禁止其它源码直接访问 `DateTime.Now / Today / UtcNow`。
+  - `ElDateEngine` / `ElDatePanel`：自研日期面板状态机（月 / 年 / 十年视图、范围选择、禁用日期、快捷选项、反向范围自动规范化），基于 `DateTime`，不依赖 WPF 原生 `Calendar`；`ElTimeEngine` 负责时间格式化与解析。
+  - `ElTreeData`：`ElTreeNode` 扁平化 / 过滤（保留祖先链）/ 查找路径 / 懒加载 `ExpandAsync`，供 `ElTreeSelect` 与 M5 `ElTree` 共享；`ElCascaderOption` 提供同风格级联选项模型。
+  - `ElDropDown`（`Overlay/` 内部助手）：统一封装 `OverlayManager` 下拉表面、虚拟化 `ListBox`（`VirtualizingStackPanel` + 回收）与翻转 / 匹配宽度选项，被时间 / 日期 / 级联 / 树选 / 自动补全 / 颜色控件复用。
+- **10 个控件类**：
+  - 日期与时间：`ElDatePicker`（`Date / DateTime / DateRange / DateTimeRange / Month / Year`、`Value` + `EndValue`、`DisabledDate`、`Shortcuts`、`FirstDayOfWeek`、`Editable` 手工输入、键盘方向键 / PageUp / PageDown / Enter、范围反向规范化）、`ElTimePicker`（可编辑手工输入 + 三列虚拟化面板 + 此刻 / 确定）、`ElTimeSelect`（`Start / End / Step / Format` 生成虚拟化选项）、`ElCalendar`（月视图、禁用日期、键盘导航、`DateSelected`）。
+  - 复杂选择：`ElCascader`（单选 / 多选、多级列、懒加载 `LazyLoad`、`Filterable` 全路径搜索）、`ElTreeSelect`（`ElTreeNode` 树、`DefaultExpandAll`、过滤、多选、懒加载 `LoadChildren`、展开 / 折叠键盘操作）、`ElAutoComplete`（静态 `Suggestions` / 异步 `FetchSuggestions`、`DisplayMemberPath`、防乱序版本号、键盘选择）。
+  - 数据录入：`ElUpload`（抽象 `IUploadTransport`、`ElUploadFile` 状态 / 进度 / 错误、点击与拖拽、自动 / 手动 `SubmitAsync`、`Abort` 取消、`MaxSize` / `Limit` / `Accept` 校验、`FilesChanged / UploadSuccess / UploadError / ProgressChanged / Exceed / FileRejected` 事件）、`ElTransfer`（`ItemsSource` + `DisplayMemberPath` / `ValueMemberPath`、受控 `TargetValues`、左右移动 / 全选移动、过滤、禁用项不移动、`Change` 事件）、`ElColorPicker`（预设色板 `Predefine`、HEX 输入、`ShowAlpha` 透明度、`Clearable`、`ElColorUtil` 规范化 `#RGB / #RRGGBB / #AARRGGBB`）。
+  - 表单集成：`ElDatePicker` / `ElTimePicker` / `ElTimeSelect` / `ElCalendar` / `ElCascader` / `ElTreeSelect` / `ElAutoComplete` / `ElColorPicker` 实现 `IElFormControl`，模板绑定 `ElValidate.State` 校验态。
+- **令牌**：`ElComponentTokens` 新增 M4 全部组件令牌（DatePicker / TimePicker / TimeSelect / Calendar / Cascader / TreeSelect / AutoComplete / Upload / Transfer / ColorPicker），尺寸类三档成组。
+- **Demo**：新增「日期与时间」`DateTimePage` 与「级联 / 树选 / 上传」`AdvancedPage`（Upload 使用内存传输器 `MemoryUploadTransport`），导航与页脚切到 M4，`ScreenshotRunner` 新增 15 步（80–94）。
+- **文档**：`docs/COMPARISON.md` 补充 §3.8 M4 对照与差异（#31–#40）；`docs/STANDARDS.md` 登记 M4 变更；`docs/ROADMAP.md` 关闭 M4。
+- **测试**：604 条全绿（M3 基线 459 → 净增 145），新增 `ElDateEngineTests` / `ElDatePanelTests` / `ElTreeDataTests` / `ElCalendarTests` / `ElTimeSelectTests` / `ElTimePickerTests` / `ElDatePickerTests` / `ElCascaderTests` / `ElTreeSelectTests` / `ElAutoCompleteTests` / `ElUploadTests` / `ElTransferTests` / `ElColorPickerTests`（`[Collection("M4")]` 串行隔离 `ElClock` 注入），覆盖闰年 / 跨月跨年 / 范围反向 / 禁用日期 / 键盘与手工输入兜底 / 懒加载 / 取消上传 / 过滤等；新增守卫：日期控件不得直接读取系统时钟、下拉控件必须走 `OverlayManager`（或 `ElDropDown.Show`）。
+- **截图基线**：94 张（步骤 01–94，新增 15 张：日期页浅色 / 深色 / 紧凑、5 张下拉打开态、高级录入页浅色 / 深色 / 紧凑、4 张下拉打开态）。
+
+### 变更（破坏性）
+
+- 无破坏性公共 API 变更；全部为新增控件、模型与令牌。
+- 守卫测试调整：`ElColorPicker*` 组件令牌 / 样式键以 `ElColor` 开头，不属于语义色令牌前缀，守卫改用 `IsSemanticColorTokenKey` 判定；`DropdownControls_ShouldUseOverlayManager` 允许通过内部助手 `ElDropDown.Show` 间接使用 `OverlayManager`；表单输入控件模板绑定 `ElValidate.State` 的名单扩展到 M4 的 6 个输入类。
+
+### 修复
+
+- 无（本里程碑为纯新增）。
+
+### 已知取舍
+
+- 日期时间统一按本地时间处理，不做时区转换；「今天 / 此刻」由 `ElClock` 提供，测试与截图可注入固定时间。
+- `ElDatePicker` 不提供多日期选择（`dates`）与周选择（`week`）；`ElCalendar` 仅月视图。
+- `ElTimePicker` / `ElTimeSelect` 的 `Value` 使用 `TimeSpan?` 而非 `DateTime`，避免无关日期部分干扰。
+- `ElCascader` / `ElTreeSelect` 的搜索为本地过滤（`ElCascader` 按全路径匹配），未提供远程搜索；`ElTreeSelect` 不含复选框级联勾选。
+- `ElUpload` 仅定义 `IUploadTransport` 抽象，库内不包含 HTTP 实现；`Accept` 用于文件对话框过滤，拖拽不做扩展名硬校验；无 `before-upload` 钩子。
+- `ElTransfer` 以 `ElTransferItem` 驱动左右列表，禁用项不可勾选与移动，未提供自定义渲染模板。
+- `ElColorPicker` 提供预设色板 + HEX 输入 + 可选透明度，不包含 HSV 拾色面板、渐变与吸管。
+
+## [v0.4] · M3 浮层与全局反馈（2026-12-23）
+
+### 新增
+
+- **`OverlayManager` 专项升级**：
+  - 视口定位：`OverlayPlacement` 追加 `ViewportCenter / ViewportTop / ViewportTopStart / ViewportTopEnd / ViewportBottom / ViewportBottomStart / ViewportBottomEnd / ViewportLeftEdge / ViewportRightEdge / ViewportTopEdge / ViewportBottomEdge`，`OverlayPlacementCalculator` 新增纯函数 `ResolvePlacement` 与 `ComputeArrowOffset`。
+  - 箭头定位：`OverlayOptions.ShowArrow` 触发写入 `OverlayManager.ResolvedPlacementProperty` / `ArrowOffsetProperty` 附加属性与 `OverlayHandle.ResolvedPlacement` / `ArrowOffset` / `PlacementChanged`；箭头随翻转与交叉轴偏移更新。
+  - 焦点陷阱与回还：`OverlayOptions.FocusTrap` / `RestoreFocus`（模态默认启用），Tab / Shift+Tab 在浮层内循环，关闭后焦点回还打开前元素。
+  - 关闭守卫与动画：`OverlayOptions.BeforeClose` 异步拦截外部点击 / Esc；`OverlayOptions.ClosingDuration` 关闭淡出并在完成后触发 `Closed`。
+  - 元素级覆盖：`OverlayOptions.CoverTarget` 让浮层与遮罩只覆盖目标矩形（供 `ElLoading.IsLoading` 使用）；`OverlayOptions.Padding` 按浮层独立留白（全屏 / 贴边为 0）。
+- **9 个控件 / 服务类**：
+  - 触发型浮层：`ElTooltip`（`Tip` / 12 方位 / `ShowAfter` / `HideAfter` / 受控 `IsOpen` / `Disabled` / `ShowArrow` / 四种触发方式）、`ElPopover`（`Title` / `Body` / 触发方式 / 受控）、`ElDropdown`（`ItemsSource` + `ElDropdownItem`、`ItemTemplate`、分割线 / 禁用项、`Command` 事件）。
+  - 模态浮层：`ElDialog`（`IsOpen` 双向、`Title`、`DialogWidth`、`Fullscreen`、`CloseOnClickModal`、`CloseOnPressEscape`、`ShowClose`、`Draggable` 标题栏拖拽、`BeforeClose`、`CloseAsync()`、`Opened` / `Closed`）、`ElDrawer`（`Direction` 四向、`Size`、嵌套、`BeforeClose`、`CloseAsync()`）。
+  - 命令式服务：`ElMessageBox`（`AlertAsync` / `ConfirmAsync` / `PromptAsync` + `ElMessageBoxOptions`）、`ElMessage`（`Show` / `Success` / `Warning` / `Info` / `Error` / `CloseAll` + `ElMessageOptions` / `ElMessageHandle`）、`ElNotification`（四角定位 + `ElNotificationOptions` / `ElNotificationHandle`）、`ElLoading`（`Show` / `Hide` + 附加属性 `ElLoading.IsLoading` / `ElLoading.Text` + `ElLoadingHandle`）。
+- **令牌**：`ElComponentTokens` 新增 M3 组件令牌（Popup 箭头与关闭时长、Tooltip / Popover / Dropdown / Dialog / Drawer / MessageBox / Message / Notification / Loading）。
+- **Demo**：新增 FeedbackPage（浅色 / 深色 / 紧凑 + Tooltip / Popover / Dropdown / Dialog / Drawer / MessageBox / Message / Notification / Loading 状态截图），导航与页脚切到 M3。
+- **文档**：`docs/COMPARISON.md` 补充 §3.7 M3 对照与差异说明；`docs/STANDARDS.md` 登记 M3 新增公共 API；`docs/ROADMAP.md` 关闭 M3。
+- **测试**：459 条全绿（M2 基线 294 → 净增 165），新增 `OverlayM3Tests` / `ElTooltipTests` / `ElPopoverTests` / `ElDropdownTests` / `ElDialogTests` / `ElDrawerTests` / `ElMessageBoxTests` / `ElMessageTests` / `ElNotificationTests` / `ElLoadingTests`，覆盖多浮层关闭顺序与 z-order、滚动容器跟随、点击上层不关下层、多窗口宿主隔离、Dropdown 鼠标点击与禁用项、Tooltip 焦点触发、Message 默认窗口回退等；新增守卫：浮层组件与命令式服务必须通过 `OverlayManager` 显示且不得 `new Window` / `new Popup` / `new ToolTip` / `MessageBox.Show`。
+- **截图基线**：80 张（新增 15 张，覆盖反馈页浅色 / 深色 / 紧凑与 12 张浮层打开态）。
+
+### 变更（破坏性）
+
+- 无破坏性公共 API 变更；`OverlayPlacement` 仅在末尾追加视口定位成员，`OverlayOptions` 仅新增属性，`OverlayHandle` 仅新增只读属性与事件。
+- 内部行为调整：`OverlayLayer` 的面板留白改为按每个浮层的 `OverlayOptions.Padding` 计算（默认仍为 4，与原行为一致）。
+
+### 修复
+
+- `OverlayLayer` 在非匹配宽度模式下对测量宽度 `NaN` 做 `!=` 比较，导致全屏 / 贴边浮层每次布局都重新 `SetValue` 测量约束而陷入布局死循环 → 改为 `SameMeasure` 判定并仅在约束变化时写入。
+
+### 已知取舍
+
+- `ElTooltip` 的提示内容属性命名为 `Tip`、`ElPopover` 的正文属性命名为 `Body`（对应 Element Plus `content`），因为 WPF `ContentControl.Content` 已表示触发元素（默认插槽）；`ElDialog` 宽度命名为 `DialogWidth`（避免隐藏 `FrameworkElement.Width`）。
+- `ElTooltip` 仅提供默认深色气泡（通过主题令牌随明暗主题自适应），未提供 `effect="light"` 与虚拟触发 / 手动 `trigger` 之外的定位策略；`ElDropdown` 采用 `ItemsSource` 数据驱动而非子项控件集合，未提供 `split-button`。
+- `ElDialog` 拖拽通过标题栏 `RenderTransform` 实现（不改写浮层定位槽），未提供边界钳制与双击最大化；`ElMessageBox` 未提供自定义按钮列表 / 关闭前拦截回调，`AlertAsync` / `ConfirmAsync` / `PromptAsync` 返回 `Task` 而非 Promise。
+- `ElLoading` 同一窗口同时只保留一个服务式遮罩（重复 `Show` 返回现有句柄）；附加属性模式仅支持单个元素的布尔加载态。
+- 浮层开关动画仅实现关闭淡出（`ClosingDuration` 默认 0，控件默认不启用）；进入动画留待后续统一动效规范。
+
 ## [v0.3] · M2 表单控件与校验体系（2026-12-23）
 
 ### 新增

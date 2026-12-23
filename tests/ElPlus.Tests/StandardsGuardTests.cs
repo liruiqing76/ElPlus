@@ -83,7 +83,7 @@ public class StandardsGuardTests
             foreach (Match match in StaticResourceRef.Matches(text))
             {
                 var key = match.Groups[1].Value;
-                if (tokens.Contains(key) || key.StartsWith("ElBrush", StringComparison.Ordinal) || key.StartsWith("ElColor", StringComparison.Ordinal))
+                if (tokens.Contains(key) || IsSemanticColorTokenKey(key))
                 {
                     violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 用 StaticResource 引用了令牌 {key}，应改为 DynamicResource（否则换主题不刷新）");
                 }
@@ -210,7 +210,7 @@ public class StandardsGuardTests
             .ToHashSet(StringComparer.Ordinal);
 
         var badPrefix = ElComponentTokens.Defaults.Keys
-            .Where(k => !k.StartsWith("El", StringComparison.Ordinal) || k.StartsWith("ElBrush", StringComparison.Ordinal) || k.StartsWith("ElColor", StringComparison.Ordinal))
+            .Where(k => !k.StartsWith("El", StringComparison.Ordinal) || IsSemanticColorTokenKey(k))
             .ToArray();
         Assert.True(badPrefix.Length == 0, "组件令牌键必须以 El 开头且不得使用 ElBrush / ElColor 前缀：" + string.Join("、", badPrefix));
 
@@ -335,9 +335,111 @@ public class StandardsGuardTests
     }
 
     [Fact]
+    public void OverlayComponentsAndServices_ShouldOnlyUseOverlayManager()
+    {
+        var names = new[]
+        {
+            "ElTooltip", "ElPopover", "ElDropdown", "ElDialog", "ElDrawer",
+            "ElMessage", "ElNotification", "ElMessageBox", "ElLoading",
+        };
+
+        var violations = new List<string>();
+        foreach (var name in names)
+        {
+            var file = Path.Combine(Root, "src/ElPlus/Controls", name + ".cs");
+            if (!File.Exists(file))
+            {
+                violations.Add($"缺少 {name}.cs");
+                continue;
+            }
+
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            if (!text.Contains("OverlayManager.", StringComparison.Ordinal))
+            {
+                violations.Add($"{name}.cs 未通过 OverlayManager 显示浮层");
+            }
+
+            foreach (var forbidden in new[] { "new Window", "new Popup", "new ToolTip", "MessageBox.Show" })
+            {
+                if (text.Contains(forbidden, StringComparison.Ordinal))
+                {
+                    violations.Add($"{name}.cs 绕过了 OverlayManager（出现 {forbidden}）");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "浮层组件与命令式服务必须只通过 OverlayManager 显示：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void DateControls_ShouldNotReadSystemClockDirectly()
+    {
+        var clockFile = Path.Combine(Root, "src/ElPlus/Base/ElClock.cs");
+        var directClock = new Regex(@"DateTime\s*\.\s*(?:Now|Today|UtcNow)|DateTimeOffset\s*\.\s*(?:Now|UtcNow)", RegexOptions.Compiled);
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (IsGenerated(file) || string.Equals(Path.GetFullPath(file), Path.GetFullPath(clockFile), StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            foreach (Match match in directClock.Matches(text))
+            {
+                violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 直接读取系统时间（{match.Value.Trim()}），日期 / 时间控件必须走可注入的 ElClock");
+            }
+        }
+
+        Assert.True(violations.Count == 0, "日期控件不得直接使用 DateTime.Now（统一走 ElClock）：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void DropdownControls_ShouldUseOverlayManager()
+    {
+        var names = new[]
+        {
+            "ElDatePicker", "ElTimePicker", "ElTimeSelect", "ElCascader",
+            "ElTreeSelect", "ElAutoComplete", "ElColorPicker",
+        };
+
+        var violations = new List<string>();
+        foreach (var name in names)
+        {
+            var file = Path.Combine(Root, "src/ElPlus/Controls", name + ".cs");
+            if (!File.Exists(file))
+            {
+                violations.Add($"缺少 {name}.cs");
+                continue;
+            }
+
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            if (!text.Contains("OverlayManager.", StringComparison.Ordinal) &&
+                !text.Contains("ElDropDown.Show", StringComparison.Ordinal))
+            {
+                violations.Add($"{name}.cs 未通过 OverlayManager 显示下拉面板");
+            }
+
+            foreach (var forbidden in new[] { "new Window", "new Popup", "new ToolTip", "MessageBox.Show" })
+            {
+                if (text.Contains(forbidden, StringComparison.Ordinal))
+                {
+                    violations.Add($"{name}.cs 绕过了 OverlayManager（出现 {forbidden}）");
+                }
+            }
+        }
+
+        Assert.True(violations.Count == 0, "日期 / 级联 / 树选 / 自动补全 / 颜色选择器的下拉必须走 OverlayManager：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
     public void FormInputControls_ShouldBindValidationStateInTemplates()
     {
-        foreach (var name in new[] { "ElInput", "ElInputNumber", "ElSelect" })
+        foreach (var name in new[]
+                 {
+                     "ElInput", "ElInputNumber", "ElSelect", "ElDatePicker", "ElTimePicker", "ElTimeSelect",
+                     "ElCascader", "ElTreeSelect", "ElAutoComplete", "ElColorPicker",
+                 })
         {
             var file = Path.Combine(Root, "src/ElPlus/Themes/Controls", name + ".xaml");
             var text = StripXamlComments(File.ReadAllText(file));
@@ -386,6 +488,12 @@ public class StandardsGuardTests
 
     private static string Relative(string file) =>
         Path.GetRelativePath(Root, file).Replace('\\', '/');
+
+    // 语义色令牌（ElBrush* / ElColor*）不得被组件令牌或样式键复用；
+    // 例外：ElColorPicker 是组件名（不是颜色语义令牌），允许其前缀。
+    private static bool IsSemanticColorTokenKey(string key) =>
+        (key.StartsWith("ElBrush", StringComparison.Ordinal) || key.StartsWith("ElColor", StringComparison.Ordinal)) &&
+        !key.StartsWith("ElColorPicker", StringComparison.Ordinal);
 
     private static HashSet<string> TokenKeys()
     {

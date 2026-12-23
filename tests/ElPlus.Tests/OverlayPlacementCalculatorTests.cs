@@ -125,7 +125,7 @@ public class OverlayPlacementCalculatorTests
     public void AllTwelvePlacements_ForCenteredAnchor_StayInsideViewport_AndAvoidAnchor()
     {
         var popup = new Size(160, 90);
-        foreach (var placement in Enum.GetValues<OverlayPlacement>())
+        foreach (var placement in Enum.GetValues<OverlayPlacement>().Where(p => p < OverlayPlacement.ViewportCenter))
         {
             for (var i = 0; i < 9; i++)
             {

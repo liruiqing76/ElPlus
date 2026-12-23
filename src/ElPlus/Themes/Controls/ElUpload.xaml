@@ -1,0 +1,245 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElUpload 默认样式：拖拽 / 点击区域 + 文件列表（状态图标、进度条、错误文本、移除按钮）。
+        颜色 / 尺寸 / 圆角 / 间距全部引用令牌。
+    -->
+
+    <Style x:Key="ElUploadSelectButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="{DynamicResource ElUploadButtonHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ElUploadButtonPadding}" />
+        <Setter Property="Margin" Value="{DynamicResource ElUploadButtonGap}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElButtonBorderWidth}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushWhite}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElUploadButtonFontSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource ElUploadButtonFontWeight}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElUploadButtonRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight3}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight3}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryDark2}" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryDark2}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ElUploadRemoveButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElCornerRadiusCircle}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ElUploadProgressBarStyle" TargetType="{x:Type ProgressBar}">
+        <Setter Property="Height" Value="{DynamicResource ElUploadProgressHeight}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid>
+                        <Border x:Name="PART_Track"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElUploadProgressRadius}" />
+                        <Border x:Name="PART_Indicator"
+                                HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}"
+                                CornerRadius="{DynamicResource ElUploadProgressRadius}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <DataTemplate x:Key="ElUploadFileItemTemplate">
+        <Border Height="{DynamicResource ElUploadItemHeight}"
+                Padding="{DynamicResource ElUploadItemPadding}"
+                CornerRadius="{DynamicResource ElUploadItemRadius}"
+                Background="{DynamicResource ElBrushFillLighter}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0" Width="{DynamicResource ElUploadRemoveSize}"
+                      Height="{DynamicResource ElUploadRemoveSize}" VerticalAlignment="Center">
+                    <Path x:Name="UploadingIcon"
+                          Data="{x:Static icons:ElIcons.Clock}"
+                          Fill="{DynamicResource ElBrushPrimary}"
+                          Stretch="Uniform"
+                          Visibility="Collapsed" />
+                    <Path x:Name="SuccessIcon"
+                          Data="{x:Static icons:ElIcons.CircleCheckFilled}"
+                          Fill="{DynamicResource ElBrushSuccess}"
+                          Stretch="Uniform"
+                          Visibility="Collapsed" />
+                    <Path x:Name="FailIcon"
+                          Data="{x:Static icons:ElIcons.CircleClose}"
+                          Fill="{DynamicResource ElBrushDanger}"
+                          Stretch="Uniform"
+                          Visibility="Collapsed" />
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="{DynamicResource ElUploadItemGap}">
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="{DynamicResource ElUploadItemFontSize}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               TextTrimming="CharacterEllipsis" />
+                    <ProgressBar x:Name="ProgressBar"
+                                 Style="{StaticResource ElUploadProgressBarStyle}"
+                                 Value="{Binding Progress}"
+                                 Visibility="Collapsed" />
+                    <TextBlock x:Name="ErrorText"
+                               Text="{Binding Error}"
+                               FontSize="{DynamicResource ElUploadStatusFontSize}"
+                               Foreground="{DynamicResource ElBrushDanger}"
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="Collapsed" />
+                </StackPanel>
+                <TextBlock Grid.Column="2"
+                           Text="{Binding SizeText}"
+                           FontSize="{DynamicResource ElUploadStatusFontSize}"
+                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                           VerticalAlignment="Center"
+                           Margin="{DynamicResource ElUploadItemGap}" />
+                <Button Grid.Column="3"
+                        Style="{StaticResource ElUploadRemoveButtonStyle}"
+                        Tag="{Binding}">
+                    <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
+                               IconSize="{DynamicResource ElUploadRemoveSize}"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" />
+                </Button>
+            </Grid>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsUploading}" Value="True">
+                <Setter TargetName="UploadingIcon" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ProgressBar" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSuccess}" Value="True">
+                <Setter TargetName="SuccessIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsFail}" Value="True">
+                <Setter TargetName="FailIcon" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ErrorText" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type el:ElUpload}">
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ElFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElUploadTextFontSize}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElUpload}">
+                    <StackPanel>
+                        <Border x:Name="PART_DropArea"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                BorderBrush="{DynamicResource ElBrushBorder}"
+                                BorderThickness="{DynamicResource ElUploadBorderWidth}"
+                                CornerRadius="{DynamicResource ElUploadRadius}"
+                                Padding="{DynamicResource ElUploadDragPadding}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <el:ElIcon Data="{x:Static icons:ElIcons.UploadFilled}"
+                                           IconSize="{DynamicResource ElUploadIconSize}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="将文件拖到此处，或"
+                                           Margin="{DynamicResource ElUploadDragGap}"
+                                           FontSize="{DynamicResource ElUploadTextFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           HorizontalAlignment="Center" />
+                                <Button x:Name="PART_Select"
+                                        Content="点击上传"
+                                        Style="{StaticResource ElUploadSelectButtonStyle}" />
+                            </StackPanel>
+                        </Border>
+                        <ItemsControl x:Name="PART_List"
+                                      Margin="{DynamicResource ElUploadListGap}"
+                                      ItemsSource="{Binding Files, RelativeSource={RelativeSource TemplatedParent}}"
+                                      ItemTemplate="{StaticResource ElUploadFileItemTemplate}"
+                                      Focusable="False">
+                            <ItemsControl.Template>
+                                <ControlTemplate TargetType="{x:Type ItemsControl}">
+                                    <ItemsPresenter />
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="{x:Type ContentPresenter}">
+                                    <Setter Property="Margin" Value="{DynamicResource ElUploadItemMargin}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                        </ItemsControl>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDragOver" Value="True">
+                            <Setter TargetName="PART_DropArea" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="PART_DropArea" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                        </Trigger>
+                        <Trigger Property="ShowFileList" Value="False">
+                            <Setter TargetName="PART_List" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_DropArea" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                            <Setter TargetName="PART_DropArea" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

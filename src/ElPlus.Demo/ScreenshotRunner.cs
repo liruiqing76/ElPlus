@@ -85,6 +85,35 @@ internal static class ScreenshotRunner
             ("63-slider-rate-light.png", "slider-rate", "Light", ElThemeMode.Light, null, null),
             ("64-slider-rate-dark.png", "slider-rate", "Light", ElThemeMode.Dark, null, null),
             ("65-slider-rate-compact.png", "slider-rate", "Compact", ElThemeMode.Light, null, null),
+            ("66-feedback-light.png", "feedback", "Light", ElThemeMode.Light, null, null),
+            ("67-feedback-dark.png", "feedback", "Light", ElThemeMode.Dark, null, null),
+            ("68-feedback-compact.png", "feedback", "Compact", ElThemeMode.Light, null, null),
+            ("69-tooltip-open.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowTooltipDemo()),
+            ("70-popover-open.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowPopoverDemo()),
+            ("71-dropdown-open.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowDropdownDemo()),
+            ("72-dialog-open.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.OpenDialogDemo()),
+            ("73-drawer-open.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.OpenDrawerDemo()),
+            ("74-messagebox-confirm.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowMessageBoxDemo()),
+            ("75-message-success.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowMessageDemo()),
+            ("76-notification-success.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowNotificationDemo()),
+            ("77-loading-card.png", "feedback", "Light", ElThemeMode.Light, null, w => w.FeedbackPage?.ShowLoadingDemo()),
+            ("78-dialog-dark.png", "feedback", "Light", ElThemeMode.Dark, null, w => w.FeedbackPage?.OpenDialogDemo()),
+            ("79-messagebox-dark.png", "feedback", "Light", ElThemeMode.Dark, null, w => w.FeedbackPage?.ShowMessageBoxDemo()),
+            ("80-datetime-light.png", "datetime", "Light", ElThemeMode.Light, null, null),
+            ("81-datetime-dark.png", "datetime", "Light", ElThemeMode.Dark, null, null),
+            ("82-datetime-compact.png", "datetime", "Compact", ElThemeMode.Light, null, null),
+            ("83-datepicker-open.png", "datetime", "Light", ElThemeMode.Light, null, w => w.DateTimePage?.OpenDatePickerDemo()),
+            ("84-daterange-open.png", "datetime", "Light", ElThemeMode.Light, null, w => w.DateTimePage?.OpenDateRangeDemo()),
+            ("85-datetimerange-open.png", "datetime", "Light", ElThemeMode.Light, null, w => w.DateTimePage?.OpenDateTimeRangeDemo()),
+            ("86-timepicker-open.png", "datetime", "Light", ElThemeMode.Light, null, w => w.DateTimePage?.OpenTimePickerDemo()),
+            ("87-timeselect-open.png", "datetime", "Light", ElThemeMode.Light, null, w => w.DateTimePage?.OpenTimeSelectDemo()),
+            ("88-advanced-light.png", "advanced", "Light", ElThemeMode.Light, null, null),
+            ("89-advanced-dark.png", "advanced", "Light", ElThemeMode.Dark, null, null),
+            ("90-advanced-compact.png", "advanced", "Compact", ElThemeMode.Light, null, null),
+            ("91-cascader-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenCascaderDemo()),
+            ("92-treeselect-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenTreeSelectDemo()),
+            ("93-autocomplete-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenAutoCompleteDemo()),
+            ("94-colorpicker-open.png", "advanced", "Light", ElThemeMode.Light, null, w => w.AdvancedPage?.OpenColorPickerDemo()),
         };
 
         foreach (var step in steps)
@@ -98,15 +127,21 @@ internal static class ScreenshotRunner
 
             window.SetTheme(step.Mode);
             window.Navigate(step.Page);
+            window.FeedbackPage?.ResetDemos();
+            window.DateTimePage?.ResetDemos();
+            window.AdvancedPage?.ResetDemos();
             await Task.Delay(300);
             step.Action?.Invoke(window);
             await Task.Delay(450);
 
             Capture(window, Path.Combine(directory, step.File));
 
-            if (step.Page is "overlay" or "select")
+            if (step.Page is "overlay" or "select" or "feedback" or "datetime" or "advanced")
             {
                 OverlayManager.CloseAll(window);
+                window.FeedbackPage?.ResetDemos();
+                window.DateTimePage?.ResetDemos();
+                window.AdvancedPage?.ResetDemos();
                 await Task.Delay(80);
             }
         }
