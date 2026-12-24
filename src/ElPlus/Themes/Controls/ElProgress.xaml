@@ -20,6 +20,19 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElProgress}">
+                    <ControlTemplate.Resources>
+                        <DrawingBrush x:Key="ElProgressStripedBrush"
+                                      TileMode="Tile"
+                                      Viewport="0,0,12,12"
+                                      ViewportUnits="Absolute">
+                            <DrawingBrush.Drawing>
+                                <DrawingGroup Opacity="0.25">
+                                    <GeometryDrawing Brush="{DynamicResource ElBrushWhite}"
+                                                     Geometry="M0,0 L6,0 L12,12 L6,12 Z" />
+                                </DrawingGroup>
+                            </DrawingBrush.Drawing>
+                        </DrawingBrush>
+                    </ControlTemplate.Resources>
                     <Grid x:Name="PART_Root">
 
                         <!-- 直线模式：左侧轨道 + 右侧文字预留列 -->
@@ -41,6 +54,20 @@
                                         HorizontalAlignment="Left"
                                         Background="{TemplateBinding Foreground}"
                                         CornerRadius="{DynamicResource ElProgressRadius}" />
+                                <Border x:Name="PART_Stripes"
+                                        Width="{Binding ActualWidth, ElementName=PART_Fill}"
+                                        HorizontalAlignment="Left"
+                                        ClipToBounds="True"
+                                        CornerRadius="{DynamicResource ElProgressRadius}"
+                                        IsHitTestVisible="False"
+                                        Visibility="Collapsed">
+                                    <Border x:Name="PART_StripePattern"
+                                            Background="{DynamicResource ElProgressStripedBrush}">
+                                        <Border.RenderTransform>
+                                            <TranslateTransform x:Name="PART_StripeOffset" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Border>
                                 <TextBlock x:Name="PART_InnerText"
                                            Text="{TemplateBinding DisplayText}"
                                            FontSize="{DynamicResource ElProgressInnerFontSize}"
@@ -127,6 +154,9 @@
                             <Setter TargetName="PART_TextReserve" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="PART_InnerText" Property="Visibility" Value="Visible" />
                         </MultiTrigger>
+                        <Trigger Property="Striped" Value="True">
+                            <Setter TargetName="PART_Stripes" Property="Visibility" Value="Visible" />
+                        </Trigger>
                         <Trigger Property="ShowText" Value="False">
                             <Setter TargetName="PART_Text" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="PART_InnerText" Property="Visibility" Value="Collapsed" />

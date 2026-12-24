@@ -62,9 +62,12 @@
 
                             <Button x:Name="PART_Close"
                                     Grid.Column="2"
-                                    Width="{DynamicResource ElAlertCloseSize}"
-                                    Height="{DynamicResource ElAlertCloseSize}"
+                                    Width="Auto"
+                                    Height="Auto"
+                                    MinHeight="{DynamicResource ElAlertCloseSize}"
+                                    Padding="0"
                                     Margin="{DynamicResource ElAlertCloseGap}"
+                                    Content="{TemplateBinding CloseText}"
                                     FontSize="{DynamicResource ElAlertCloseSize}"
                                     Foreground="{TemplateBinding Foreground}"
                                     VerticalAlignment="Top"
@@ -84,13 +87,25 @@
                                                     Background="{DynamicResource ElBrushFillLight}"
                                                     Opacity="0"
                                                     CornerRadius="{DynamicResource ElCornerRadiusCircle}" />
-                                            <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
+                                            <el:ElIcon x:Name="CloseIcon"
+                                                       Data="{x:Static icons:ElIcons.Close}"
                                                        IconSize="{TemplateBinding FontSize}"
                                                        Foreground="{TemplateBinding Foreground}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Visibility="Collapsed" />
+                                            <TextBlock x:Name="CloseTextBlock"
+                                                       Text="{TemplateBinding Content}"
+                                                       Foreground="{TemplateBinding Foreground}"
+                                                       FontSize="{TemplateBinding FontSize}"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center" />
                                         </Grid>
                                         <ControlTemplate.Triggers>
+                                            <Trigger Property="Content" Value="{x:Null}">
+                                                <Setter TargetName="CloseIcon" Property="Visibility" Value="Visible" />
+                                                <Setter TargetName="CloseTextBlock" Property="Visibility" Value="Collapsed" />
+                                            </Trigger>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="bd" Property="Opacity" Value="0.7" />
                                             </Trigger>
@@ -101,15 +116,6 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="Type" Value="Success">
-                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.SuccessFilled}" />
-                        </Trigger>
-                        <Trigger Property="Type" Value="Warning">
-                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.WarningFilled}" />
-                        </Trigger>
-                        <Trigger Property="Type" Value="Error">
-                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.CircleCloseFilled}" />
-                        </Trigger>
                         <Trigger Property="ShowIcon" Value="True">
                             <Setter TargetName="PART_Icon" Property="Visibility" Value="Visible" />
                         </Trigger>

@@ -21,6 +21,7 @@ namespace ElPlus;
 [TemplatePart(Name = PartRequired, Type = typeof(FrameworkElement))]
 [TemplatePart(Name = PartContent, Type = typeof(ContentPresenter))]
 [TemplatePart(Name = PartError, Type = typeof(TextBlock))]
+[TemplatePart(Name = PartStatusIcon, Type = typeof(FrameworkElement))]
 public class ElFormItem : ContentControl
 {
     /// <summary>标签列部件名（<see cref="ColumnDefinition"/>，按 <see cref="LabelWidth"/> 设置列宽）。</summary>
@@ -37,6 +38,9 @@ public class ElFormItem : ContentControl
 
     /// <summary>错误提示文本部件名。</summary>
     public const string PartError = "PART_Error";
+
+    /// <summary>校验状态图标部件名。</summary>
+    public const string PartStatusIcon = "PART_StatusIcon";
 
     private static readonly DependencyPropertyKey ErrorPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(Error),
@@ -74,9 +78,40 @@ public class ElFormItem : ContentControl
         typeof(ElFormItem),
         new FrameworkPropertyMetadata(ElFormLabelPosition.Right, OnEffectiveLayoutChanged));
 
+    private static readonly DependencyPropertyKey EffectiveLabelSuffixPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(EffectiveLabelSuffix),
+        typeof(string),
+        typeof(ElFormItem),
+        new FrameworkPropertyMetadata(null));
+
+    private static readonly DependencyPropertyKey EffectiveHideRequiredAsteriskPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(EffectiveHideRequiredAsterisk),
+        typeof(bool),
+        typeof(ElFormItem),
+        new FrameworkPropertyMetadata(false));
+
+    private static readonly DependencyPropertyKey EffectiveInlinePropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(EffectiveInline),
+        typeof(bool),
+        typeof(ElFormItem),
+        new FrameworkPropertyMetadata(false));
+
+    private static readonly DependencyPropertyKey EffectiveRequireAsteriskPositionPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(EffectiveRequireAsteriskPosition),
+        typeof(ElFormRequireAsteriskPosition),
+        typeof(ElFormItem),
+        new FrameworkPropertyMetadata(ElFormRequireAsteriskPosition.Left));
+
+    private static readonly DependencyPropertyKey EffectiveStatusIconPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(EffectiveStatusIcon),
+        typeof(bool),
+        typeof(ElFormItem),
+        new FrameworkPropertyMetadata(false));
+
     private ColumnDefinition? _labelColumn;
     private ElForm? _form;
     private int _validateVersion;
+    private bool _formDisabledApplied;
 
     static ElFormItem()
     {
@@ -134,6 +169,13 @@ public class ElFormItem : ContentControl
         typeof(ElFormItem),
         new FrameworkPropertyMetadata(null, OnShowMessageChanged));
 
+    /// <summary>错误文案是否以行内方式显示（不额外占用下方行），默认 false。</summary>
+    public static readonly DependencyProperty InlineMessageProperty = DependencyProperty.Register(
+        nameof(InlineMessage),
+        typeof(bool),
+        typeof(ElFormItem),
+        new FrameworkPropertyMetadata(false));
+
     /// <summary>直接绑定的校验值（优先于模型字段与内容控件当前值），默认 null。</summary>
     public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
         nameof(Value),
@@ -161,6 +203,21 @@ public class ElFormItem : ContentControl
 
     /// <summary>生效的标签位置（只读，合并自身与所属表单的设置）。</summary>
     public static readonly DependencyProperty EffectiveLabelPositionProperty = EffectiveLabelPositionPropertyKey.DependencyProperty;
+
+    /// <summary>生效的标签后缀（只读，来自所属 <see cref="ElForm.LabelSuffix"/>）。</summary>
+    public static readonly DependencyProperty EffectiveLabelSuffixProperty = EffectiveLabelSuffixPropertyKey.DependencyProperty;
+
+    /// <summary>是否隐藏必填星号（只读，来自所属 <see cref="ElForm.HideRequiredAsterisk"/>）。</summary>
+    public static readonly DependencyProperty EffectiveHideRequiredAsteriskProperty = EffectiveHideRequiredAsteriskPropertyKey.DependencyProperty;
+
+    /// <summary>是否处于行内表单（只读，来自所属 <see cref="ElForm.Inline"/>）。</summary>
+    public static readonly DependencyProperty EffectiveInlineProperty = EffectiveInlinePropertyKey.DependencyProperty;
+
+    /// <summary>生效的必填星号位置（只读，来自所属 <see cref="ElForm.RequireAsteriskPosition"/>）。</summary>
+    public static readonly DependencyProperty EffectiveRequireAsteriskPositionProperty = EffectiveRequireAsteriskPositionPropertyKey.DependencyProperty;
+
+    /// <summary>是否显示校验状态图标（只读，来自所属 <see cref="ElForm.StatusIcon"/>）。</summary>
+    public static readonly DependencyProperty EffectiveStatusIconProperty = EffectiveStatusIconPropertyKey.DependencyProperty;
 
     /// <summary>本表单项的校验规则集合；与所属表单按字段名配置的规则合并生效。</summary>
     public ObservableCollection<ElFormRule> Rules { get; } = new();
@@ -207,6 +264,13 @@ public class ElFormItem : ContentControl
         set => SetValue(ShowMessageProperty, value);
     }
 
+    /// <summary>错误文案是否以行内方式显示，默认 false。</summary>
+    public bool InlineMessage
+    {
+        get => (bool)GetValue(InlineMessageProperty);
+        set => SetValue(InlineMessageProperty, value);
+    }
+
     /// <summary>直接绑定的校验值，默认 null。</summary>
     public object? Value
     {
@@ -239,6 +303,22 @@ public class ElFormItem : ContentControl
     /// <summary>生效的标签位置（只读）。</summary>
     public ElFormLabelPosition EffectiveLabelPosition => (ElFormLabelPosition)GetValue(EffectiveLabelPositionProperty);
 
+    /// <summary>生效的标签后缀（只读）。</summary>
+    public string? EffectiveLabelSuffix => (string?)GetValue(EffectiveLabelSuffixProperty);
+
+    /// <summary>是否隐藏必填星号（只读）。</summary>
+    public bool EffectiveHideRequiredAsterisk => (bool)GetValue(EffectiveHideRequiredAsteriskProperty);
+
+    /// <summary>是否处于行内表单（只读）。</summary>
+    public bool EffectiveInline => (bool)GetValue(EffectiveInlineProperty);
+
+    /// <summary>生效的必填星号位置（只读）。</summary>
+    public ElFormRequireAsteriskPosition EffectiveRequireAsteriskPosition =>
+        (ElFormRequireAsteriskPosition)GetValue(EffectiveRequireAsteriskPositionProperty);
+
+    /// <summary>是否显示校验状态图标（只读）。</summary>
+    public bool EffectiveStatusIcon => (bool)GetValue(EffectiveStatusIconProperty);
+
     /// <summary>表单结果里该字段使用的键：优先 <see cref="Prop"/>，其次控件 <c>Name</c>。</summary>
     internal string FieldKey =>
         !string.IsNullOrWhiteSpace(Prop) ? Prop!
@@ -256,8 +336,9 @@ public class ElFormItem : ContentControl
         var applicable = trigger == ElFormTrigger.Submit
             ? rules
             : rules.Where(r => r.Trigger == ElFormTrigger.All || r.Trigger == trigger).ToList();
+        var hasIntrinsicRule = HasIntrinsicMinLength();
 
-        if (applicable.Count == 0)
+        if (applicable.Count == 0 && !hasIntrinsicRule)
         {
             if (trigger == ElFormTrigger.Submit)
             {
@@ -302,6 +383,11 @@ public class ElFormItem : ContentControl
             return false;
         }
 
+        if (error is null)
+        {
+            error = EvaluateIntrinsicRules(value, label);
+        }
+
         if (error is not null)
         {
             SetError(error);
@@ -339,6 +425,59 @@ public class ElFormItem : ContentControl
         UpdateEffectiveLayout();
         UpdateRequired();
         UpdateShowError();
+        var suffix = _form?.LabelSuffix;
+        if (!string.Equals(EffectiveLabelSuffix, suffix, StringComparison.Ordinal))
+        {
+            SetValue(EffectiveLabelSuffixPropertyKey, suffix);
+        }
+
+        var hideAsterisk = _form?.HideRequiredAsterisk ?? false;
+        if (!Equals(EffectiveHideRequiredAsterisk, hideAsterisk))
+        {
+            SetValue(EffectiveHideRequiredAsteriskPropertyKey, hideAsterisk);
+        }
+
+        var inline = _form?.Inline ?? false;
+        if (!Equals(EffectiveInline, inline))
+        {
+            SetValue(EffectiveInlinePropertyKey, inline);
+        }
+
+        var position = _form?.RequireAsteriskPosition ?? ElFormRequireAsteriskPosition.Left;
+        if (!Equals(EffectiveRequireAsteriskPosition, position))
+        {
+            SetValue(EffectiveRequireAsteriskPositionPropertyKey, position);
+        }
+
+        var statusIcon = _form?.StatusIcon ?? false;
+        if (!Equals(EffectiveStatusIcon, statusIcon))
+        {
+            SetValue(EffectiveStatusIconPropertyKey, statusIcon);
+        }
+
+        ApplyFormDisabled(_form?.Disabled ?? false);
+    }
+
+    internal void ApplyFormDisabled(bool disabled)
+    {
+        if (disabled)
+        {
+            // 仅接管表单项原本可用的状态；原本已禁用（如用户显式 IsEnabled=false）不记为由表单接管，
+            // 避免表单 Disabled 恢复 false 时把用户自己的禁用态错误地改回启用。
+            if (!_formDisabledApplied && IsEnabled)
+            {
+                IsEnabled = false;
+                _formDisabledApplied = true;
+            }
+
+            return;
+        }
+
+        if (_formDisabledApplied)
+        {
+            _formDisabledApplied = false;
+            IsEnabled = true;
+        }
     }
 
     /// <inheritdoc />
@@ -362,7 +501,16 @@ public class ElFormItem : ContentControl
         _form = null;
     }
 
-    private void OnRulesChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateRequired();
+    private void OnRulesChanged(object? sender, NotifyCollectionChangedEventArgs e) => NotifyRulesChanged();
+
+    internal void NotifyRulesChanged()
+    {
+        UpdateRequired();
+        if ((_form?.ValidateOnRuleChange ?? false) && ValidateState != ElValidationState.None)
+        {
+            _ = ValidateFromEventAsync(ElFormTrigger.Submit);
+        }
+    }
 
     private void OnValidateRequested(object? sender, ElValidateRequestedEventArgs e)
     {
@@ -468,6 +616,36 @@ public class ElFormItem : ContentControl
         }
 
         return rules;
+    }
+
+    private bool HasIntrinsicMinLength()
+    {
+        foreach (var control in FindFormControls())
+        {
+            if (control is ElInput { MinLength: > 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private string? EvaluateIntrinsicRules(object? value, string label)
+    {
+        foreach (var control in FindFormControls())
+        {
+            if (control is ElInput input)
+            {
+                var message = input.ValidateMinLength(value, label);
+                if (message is not null)
+                {
+                    return message;
+                }
+            }
+        }
+
+        return null;
     }
 
     private object? ResolveValue()

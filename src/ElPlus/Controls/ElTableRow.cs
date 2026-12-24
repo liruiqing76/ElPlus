@@ -40,8 +40,37 @@ public class ElTableRow : Control
         nameof(OffsetX), typeof(double), typeof(ElTableRow),
         new FrameworkPropertyMetadata(0d, OnOffsetXChanged));
 
+    /// <summary>是否为合计行，默认 false。</summary>
+    public static readonly DependencyProperty IsSummaryProperty = DependencyProperty.Register(
+        nameof(IsSummary), typeof(bool), typeof(ElTableRow), new FrameworkPropertyMetadata(false));
+
+    /// <summary>是否为当前行（对应 highlight-current-row / current-row），默认 false。</summary>
+    public static readonly DependencyProperty IsCurrentProperty = DependencyProperty.Register(
+        nameof(IsCurrent), typeof(bool), typeof(ElTableRow), new FrameworkPropertyMetadata(false));
+
+    /// <summary>行附加类名（由 <see cref="ElTable.RowClassName"/> 计算），默认 null。</summary>
+    public static readonly DependencyProperty RowClassNameProperty = DependencyProperty.Register(
+        nameof(RowClassName), typeof(string), typeof(ElTableRow), new FrameworkPropertyMetadata(null));
+
+    /// <summary>树形数据层级深度，默认 0。</summary>
+    public static readonly DependencyProperty DepthProperty = DependencyProperty.Register(
+        nameof(Depth), typeof(int), typeof(ElTableRow), new FrameworkPropertyMetadata(0));
+
+    /// <summary>树形数据是否拥有子节点，默认 false。</summary>
+    public static readonly DependencyProperty HasChildrenProperty = DependencyProperty.Register(
+        nameof(HasChildren), typeof(bool), typeof(ElTableRow), new FrameworkPropertyMetadata(false));
+
+    /// <summary>树形数据当前是否展开，默认 false。</summary>
+    public static readonly DependencyProperty IsTreeExpandedProperty = DependencyProperty.Register(
+        nameof(IsTreeExpanded), typeof(bool), typeof(ElTableRow), new FrameworkPropertyMetadata(false));
+
+    /// <summary>展开行当前是否展开，默认 false。</summary>
+    public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
+        nameof(IsExpanded), typeof(bool), typeof(ElTableRow), new FrameworkPropertyMetadata(false));
+
     private TranslateTransform? _mainTransform;
     private bool _layersReady;
+    private bool _suppressRowClick;
 
     static ElTableRow()
     {
@@ -84,6 +113,55 @@ public class ElTableRow : Control
     {
         get => (double)GetValue(OffsetXProperty);
         set => SetValue(OffsetXProperty, value);
+    }
+
+    /// <summary>是否为合计行，默认 false。</summary>
+    public bool IsSummary
+    {
+        get => (bool)GetValue(IsSummaryProperty);
+        set => SetValue(IsSummaryProperty, value);
+    }
+
+    /// <summary>是否为当前行，默认 false。</summary>
+    public bool IsCurrent
+    {
+        get => (bool)GetValue(IsCurrentProperty);
+        set => SetValue(IsCurrentProperty, value);
+    }
+
+    /// <summary>行附加类名，默认 null。</summary>
+    public string? RowClassName
+    {
+        get => (string?)GetValue(RowClassNameProperty);
+        set => SetValue(RowClassNameProperty, value);
+    }
+
+    /// <summary>树形数据层级深度，默认 0。</summary>
+    public int Depth
+    {
+        get => (int)GetValue(DepthProperty);
+        set => SetValue(DepthProperty, value);
+    }
+
+    /// <summary>树形数据是否拥有子节点，默认 false。</summary>
+    public bool HasChildren
+    {
+        get => (bool)GetValue(HasChildrenProperty);
+        set => SetValue(HasChildrenProperty, value);
+    }
+
+    /// <summary>树形数据当前是否展开，默认 false。</summary>
+    public bool IsTreeExpanded
+    {
+        get => (bool)GetValue(IsTreeExpandedProperty);
+        set => SetValue(IsTreeExpandedProperty, value);
+    }
+
+    /// <summary>展开行当前是否展开，默认 false。</summary>
+    public bool IsExpanded
+    {
+        get => (bool)GetValue(IsExpandedProperty);
+        set => SetValue(IsExpandedProperty, value);
     }
 
     /// <inheritdoc />
@@ -140,15 +218,150 @@ public class ElTableRow : Control
     }
 
     /// <inheritdoc />
-    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    public ElTableRow()
     {
-        base.OnMouseLeftButtonUp(e);
+        AddHandler(Mouse.PreviewMouseDownEvent, new MouseButtonEventHandler(OnRowPreviewMouseDown), true);
+        MouseDoubleClick += OnRowMouseDoubleClick;
+    }
+
+    private void OnRowMouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (e.Handled || IsSummary || OwnerTable is null)
+        {
+            return;
+        }
+
+        var column = FindCellColumn(e.OriginalSource as DependencyObject);
+        if (IsHeader)
+        {
+            return;
+        }
+
+        OwnerTable.RaiseCellDoubleClick(RowIndex, column);
+        OwnerTable.RaiseRowDoubleClick(RowIndex);
+        e.Handled = true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseRightButtonUp(e);
+        if (e.Handled || IsSummary || OwnerTable is null)
+        {
+            return;
+        }
+
+        var column = FindCellColumn(e.OriginalSource as DependencyObject);
+        if (IsHeader)
+        {
+            OwnerTable.RaiseHeaderContextMenu(column);
+        }
+        else
+        {
+            OwnerTable.RaiseCellContextMenu(RowIndex, column);
+            OwnerTable.RaiseRowContextMenu(RowIndex);
+        }
+
+        e.Handled = true;
+    }
+
+    private ElTableColumn? FindCellColumn(DependencyObject? source)
+    {
+        while (source is not null && !ReferenceEquals(source, this))
+        {
+            if (source is System.Windows.Controls.Border { Tag: ElTableColumn column })
+            {
+                return column;
+            }
+
+            source = VisualTreeHelper.GetParent(source);
+        }
+
+        return null;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseDown(e);
+        if (e.ChangedButton == MouseButton.Left)
+        {
+            OnRowPreviewMouseDown(this, e);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseLeftButtonDown(e);
+        if (_suppressRowClick)
+        {
+            return;
+        }
+
+        OnRowPreviewMouseDown(this, e);
+    }
+
+    private void OnRowPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
         if (e.Handled || IsHeader || OwnerTable is null)
         {
             return;
         }
 
-        // 点击复选框等交互控件时不触发行点击
+        var source = e.OriginalSource as DependencyObject;
+        while (source is not null && !ReferenceEquals(source, this))
+        {
+            if (source is FrameworkElement element)
+            {
+                if (element.Name == "RowExpandIcon")
+                {
+                    OwnerTable.ToggleExpandRow(RowIndex);
+                    _suppressRowClick = true;
+                    e.Handled = true;
+                    return;
+                }
+
+                if (element.Name == "TreeExpandIcon")
+                {
+                    OwnerTable.ToggleTreeRow(RowIndex);
+                    _suppressRowClick = true;
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            source = VisualTreeHelper.GetParent(source);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseLeftButtonUp(e);
+        if (_suppressRowClick)
+        {
+            _suppressRowClick = false;
+            return;
+        }
+
+        if (e.Handled || OwnerTable is null)
+        {
+            return;
+        }
+
+        if (IsHeader)
+        {
+            OwnerTable.RaiseHeaderClick(FindCellColumn(e.OriginalSource as DependencyObject));
+            return;
+        }
+
+        if (IsSummary)
+        {
+            return;
+        }
+
+        // 点击复选框、展开 / 树图标等交互控件时不触发行点击
         var source = e.OriginalSource as DependencyObject;
         while (source is not null && !ReferenceEquals(source, this))
         {
@@ -157,9 +370,16 @@ public class ElTableRow : Control
                 return;
             }
 
+            if (source is FrameworkElement element &&
+                (element.Name == "RowExpandIcon" || element.Name == "TreeExpandIcon"))
+            {
+                return;
+            }
+
             source = VisualTreeHelper.GetParent(source);
         }
 
+        OwnerTable.RaiseCellClick(RowIndex, FindCellColumn(e.OriginalSource as DependencyObject));
         OwnerTable.RaiseRowClick(RowIndex);
     }
 

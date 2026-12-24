@@ -5,8 +5,8 @@
     <!--
         ElPopover 的默认样式与浮层表面资源。
         约束：默认样式 TargetType 固定为 el:ElPopover 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
-        结构：默认样式只渲染触发元素；气泡表面取 ElPopoverSurface，标题 / 正文绑定到 ElPopover 的 Title / Body，
-        箭头方向由 OverlayArrowAttachment 按实际方位调整。
+        结构：默认样式只渲染触发元素；气泡表面取 ElPopoverSurface（DataContext 为 ElPopover，Effect=Dark 由 DataTrigger 切换），
+        标题 / 正文绑定到 ElPopover 的 Title / Body，箭头方向由 OverlayArrowAttachment 按实际方位调整。
     -->
 
     <PathGeometry x:Key="ElPopoverArrowGeometry" Figures="M 0 8 L 4 0 L 8 8 Z" />
@@ -53,6 +53,16 @@
                               Visibility="Collapsed"
                               IsHitTestVisible="False" />
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Effect}" Value="{x:Static el:ElPopupEffect.Dark}">
+                            <Setter TargetName="PART_Surface" Property="Background" Value="{DynamicResource ElBrushTextPrimary}" />
+                            <Setter TargetName="PART_Surface" Property="BorderBrush" Value="{DynamicResource ElBrushTextPrimary}" />
+                            <Setter TargetName="PART_Surface" Property="TextElement.Foreground" Value="{DynamicResource ElBrushBgBase}" />
+                            <Setter TargetName="PART_Title" Property="Foreground" Value="{DynamicResource ElBrushBgBase}" />
+                            <Setter TargetName="PART_Arrow" Property="Fill" Value="{DynamicResource ElBrushTextPrimary}" />
+                            <Setter TargetName="PART_Arrow" Property="Stroke" Value="{DynamicResource ElBrushTextPrimary}" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -196,6 +196,28 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
+                                <StackPanel x:Name="PART_RangePlaceholder"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Visibility="Collapsed"
+                                            IsHitTestVisible="False">
+                                    <TextBlock x:Name="PART_StartPlaceholder"
+                                               Text="{TemplateBinding StartPlaceholder}"
+                                               FontSize="{TemplateBinding FontSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text=" - "
+                                               FontSize="{TemplateBinding FontSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock x:Name="PART_EndPlaceholder"
+                                               Text="{TemplateBinding EndPlaceholder}"
+                                               FontSize="{TemplateBinding FontSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
                                 <TextBox x:Name="PART_TextBox"
                                          Background="{x:Null}"
                                          BorderThickness="0"
@@ -233,6 +255,17 @@
                         <Trigger Property="HasSelection" Value="False">
                             <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <Trigger Property="IsRange" Value="True">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsRange" Value="True" />
+                                <Condition Property="HasSelection" Value="False" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_RangePlaceholder" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
                         <Trigger Property="Editable" Value="False">
                             <Setter TargetName="PART_TextBox" Property="IsReadOnly" Value="True" />
                             <Setter TargetName="PART_TextBox" Property="Cursor" Value="Hand" />

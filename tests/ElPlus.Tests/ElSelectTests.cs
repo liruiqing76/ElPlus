@@ -514,7 +514,7 @@ public class ElSelectTests
         Wpf.EnsureTheme();
         Wpf.Run(() =>
         {
-            var select = new ElSelect();
+            var select = new ElSelect { DefaultFirstOption = true };
             select.Options.Add(new ElSelectOption { Label = "禁用", Value = "no", Disabled = true });
             select.Options.Add(new ElSelectOption { Label = "B", Value = "b" });
             select.Options.Add(new ElSelectOption { Label = "C", Value = "c" });

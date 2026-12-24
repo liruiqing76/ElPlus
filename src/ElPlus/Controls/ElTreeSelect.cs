@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace ElPlus;
 
@@ -56,6 +57,13 @@ public class ElTreeSelect : Control, IElFormControl
     private bool _initialCaptured;
     private object? _initialValue;
     private IList? _initialValues;
+    private DispatcherTimer? _remoteTimer;
+    private int _remoteVersion;
+
+    private sealed class CreateNodeMarker
+    {
+        public string Text { get; init; } = string.Empty;
+    }
 
     static ElTreeSelect()
     {
@@ -148,6 +156,82 @@ public class ElTreeSelect : Control, IElFormControl
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElTreeSelect));
 
+    /// <summary>字段映射（配合 <see cref="ItemsSource"/> 把普通数据对象转换为树节点），默认 null。</summary>
+    public static readonly DependencyProperty PropsProperty = DependencyProperty.Register(
+        nameof(Props),
+        typeof(ElTreeSelectProps),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(null, OnItemsSourceChanged));
+
+    /// <summary>数据源集合；设置后按 <see cref="Props"/> 映射重建 <see cref="Nodes"/>，默认 null。</summary>
+    public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
+        nameof(ItemsSource),
+        typeof(IEnumerable),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(null, OnItemsSourceChanged));
+
+    /// <summary>是否显示复选框，默认 false。</summary>
+    public static readonly DependencyProperty ShowCheckboxProperty = DependencyProperty.Register(
+        nameof(ShowCheckbox),
+        typeof(bool),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(false, OnPanelOptionChanged));
+
+    /// <summary>是否取消父子级联勾选，默认 false。</summary>
+    public static readonly DependencyProperty CheckStrictlyProperty = DependencyProperty.Register(
+        nameof(CheckStrictly),
+        typeof(bool),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(false, OnPanelOptionChanged));
+
+    /// <summary>是否手风琴模式（同级只展开一个节点），默认 false。</summary>
+    public static readonly DependencyProperty AccordionProperty = DependencyProperty.Register(
+        nameof(Accordion),
+        typeof(bool),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>点击节点时是否展开 / 折叠（有子节点时），默认 true。</summary>
+    public static readonly DependencyProperty ExpandOnClickNodeProperty = DependencyProperty.Register(
+        nameof(ExpandOnClickNode),
+        typeof(bool),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>多选最多可选数量；0 表示不限制，默认 0。</summary>
+    public static readonly DependencyProperty MultipleLimitProperty = DependencyProperty.Register(
+        nameof(MultipleLimit),
+        typeof(int),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(0));
+
+    /// <summary>多选标签是否折叠为「首个标签 + 数量」，默认 false。</summary>
+    public static readonly DependencyProperty CollapseTagsProperty = DependencyProperty.Register(
+        nameof(CollapseTags),
+        typeof(bool),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(false, OnVisualOptionChanged));
+
+    /// <summary>远程搜索回调：接收过滤文本，返回树节点集合；设置后在输入时调用并替换节点，默认 null。</summary>
+    public Func<string, Task<IEnumerable<ElTreeNode>>>? RemoteMethod { get; set; }
+
+    /// <summary>远程搜索防抖延迟（毫秒），默认 0（立即触发）。</summary>
+    public int RemoteDebounce { get; set; }
+
+    /// <summary>是否允许在过滤文本没有匹配时创建新节点，默认 false。</summary>
+    public static readonly DependencyProperty AllowCreateProperty = DependencyProperty.Register(
+        nameof(AllowCreate),
+        typeof(bool),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(false, OnPanelOptionChanged));
+
+    /// <summary>自定义过滤匹配回调（参数为过滤文本与节点，返回 true 表示匹配），默认 null。</summary>
+    public static readonly DependencyProperty FilterNodeMethodProperty = DependencyProperty.Register(
+        nameof(FilterNodeMethod),
+        typeof(Func<string, ElTreeNode, bool>),
+        typeof(ElTreeSelect),
+        new FrameworkPropertyMetadata(null, OnPanelOptionChanged));
+
     /// <summary>单选显示文本（只读），未选中时为空字符串。</summary>
     public static readonly DependencyProperty DisplayTextProperty = DisplayTextPropertyKey.DependencyProperty;
 
@@ -223,7 +307,7 @@ public class ElTreeSelect : Control, IElFormControl
     /// <summary>无节点时显示的文本，默认“无数据”。</summary>
     public string EmptyText
     {
-        get => (string?)GetValue(EmptyTextProperty) ?? "无数据";
+        get => ElLocale.ReadDefaultText(this, EmptyTextProperty, "el.common.noData");
         set => SetValue(EmptyTextProperty, value);
     }
 
@@ -232,6 +316,76 @@ public class ElTreeSelect : Control, IElFormControl
     {
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
+    }
+
+    /// <summary>字段映射，默认 null。</summary>
+    public ElTreeSelectProps? Props
+    {
+        get => (ElTreeSelectProps?)GetValue(PropsProperty);
+        set => SetValue(PropsProperty, value);
+    }
+
+    /// <summary>数据源集合，默认 null。</summary>
+    public IEnumerable? ItemsSource
+    {
+        get => (IEnumerable?)GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
+
+    /// <summary>是否显示复选框，默认 false。</summary>
+    public bool ShowCheckbox
+    {
+        get => (bool)GetValue(ShowCheckboxProperty);
+        set => SetValue(ShowCheckboxProperty, value);
+    }
+
+    /// <summary>是否取消父子级联勾选，默认 false。</summary>
+    public bool CheckStrictly
+    {
+        get => (bool)GetValue(CheckStrictlyProperty);
+        set => SetValue(CheckStrictlyProperty, value);
+    }
+
+    /// <summary>是否手风琴模式，默认 false。</summary>
+    public bool Accordion
+    {
+        get => (bool)GetValue(AccordionProperty);
+        set => SetValue(AccordionProperty, value);
+    }
+
+    /// <summary>点击节点时是否展开 / 折叠，默认 true。</summary>
+    public bool ExpandOnClickNode
+    {
+        get => (bool)GetValue(ExpandOnClickNodeProperty);
+        set => SetValue(ExpandOnClickNodeProperty, value);
+    }
+
+    /// <summary>多选最多可选数量，0 表示不限制，默认 0。</summary>
+    public int MultipleLimit
+    {
+        get => (int)GetValue(MultipleLimitProperty);
+        set => SetValue(MultipleLimitProperty, value);
+    }
+
+    /// <summary>多选标签是否折叠，默认 false。</summary>
+    public bool CollapseTags
+    {
+        get => (bool)GetValue(CollapseTagsProperty);
+        set => SetValue(CollapseTagsProperty, value);
+    }
+
+    /// <summary>是否允许根据过滤文本创建新节点，默认 false。</summary>
+    public bool AllowCreate
+    {
+        get => (bool)GetValue(AllowCreateProperty);
+        set => SetValue(AllowCreateProperty, value);
+    }
+
+    /// <summary>自定义过滤匹配回调，默认 null。</summary>
+    public Func<string, ElTreeNode, bool>? FilterNodeMethod
+    {
+        get => (Func<string, ElTreeNode, bool>?)GetValue(FilterNodeMethodProperty);
+        set => SetValue(FilterNodeMethodProperty, value);
     }
 
     /// <summary>单选显示文本（只读）。</summary>
@@ -245,6 +399,10 @@ public class ElTreeSelect : Control, IElFormControl
 
     /// <summary>选中值发生变化时触发。</summary>
     public event EventHandler? SelectionChanged;
+
+    /// <inheritdoc />
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new ElTreeSelectAutomationPeer(this);
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -261,6 +419,7 @@ public class ElTreeSelect : Control, IElFormControl
 
         base.OnApplyTemplate();
 
+        ElLocale.ApplyDefaultText(this, EmptyTextProperty, "el.common.noData");
         _root = GetTemplateChild(PartRoot) as Border;
         _clearButton = GetTemplateChild(PartClear) as Button;
 
@@ -400,9 +559,195 @@ public class ElTreeSelect : Control, IElFormControl
     {
         var treeSelect = (ElTreeSelect)d;
         treeSelect.SyncFilterBox();
+        if (treeSelect._listBox is null)
+        {
+            return;
+        }
+
+        if (treeSelect.RemoteMethod is not null)
+        {
+            treeSelect.ScheduleRemoteSearch(treeSelect.FilterText.Trim());
+            return;
+        }
+
+        treeSelect.RebuildPanel();
+    }
+
+    private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElTreeSelect)d).RebuildNodesFromItemsSource();
+
+    private static void OnPanelOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var treeSelect = (ElTreeSelect)d;
         if (treeSelect._listBox is not null)
         {
-            treeSelect.RebuildPanel();
+            treeSelect.CloseDropDownInternal();
+            treeSelect.OpenDropDownInternal();
+        }
+    }
+
+    private void RebuildNodesFromItemsSource()
+    {
+        var props = Props ?? new ElTreeSelectProps();
+        Nodes.Clear();
+        if (ItemsSource is not null)
+        {
+            foreach (var item in ItemsSource)
+            {
+                if (item is ElTreeNode existing)
+                {
+                    Nodes.Add(existing);
+                }
+                else if (item is not null)
+                {
+                    Nodes.Add(ConvertNode(item, props));
+                }
+            }
+        }
+
+        UpdateSelectionVisuals();
+        if (_listBox is not null)
+        {
+            RebuildPanel();
+        }
+    }
+
+    private static ElTreeNode ConvertNode(object item, ElTreeSelectProps props)
+    {
+        var label = Resolve(item, props.Label)?.ToString() ?? item.ToString() ?? string.Empty;
+        var value = Resolve(item, props.Value);
+        var node = new ElTreeNode
+        {
+            Label = label,
+            Value = value ?? label,
+            IsDisabled = Resolve(item, props.Disabled) is true,
+            Data = string.IsNullOrWhiteSpace(props.Data) ? item : Resolve(item, props.Data) ?? item,
+        };
+
+        if (Resolve(item, props.Leaf) is bool leaf)
+        {
+            node.IsLeaf = leaf;
+        }
+
+        if (Resolve(item, props.Children) is IEnumerable children && children is not string)
+        {
+            foreach (var child in children)
+            {
+                if (child is ElTreeNode existing)
+                {
+                    node.Children.Add(existing);
+                }
+                else if (child is not null)
+                {
+                    node.Children.Add(ConvertNode(child, props));
+                }
+            }
+        }
+
+        return node;
+    }
+
+    private static object? Resolve(object item, string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        var resolved = ElFormValueHelper.ResolvePath(item, path);
+        return ReferenceEquals(resolved, ElFormValueHelper.NotFound) ? null : resolved;
+    }
+
+    private List<ElTreeNode>? _remoteBaseNodes;
+
+    private void ScheduleRemoteSearch(string query)
+    {
+        if (RemoteDebounce <= 0)
+        {
+            _ = RunRemoteSearchAsync(query);
+            return;
+        }
+
+        if (_remoteTimer is null)
+        {
+            _remoteTimer = new DispatcherTimer();
+            _remoteTimer.Tick += OnRemoteTimerTick;
+        }
+
+        _remoteTimer.Stop();
+        _remoteTimer.Interval = TimeSpan.FromMilliseconds(RemoteDebounce);
+        _remoteTimer.Start();
+    }
+
+    private void OnRemoteTimerTick(object? sender, EventArgs e)
+    {
+        _remoteTimer?.Stop();
+        _ = RunRemoteSearchAsync(FilterText.Trim());
+    }
+
+    private async Task RunRemoteSearchAsync(string query)
+    {
+        if (RemoteMethod is null)
+        {
+            return;
+        }
+
+        var version = ++_remoteVersion;
+        try
+        {
+            if (string.IsNullOrEmpty(query))
+            {
+                if (_remoteBaseNodes is not null)
+                {
+                    Nodes.Clear();
+                    foreach (var node in _remoteBaseNodes)
+                    {
+                        Nodes.Add(node);
+                    }
+
+                    _remoteBaseNodes = null;
+                }
+            }
+            else if (_remoteBaseNodes is null)
+            {
+                _remoteBaseNodes = Nodes.ToList();
+            }
+
+            var results = await RemoteMethod(query).ConfigureAwait(true);
+            if (version != _remoteVersion)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(query))
+            {
+                UpdateSelectionVisuals();
+                if (_listBox is not null)
+                {
+                    RebuildPanel();
+                }
+
+                return;
+            }
+
+            Nodes.Clear();
+            if (results is not null)
+            {
+                foreach (var node in results)
+                {
+                    Nodes.Add(node);
+                }
+            }
+
+            UpdateSelectionVisuals();
+            if (_listBox is not null)
+            {
+                RebuildPanel();
+            }
+        }
+        catch (Exception)
+        {
+            // 远程搜索失败保持现有节点
         }
     }
 
@@ -442,6 +787,10 @@ public class ElTreeSelect : Control, IElFormControl
             }
 
             hasSelection = labels.Count > 0;
+            if (CollapseTags && labels.Count > 1)
+            {
+                labels = new List<string> { labels[0], $"+{labels.Count - 1}" };
+            }
         }
         else
         {
@@ -606,13 +955,14 @@ public class ElTreeSelect : Control, IElFormControl
             _listBox.ItemContainerStyle = itemStyle;
         }
 
-        if (TryFindResource("ElTreeSelectNodeTemplate") is DataTemplate template)
+        var templateKey = ShowCheckbox ? "ElTreeSelectCheckboxNodeTemplate" : "ElTreeSelectNodeTemplate";
+        if (TryFindResource(templateKey) is DataTemplate template)
         {
             _listBox.ItemTemplate = template;
         }
 
         _listBox.PreviewKeyDown += OnListPreviewKeyDown;
-        _listBox.PreviewMouseLeftButtonUp += OnListMouseLeftButtonUp;
+        _listBox.MouseUp += OnListMouseLeftButtonUp;
         dock.Children.Add(_listBox);
 
         _surface.Child = dock;
@@ -676,10 +1026,22 @@ public class ElTreeSelect : Control, IElFormControl
 
     private void CleanupAfterClose()
     {
+        _remoteTimer?.Stop();
+        _remoteVersion++;
+        if (_remoteBaseNodes is not null)
+        {
+            Nodes.Clear();
+            foreach (var node in _remoteBaseNodes)
+            {
+                Nodes.Add(node);
+            }
+
+            _remoteBaseNodes = null;
+        }
         if (_listBox is not null)
         {
             _listBox.PreviewKeyDown -= OnListPreviewKeyDown;
-            _listBox.PreviewMouseLeftButtonUp -= OnListMouseLeftButtonUp;
+            _listBox.MouseUp -= OnListMouseLeftButtonUp;
         }
 
         if (_filterBox is not null)
@@ -728,12 +1090,54 @@ public class ElTreeSelect : Control, IElFormControl
 
         var indent = ElDropDown.ReadDouble(this, "ElTreeSelectIndent", 16d);
         var filter = FilterText.Trim();
-        var nodes = ElTreeData.Flatten(Nodes, filter.Length > 0 ? filter : null, indent);
+        IReadOnlyList<ElTreeNode> nodes;
+        var useRemoteResults = RemoteMethod is not null && _remoteBaseNodes is not null && filter.Length > 0;
+        if (useRemoteResults)
+        {
+            nodes = ElTreeData.Flatten(Nodes, null, indent);
+        }
+        else if (filter.Length > 0 && FilterNodeMethod is not null)
+        {
+            nodes = FlattenWithPredicate(Nodes, filter, FilterNodeMethod, indent);
+        }
+        else
+        {
+            nodes = ElTreeData.Flatten(Nodes, filter.Length > 0 ? filter : null, indent);
+        }
+
         var entries = new List<ElTreeNode>(nodes.Count);
         foreach (var node in nodes)
         {
             node.IsSelected = IsValueSelected(node.EffectiveValue);
             entries.Add(node);
+        }
+
+        if (ShowCheckbox)
+        {
+            foreach (var node in AllNodes(Nodes))
+            {
+                node.IsChecked = IsValueSelected(node.EffectiveValue);
+                node.IsIndeterminate = false;
+            }
+
+            if (!CheckStrictly)
+            {
+                ElTreeData.RecomputeCheckStates(Nodes);
+            }
+        }
+
+        if (AllowCreate && filter.Length > 0 && RemoteMethod is null
+            && !entries.Any(n => string.Equals(n.Label, filter, StringComparison.OrdinalIgnoreCase)))
+        {
+            entries.Add(new ElTreeNode
+            {
+                Label = filter,
+                Value = filter,
+                IsLeaf = true,
+                Depth = 0,
+                Indent = 0,
+                Data = new CreateNodeMarker { Text = filter },
+            });
         }
 
         if (entries.Count == 0)
@@ -748,6 +1152,88 @@ public class ElTreeSelect : Control, IElFormControl
         {
             _listBox.ScrollIntoView(selected);
         }
+    }
+
+    private static IEnumerable<ElTreeNode> AllNodes(IEnumerable<ElTreeNode> nodes)
+    {
+        foreach (var node in nodes)
+        {
+            yield return node;
+            foreach (var child in AllNodes(node.Children))
+            {
+                yield return child;
+            }
+        }
+    }
+
+    private static IReadOnlyList<ElTreeNode> FlattenWithPredicate(
+        IEnumerable<ElTreeNode> nodes,
+        string filter,
+        Func<string, ElTreeNode, bool> predicate,
+        double indent)
+    {
+        var result = new List<ElTreeNode>();
+        void Walk(IEnumerable<ElTreeNode> source, int depth)
+        {
+            foreach (var node in source)
+            {
+                var selfMatch = predicate(filter, node);
+                var childMatches = new List<ElTreeNode>();
+                var hasMatchChild = CollectMatchingChildren(node, filter, predicate, childMatches);
+                if (!selfMatch && !hasMatchChild)
+                {
+                    continue;
+                }
+
+                node.Depth = depth;
+                node.Indent = depth * indent;
+                result.Add(node);
+                foreach (var child in node.Children)
+                {
+                    var matches = predicate(filter, child) || CollectMatchingChildren(child, filter, predicate, new List<ElTreeNode>());
+                    if (matches)
+                    {
+                        AddMatched(child, depth + 1);
+                    }
+                }
+            }
+
+            void AddMatched(ElTreeNode node, int depth)
+            {
+                node.Depth = depth;
+                node.Indent = depth * indent;
+                result.Add(node);
+                foreach (var child in node.Children)
+                {
+                    if (predicate(filter, child) || CollectMatchingChildren(child, filter, predicate, new List<ElTreeNode>()))
+                    {
+                        AddMatched(child, depth + 1);
+                    }
+                }
+            }
+        }
+
+        Walk(nodes, 0);
+        return result;
+    }
+
+    private static bool CollectMatchingChildren(
+        ElTreeNode node,
+        string filter,
+        Func<string, ElTreeNode, bool> predicate,
+        List<ElTreeNode> matched)
+    {
+        var found = false;
+        foreach (var child in node.Children)
+        {
+            if (predicate(filter, child) || CollectMatchingChildren(child, filter, predicate, matched))
+            {
+                matched.Add(child);
+                found = true;
+            }
+        }
+
+        return found;
     }
 
     private void OnFilterPreviewKeyDown(object sender, KeyEventArgs e)
@@ -780,8 +1266,142 @@ public class ElTreeSelect : Control, IElFormControl
             return;
         }
 
+        if (ShowCheckbox)
+        {
+            ToggleCheck(node);
+            e.Handled = true;
+            return;
+        }
+
+        if (ExpandOnClickNode && node.HasChildren)
+        {
+            _ = ToggleExpandAsync(node);
+            e.Handled = true;
+            return;
+        }
+
         _ = ActivateNodeAsync(node);
         e.Handled = true;
+    }
+
+    private void ToggleCheck(ElTreeNode node)
+    {
+        if (node.IsDisabled)
+        {
+            return;
+        }
+
+        if (node.Data is CreateNodeMarker)
+        {
+            if (!Multiple)
+            {
+                var value = node.EffectiveValue;
+                SetCurrentValue(SelectedValueProperty, Equals(SelectedValue, value) ? null : value);
+                ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+                if (_listBox is not null)
+                {
+                    RebuildPanel();
+                }
+
+                return;
+            }
+
+            var created = new List<object?>();
+            if (SelectedValues is not null)
+            {
+                foreach (var selected in SelectedValues)
+                {
+                    created.Add(selected);
+                }
+            }
+            if (created.Any(v => Equals(v, node.EffectiveValue)))
+            {
+                created.RemoveAll(v => Equals(v, node.EffectiveValue));
+            }
+            else
+            {
+                if (MultipleLimit > 0 && created.Count >= MultipleLimit)
+                {
+                    return;
+                }
+
+                created.Add(node.EffectiveValue);
+            }
+
+            SetCurrentValue(SelectedValuesProperty, created);
+            ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+            if (_listBox is not null)
+            {
+                RebuildPanel();
+            }
+
+            return;
+        }
+
+        if (!Multiple)
+        {
+            var value = node.EffectiveValue;
+            SetCurrentValue(SelectedValueProperty, Equals(SelectedValue, value) ? null : value);
+            ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+            if (_listBox is not null)
+            {
+                RebuildPanel();
+            }
+
+            return;
+        }
+
+        var list = new List<object?>();
+        if (SelectedValues is not null)
+        {
+            foreach (var item in SelectedValues)
+            {
+                list.Add(item);
+            }
+        }
+
+        if (CheckStrictly)
+        {
+            bool removed;
+            if (list.Any(v => Equals(v, node.EffectiveValue)))
+            {
+                list.RemoveAll(v => Equals(v, node.EffectiveValue));
+                removed = true;
+            }
+            else
+            {
+                removed = false;
+                if (MultipleLimit > 0 && list.Count >= MultipleLimit)
+                {
+                    return;
+                }
+
+                list.Add(node.EffectiveValue);
+            }
+
+            node.IsChecked = !removed;
+        }
+        else
+        {
+            var next = !node.IsChecked;
+            var previous = new List<object?>(list);
+            ElTreeData.SetChecked(node, next, cascade: true);
+            ElTreeData.RecomputeCheckStates(Nodes);
+            list = ElTreeData.GetCheckedValues(Nodes).Where(v => v is not null).ToList();
+            if (MultipleLimit > 0 && next && list.Count > MultipleLimit)
+            {
+                ElTreeData.SetChecked(node, false, cascade: true);
+                ElTreeData.RecomputeCheckStates(Nodes);
+                list = previous;
+            }
+        }
+
+        SetCurrentValue(SelectedValuesProperty, list);
+        ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+        if (_listBox is not null)
+        {
+            RebuildPanel();
+        }
     }
 
     private void OnListPreviewKeyDown(object sender, KeyEventArgs e)
@@ -801,7 +1421,15 @@ public class ElTreeSelect : Control, IElFormControl
         {
             case Key.Enter:
             case Key.Space:
-                _ = ActivateNodeAsync(node);
+                if (ShowCheckbox)
+                {
+                    ToggleCheck(node);
+                }
+                else
+                {
+                    _ = ActivateNodeAsync(node);
+                }
+
                 e.Handled = true;
                 break;
             case Key.Right:
@@ -840,6 +1468,21 @@ public class ElTreeSelect : Control, IElFormControl
         }
         else
         {
+            if (Accordion)
+            {
+                var siblings = FindSiblingCollection(Nodes, node);
+                if (siblings is not null)
+                {
+                    foreach (var sibling in siblings)
+                    {
+                        if (!ReferenceEquals(sibling, node))
+                        {
+                            sibling.IsExpanded = false;
+                        }
+                    }
+                }
+            }
+
             await ElTreeData.ExpandAsync(node, LoadChildren).ConfigureAwait(true);
         }
 
@@ -849,10 +1492,54 @@ public class ElTreeSelect : Control, IElFormControl
         }
     }
 
+    private static IList<ElTreeNode>? FindSiblingCollection(IEnumerable<ElTreeNode> nodes, ElTreeNode target)
+    {
+        if (nodes is IList<ElTreeNode> list && list.Contains(target))
+        {
+            return list;
+        }
+
+        foreach (var node in nodes)
+        {
+            if (node.Children.Contains(target))
+            {
+                return node.Children;
+            }
+
+            var nested = FindSiblingCollection(node.Children, target);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
     private async Task ActivateNodeAsync(ElTreeNode node)
     {
         if (node.IsDisabled)
         {
+            return;
+        }
+
+        if (node.Data is CreateNodeMarker)
+        {
+            if (Multiple)
+            {
+                ToggleMultiple(node.EffectiveValue);
+                if (_listBox is not null)
+                {
+                    RebuildPanel();
+                }
+
+                return;
+            }
+
+            SetCurrentValue(SelectedValueProperty, node.EffectiveValue);
+            ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+            IsDropDownOpen = false;
+            await Task.CompletedTask;
             return;
         }
 
@@ -890,6 +1577,11 @@ public class ElTreeSelect : Control, IElFormControl
         }
         else
         {
+            if (MultipleLimit > 0 && list.Count >= MultipleLimit)
+            {
+                return;
+            }
+
             list.Add(value);
         }
 

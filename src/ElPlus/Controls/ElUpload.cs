@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
@@ -42,9 +43,76 @@ public class ElUpload : Control
         typeof(ElUpload),
         new FrameworkPropertyMetadata(false));
 
+    private static readonly Dictionary<string, string[]> MimeCategoryExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["image"] = new[] { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".svg", ".ico", ".tif", ".tiff" },
+        ["audio"] = new[] { ".mp3", ".wav", ".ogg", ".flac", ".aac", ".m4a" },
+        ["video"] = new[] { ".mp4", ".mov", ".avi", ".mkv", ".webm", ".wmv" },
+        ["text"] = new[] { ".txt", ".csv", ".md", ".json", ".xml", ".log" },
+    };
+
     private readonly Dictionary<string, CancellationTokenSource> _cancellations = new(StringComparer.Ordinal);
     private Button? _selectButton;
     private ItemsControl? _listControl;
+    private bool _syncingFileList;
+    private bool _syncingExternalList;
+    private INotifyCollectionChanged? _observedFileList;
+
+    /// <summary>选择文件后、加入列表前的回调；返回 false 时取消该文件，默认 null。</summary>
+    public static readonly DependencyProperty BeforeUploadProperty = DependencyProperty.Register(
+        nameof(BeforeUpload),
+        typeof(Func<ElUploadFile, bool>),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>移除文件前的回调；返回 false 时阻止移除，默认 null。</summary>
+    public static readonly DependencyProperty BeforeRemoveProperty = DependencyProperty.Register(
+        nameof(BeforeRemove),
+        typeof(Func<ElUploadFile, bool>),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>上传请求附加请求头，默认 null。</summary>
+    public static readonly DependencyProperty HeadersProperty = DependencyProperty.Register(
+        nameof(Headers),
+        typeof(IDictionary<string, string>),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>上传请求附加表单数据，默认 null。</summary>
+    public static readonly DependencyProperty DataProperty = DependencyProperty.Register(
+        nameof(Data),
+        typeof(IDictionary<string, object?>),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>上传请求是否携带凭据，默认 false。</summary>
+    public static readonly DependencyProperty WithCredentialsProperty = DependencyProperty.Register(
+        nameof(WithCredentials),
+        typeof(bool),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>上传请求的文件字段名，默认 <c>"file"</c>。</summary>
+    public new static readonly DependencyProperty NameProperty = DependencyProperty.Register(
+        nameof(Name),
+        typeof(string),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata("file"));
+
+    /// <summary>文件列表展示类型，默认 <see cref="ElUploadListType.Text"/>。</summary>
+    public static readonly DependencyProperty ListTypeProperty = DependencyProperty.Register(
+        nameof(ListType),
+        typeof(ElUploadListType),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(ElUploadListType.Text, OnListTypeChanged));
+
+    /// <summary>受控文件列表：设置后与 <see cref="Files"/> 双向同步，默认 null。</summary>
+    public static readonly DependencyProperty FileListProperty = DependencyProperty.Register(
+        nameof(FileList),
+        typeof(IList),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnFileListChanged));
 
     static ElUpload()
     {
@@ -82,7 +150,7 @@ public class ElUpload : Control
         typeof(ElUpload),
         new FrameworkPropertyMetadata(false));
 
-    /// <summary>文件类型过滤（如 <c>.png,.jpg</c>），默认 null 表示不过滤。</summary>
+    /// <summary>文件类型过滤（如 <c>.png,.jpg</c> / <c>image/*</c>），用于文件对话框与拖放校验，默认 null 表示不过滤。</summary>
     public static readonly DependencyProperty AcceptProperty = DependencyProperty.Register(
         nameof(Accept),
         typeof(string),
@@ -116,6 +184,13 @@ public class ElUpload : Control
         typeof(bool),
         typeof(ElUpload),
         new FrameworkPropertyMetadata(true));
+
+    /// <summary>文件列表中「预览」按钮的文案，默认「预览」（受当前语言包影响）。</summary>
+    public static readonly DependencyProperty PreviewTextProperty = DependencyProperty.Register(
+        nameof(PreviewText),
+        typeof(string),
+        typeof(ElUpload),
+        new FrameworkPropertyMetadata("预览"));
 
     /// <summary>是否正在拖拽文件经过控件（只读）。</summary>
     public static readonly DependencyProperty IsDragOverProperty = IsDragOverPropertyKey.DependencyProperty;
@@ -179,14 +254,86 @@ public class ElUpload : Control
         set => SetValue(ShowFileListProperty, value);
     }
 
+    /// <summary>文件列表中「预览」按钮的文案，默认「预览」（受当前语言包影响）。</summary>
+    public string PreviewText
+    {
+        get => ElLocale.ReadDefaultText(this, PreviewTextProperty, "el.common.preview");
+        set => SetValue(PreviewTextProperty, value);
+    }
+
     /// <summary>是否正在拖拽文件经过控件（只读）。</summary>
     public bool IsDragOver => (bool)GetValue(IsDragOverProperty);
 
     /// <summary>当前是否有文件（只读）。</summary>
     public bool HasFiles => (bool)GetValue(HasFilesProperty);
 
+    /// <summary>选择文件后、加入列表前的回调，默认 null。</summary>
+    public Func<ElUploadFile, bool>? BeforeUpload
+    {
+        get => (Func<ElUploadFile, bool>?)GetValue(BeforeUploadProperty);
+        set => SetValue(BeforeUploadProperty, value);
+    }
+
+    /// <summary>移除文件前的回调，默认 null。</summary>
+    public Func<ElUploadFile, bool>? BeforeRemove
+    {
+        get => (Func<ElUploadFile, bool>?)GetValue(BeforeRemoveProperty);
+        set => SetValue(BeforeRemoveProperty, value);
+    }
+
+    /// <summary>上传请求附加请求头，默认 null。</summary>
+    public IDictionary<string, string>? Headers
+    {
+        get => (IDictionary<string, string>?)GetValue(HeadersProperty);
+        set => SetValue(HeadersProperty, value);
+    }
+
+    /// <summary>上传请求附加表单数据，默认 null。</summary>
+    public IDictionary<string, object?>? Data
+    {
+        get => (IDictionary<string, object?>?)GetValue(DataProperty);
+        set => SetValue(DataProperty, value);
+    }
+
+    /// <summary>上传请求是否携带凭据，默认 false。</summary>
+    public bool WithCredentials
+    {
+        get => (bool)GetValue(WithCredentialsProperty);
+        set => SetValue(WithCredentialsProperty, value);
+    }
+
+    /// <summary>上传请求的文件字段名，默认 <c>"file"</c>。</summary>
+    public new string Name
+    {
+        get => (string?)GetValue(NameProperty) ?? "file";
+        set => SetValue(NameProperty, value);
+    }
+
+    /// <summary>文件列表展示类型，默认文本列表。</summary>
+    public ElUploadListType ListType
+    {
+        get => (ElUploadListType)GetValue(ListTypeProperty);
+        set => SetValue(ListTypeProperty, value);
+    }
+
+    /// <summary>受控文件列表，默认 null。</summary>
+    public IList? FileList
+    {
+        get => (IList?)GetValue(FileListProperty);
+        set => SetValue(FileListProperty, value);
+    }
+
     /// <summary>文件列表发生变化（添加 / 移除 / 状态变化）时触发。</summary>
     public event EventHandler? FilesChanged;
+
+    /// <summary>点击列表项的预览按钮时触发。</summary>
+    public event EventHandler<ElUploadFileEventArgs>? Preview;
+
+    /// <summary>文件被移除后触发。</summary>
+    public event EventHandler<ElUploadFileEventArgs>? Remove;
+
+    /// <summary>单个文件的列表状态发生变化（添加 / 移除 / 上传完成）时触发。</summary>
+    public event EventHandler<ElUploadFileEventArgs>? Change;
 
     /// <summary>单个文件上传成功时触发。</summary>
     public event EventHandler<ElUploadFileEventArgs>? UploadSuccess;
@@ -218,7 +365,19 @@ public class ElUpload : Control
 
         base.OnApplyTemplate();
 
+        ElLocale.ApplyDefaultText(this, PreviewTextProperty, "el.common.preview");
+        var locale = ElLocale.For(this);
         _selectButton = GetTemplateChild(PartSelect) as Button;
+        if (_selectButton is not null)
+        {
+            _selectButton.Content = locale.UploadClickText;
+        }
+
+        if (GetTemplateChild("PART_DragText") is TextBlock dragText)
+        {
+            dragText.Text = locale.UploadDragText;
+        }
+
         _listControl = GetTemplateChild(PartList) as ItemsControl;
 
         if (_selectButton is not null)
@@ -230,6 +389,117 @@ public class ElUpload : Control
         {
             _listControl.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnListButtonClick));
         }
+
+        ApplyListType();
+    }
+
+    private static void OnListTypeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElUpload)d).ApplyListType();
+
+    private static void OnFileListChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var upload = (ElUpload)d;
+        upload.ObserveFileList(e.OldValue, e.NewValue);
+        if (upload._syncingFileList)
+        {
+            return;
+        }
+
+        upload.SyncFilesFromFileList();
+    }
+
+    private void ObserveFileList(object? oldValue, object? newValue)
+    {
+        if (_observedFileList is not null)
+        {
+            _observedFileList.CollectionChanged -= OnExternalFileListChanged;
+            _observedFileList = null;
+        }
+
+        if (newValue is INotifyCollectionChanged observable)
+        {
+            _observedFileList = observable;
+            observable.CollectionChanged += OnExternalFileListChanged;
+        }
+    }
+
+    private void OnExternalFileListChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (!_syncingFileList)
+        {
+            SyncFilesFromFileList();
+        }
+    }
+
+    private void SyncFilesFromFileList()
+    {
+        if (FileList is null)
+        {
+            return;
+        }
+
+        _syncingExternalList = true;
+        try
+        {
+            Files.Clear();
+            foreach (var item in FileList)
+            {
+                if (item is ElUploadFile file)
+                {
+                    Files.Add(file);
+                }
+            }
+        }
+        finally
+        {
+            _syncingExternalList = false;
+        }
+    }
+
+    private void SyncFileListFromFiles()
+    {
+        if (FileList is null || _syncingExternalList)
+        {
+            return;
+        }
+
+        _syncingFileList = true;
+        try
+        {
+            FileList.Clear();
+            foreach (var file in Files)
+            {
+                FileList.Add(file);
+            }
+        }
+        finally
+        {
+            _syncingFileList = false;
+        }
+    }
+
+    private void ApplyListType()
+    {
+        if (_listControl is null)
+        {
+            return;
+        }
+
+        var templateKey = ListType == ElUploadListType.Text ? "ElUploadFileItemTemplate" : "ElUploadPictureItemTemplate";
+        if (TryFindResource(templateKey) is DataTemplate template)
+        {
+            _listControl.ItemTemplate = template;
+        }
+
+        var factory = ListType == ElUploadListType.Text
+            ? new FrameworkElementFactory(typeof(StackPanel))
+            : new FrameworkElementFactory(typeof(WrapPanel));
+        if (ListType != ElUploadListType.Text)
+        {
+            factory.SetValue(WrapPanel.OrientationProperty, Orientation.Horizontal);
+        }
+
+        _listControl.ItemsPanel = new ItemsPanelTemplate(factory);
     }
 
     /// <summary>弹出系统文件选择对话框并添加选中的文件。</summary>
@@ -289,10 +559,17 @@ public class ElUpload : Control
                 continue;
             }
 
+            if (BeforeUpload is not null && !BeforeUpload(file))
+            {
+                FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, "已被 BeforeUpload 取消"));
+                continue;
+            }
+
             file.Status = ElUploadFileStatus.Ready;
             file.Progress = 0;
             file.Error = null;
             Files.Add(file);
+            Change?.Invoke(this, new ElUploadFileEventArgs(file));
             started = true;
             if (AutoUpload)
             {
@@ -340,8 +617,17 @@ public class ElUpload : Control
     public void RemoveFile(ElUploadFile file)
     {
         ArgumentNullException.ThrowIfNull(file);
+        if (BeforeRemove is not null && !BeforeRemove(file))
+        {
+            return;
+        }
+
         Abort(file);
-        Files.Remove(file);
+        if (Files.Remove(file))
+        {
+            Remove?.Invoke(this, new ElUploadFileEventArgs(file));
+            Change?.Invoke(this, new ElUploadFileEventArgs(file));
+        }
     }
 
     /// <summary>取消全部上传并清空文件列表。</summary>
@@ -355,7 +641,19 @@ public class ElUpload : Control
         }
 
         _cancellations.Clear();
-        Files.Clear();
+        if (BeforeRemove is not null)
+        {
+            var keep = Files.Where(file => !BeforeRemove(file)).ToList();
+            Files.Clear();
+            foreach (var file in keep)
+            {
+                Files.Add(file);
+            }
+        }
+        else
+        {
+            Files.Clear();
+        }
     }
 
     private async Task UploadFileAsync(ElUploadFile file)
@@ -369,12 +667,16 @@ public class ElUpload : Control
         if (transport is null)
         {
             file.Status = ElUploadFileStatus.Fail;
-            file.Error = "未配置上传传输器";
+            file.Error = ElLocale.For(this).UploadNoTransport;
             UploadError?.Invoke(this, new ElUploadFileEventArgs(file));
             FilesChanged?.Invoke(this, EventArgs.Empty);
             return;
         }
 
+        file.Headers = Headers is null ? null : new Dictionary<string, string>(Headers);
+        file.FormData = Data is null ? null : new Dictionary<string, object?>(Data);
+        file.FieldName = Name;
+        file.WithCredentials = WithCredentials;
         var cts = new CancellationTokenSource();
         _cancellations[file.Uid] = cts;
         file.Status = ElUploadFileStatus.Uploading;
@@ -440,6 +742,7 @@ public class ElUpload : Control
             _cancellations.Remove(file.Uid);
             cts.Dispose();
             FilesChanged?.Invoke(this, EventArgs.Empty);
+            Change?.Invoke(this, new ElUploadFileEventArgs(file));
         }
     }
 
@@ -469,7 +772,7 @@ public class ElUpload : Control
     {
         base.OnDrop(e);
         SetValue(IsDragOverPropertyKey, false);
-        if (!Drag || !e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (!IsEnabled || !Drag || !e.Data.GetDataPresent(DataFormats.FileDrop))
         {
             return;
         }
@@ -479,15 +782,105 @@ public class ElUpload : Control
             return;
         }
 
-        var files = paths.Select(CreateFileFromPath).ToList();
-        AddFiles(files);
+        var accepted = new List<ElUploadFile>();
+        foreach (var path in paths)
+        {
+            var file = CreateFileFromPath(path);
+            if (!IsAccepted(Accept, path))
+            {
+                FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, "文件类型不在 Accept 允许范围内"));
+                continue;
+            }
+
+            accepted.Add(file);
+        }
+
+        if (accepted.Count > 0)
+        {
+            AddFiles(accepted);
+        }
+
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// 拖放 / 选择校验：根据 <see cref="Accept"/> 判断文件路径是否允许（支持 <c>.png</c> / <c>*.png</c> / <c>image/*</c> / <c>*</c>）。
+    /// </summary>
+    /// <param name="accept">Accept 配置文本；空表示不过滤。</param>
+    /// <param name="path">文件路径。</param>
+    public static bool IsAccepted(string? accept, string? path)
+    {
+        if (string.IsNullOrWhiteSpace(accept))
+        {
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        var extension = Path.GetExtension(path);
+        if (string.IsNullOrEmpty(extension))
+        {
+            return false;
+        }
+
+        var patterns = accept.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var pattern in patterns)
+        {
+            if (pattern is "*" or "*.*" or "*/*")
+            {
+                return true;
+            }
+
+            if (pattern.StartsWith("*.", StringComparison.Ordinal))
+            {
+                if (string.Equals(pattern[1..], extension, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                continue;
+            }
+
+            var slashIndex = pattern.IndexOf('/');
+            if (slashIndex > 0)
+            {
+                var category = pattern[..slashIndex];
+                var subtype = pattern[(slashIndex + 1)..];
+                if (subtype == "*" && MimeCategoryExtensions.TryGetValue(category, out var extensions)
+                    && extensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                continue;
+            }
+
+            var normalized = pattern.StartsWith('.') ? pattern : "." + pattern;
+            if (string.Equals(normalized, extension, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void UpdateDragOver(DragEventArgs e)
     {
-        if (!Drag || !e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (!IsEnabled || !Drag || !e.Data.GetDataPresent(DataFormats.FileDrop))
         {
+            e.Effects = DragDropEffects.None;
+            SetValue(IsDragOverPropertyKey, false);
+            return;
+        }
+
+        var paths = e.Data.GetData(DataFormats.FileDrop) as string[];
+        if (paths is null || paths.Length == 0 || !paths.Any(path => IsAccepted(Accept, path)))
+        {
+            e.Effects = DragDropEffects.None;
             SetValue(IsDragOverPropertyKey, false);
             return;
         }
@@ -508,15 +901,16 @@ public class ElUpload : Control
         };
     }
 
-    private static string BuildDialogFilter(string? accept)
+    private string BuildDialogFilter(string? accept)
     {
+        var allFiles = ElLocale.For(this).UploadAllFilesFilter;
         if (string.IsNullOrWhiteSpace(accept))
         {
-            return "所有文件|*.*";
+            return allFiles;
         }
 
         var patterns = accept.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return patterns.Length == 0 ? "所有文件|*.*" : $"允许的文件|{string.Join(";", patterns)}|所有文件|*.*";
+        return patterns.Length == 0 ? allFiles : $"{ElLocale.For(this).Get("el.upload.allowedFiles")}|{string.Join(";", patterns)}|{allFiles}";
     }
 
     private void OnFilesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -527,6 +921,7 @@ public class ElUpload : Control
             SetValue(HasFilesPropertyKey, has);
         }
 
+        SyncFileListFromFiles();
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -534,11 +929,60 @@ public class ElUpload : Control
 
     private void OnListButtonClick(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource is FrameworkElement { Tag: ElUploadFile file })
+        if (e.OriginalSource is not DependencyObject source)
+        {
+            return;
+        }
+
+        var button = FindAncestorButton(source);
+        if (button?.Tag is not ElUploadFile file)
+        {
+            return;
+        }
+
+        if (string.Equals(button.Name, "Preview", StringComparison.Ordinal))
+        {
+            Preview?.Invoke(this, new ElUploadFileEventArgs(file));
+        }
+        else if (string.Equals(button.Name, "Retry", StringComparison.Ordinal))
+        {
+            RetryUpload(file);
+        }
+        else
         {
             RemoveFile(file);
-            e.Handled = true;
         }
+
+        e.Handled = true;
+    }
+
+    private void RetryUpload(ElUploadFile file)
+    {
+        if (!IsEnabled || file.Status == ElUploadFileStatus.Uploading)
+        {
+            return;
+        }
+
+        file.Status = ElUploadFileStatus.Ready;
+        file.Progress = 0;
+        file.Error = null;
+        FilesChanged?.Invoke(this, EventArgs.Empty);
+        _ = UploadFileAsync(file);
+    }
+
+    private static Button? FindAncestorButton(DependencyObject? node)
+    {
+        while (node is not null)
+        {
+            if (node is Button button)
+            {
+                return button;
+            }
+
+            node = VisualTreeHelper.GetParent(node);
+        }
+
+        return null;
     }
 
     private sealed class UploadProgress : IProgress<double>

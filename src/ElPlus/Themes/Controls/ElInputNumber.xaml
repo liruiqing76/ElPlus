@@ -88,10 +88,28 @@
                                     Style="{StaticResource ElInputNumberDecreaseButton}"
                                     Width="{DynamicResource ElInputNumberButtonWidth}"
                                     Focusable="False">
-                                <el:ElIcon Data="{x:Static icons:ElIcons.CaretBottom}"
+                                <el:ElIcon Data="{TemplateBinding DecreaseIcon}"
                                            IconSize="{DynamicResource ElInputNumberButtonFontSize}"
                                            Foreground="{DynamicResource ElBrushTextSecondary}" />
                             </Button>
+
+                            <TextBlock x:Name="PART_Placeholder"
+                                       Grid.Row="0"
+                                       Grid.RowSpan="2"
+                                       Grid.Column="1"
+                                       Text="{TemplateBinding Placeholder}"
+                                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       Padding="{TemplateBinding Padding}"
+                                       IsHitTestVisible="False"
+                                       TextTrimming="CharacterEllipsis">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
                             <TextBox x:Name="PART_TextBox"
                                      Grid.Row="0"
@@ -113,13 +131,23 @@
                                     Style="{StaticResource ElInputNumberIncreaseButton}"
                                     Width="{DynamicResource ElInputNumberButtonWidth}"
                                     Focusable="False">
-                                <el:ElIcon Data="{x:Static icons:ElIcons.CaretTop}"
+                                <el:ElIcon Data="{TemplateBinding IncreaseIcon}"
                                            IconSize="{DynamicResource ElInputNumberButtonFontSize}"
                                            Foreground="{DynamicResource ElBrushTextSecondary}" />
                             </Button>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="HasText" Value="False">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Placeholder" Value="{x:Null}">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Controls" Value="False">
+                            <Setter TargetName="PART_Decrease" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Increase" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <!-- 按钮叠放在右侧 -->
                         <Trigger Property="ControlsPosition" Value="Right">
                             <Setter TargetName="PART_Decrease" Property="Grid.Row" Value="0" />

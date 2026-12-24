@@ -28,6 +28,9 @@ public sealed class ElUploadFile : INotifyPropertyChanged
     private ElUploadFileStatus _status = ElUploadFileStatus.Ready;
     private double _progress;
     private string? _error;
+    private string? _localPath;
+    private object? _response;
+    private string? _url;
 
     /// <summary>文件唯一标识（创建时自动生成）。</summary>
     public string Uid { get; } = Guid.NewGuid().ToString("N");
@@ -45,7 +48,21 @@ public sealed class ElUploadFile : INotifyPropertyChanged
     public byte[]? Content { get; set; }
 
     /// <summary>本地文件路径（通过文件对话框或拖拽添加时提供）。</summary>
-    public string? LocalPath { get; set; }
+    public string? LocalPath
+    {
+        get => _localPath;
+        set
+        {
+            if (string.Equals(_localPath, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _localPath = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(PreviewUrl));
+        }
+    }
 
     /// <summary>上传状态，默认 <see cref="ElUploadFileStatus.Ready"/>。</summary>
     public ElUploadFileStatus Status
@@ -100,10 +117,52 @@ public sealed class ElUploadFile : INotifyPropertyChanged
     }
 
     /// <summary>传输器返回的响应数据，默认 null。</summary>
-    public object? Response { get; set; }
+    public object? Response
+    {
+        get => _response;
+        set
+        {
+            if (Equals(_response, value))
+            {
+                return;
+            }
+
+            _response = value;
+            OnPropertyChanged();
+        }
+    }
 
     /// <summary>上传成功后的访问地址，默认 null。</summary>
-    public string? Url { get; set; }
+    public string? Url
+    {
+        get => _url;
+        set
+        {
+            if (string.Equals(_url, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _url = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(PreviewUrl));
+        }
+    }
+
+    /// <summary>上传请求附加请求头（由 <see cref="ElUpload.Headers"/> 在发起上传时写入），默认 null。</summary>
+    public IDictionary<string, string>? Headers { get; set; }
+
+    /// <summary>上传请求附加表单数据（由 <see cref="ElUpload.Data"/> 在发起上传时写入），默认 null。</summary>
+    public IDictionary<string, object?>? FormData { get; set; }
+
+    /// <summary>上传请求的文件字段名（由 <see cref="ElUpload.Name"/> 在发起上传时写入），默认 null。</summary>
+    public string? FieldName { get; set; }
+
+    /// <summary>上传请求是否携带凭据（由 <see cref="ElUpload.WithCredentials"/> 在发起上传时写入），默认 false。</summary>
+    public bool WithCredentials { get; set; }
+
+    /// <summary>用于图片列表 / 预览的地址（优先 <see cref="Url"/>，其次 <see cref="LocalPath"/>，只读）。</summary>
+    public string? PreviewUrl => string.IsNullOrEmpty(Url) ? LocalPath : Url;
 
     /// <summary>是否正在上传（只读）。</summary>
     public bool IsUploading => Status == ElUploadFileStatus.Uploading;

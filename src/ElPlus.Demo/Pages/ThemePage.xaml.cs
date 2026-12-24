@@ -16,6 +16,8 @@ public partial class ThemePage : UserControl
         ("Compact", "紧凑"),
         ("Rounded", "圆角"),
         ("HighContrast", "高对比"),
+        ("Ocean", "海蓝"),
+        ("Violet", "紫罗兰"),
     };
 
     private static readonly (string Hex, string Name)[] Presets =

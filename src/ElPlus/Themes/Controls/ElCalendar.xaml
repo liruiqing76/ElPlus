@@ -101,8 +101,19 @@
                 <Setter TargetName="DayText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
                 <Setter TargetName="DayText" Property="FontWeight" Value="{DynamicResource ElCalendarTitleFontWeight}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding IsInRange}" Value="True">
+                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter TargetName="Cell" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                <Setter TargetName="DayText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsRangeStart}" Value="True">
+                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource ElBrushPrimaryLight5}" />
+                <Setter TargetName="DayText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsRangeEnd}" Value="True">
+                <Setter TargetName="Cell" Property="Background" Value="{DynamicResource ElBrushPrimaryLight5}" />
                 <Setter TargetName="DayText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding IsDisabled}" Value="True">
@@ -168,7 +179,7 @@
                                 </Button>
                             </Grid>
 
-                            <ItemsControl Grid.Row="1" ItemsSource="{TemplateBinding WeekDays}"
+                            <ItemsControl x:Name="PART_WeekHeader" Grid.Row="1" ItemsSource="{TemplateBinding WeekDays}"
                                           Height="{DynamicResource ElCalendarWeekHeight}"
                                           Focusable="False">
                                 <ItemsControl.ItemsPanel>

@@ -11,7 +11,7 @@
     <DataTemplate x:Key="ElTransferItemTemplate">
         <el:ElCheckbox IsChecked="{Binding IsChecked, Mode=TwoWay}"
                        IsEnabled="{Binding CanSelect}"
-                       Content="{Binding Label}"
+                       Content="{Binding DisplayLabel}"
                        VerticalAlignment="Center" />
     </DataTemplate>
 
@@ -199,19 +199,41 @@
                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
-                                <TextBox x:Name="PART_LeftFilter"
-                                         DockPanel.Dock="Top">
-                                    <TextBox.Style>
-                                        <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource ElTransferFilterBoxStyle}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Filterable, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBox.Style>
-                                </TextBox>
+                                <Grid DockPanel.Dock="Top">
+                                    <TextBox x:Name="PART_LeftFilter">
+                                        <TextBox.Style>
+                                            <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource ElTransferFilterBoxStyle}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Filterable, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBox.Style>
+                                    </TextBox>
+                                    <TextBlock Text="{TemplateBinding FilterPlaceholder}"
+                                               FontSize="{DynamicResource ElTransferItemFontSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               Padding="{DynamicResource ElTransferFilterPadding}"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding Filterable, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                                            <Condition Binding="{Binding Text, ElementName=PART_LeftFilter}" Value="" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
                                 <ListBox x:Name="PART_LeftList"
                                          Height="{DynamicResource ElTransferListHeight}"
                                          Style="{StaticResource ElTransferListStyle}"
@@ -247,19 +269,41 @@
                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
-                                <TextBox x:Name="PART_RightFilter"
-                                         DockPanel.Dock="Top">
-                                    <TextBox.Style>
-                                        <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource ElTransferFilterBoxStyle}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Filterable, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBox.Style>
-                                </TextBox>
+                                <Grid DockPanel.Dock="Top">
+                                    <TextBox x:Name="PART_RightFilter">
+                                        <TextBox.Style>
+                                            <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource ElTransferFilterBoxStyle}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Filterable, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBox.Style>
+                                    </TextBox>
+                                    <TextBlock Text="{TemplateBinding FilterPlaceholder}"
+                                               FontSize="{DynamicResource ElTransferItemFontSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               Padding="{DynamicResource ElTransferFilterPadding}"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <MultiDataTrigger>
+                                                        <MultiDataTrigger.Conditions>
+                                                            <Condition Binding="{Binding Filterable, RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+                                                            <Condition Binding="{Binding Text, ElementName=PART_RightFilter}" Value="" />
+                                                        </MultiDataTrigger.Conditions>
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </MultiDataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
                                 <ListBox x:Name="PART_RightList"
                                          Height="{DynamicResource ElTransferListHeight}"
                                          Style="{StaticResource ElTransferListStyle}"

@@ -7,7 +7,7 @@
 
     <DataTemplate x:Key="ElCollapseItemTemplate">
         <Border BorderBrush="{DynamicResource ElBrushBorderLighter}"
-                BorderThickness="{DynamicResource ElCollapseItemBorderThickness}">
+                BorderThickness="{DynamicResource ElCollapseItemBorderWidth}">
             <StackPanel>
                 <Border x:Name="CollapseHeader"
                         Height="{DynamicResource ElCollapseHeaderHeight}"
@@ -19,7 +19,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid Grid.Column="0" Margin="{DynamicResource ElCollapseIconGap}" VerticalAlignment="Center">
+                        <Grid x:Name="IconHost" Grid.Column="0" Margin="{DynamicResource ElCollapseIconGap}" VerticalAlignment="Center">
                             <Path x:Name="ArrowRightIcon"
                                   Data="{x:Static icons:ElIcons.ArrowRight}"
                                   Fill="{DynamicResource ElBrushTextSecondary}"
@@ -33,9 +33,15 @@
                                   Width="{DynamicResource ElCollapseIconSize}"
                                   Height="{DynamicResource ElCollapseIconSize}"
                                   Visibility="Collapsed" />
+                            <ContentPresenter x:Name="CustomIcon"
+                                              Content="{Binding}"
+                                              ContentTemplate="{Binding IconTemplate, RelativeSource={RelativeSource AncestorType={x:Type el:ElCollapse}}}"
+                                              Visibility="Collapsed" />
                         </Grid>
-                        <ContentPresenter Grid.Column="1"
+                        <ContentPresenter x:Name="HeaderPresenter"
+                                          Grid.Column="1"
                                           Content="{Binding Header}"
+                                          ContentTemplate="{Binding HeaderTemplate, RelativeSource={RelativeSource AncestorType={x:Type el:ElCollapse}}}"
                                           VerticalAlignment="Center"
                                           TextElement.FontWeight="{DynamicResource ElCollapseHeaderFontWeight}" />
                     </Grid>
@@ -56,6 +62,15 @@
             <DataTrigger Binding="{Binding IsDisabled}" Value="True">
                 <Setter TargetName="CollapseHeader" Property="Cursor" Value="Arrow" />
                 <Setter TargetName="CollapseHeader" Property="Opacity" Value="0.55" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasIconTemplate, RelativeSource={RelativeSource AncestorType={x:Type el:ElCollapse}}}" Value="True">
+                <Setter TargetName="ArrowRightIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ArrowDownIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CustomIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding ExpandIconPosition, RelativeSource={RelativeSource AncestorType={x:Type el:ElCollapse}}}" Value="Right">
+                <Setter TargetName="IconHost" Property="Grid.Column" Value="1" />
+                <Setter TargetName="HeaderPresenter" Property="Grid.Column" Value="0" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

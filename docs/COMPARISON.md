@@ -27,7 +27,9 @@
 | 主题色 | CSS 变量 `--el-color-primary` | 语义令牌 `ElBrushPrimary` / `ElColorPrimary`；运行时 `ElTheme.SetPrimaryColor(...)` |
 | 暗色模式 | `html.dark` | `ElTheme.SetMode(ElThemeMode.Dark)` |
 | 尺寸 / 圆角 / 间距 | `--el-*` 全局 CSS 变量 | 三级令牌：`Primitives.xaml` → 语义令牌 → `ElComponentTokens`（模板只用 `{DynamicResource ...}`） |
-| 全局配置 | `ElConfigProvider` | `ElConfig.DefaultSize` 等静态配置，写入已打开窗口根作用域 |
+| 全局配置 | `ElConfigProvider` | 全局用 `ElConfig`（`DefaultSize` / `DefaultLocale`）；局部用继承式附加属性 `ElConfigScope.Locale` / `ElConfigScope.Theme` 与 `ElSizeScope.Size` |
+| 国际化 | `ElConfigProvider :locale` | `ElLocale`（`ZhCN` / `EnUS` / `With(...)`）+ `ElConfig.DefaultLocale` / `ElConfigScope.Locale` |
+| 主题 JSON | 手写 CSS 变量 | `ElThemeSerializer.Serialize / Deserialize / Save / Load` |
 | 浮层 | `Teleport` + `popper` | `OverlayManager`（基于窗口 `AdornerLayer`，库内唯一浮层出口） |
 
 ## 3. M1 控件对照
@@ -37,13 +39,13 @@
 | Element Plus | ElPlus | 状态 |
 |---|---|---|
 | `<el-button type="primary \| success \| warning \| danger \| info">` | `Type="Default \| Primary \| Success \| Warning \| Danger \| Info"` | ✅ |
-| `<el-button text>`（文字按钮） | 未复刻（无 `Text` 布尔属性），需要无底色文字按钮时用 `ElLink` | 🟡 见 §4 #11 |
+| `<el-button text>`（文字按钮） | `ElButton.Text`（去掉底色与边框的文字按钮样式） | ✅ |
 | `plain` / `round` / `circle` / `loading` | `Plain` / `Round` / `Circle` / `Loading`（加载中显示旋转图标并禁用点击） | ✅ |
 | `:icon="Search"` | `Icon="{x:Static icons:ElIcons.Search}"` | ✅ |
 | `size` | `Size`（三档；图标边长跟随 `FontSize`） | ✅ |
 | `disabled` | `IsEnabled` | ✅ |
 | `native-type` | WPF 无表单提交概念，不需要 | 🟡 |
-| `<el-link type underline :href>` | `ElLink`：`Type` / `Underline` / `Href` / `Icon` / `RequestNavigate` | 🟡 打开地址由宿主处理，库内不 `Process.Start` |
+| `<el-link type underline :href :target>` | `ElLink`：`Type` / `Underline` / `Href` / `Target` / `Icon` / `RequestNavigate` | 🟡 打开地址由宿主处理，库内不 `Process.Start` |
 
 ### 3.2 Typography / 布局
 
@@ -54,7 +56,7 @@
 | `<el-title level="1..6">` | `ElTitle`：`Level="H1..H6"`（字号 20/18/16/14/13/12） | ✅ |
 | `<el-paragraph size truncated>` | `ElParagraph`：`Size` / `Truncated`，默认 `TextWrapping="Wrap"` | ✅ |
 | `<el-space direction alignment wrap :size>` | `ElSpace`：`Direction` / `Alignment` / `Wrap` / `Size`（间距走 `ElSpacingSm/Md/Lg`） | ✅ |
-| `<el-divider direction content-position>` | `ElDivider`：`Direction` / `ContentPosition` / `Content` | ✅ |
+| `<el-divider direction content-position border-style>` | `ElDivider`：`Direction` / `ContentPosition` / `BorderStyle`（Solid / Dashed / Dotted）/ `Content` | ✅ |
 | `Container` / `Header` / `Aside` / `Main` / `Row` / `Col` | 不复刻，直接用 WPF 布局（见下方对照） | 🟡 明确取舍 |
 
 Element Plus 布局 → WPF 布局：
@@ -72,28 +74,28 @@ Element Plus 布局 → WPF 布局：
 |---|---|---|
 | `<el-tag type effect closable round hit>` | `ElTag`：`Type` / `Effect`（Light / Dark / Plain）/ `Closable` / `Round` / `Hit` / `Size` | ✅ |
 | `@close` | `Close` 事件 + `Click` 事件；关闭只抛事件，不自动移除（由宿主移除） | 🟡 |
-| `<el-badge :value :max :is-dot :hidden :show-zero type>` | `ElBadge`：`Value` / `Max` / `IsDot` / `Hidden` / `ShowZero` / `Type`；只读 `DisplayValue` / `IsBadgeVisible` | ✅ |
+| `<el-badge :value :max :is-dot :hidden :show-zero type :offset>` | `ElBadge`：`Value` / `Max` / `IsDot` / `Hidden` / `ShowZero` / `Type` / `Offset`；只读 `DisplayValue` / `IsBadgeVisible` | ✅ |
 | `<el-badge>` 直接包裹子元素 | 同；`Content` 为空时徽标居中（`Margin=0`），有内容时右上角叠加 | ✅ |
-| `<el-avatar :size :shape :icon :src>` | `ElAvatar`：`Size`（三档）/ `Shape`（Circle / Square）/ `Icon` / `Source` | ✅ |
+| `<el-avatar :size :shape :icon :src :fit :alt>` | `ElAvatar`：`Size`（三档）/ `Shape`（Circle / Square）/ `Icon` / `Source` / `Fit` / `Alt` | ✅ |
 
 ### 3.4 Card / Alert / Empty / Result
 
 | Element Plus | ElPlus | 状态 |
 |---|---|---|
 | `<el-card shadow="always \| hover \| never">` + `#header` | `ElCard`：`Shadow` / `Header` / `HeaderTemplate`（`Header` 为 null 时头部整段收起） | ✅ |
-| `<el-alert type effect title description show-icon closable center>` | `ElAlert`：`Type` / `Effect`（Light / Dark）/ `Description` / `ShowIcon` / `Closable` / `Center`；`Close` 事件 | 🟡 关闭是 `Visibility=Collapsed`，不是销毁 |
-| `<el-empty description :image>` + 默认插槽 | `ElEmpty`：`Description` / `Image` / `Content`（操作区） | ✅ |
-| `<el-result icon title sub-title>` + `#extra` | `ElResult`：`Icon`（Success / Warning / Info / Error）/ `Title` / `SubTitle` / `Content` | ✅ |
+| `<el-alert type effect title description show-icon closable close-text center>` | `ElAlert`：`Type` / `Effect`（Light / Dark）/ `Description` / `ShowIcon` / `Closable` / `CloseText` / `Icon` / `Center`；`Close` 事件 | 🟡 关闭是 `Visibility=Collapsed`，不是销毁 |
+| `<el-empty description :image :image-size>` + 默认插槽 | `ElEmpty`：`Description` / `Image` / `ImageSize` / `ImageStretch` / `Content`（操作区） | ✅ |
+| `<el-result icon title sub-title>` + `#extra` | `ElResult`：`Icon`（Success / Warning / Info / Error）/ `CustomIcon` / `Title` / `SubTitle` / `Content` | ✅ |
 
 ### 3.5 Progress / Skeleton / Segmented / Icon
 
 | Element Plus | ElPlus | 状态 |
 |---|---|---|
-| `<el-progress :percentage type stroke-width text-inside status show-text>` | `ElProgress`：`Percentage`（0~100 自动钳制）/ `Type`（Line / Circle / Dashboard）/ `StrokeWidth` / `TextInside` / `Status`（None / Success / Warning / Exception）/ `ShowText`；只读 `DisplayText` | 🟡 `indeterminate` / `striped` 动画未复刻 |
+| `<el-progress :percentage type stroke-width text-inside status show-text :indeterminate :striped :striped-flow :duration :format>` | `ElProgress`：`Percentage`（0~100 自动钳制）/ `Type`（Line / Circle / Dashboard）/ `StrokeWidth` / `TextInside` / `Status`（None / Success / Warning / Exception）/ `ShowText` / `Indeterminate` / `Striped` / `StripedFlow` / `Duration` / `Format`；只读 `DisplayText` | ✅ 条纹流动由模板内层位移循环实现，周期走 `Duration` / 令牌 |
 | `<el-progress>` 默认插槽自定义文字 | `Content`（`ContentControl` 内容） | ✅ |
 | `<el-skeleton :loading animated :rows :count>` + `#template` | `ElSkeleton`：`Loading`（默认 `false`）/ `Animated` / `Rows` / `Count` / `SkeletonContent` | 🟡 `loading` 默认值与 Element Plus 基础示例不同，见 §4 |
 | `<el-skeleton-item variant="p \| text \| h1 \| h3 \| text \| caption \| button \| image \| circle \| rect">` | `ElSkeletonItem`：`Variant`（另含 `H5`，共 10 种） | ✅ |
-| `<el-segmented :options v-model :block :size>` | `ElSegmented`：`Items` / `ItemsSource` / `SelectedIndex` / `SelectedItem` / `Block` / `Direction` / `Size`，配 `ElSegmentedItem` | 🟡 按下态未复刻 |
+| `<el-segmented :options v-model :block :size>` | `ElSegmented`：`Options` / `Items` / `ItemsSource` / `SelectedIndex` / `SelectedItem` / `Block` / `Direction` / `Size` / `DisabledMemberPath`，配 `ElSegmentedItem` | 🟡 按下态未复刻 |
 | `<el-icon :size :color>` | `ElIcon`：`Data` / `Size`（三档）/ `IconSize`（显式像素，默认 `NaN` = 自动）/ `Spin` / `Foreground` | 🟡 像素尺寸改叫 `IconSize` |
 
 ### 3.6 M2 表单控件
@@ -141,7 +143,7 @@ Element Plus 布局 → WPF 布局：
 | 分组选项 | `ElSelectOption.Group`（同组选项自动插入分组标题，标题不可选中） | ✅ |
 | 空状态文案 | `EmptyText`（默认 `"无数据"`），无匹配时显示占位项 | ✅ |
 | 下拉面板（Teleport + popper） | 统一 `OverlayManager.Show`（AdornerLayer）：`MatchTargetWidth` 同宽、上下翻转、点击外部 / Esc 关闭、焦点回还；`ListBox` + `VirtualizingStackPanel` 虚拟化（500 项不卡顿） | ✅ |
-| 本地搜索自定义过滤 | 内置按 `Label` 包含匹配，未暴露 `filter-method` 委托 | 🟡 见 §4 #17 |
+| 本地搜索自定义过滤 | 内置按 `Label` 包含匹配，并提供 `FilterMethod` 委托（参数：关键字、选项） | 🟡 见 §4 #17 |
 | 多选标签展示 | `SelectedLabels` + `PART_Tags` 展示，`ClearSelection()` 清空 | ✅ |
 
 **Slider / Rate**
@@ -198,8 +200,8 @@ Element Plus 布局 → WPF 布局：
 |---|---|---|
 | `<el-date-picker type="date / datetime / daterange / datetimerange / month / year" :disabled-date :shortcuts :editable :clearable>` | `ElDatePicker`：`Type`（`ElDatePickerType`）/ `Value` + `EndValue`（`DateTime?`）/ `Format` / `DisabledDate` / `Shortcuts`（`ElDateShortcut.Create / CreateRange`）/ `FirstDayOfWeek` / `Editable` / `Clearable` / `IsDropDownOpen` / `Size`；`ValueText` / `HasSelection` / `IsRange`；`ValueChanged` | 🟡 见 §4 #31 |
 | `<el-time-picker v-model :editable :clearable format>` | `ElTimePicker`：`Value`（`TimeSpan?`）/ `Format`（默认 `HH:mm:ss`）/ `Placeholder` / `Editable` / `Clearable` / `IsDropDownOpen` / `Size`；`DisplayText` / `HasSelection`；`ValueChanged`；面板三列（时 / 分 / 秒）+「此刻 / 确定」 | 🟡 见 §4 #32 |
-| `<el-time-select v-model :start :end :step :format>` | `ElTimeSelect`：`Value`（`TimeSpan?`）/ `Start`（09:00）/ `End`（18:00）/ `Step`（00:30）/ `Format`（`HH:mm`）/ `Placeholder` / `Clearable` / `IsDropDownOpen` / `Size`；`BuildOptions()` | 🟡 见 §4 #32 |
-| `<el-calendar v-model>` | `ElCalendar`：`Value`（`DateTime`，默认 `ElClock.Today`）/ `DisabledDate` / `FirstDayOfWeek`；`Cells` / `HeaderText` / `WeekDays` / `ViewDate`；`PreviousMonth` / `NextMonth` / `GoToToday`；`DateSelected` | 🟡 见 §4 #33 |
+| `<el-time-select v-model :start :end :step :format>` | `ElTimeSelect`：`Value`（`TimeSpan?`）/ `Start`（09:00）/ `End`（18:00）/ `Step`（00:30）/ `Format`（`HH:mm`）/ `ValueFormat` / `Editable` / `PopperClass` / `Placeholder` / `Clearable` / `IsDropDownOpen` / `Size`；`FormattedValue` / `BuildOptions()` | ✅ |
+| `<el-calendar v-model>` | `ElCalendar`：`Value`（`DateTime`，默认 `ElClock.Today`）/ `EndValue` / `DisabledDate` / `FirstDayOfWeek` / `CellClassName` / `DateCellTemplate`；`Cells` / `HeaderText` / `WeekDays` / `ViewDate`；`PreviousMonth` / `NextMonth` / `GoToToday`；`DateSelected` | ✅ |
 
 **复杂选择**
 
@@ -207,15 +209,15 @@ Element Plus 布局 → WPF 布局：
 |---|---|---|
 | `<el-cascader :options :props multiple filterable :show-all-levels>` | `ElCascader`：`Options`（`ElCascaderOption`：`Label / Value / Children / IsLeaf / Disabled / Data`）/ `LazyLoad` / `Multiple` / `SelectedValue` / `SelectedValues` / `Separator` / `Filterable` / `FilterText` / `Clearable` / `EmptyText` / `Size`；`DisplayText` / `SelectedLabels` / `SelectedPath` / `HasSelection`；`SelectionChanged` | 🟡 见 §4 #34 |
 | `<el-tree-select :data :props multiple filterable :default-expand-all>` | `ElTreeSelect`：`Nodes`（`ElTreeNode`）/ `LoadChildren` / `SelectedValue` / `SelectedValues` / `Multiple` / `Filterable` / `FilterText` / `DefaultExpandAll` / `Clearable` / `EmptyText` / `Size`；`DisplayText` / `SelectedLabels` / `HasSelection`；`SelectionChanged` | 🟡 见 §4 #35 |
-| `<el-autocomplete :fetch-suggestions :trigger-on-focus clearable>` | `ElAutoComplete`：`Text` / `Suggestions` / `FetchSuggestions`（`Func<string, Task<IEnumerable?>>`）/ `DisplayMemberPath` / `SelectedItem` / `TriggerOnFocus` / `Clearable` / `IsDropDownOpen` / `Size`；`HasText`；`ValueChanged` / `SuggestionSelected` | 🟡 见 §4 #36 |
+| `<el-autocomplete :fetch-suggestions :trigger-on-focus clearable>` | `ElAutoComplete`：`Text` / `Suggestions` / `FetchSuggestions`（`Func<string, Task<IEnumerable?>>`）/ `DisplayMemberPath` / `SelectedItem` / `TriggerOnFocus` / `Clearable` / `IsDropDownOpen` / `Size`；`HasText`；`ValueChanged` / `SuggestionSelected`；异步版本防竞态、防抖与属性实时刷新 | ✅ |
 
 **录入类**
 
 | Element Plus | ElPlus | 状态 |
 |---|---|---|
 | `<el-upload action drag multiple :auto-upload :limit :before-upload :on-progress :on-success :on-error>` | `ElUpload`：`Transport`（`IUploadTransport`）/ `AutoUpload` / `Multiple` / `Accept` / `MaxSize` / `Limit` / `Drag` / `ShowFileList`；`Files`（`ElUploadFile`：`Name / Size / Status / Progress / Error / Response / Url / IsUploading / IsSuccess / IsFail`）；`AddFile(s)` / `SelectFiles()` / `Submit()` / `SubmitAsync()` / `Abort(file)` / `RemoveFile` / `ClearFiles`；`FilesChanged / UploadSuccess / UploadError / ProgressChanged / Exceed / FileRejected` | 🟡 见 §4 #37 |
-| `<el-transfer v-model :data :props filterable>` | `ElTransfer`：`ItemsSource` / `DisplayMemberPath` / `ValueMemberPath` / `TargetValues`（受控 `IList`）/ `LeftTitle` / `RightTitle` / `Filterable`；`LeftItems` / `RightItems`（`ElTransferItem`：`Key / Label / Disabled / IsChecked`）/ `LeftCountText` / `RightCountText`；`Change` | 🟡 见 §4 #38 |
-| `<el-color-picker v-model :predefine show-alpha :clearable>` | `ElColorPicker`：`Predefine` / `Value`（规范化 `#RRGGBB` / `#AARRGGBB`）/ `ShowAlpha` / `Clearable` / `Placeholder` / `IsDropDownOpen` / `Size`；`DisplayText` / `HasSelection` / `SwatchBrush` / `PresetOptions`；`ValueChanged`；`ElColorUtil` | 🟡 见 §4 #39 |
+| `<el-transfer v-model :data :props filterable>` | `ElTransfer`：`ItemsSource` / `DisplayMemberPath` / `ValueMemberPath` / `DisabledMemberPath` / `TargetValues`（受控 `IList`）/ `LeftTitle` / `RightTitle` / `Filterable`；`LeftItems` / `RightItems`（`ElTransferItem`：`Key / Label / Disabled / IsChecked`）/ `LeftCountText` / `RightCountText`；`Change`；筛选保留勾选并订阅集合变化 | ✅ |
+| `<el-color-picker v-model :predefine show-alpha :clearable>` | `ElColorPicker`：`Predefine` / `Value` / `ColorFormat` / `ShowAlpha` / `Clearable` / `Placeholder` / `IsDropDownOpen` / `Size`；`DisplayText` / `HasSelection` / `SwatchBrush` / `PresetOptions`；`ValueChanged`；`ElColorUtil`；按 `ColorFormat` 输出/解析并受 `ShowAlpha` 约束 | ✅ |
 | 表单集成 | `ElDatePicker` / `ElTimePicker` / `ElTimeSelect` / `ElCalendar` / `ElCascader` / `ElTreeSelect` / `ElAutoComplete` / `ElColorPicker` 实现 `IElFormControl`，模板绑定 `ElValidate.State` | ✅ |
 
 **基础设施**
@@ -239,7 +241,7 @@ Element Plus 布局 → WPF 布局：
 | `<el-timeline>` + `<el-timeline-item timestamp type hollow>` | `ElTimeline` + `ElTimelineItem`：`Timestamp` / `Type` / `Hollow` / `Content`；只读 `IsLast` | ✅ |
 | `<el-statistic :value :precision prefix suffix>` | `ElStatistic`：`Title` / `Value` / `Precision` / `Prefix` / `Suffix` / `Format`；`FormattedValue`；静态 `FormatValue` | ✅ |
 | `<el-collapse v-model accordion>` + `<el-collapse-item name :disabled>` | `ElCollapse`：`Accordion` / `ExpandedNames` / `ExpandedChanged` / `ToggleItem` / `Expand` / `Collapse`；`ElCollapseItem`：`Header` / `Content` / `Name` / `IsDisabled` / `IsExpanded` | ✅ |
-| `<el-image :src :preview-src-list fit :preview>` | `ElImage`：`Source` / `PreviewSource` / `Previewable` / `Fit` / `Alt` / `ErrorText`；只读 `HasError`；预览经 `OverlayManager` 居中模态 | 🟡 见 §4 #42 |
+| `<el-image :src :preview-src-list fit :preview lazy>` | `ElImage`：`Source` / `PreviewSource` / `Previewable` / `Fit` / `Alt` / `ErrorText` / `Lazy`；只读 `HasError`；预览经 `OverlayManager` 居中模态 | 🟡 见 §4 #42 |
 
 **导航**
 
@@ -249,7 +251,7 @@ Element Plus 布局 → WPF 布局：
 | `<el-breadcrumb separator>` + `<el-breadcrumb-item :to>` | `ElBreadcrumb`：`Separator` / `ItemClick`；`ElBreadcrumbItem`：`Content` / `To` | 🟡 见 §4 #43 |
 | `<el-steps :active direction finish-status process-status>` + `<el-step title description>` | `ElSteps`：`Active` / `Direction` / `FinishStatus` / `ProcessStatus`；`ElStep`：`Title` / `Description` / `Status` / `Index` / `Number` / `IsFirst` / `IsLast` | ✅ |
 | `<el-menu mode collapse unique-opened default-active>` + `<el-menu-item>` / `<el-sub-menu>` | `ElMenu`：`Mode` / `Collapse` / `SelectedName` / `UniqueOpened` / `Size`；`ItemHeight` / `ItemPadding`；`SelectItem` / `FindItem` / `ToggleSubMenu`；`ElMenuItem`：`Name` / `Title` / `Icon` / `IsDisabled`；`ElSubMenu`：`Name` / `Title` / `Icon` / `IsExpanded` / `Children` | 🟡 见 §4 #44 |
-| `<el-tree :data :props show-checkbox check-strictly default-expand-all filter-node-method>` | `ElTree`：`Nodes`（`ElTreeNode`）/ `VisibleNodes` / `Checkable` / `CheckStrictly` / `DefaultExpandAll` / `Filterable` / `FilterText` / `SelectedValue` / `NodeTemplate` / `LoadChildren` / `Size`；`SelectedNode` / `CheckedValues` / `NodeHeight`；`SelectNode` / `ExpandNodeAsync` / `ToggleCheck` | 🟡 见 §4 #45 |
+| `<el-tree :data :props show-checkbox check-strictly default-expand-all filter-node-method draggable allow-drop allow-drag>` | `ElTree`：`Nodes`（`ElTreeNode`）/ `VisibleNodes` / `Checkable` / `CheckStrictly` / `DefaultExpandAll` / `Filterable` / `FilterText` / `SelectedValue` / `NodeTemplate` / `LoadChildren` / `Draggable` / `AllowDrag` / `AllowNodeDrop` / `Size`；`SelectedNode` / `CheckedValues` / `NodeHeight`；`SelectNode` / `ExpandNodeAsync` / `ToggleCheck` / `MoveNode` | 🟡 见 §4 #45 |
 | `<el-backtop :visibility-height :target>` / `<el-affix :offset :target>` | `ElBacktop`：`VisibilityHeight` / `Target` / `ScrollToTop` / `Click`；`ElAffix`：`Offset` / `Target` | ✅ |
 | `<el-carousel :interval :autoplay :loop indicator-position arrow>` | `ElCarousel`：`Items`（`ElCarouselItem`）/ `ActiveIndex` / `Interval` / `Autoplay` / `Loop` / `IndicatorPosition` / `Arrow`；`Next` / `Prev` / `GoTo` | 🟡 见 §4 #46 |
 
@@ -269,24 +271,24 @@ Element Plus 布局 → WPF 布局：
 | 3 | `disabled` 不另设属性 | 一律用 `IsEnabled` | 复用 WPF 原生禁用语义（命中测试、焦点、继承、样式触发器全都现成） |
 | 4 | `ElSkeleton.Loading` 默认 `false` | 有 `Content` 就直接显示内容，要骨架请显式 `Loading="True"` | Element Plus 的 `<el-skeleton :rows="3" />` 不写 `loading` 也会显示骨架，但同一棵树里放真实内容时语义会打架；这里选择「不写就不挡内容」 |
 | 5 | `ElAlert` 关闭是折叠自身 | `Visibility = Collapsed`，不销毁、不自动移除 | 与 WPF 元素生命周期一致；需要恢复由宿主控制（Demo 的「重置」按钮即此用法） |
-| 6 | `ElProgress` 无 `indeterminate` / `striped` | 只做确定性进度 + 状态色；条纹 / 不确定动画留在后续版本 | 这两个特性在桌面端收益低、动效令牌与性能约束要单独定；已在 ROADMAP 标注 |
+| 6 | `ElProgress` 条纹流动 | 提供 `Indeterminate` / `Striped` / `StripedFlow` / `Duration` / `Format`；条纹用令牌化 `DrawingBrush` 覆盖层，`StripedFlow=true` 时由内层位移循环产生流动效果，周期默认取 `ElProgressStripeDuration` 令牌 | 保持视觉全部令牌化，动画只操作模板内层位移变换 |
 | 7 | `ElSegmented` 无按下态 | 只有选中 / 悬停 / 禁用 / 选中且禁用四态 | `ListBoxItem` 上没有 `IsPressed` 依赖属性（`ToggleButton` 才有），不为其引入额外状态源 |
 | 8 | `ElIcon` 像素尺寸改名 `IconSize` | `Size` 统一三档（`ElSize?`，可继承作用域），显式像素用 `IconSize`（默认 `NaN` = 自动按档位取令牌） | 与全库「一个控件只有一个 `Size` 且走 `ElSizeScope`」一致，避免同一属性兼作枚举与像素 |
 | 9 | 文本控件（`ElText` / `ElTitle` / `ElParagraph`）继承 `TextBlock` | 用隐式 `Style`（无模板），保留 `Text` / `Inlines` / `TextWrapping` 等原生能力 | 纯文本没必要套模板，隐式样式即可做到语义色、三档字号、六档标题与截断 |
 | 10 | `ElBadge` 允许字符串数值 | `Value` 是 `object`，字符串按数字解析（`"105"` → `99+`），非数字原样显示 | XAML 里 `Value="105"` 传进来是字符串，不解析就丢了 `Max` / `ShowZero` 语义 |
-| 11 | `ElButton` 未复刻 `text` 布尔属性 | 只用 `Type` / `Plain` / `Round` / `Circle`；纯文字按钮可暂用 `ElLink` | M1 按钮批次按「type / plain / round / circle / loading / icon / size」验收，`text` 与 `link` 两种文字态留待后续统一设计（避免和 `ElLink` 语义重叠） |
+| 11 | `ElButton` 已补 `Text` / `AutoInsertSpace` | 提供 `Text` 文字按钮与两汉字自动空格；`Color` 自定义任意色、`Tag` 切换 HTML 元素在 WPF 不适用（颜色走令牌、控件类型固定） | 保持令牌唯一外观与 WPF 控件模型；纯文字链接仍可用 `ElLink` |
 | 12 | 表单规则不是 JS 字符串数组 | 用 `ElFormRule` 对象 / XAML 集合声明；`Validate()` 返回 `ElFormValidateResult` 而不是 reject / 抛异常 | 强类型可被 XAML / 编译器检查；异步校验用 `AsyncValidator` 返回错误文案或 null |
 | 13 | `label-position` / `label-width` 类型不同 | `LabelPosition` 用 `ElFormLabelPosition`（Left / Right / Top）枚举，`LabelWidth` 用 `double`（DIP，`NaN` 自适应） | 去掉字符串解析与 `"120px"` 这类 CSS 单位；对齐 WPF 布局单位 |
 | 14 | 校验颜色映射不在 C# 中 | 校验结果写入可继承的 `ElValidate.State`，输入控件模板用触发器切换边框令牌；C# 禁止调用 `ElValidate.GetBorderBrush` 等颜色解析方法（守卫锁定） | 保持「状态×类型颜色映射只在 XAML」与主题运行时切换能力 |
 | 15 | `ElCheckbox` 半选属性改名 | 使用 `IsIndeterminate`（而非 `Indeterminate`） | `ToggleButton` 已有 `Indeterminate`，同名不同语义会触发 `new` 隐藏警告；改名后在文档与模板统一 |
 | 16 | 单选 / 复选组不是带模板的控件 | `ElRadioGroup` / `ElCheckboxGroup` 继承 `Panel` 作为纯布局容器（白名单登记），直接承载 `ElRadio*` / `ElCheckbox*` 子项并同步选中值 | WPF 里组本身不负责绘制，复用布局面板更轻；选中同步与校验请求由组统一转发 |
-| 17 | `ElSelect` 本地过滤与远程 | 内置按 `Label` 包含匹配，不提供 `filter-method`；远程通过 `RemoteMethod` 委托返回字符串或 `ElSelectOption` 集合；`DisplayText` 只含已选文本，占位符由独立 `PART_Placeholder` 渲染 | 降低 API 面；远程返回对象可直接保留 `Value`；占位符与已选文本分离避免清空后文本残留 |
+| 17 | `ElSelect` 本地过滤与远程 | 内置按 `Label` 包含匹配，并提供 `FilterMethod`（参数：过滤关键字、选项）与 `AllowCreate` 组合；远程通过 `RemoteMethod` 委托返回字符串或 `ElSelectOption` 集合；`DisplayText` 只含已选文本，占位符由独立 `PART_Placeholder` 渲染 | 降低 API 面；远程返回对象可直接保留 `Value`；占位符与已选文本分离避免清空后文本残留 |
 | 18 | 文本域复用 `ElInput` | `Type="TextArea"`，高度由三档 `TextAreaMinHeight` 令牌控制，未提供 `rows` / `autosize` | 避免再造一个 `ElTextarea`；WPF `TextBox` 原生多行 + 滚动即可满足核心场景 |
 | 19 | IME 组合输入延迟校验 | `ElInput` 用 `TextCompositionManager` 识别组合开始 / 结束，组合期间不触发 Change 校验，结束后再触发 | 中文输入法拼写过程不应触发必填 / 长度误报（行为对齐浏览器 `compositionstart/end`） |
-| 20 | `ElSlider` / `ElRate` 精简能力 | `ElSlider` 仅单值（无 range / vertical / stops）；`ElRate` 仅通过令牌控制颜色与星形尺寸，不暴露 `colors` / `void-color` 数组 | 先满足核心交互与表单校验；颜色属性与令牌体系冲突，统一走主题令牌 |
+| 20 | `ElSlider` / `ElRate` 能力范围 | `ElSlider` 支持单值 / `Range`、`Vertical`、`Marks`、`ShowStops`、`ShowInput` 与 `StepStrictly`；`ElRate` 仅通过令牌控制颜色与星形尺寸，不暴露 `colors` / `void-color` 数组 | 颜色属性与令牌体系冲突，统一走主题令牌；交互能力按 Element Plus 对齐 |
 | 21 | 表单重置语义 | `ResetFields()` 恢复各 `IElFormControl` 在首次加载时捕获的初始值并清除校验态，不改写 `Model` 以外的宿主状态 | 与 Element Plus `resetFields` 对齐；Model 双向绑定下控件值恢复会同步回模型属性 |
 | 22 | 浮层内容属性改名 | `ElTooltip.Tip`（对应 `content`）、`ElPopover.Body`（对应 `content`）、`ElDialog.DialogWidth`（对应 `width`） | WPF `ContentControl.Content` 已表示触发元素（默认插槽）；`FrameworkElement.Width` 已被基类占用，改名避免隐藏基类成员引发绑定歧义 |
-| 23 | `ElDropdown` 数据驱动 | 菜单项用 `ItemsSource`（`ElDropdownItem` 集合）+ 可选 `ItemTemplate`，不使用子项控件集合；无 `split-button` | WPF 下拉面板是浮层内容，控件子项会受单一父级约束无法复用；数据驱动便于命令与禁用项绑定，分割线用 `Divided` 表达 |
+| 23 | `ElDropdown` 数据驱动 | 菜单项用 `ItemsSource`（`ElDropdownItem` 集合）+ 可选 `ItemTemplate`，不使用子项控件集合；支持 `SplitButton`（分裂按钮禁用状态同步） | WPF 下拉面板是浮层内容，控件子项会受单一父级约束无法复用；数据驱动便于命令与禁用项绑定，分割线用 `Divided` 表达 |
 | 24 | `before-close` 是异步回调 | `BeforeClose` 为 `Func<Task<bool>>`，返回 `true` 才关闭；外部点击 / Esc 走同一守卫，直接 `handle.Close()` 不询问；`CloseAsync()` 返回 `Task<bool>` | 桌面端关闭前常见「未保存确认」；用 `Task<bool>` 替代 Element Plus 的 `done()` 回调，异步流程更直观 |
 | 25 | MessageBox 用 Task 而非 Promise | `AlertAsync` / `ConfirmAsync` 返回 `Task<bool>`，`PromptAsync` 返回 `Task<string?>`；点遮罩 / Esc / 关闭按钮统一按取消结果返回（`false` / `null`） | C# 没有 Promise，`Task` 与 `await` 是等价且类型安全的选择；取消语义统一避免 `catch` 分支 |
 | 26 | `ElNotification` 位置用枚举 | `Position` 为 `ElNotificationPosition`（`TopRight / TopLeft / BottomRight / BottomLeft`），默认 `TopRight` | 去掉字符串解析，编译期可校验；四角宿主按「窗口 × 位置」分别维护 |
@@ -296,26 +298,34 @@ Element Plus 布局 → WPF 布局：
 | 30 | 浮层视觉全部令牌化 | 表面样式放 `Themes/Controls/ElTooltip.xaml` 等 9 个字典；类型配色（Message / Notification / MessageBox 图标与底色）全部由 XAML 触发器按 `ElMessageType` 切换，C# 只负责状态与生命周期 | 满足「状态 × 类型颜色映射不写死在 C#」铁律，主题切换时浮层颜色实时刷新 |
 | 31 | `ElDatePicker` 类型与值模型 | `Type` 用 `ElDatePickerType` 枚举（`Date / DateTime / DateRange / DateTimeRange / Month / Year`）；范围用 `Value` + `EndValue`（`DateTime?`）而非字符串数组；`Format` 可选（缺省按类型取默认格式）；范围反向选择自动规范化；非法手工输入回退到当前值 | 强类型、可绑定、可在 XAML 中编译期校验；`DateTime?` 直接兼容 WPF 绑定与 `ElForm` 模型；反向范围规范化与 Element Plus 行为一致 |
 | 32 | 时间控件值类型 | `ElTimePicker` / `ElTimeSelect` 的 `Value` 为 `TimeSpan?`；`ElTimePicker` 面板三列为虚拟化列表并提供「此刻 / 确定」；`ElTimeSelect` 按 `Start / End / Step` 生成选项 | 时间与日期解耦，避免无关日期部分干扰；`TimeSpan` 是 .NET 原生时间类型；面板列数固定，虚拟化保证 60 项流畅滚动 |
-| 33 | `ElCalendar` 仅月视图 | `Value` 为 `DateTime`（默认 `ElClock.Today`），只读 `Cells / HeaderText / WeekDays / ViewDate`，支持 `PreviousMonth / NextMonth / GoToToday` 与键盘方向键 / PageUp / PageDown | 日历页以月视图为核心；年 / 十年视图已由 `ElDatePicker` 的 `ElDatePanel` 覆盖，避免重复实现 |
+| 33 | `ElCalendar` 视图 | `Value` 为 `DateTime`（默认 `ElClock.Today`），只读 `Cells / HeaderText / WeekDays / ViewDate`，支持月 / 年 / 十年视图（`ElCalendarView`）与 `PreviousMonth / NextMonth / GoToToday`、键盘方向键 / PageUp / PageDown | 复用 `ElDatePanel` 的视图状态机，保持与 `ElDatePicker` 一致的键盘与选中语义 |
 | 34 | `ElCascader` 选项与搜索 | 选项为 `ElCascaderOption` 对象树；懒加载通过 `LazyLoad` 委托返回子项；`Filterable` 按全路径 Label 包含匹配并平铺叶子；多选以 `SelectedValues` 受控列表 + `Separator` 拼接显示 | 对象树便于携带业务数据；`Task` 委托符合 C# 异步习惯；全路径匹配让用户能按父级名称定位子项；多选受控列表与 `ElForm` 兼容 |
-| 35 | `ElTreeSelect` 复用树数据 | 节点为 `ElTreeNode`（与 M5 `ElTree` 共享模型）；`LoadChildren` 懒加载；过滤保留匹配项及其祖先链；不提供复选框级联勾选 | 共享模型与扁平化算法避免 M5 重复造轮子；当前范围聚焦单选 / 多选叶子节点，复选级联留待 `ElTree` 完整版 |
-| 36 | `ElAutoComplete` 建议来源 | 静态 `Suggestions` 按 Label 忽略大小写过滤；异步 `FetchSuggestions` 返回 `Task<IEnumerable?>` 并以版本号丢弃过期结果；`DisplayMemberPath` 映射对象；无自定义插槽 / popper-class | WPF 无插槽概念，数据驱动 + 模板即可；版本号防乱序是异步联想常见竞态，必须内建 |
-| 37 | `ElUpload` 传输抽象 | 库内定义 `IUploadTransport` 接口，不耦合 HTTP 客户端；`Files` 为 `ElUploadFile` 集合（含 `Status / Progress / Error / Url / Response`）；校验 `MaxSize / Limit` 并触发 `FileRejected / Exceed`；`Accept` 用于文件对话框过滤；无 `before-upload` 钩子 | 零第三方依赖铁律；注入式传输便于测试与 Demo 内存实现；状态直接挂在文件模型上便于模板绑定 |
-| 38 | `ElTransfer` 受控值模型 | `ItemsSource` + `DisplayMemberPath / ValueMemberPath` 映射业务对象；`TargetValues` 为受控 `IList`（双向）；条目模型 `ElTransferItem`；禁用项不可勾选与移动；无 `render-content` 模板 | 与 WPF 数据绑定习惯一致；受控 `IList` 可同步回宿主模型；禁用语义复用条目模型，避免在模板里写条件 |
-| 39 | `ElColorPicker` 能力范围 | 预设色板（`Predefine`，默认 20 色）+ HEX 输入 + 可选 `ShowAlpha`（8 位 ARGB）+ 清空；`Value` 统一规范化为大写带 `#` 文本；不提供 HSV 拾色面板 / 渐变 / 吸管 | 业务表单最常用的是预设色 + 精确 HEX 输入；HSV 面板与吸管属于复杂交互，先以核心能力交付并登记取舍 |
+| 35 | `ElTreeSelect` 复用树数据 | 节点为 `ElTreeNode`（与 M5 `ElTree` 共享模型）；`LoadChildren` 懒加载；过滤保留匹配项及其祖先链；支持 `ShowCheckbox` 与 `CheckStrictly` 复选级联 | 共享模型与扁平化算法避免 M5 重复造轮子；复选状态由 `ElTreeData` 统一计算 |
+| 36 | `ElAutoComplete` 建议来源 | 静态 `Suggestions` 按 Label 忽略大小写过滤；异步 `FetchSuggestions` 返回 `Task<IEnumerable?>` 并以版本号丢弃过期结果；`DisplayMemberPath` 映射对象；打开中属性变化实时刷新；无自定义插槽 | WPF 无插槽概念，数据驱动 + 模板即可；版本号防乱序是异步联想常见竞态，必须内建 |
+| 37 | `ElUpload` 传输抽象 | 库内定义 `IUploadTransport` 接口，不耦合 HTTP 客户端；`Files` 为 `ElUploadFile` 集合（含 `Status / Progress / Error / Url / Response`）；校验 `MaxSize / Limit / Accept / IsEnabled` 并触发 `FileRejected / Exceed`；支持 `BeforeUpload / BeforeRemove` 钩子；Picture / PictureCard 列表提供预览、删除、重试操作 | 零第三方依赖铁律；注入式传输便于测试与 Demo 内存实现；状态直接挂在文件模型上便于模板绑定 |
+| 38 | `ElTransfer` 受控值模型 | `ItemsSource` + `DisplayMemberPath / ValueMemberPath / DisabledMemberPath` 映射业务对象并订阅集合变化；`TargetValues` 为受控 `IList`（双向）；条目模型 `ElTransferItem`；禁用项不可勾选与移动；筛选保留勾选；列表已开启虚拟化；无 `render-content` 自定义条目模板 | 与 WPF 数据绑定习惯一致；受控 `IList` 可同步回宿主模型；禁用语义复用条目模型，避免在模板里写条件 |
+| 39 | `ElColorPicker` 能力范围 | 预设色板（`Predefine`，默认 20 色）+ HSV 拾色面板（饱和度 / 明度 / 色相）+ HEX 输入 + `ColorFormat` 输出/解析 + `ShowAlpha` 控制透明度 + `ShowEyedropper` 吸管 + 清空 | 颜色编辑与取色交互按 Element Plus 对齐，颜色值仍以字符串格式输出 |
 | 40 | 日期时间可注入时钟与键盘路径 | 所有日期时间控件通过 `ElClock` 取「今天 / 此刻」；面板键盘事件用 `PreviewKeyDown` 在 `OverlayManager` 浮层内处理；纯键盘可完成日期 / 时间 / 范围选择与提交 | 测试与截图可固定时间、不依赖本机时区与当前日期；浮层在 AdornerLayer 不经过控件隧道，必须在面板侧监听预览键盘事件 |
 | 41 | `ElTable` 列定义方式 | 列用 `ElTable.Columns` 集合中的 `ElTableColumn` 模型声明（`BindingPath` / `Width` / `MinWidth` / `MaxWidth` / `Alignment` / `Sortable` / `Fixed` / `CellTemplate` / `HeaderTemplate`）；不使用嵌套 `<el-table-column>` 子项 | WPF 表格列是布局与数据模型，不是可视子项；模型集合可被 `ElTableLayout` 纯函数直接计算并单测，模板列仍可自定义 |
-| 42 | `ElImage` 预览范围 | 点击经 `OverlayManager` 居中模态查看单图，Esc / 点击外部 / 关闭按钮退出；不含缩放、旋转与多图工具栏 | 预览核心是「点开可看清 + 可关闭」；多图操作栏属于体验增强，先以最小可用交付 |
+| 42 | `ElImage` 预览范围 | 点击经 `OverlayManager` 居中模态预览，支持 `PreviewSourceList` 多图、`InitialIndex`、`Infinite` 循环、缩放（`ZoomRate` / `MinScale` / `MaxScale`）、`HideOnClickModal`、`Lazy` 延迟加载，Esc / 点击外部 / 关闭按钮退出 | 预览核心能力与 Element Plus 对齐，统一复用浮层系统 |
 | 43 | `ElBreadcrumb` 点击事件 | 条目只抛 `ItemClick`（携带 `ElBreadcrumbItem` 与 `To`），库内不做路由或 `Process.Start` | 与 `ElLink` 一致：导航由宿主决定，库保持与具体路由框架解耦 |
 | 44 | `ElMenu` 子菜单与折叠 | 垂直 / 水平 / 折叠三态；子菜单展开态由 `ElSubMenu.IsExpanded` 管理，弹出经 `OverlayManager`，不使用 WPF `ContextMenu`；`SelectedName` 受控 | 遵循浮层唯一出口铁律；`ContextMenu` 是独立窗口且样式不可令牌化；受控选中便于与路由同步 |
-| 45 | `ElTree` 能力与过滤 | 勾选级联 + 半选由 `ElTreeData` 状态机完成，`CheckStrictly` 关闭级联；`FilterText` 为本地 Label 包含匹配并保留祖先链；`LoadChildren` 异步懒加载；拖拽排序放 v1.1 | 与 `ElTreeSelect` 共享数据算法；本地过滤无远程请求依赖；拖拽涉及投放指示与重排，单列 v1.1 |
+| 45 | `ElTree` 能力与过滤 | 勾选级联 + 半选由 `ElTreeData` 状态机完成，`CheckStrictly` 关闭级联；`FilterText` 为本地 Label 包含匹配并保留祖先链；`LoadChildren` 异步懒加载；支持节点拖拽（`Draggable` / `AllowDrag` / `AllowNodeDrop` / `MoveNode`）与 `NodeDrag*` / `NodeDrop` 事件 | 与 `ElTreeSelect` 共享数据算法；拖拽按目标行上中下判定 Before / Inner / After，并禁止拖入自身与后代 |
 | 46 | `ElCarousel` 动效与 `ElAffix` 范围 | 轮播按 `Interval` 自动切换，不做滑动过渡动画；`ElAffix` 仅支持相对目标滚动容器顶部 `Offset` 固钉 | 过渡动画需要统一动效令牌与性能约束；固钉核心是滚动偏移跟随，先满足顶部固定场景 |
 
 ## 5. 未交付 / 后续里程碑
 
-| 里程碑 | 范围（对应 Element Plus 组件） |
+> 完整清单（含编号、优先级、已知取舍与防误判清单）见 [`docs/BACKLOG.md`](BACKLOG.md)。
+
+| 类别 | 范围摘要 |
 |---|---|
-| M6 交付与稳定化 | i18n、主题序列化、NuGet、文档站、可访问性审计、性能基准（详见 `docs/ROADMAP.md`） |
+| 未实现组件（P1） | `ElPopconfirm`、`ElButtonGroup`、`ElInfiniteScroll`、`ElInputTag`、`ElAnchor`、`ElWatermark`、`ElTour` |
+| 未实现组件（P2） | `ElMention`、`ElSplitter`、`ElScrollbar`、`ElTableV2`、`ElTreeV2`、`ElSelectV2`、主题商店 / Fluent 字体适配 |
+| 已交付控件能力缺口 | `ElDatePicker` 缺 Week / Quarter / MonthRange；`ElCarousel` 无过渡动画；`ElAffix` 仅顶部固钉；`ElDialog / ElDrawer` 无进入动画；`ElTable` 树形无懒加载；`ElTree` 批量逐条添加 O(n²)；`ElTransfer` 无自定义条目模板；Typography `copyable` 未实现 |
+| i18n 未收口 | `ElFormItem` 默认校验文案、`ElImage` 错误 / 预览按钮、`ElTransfer` 默认标题 / 搜索占位、`ElUpload` 校验错误提示、模板无障碍名称 |
+| 可访问性 | 仅 10 个主要控件 `AutomationPeer`；Table 缺 `IGridProvider / ISelectionProvider`；Menu / Tree 子项未细化；未做全控件审计 |
+| 工程交付 | Demo 文档站（API 表 / 可复制代码 / Vue 对照）、NuGet 实际发布与 SourceLink、启动耗时 / 滚动帧率 / 内存基准、全状态截图矩阵、API 冻结审计 |
+| 明确不做 | 布局容器 `Row / Col / Container / Header / Aside / Main / Footer`（用 WPF 原生布局）、HTML/CSS/SSR/Vue 模板兼容、移动端手势、富文本 / Markdown |
 
 ## 6. 变更记录
 
@@ -326,3 +336,5 @@ Element Plus 布局 → WPF 布局：
 | 2026-12-23 | M3 浮层与反馈对照：新增 §3.7（Tooltip / Popover / Dropdown、Dialog / Drawer、MessageBox / Message / Notification / Loading、OverlayManager 基础设施），差异说明扩至 30 条，未交付清单移除 M3 |
 | 2026-12-23 | M4 复杂录入对照：新增 §3.8（DatePicker / TimePicker / TimeSelect / Calendar、Cascader / TreeSelect / AutoComplete、Upload / Transfer / ColorPicker、日期引擎 / 可注入时钟 / 虚拟化下拉 / 树数据基础设施），差异说明扩至 40 条，未交付清单移除 M4 |
 | 2026-12-23 | M5 数据展示与导航对照：新增 §3.9（Table / Pagination / Descriptions / Timeline / Statistic / Collapse / Image、Tabs / Breadcrumb / Steps / Menu / Tree / Backtop / Affix / Carousel、表格引擎 / 树数据基础设施），差异说明扩至 46 条，未交付清单移除 M5 |
+| 2026-12-24 | 同步已实现能力：Progress 条纹流动、Select `FilterMethod`、Slider Range / Vertical / Marks / ShowStops / ShowInput、Dropdown SplitButton、TreeSelect 复选、ColorPicker HSV / 吸管、Image 多图预览与缩放、Tree 拖拽排序；新增收尾项 M-51～M-53 |
+| 2026-12-24 | M6 完成：重写 §5 未交付清单并指向 `docs/BACKLOG.md`；同步 Calendar 多视图、Upload `BeforeUpload / BeforeRemove`、Transfer 虚拟化、Image `Lazy` 等已实现项；登记 M6 交付（ElConfigScope / ElLocale / ElThemeSerializer / NuGet / AutomationPeer / 性能基准 / AdminPage） |

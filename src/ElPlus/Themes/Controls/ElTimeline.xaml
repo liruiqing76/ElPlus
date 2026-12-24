@@ -2,14 +2,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
-    <!-- ElTimeline 默认样式与条目模板：节点颜色按 Type 切换，末项隐藏连接线，Hollow 切换空心节点 -->
+    <!-- ElTimeline 默认样式与条目模板：节点颜色按 Type 切换，末项隐藏连接线，Hollow 切换空心节点；支持 Center / HideTimestamp / 自定义节点模板 -->
 
     <DataTemplate x:Key="ElTimelineItemTemplate">
         <Grid Margin="{DynamicResource ElTimelineItemMargin}">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="TimestampColumn" Width="Auto" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="ContentColumn" Width="*" />
             </Grid.ColumnDefinitions>
 
             <TextBlock x:Name="TimestampText"
@@ -18,11 +18,12 @@
                        Width="{DynamicResource ElTimelineTimestampWidth}"
                        FontSize="{DynamicResource ElTimelineTimestampFontSize}"
                        Foreground="{DynamicResource ElBrushTextSecondary}"
+                       HorizontalAlignment="Right"
                        TextAlignment="Right"
                        VerticalAlignment="Top"
                        TextTrimming="CharacterEllipsis" />
 
-            <Grid Grid.Column="1" Margin="{DynamicResource ElTimelineContentGap}">
+            <Grid x:Name="NodeHost" Grid.Column="1" Margin="{DynamicResource ElTimelineContentGap}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -43,14 +44,25 @@
                         Margin="{DynamicResource ElTimelineLineMargin}"
                         Background="{DynamicResource ElBrushBorderLighter}"
                         HorizontalAlignment="Center" />
+                <ContentPresenter x:Name="CustomNode"
+                                  Grid.RowSpan="2"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding EffectiveNodeTemplate}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Top"
+                                  Visibility="Collapsed" />
             </Grid>
 
-            <ContentPresenter Grid.Column="2"
+            <ContentPresenter x:Name="ContentHost"
+                              Grid.Column="2"
                               Content="{Binding Content}"
                               VerticalAlignment="Top" />
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding Timestamp}" Value="{x:Null}">
+                <Setter TargetName="TimestampText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HideTimestamp, RelativeSource={RelativeSource AncestorType={x:Type el:ElTimeline}}}" Value="True">
                 <Setter TargetName="TimestampText" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Type}" Value="Success">
@@ -72,9 +84,30 @@
             <DataTrigger Binding="{Binding Hollow}" Value="True">
                 <Setter TargetName="Node" Property="Fill" Value="{x:Null}" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding HasNodeTemplate}" Value="True">
+                <Setter TargetName="Node" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CustomNode" Property="Visibility" Value="Visible" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding IsLast}" Value="True">
                 <Setter TargetName="Line" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding Center, RelativeSource={RelativeSource AncestorType={x:Type el:ElTimeline}}}" Value="True">
+                <Setter TargetName="TimestampColumn" Property="Width" Value="*" />
+                <Setter TargetName="ContentColumn" Property="Width" Value="*" />
+                <Setter TargetName="CustomNode" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="NodeHost" Property="HorizontalAlignment" Value="Center" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Center, RelativeSource={RelativeSource AncestorType={x:Type el:ElTimeline}}}" Value="True" />
+                    <Condition Binding="{Binding IsAlternate}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="TimestampText" Property="Grid.Column" Value="2" />
+                <Setter TargetName="TimestampText" Property="HorizontalAlignment" Value="Left" />
+                <Setter TargetName="TimestampText" Property="TextAlignment" Value="Left" />
+                <Setter TargetName="ContentHost" Property="Grid.Column" Value="0" />
+                <Setter TargetName="ContentHost" Property="HorizontalAlignment" Value="Right" />
+            </MultiDataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 
@@ -84,6 +117,13 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="ItemTemplate" Value="{StaticResource ElTimelineItemTemplate}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <el:TimelinePanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElTimeline}">

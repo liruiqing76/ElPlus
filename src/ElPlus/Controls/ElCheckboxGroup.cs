@@ -30,6 +30,27 @@ public class ElCheckboxGroup : Panel, IElFormControl
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElCheckboxGroup));
 
+    /// <summary>最少勾选数量，0 表示不限制，默认 0。</summary>
+    public static readonly DependencyProperty MinProperty = DependencyProperty.Register(
+        nameof(Min),
+        typeof(int),
+        typeof(ElCheckboxGroup),
+        new FrameworkPropertyMetadata(0), IsValidMin);
+
+    /// <summary>最多勾选数量，0 表示不限制，默认 0。</summary>
+    public static readonly DependencyProperty MaxProperty = DependencyProperty.Register(
+        nameof(Max),
+        typeof(int),
+        typeof(ElCheckboxGroup),
+        new FrameworkPropertyMetadata(0), IsValidMin);
+
+    /// <summary>子项排布方向，默认 <see cref="ElGroupDirection.Horizontal"/>。</summary>
+    public static readonly DependencyProperty DirectionProperty = DependencyProperty.Register(
+        nameof(Direction),
+        typeof(ElGroupDirection),
+        typeof(ElCheckboxGroup),
+        new FrameworkPropertyMetadata(ElGroupDirection.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     /// <summary>初始化复选框组并监听子复选框的选中 / 取消事件。</summary>
     public ElCheckboxGroup()
     {
@@ -50,6 +71,27 @@ public class ElCheckboxGroup : Panel, IElFormControl
     {
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
+    }
+
+    /// <summary>最少勾选数量，0 表示不限制，默认 0。</summary>
+    public int Min
+    {
+        get => (int)GetValue(MinProperty);
+        set => SetValue(MinProperty, value);
+    }
+
+    /// <summary>最多勾选数量，0 表示不限制，默认 0。</summary>
+    public int Max
+    {
+        get => (int)GetValue(MaxProperty);
+        set => SetValue(MaxProperty, value);
+    }
+
+    /// <summary>子项排布方向，默认 <see cref="ElGroupDirection.Horizontal"/>。</summary>
+    public ElGroupDirection Direction
+    {
+        get => (ElGroupDirection)GetValue(DirectionProperty);
+        set => SetValue(DirectionProperty, value);
     }
 
     /// <summary>用户勾选 / 取消勾选后触发。</summary>
@@ -85,13 +127,27 @@ public class ElCheckboxGroup : Panel, IElFormControl
             }
 
             child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
-            if (index > 0)
+            if (Direction == ElGroupDirection.Vertical)
             {
-                width += gap;
+                if (index > 0)
+                {
+                    height += gap;
+                }
+
+                width = Math.Max(width, child.DesiredSize.Width);
+                height += child.DesiredSize.Height;
+            }
+            else
+            {
+                if (index > 0)
+                {
+                    width += gap;
+                }
+
+                width += child.DesiredSize.Width;
+                height = Math.Max(height, child.DesiredSize.Height);
             }
 
-            width += child.DesiredSize.Width;
-            height = Math.Max(height, child.DesiredSize.Height);
             index++;
         }
 
@@ -103,6 +159,7 @@ public class ElCheckboxGroup : Panel, IElFormControl
     {
         var gap = ResolveGap();
         double x = 0;
+        double y = 0;
         foreach (UIElement child in InternalChildren)
         {
             if (child.Visibility != Visibility.Visible)
@@ -112,11 +169,31 @@ public class ElCheckboxGroup : Panel, IElFormControl
 
             var width = child.DesiredSize.Width;
             var height = child.DesiredSize.Height;
-            child.Arrange(new Rect(x, 0, width, height));
-            x += width + gap;
+            if (Direction == ElGroupDirection.Vertical)
+            {
+                child.Arrange(new Rect(0, y, width, height));
+                y += height + gap;
+            }
+            else
+            {
+                child.Arrange(new Rect(x, 0, width, height));
+                x += width + gap;
+            }
         }
 
         return finalSize;
+    }
+
+    private static bool IsValidMin(object value) => value is int count && count >= 0;
+
+    /// <inheritdoc />
+    protected override void OnVisualChildrenChanged(DependencyObject? visualAdded, DependencyObject? visualRemoved)
+    {
+        base.OnVisualChildrenChanged(visualAdded, visualRemoved);
+        if (visualAdded is not null)
+        {
+            SyncCheckboxesFromValues();
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -154,18 +231,49 @@ public class ElCheckboxGroup : Panel, IElFormControl
         {
             if (!list.Any(v => Equals(v, value)))
             {
+                if (Max > 0 && list.Count >= Max)
+                {
+                    RevertCheckbox(checkbox, false);
+                    return;
+                }
+
                 list.Add(value);
             }
         }
         else
         {
-            list.RemoveAll(v => Equals(v, value));
+            var removed = list.RemoveAll(v => Equals(v, value)) > 0;
+            if (Min > 0 && list.Count < Min)
+            {
+                RevertCheckbox(checkbox, true);
+                return;
+            }
+
+            if (!removed)
+            {
+                return;
+            }
         }
 
         SelectedValues = list;
         SyncCheckboxesFromValues();
         SelectionChanged?.Invoke(this, EventArgs.Empty);
         ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+    }
+
+    private void RevertCheckbox(ElCheckbox checkbox, bool target)
+    {
+        _syncing = true;
+        checkbox.SuppressValidation = true;
+        try
+        {
+            checkbox.IsChecked = target;
+        }
+        finally
+        {
+            checkbox.SuppressValidation = false;
+            _syncing = false;
+        }
     }
 
     private void SyncCheckboxesFromValues()
@@ -225,11 +333,25 @@ public class ElCheckboxGroup : Panel, IElFormControl
 
     private IEnumerable<ElCheckbox> Checkboxes()
     {
-        foreach (UIElement child in InternalChildren)
+        var list = new List<ElCheckbox>();
+        Collect(this, list);
+        return list;
+
+        static void Collect(DependencyObject node, List<ElCheckbox> target)
         {
-            if (child is ElCheckbox checkbox)
+            foreach (var child in LogicalTreeHelper.GetChildren(node))
             {
-                yield return checkbox;
+                if (child is not DependencyObject dependencyObject)
+                {
+                    continue;
+                }
+
+                if (dependencyObject is ElCheckbox checkbox)
+                {
+                    target.Add(checkbox);
+                }
+
+                Collect(dependencyObject, target);
             }
         }
     }

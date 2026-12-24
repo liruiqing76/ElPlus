@@ -120,6 +120,12 @@
                             <Setter TargetName="PART_Indicators" Property="Grid.Row" Value="1" />
                             <Setter TargetName="PART_Indicators" Property="VerticalAlignment" Value="Center" />
                         </Trigger>
+                        <Trigger Property="Direction" Value="Vertical">
+                            <Setter TargetName="PART_Prev" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Prev" Property="VerticalAlignment" Value="Top" />
+                            <Setter TargetName="PART_Next" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Next" Property="VerticalAlignment" Value="Bottom" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

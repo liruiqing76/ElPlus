@@ -17,7 +17,7 @@ public static class ElThemes
     static ElThemes()
     {
         // 静态字段初始化按文本顺序执行：这里在 Light / Dark / … 初始化完成之后再装注册表
-        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast });
+        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet });
     }
 
     /// <summary>默认浅色主题（Element Plus 原版）。</summary>
@@ -52,9 +52,9 @@ public static class ElThemes
         .WithToken("ElSpacingLg", 12d)
         .WithToken("ElSpacingXl", 16d)
         .WithToken("ElSpacingXxl", 20d)
-        .WithToken("ElButtonPaddingSmall", new Thickness(9, 3, 9, 3))
-        .WithToken("ElButtonPaddingDefault", new Thickness(11, 5, 11, 5))
-        .WithToken("ElButtonPaddingLarge", new Thickness(15, 8, 15, 8))
+        .WithToken("ElButtonPaddingSmall", new Thickness(9, 0, 9, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(11, 0, 11, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(15, 0, 15, 0))
         .WithToken("ElInputPadding", new Thickness(9, 0, 9, 0))
         .WithToken("ElCardPadding", new Thickness(14, 12, 14, 12))
         .WithToken("ElPopupPadding", new Thickness(8));
@@ -69,9 +69,9 @@ public static class ElThemes
         .WithToken("ElControlHeightSmall", 28d)
         .WithToken("ElControlHeightDefault", 36d)
         .WithToken("ElControlHeightLarge", 44d)
-        .WithToken("ElButtonPaddingSmall", new Thickness(12, 5, 12, 5))
-        .WithToken("ElButtonPaddingDefault", new Thickness(18, 9, 18, 9))
-        .WithToken("ElButtonPaddingLarge", new Thickness(22, 13, 22, 13))
+        .WithToken("ElButtonPaddingSmall", new Thickness(12, 0, 12, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(18, 0, 18, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(22, 0, 22, 0))
         .WithToken("ElInputPadding", new Thickness(12, 0, 12, 0))
         .WithToken("ElCardPadding", new Thickness(22, 20, 22, 20))
         .WithToken("ElShadowLight", Shadow(20, 2, 0.10))
@@ -121,8 +121,33 @@ public static class ElThemes
         .WithColor("DisabledText", ElPalette.FromHex("#A6A6A6"), ElThemeMode.Dark)
         .WithColor("DisabledBorder", ElPalette.FromHex("#999999"), ElThemeMode.Dark);
 
-    /// <summary>内置主题（固定顺序：Light、Dark、Compact、Rounded、HighContrast）。</summary>
-    public static IReadOnlyList<ElThemeDefinition> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast };
+    /// <summary>海蓝主题：青蓝主色、6px 圆角、略高的控件，适合数据看板类后台。</summary>
+    public static ElThemeDefinition Ocean { get; } = ElThemeDefinition
+        .Create("Ocean", ElThemeMode.Light, ElPalette.FromHex("#0E7C86"))
+        .WithDescription("海蓝：青蓝主色 #0E7C86，6px 圆角，控件高度 26 / 34 / 42。")
+        .WithToken("ElCornerRadiusBase", 6d)
+        .WithToken("ElCornerRadiusSmall", 3d)
+        .WithToken("ElCornerRadiusLarge", 10d)
+        .WithToken("ElControlHeightSmall", 26d)
+        .WithToken("ElControlHeightDefault", 34d)
+        .WithToken("ElControlHeightLarge", 42d)
+        .WithToken("ElInputPadding", new Thickness(10, 0, 10, 0))
+        .WithColor("TextPrimary", ElPalette.FromHex("#0F2A33"));
+
+    /// <summary>紫罗兰主题：紫色主色、大圆角，适合品牌化站点。</summary>
+    public static ElThemeDefinition Violet { get; } = ElThemeDefinition
+        .Create("Violet", ElThemeMode.Light, ElPalette.FromHex("#722ED1"))
+        .WithDescription("紫罗兰：品牌紫 #722ED1，10px 圆角，更宽的按钮内边距。")
+        .WithToken("ElCornerRadiusBase", 10d)
+        .WithToken("ElCornerRadiusSmall", 5d)
+        .WithToken("ElCornerRadiusLarge", 14d)
+        .WithToken("ElButtonPaddingSmall", new Thickness(13, 0, 13, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(18, 0, 18, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(24, 0, 24, 0))
+        .WithColor("TextPrimary", ElPalette.FromHex("#1F1335"));
+
+    /// <summary>内置主题（固定顺序：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet）。</summary>
+    public static IReadOnlyList<ElThemeDefinition> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet };
 
     /// <summary>当前已注册的全部主题（内置 + 自定义）的快照。</summary>
     public static IReadOnlyList<ElThemeDefinition> All

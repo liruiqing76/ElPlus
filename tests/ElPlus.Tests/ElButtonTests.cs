@@ -62,25 +62,25 @@ public class ElButtonTests
             {
                 Assert.Equal(32d, button.ActualHeight);
                 Assert.Equal(14d, button.FontSize);
-                Assert.Equal(new Thickness(15, 8, 15, 8), button.Padding);
+                Assert.Equal(new Thickness(15, 0, 15, 0), button.Padding);
 
                 button.Size = ElSize.Small;
                 Wpf.DoEvents();
                 Assert.Equal(24d, button.ActualHeight);
                 Assert.Equal(12d, button.FontSize);
-                Assert.Equal(new Thickness(11, 5, 11, 5), button.Padding);
+                Assert.Equal(new Thickness(11, 0, 11, 0), button.Padding);
 
                 button.Size = ElSize.Large;
                 Wpf.DoEvents();
                 Assert.Equal(40d, button.ActualHeight);
                 Assert.Equal(16d, button.FontSize);
-                Assert.Equal(new Thickness(19, 12, 19, 12), button.Padding);
+                Assert.Equal(new Thickness(19, 0, 19, 0), button.Padding);
 
                 button.Size = null;
                 Wpf.DoEvents();
                 Assert.Equal(32d, button.ActualHeight);
                 Assert.Equal(14d, button.FontSize);
-                Assert.Equal(new Thickness(15, 8, 15, 8), button.Padding);
+                Assert.Equal(new Thickness(15, 0, 15, 0), button.Padding);
             }
             finally
             {

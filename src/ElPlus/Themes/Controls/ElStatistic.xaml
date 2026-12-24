@@ -2,7 +2,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
-    <!-- ElStatistic 默认样式：标题 / 前缀 / 数值 / 后缀，颜色与字号全部走令牌 -->
+    <!-- ElStatistic 默认样式：标题 / 前缀 / 数值 / 后缀，颜色与字号全部走令牌，支持 ValueStyle 与前缀 / 后缀模板 -->
+
+    <Style x:Key="ElStatisticValueStyle" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="{DynamicResource ElStatisticValueFontSize}" />
+        <Setter Property="FontWeight" Value="{DynamicResource ElStatisticFontWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+    </Style>
 
     <Style TargetType="{x:Type el:ElStatistic}">
         <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
@@ -25,28 +31,43 @@
                                        Foreground="{TemplateBinding Foreground}"
                                        Margin="{DynamicResource ElStatisticPrefixGap}"
                                        VerticalAlignment="Bottom" />
+                            <ContentPresenter x:Name="PART_PrefixTemplate"
+                                              Content="{TemplateBinding Prefix}"
+                                              ContentTemplate="{TemplateBinding PrefixTemplate}"
+                                              VerticalAlignment="Center"
+                                              Visibility="Collapsed" />
                             <TextBlock x:Name="PART_Value"
-                                       Text="{TemplateBinding FormattedValue}"
-                                       FontSize="{DynamicResource ElStatisticValueFontSize}"
-                                       FontWeight="{DynamicResource ElStatisticFontWeight}"
-                                       Foreground="{TemplateBinding Foreground}" />
+                                       Text="{TemplateBinding FormattedValue}" />
                             <TextBlock x:Name="PART_Suffix"
                                        Text="{TemplateBinding Suffix}"
                                        FontSize="{DynamicResource ElStatisticSuffixFontSize}"
                                        Foreground="{TemplateBinding Foreground}"
                                        Margin="{DynamicResource ElStatisticSuffixGap}"
                                        VerticalAlignment="Bottom" />
+                            <ContentPresenter x:Name="PART_SuffixTemplate"
+                                              Content="{TemplateBinding Suffix}"
+                                              ContentTemplate="{TemplateBinding SuffixTemplate}"
+                                              VerticalAlignment="Center"
+                                              Visibility="Collapsed" />
                         </StackPanel>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Title" Value="{x:Null}">
                             <Setter TargetName="PART_Title" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Prefix" Value="{x:Null}">
+                        <Trigger Property="HasPrefix" Value="False">
                             <Setter TargetName="PART_Prefix" Property="Visibility" Value="Collapsed" />
                         </Trigger>
-                        <Trigger Property="Suffix" Value="{x:Null}">
+                        <Trigger Property="HasSuffix" Value="False">
                             <Setter TargetName="PART_Suffix" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="HasPrefixTemplate" Value="True">
+                            <Setter TargetName="PART_Prefix" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_PrefixTemplate" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasSuffixTemplate" Value="True">
+                            <Setter TargetName="PART_Suffix" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_SuffixTemplate" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

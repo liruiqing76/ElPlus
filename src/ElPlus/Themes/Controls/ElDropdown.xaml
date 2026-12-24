@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:el="clr-namespace:ElPlus">
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
 
     <!--
         ElDropdown 的默认样式与下拉菜单资源。
@@ -137,7 +138,20 @@
                     <Border x:Name="PART_Root"
                             Background="{TemplateBinding Background}"
                             SnapsToDevicePixels="True">
-                        <ContentPresenter x:Name="PART_Content" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter x:Name="PART_Content" Grid.Column="0" />
+                            <el:ElButton x:Name="PART_SplitButton"
+                                         Grid.Column="1"
+                                         Visibility="Collapsed"
+                                         Icon="{x:Static icons:ElIcons.ArrowDown}"
+                                         Type="{TemplateBinding Type}"
+                                         Size="{TemplateBinding Size}"
+                                         VerticalAlignment="Stretch" />
+                        </Grid>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

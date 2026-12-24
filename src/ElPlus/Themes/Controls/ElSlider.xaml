@@ -5,9 +5,9 @@
     <!--
         ElSlider 的默认样式。
         约束：TargetType 固定为 el:ElSlider 且不带 x:Key；颜色 / 尺寸 / 圆角 / 间距全部引用令牌（DynamicResource）。
-        结构：透明命中层（Opacity=0，仅用于整条区域点击定位） + 轨道 + 已填充轨道 + 滑块（Thumb）。
-        滑块位置与填充宽度由 C# 按 Value 计算（不涉及颜色）；三档尺寸由模板触发器切换组件令牌。
-        注意：会被模板触发器覆盖的属性（轨道 / 填充高度与背景、滑块宽高与边框色）默认值写在元素内联 Style Setter 中。
+        结构：外层 Grid（左：透明命中层 + 轨道 + 已填充轨道 + 起止滑块 + 提示 + 刻度 / 停靠点；右：可选数值输入框）。
+        滑块位置、填充宽度、刻度与提示位置由 C# 按 Value / EndValue 计算（不涉及颜色）；三档尺寸由模板触发器切换组件令牌。
+        注意：会被模板触发器覆盖的属性（轨道 / 填充 / 滑块 / 输入框的尺寸、对齐、可见性、背景）默认值写在元素内联 Style Setter 中。
     -->
 
     <Style TargetType="{x:Type el:ElSlider}">
@@ -22,65 +22,224 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElSlider}">
-                    <Grid x:Name="PART_Root" Background="{x:Null}">
-                        <Border x:Name="PART_Hit"
-                                Background="{DynamicResource ElBrushBgBase}"
-                                Opacity="0" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid x:Name="PART_Root" Grid.Column="0" Background="{x:Null}">
+                            <Border x:Name="PART_Hit"
+                                    Background="{DynamicResource ElBrushBgBase}"
+                                    Opacity="0" />
 
-                        <Border x:Name="PART_Track"
-                                CornerRadius="{DynamicResource ElSliderRadius}"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Stretch">
-                            <Border.Style>
-                                <Style TargetType="{x:Type Border}">
-                                    <Setter Property="Height" Value="{DynamicResource ElSliderTrackHeightDefault}" />
-                                    <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
-                                </Style>
-                            </Border.Style>
-                        </Border>
+                            <Border x:Name="PART_Track"
+                                    CornerRadius="{DynamicResource ElSliderRadius}">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}">
+                                        <Setter Property="Height" Value="{DynamicResource ElSliderTrackHeightDefault}" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="HorizontalAlignment" Value="Stretch" />
+                                        <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+                                    </Style>
+                                </Border.Style>
+                            </Border>
 
-                        <Border x:Name="PART_Fill"
-                                CornerRadius="{DynamicResource ElSliderRadius}"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Left"
-                                Width="0">
-                            <Border.Style>
-                                <Style TargetType="{x:Type Border}">
-                                    <Setter Property="Height" Value="{DynamicResource ElSliderTrackHeightDefault}" />
-                                    <Setter Property="Background" Value="{DynamicResource ElBrushPrimary}" />
-                                </Style>
-                            </Border.Style>
-                        </Border>
+                            <Border x:Name="PART_Fill"
+                                    CornerRadius="{DynamicResource ElSliderRadius}">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}">
+                                        <Setter Property="Height" Value="{DynamicResource ElSliderTrackHeightDefault}" />
+                                        <Setter Property="Width" Value="0" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="HorizontalAlignment" Value="Left" />
+                                        <Setter Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                                    </Style>
+                                </Border.Style>
+                            </Border>
 
-                        <Thumb x:Name="PART_Thumb"
-                               Background="{DynamicResource ElBrushBgBase}"
-                               BorderThickness="{DynamicResource ElSliderThumbBorderWidth}"
-                               VerticalAlignment="Center"
-                               Focusable="False">
-                            <Thumb.Style>
-                                <Style TargetType="{x:Type Thumb}">
-                                    <Setter Property="Width" Value="{DynamicResource ElSliderThumbSizeDefault}" />
-                                    <Setter Property="Height" Value="{DynamicResource ElSliderThumbSizeDefault}" />
-                                    <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
-                                    <Setter Property="HorizontalAlignment" Value="Left" />
-                                </Style>
-                            </Thumb.Style>
-                            <Thumb.Template>
-                                <ControlTemplate TargetType="{x:Type Thumb}">
-                                    <Border Background="{TemplateBinding Background}"
-                                            BorderBrush="{TemplateBinding BorderBrush}"
-                                            BorderThickness="{TemplateBinding BorderThickness}"
-                                            CornerRadius="{DynamicResource ElSliderThumbRadius}"
-                                            SnapsToDevicePixels="True" />
-                                </ControlTemplate>
-                            </Thumb.Template>
-                        </Thumb>
+                            <ItemsControl x:Name="PART_Stops"
+                                          IsHitTestVisible="False"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="{DynamicResource ElSliderTrackHeightSmall}"
+                                                Height="{DynamicResource ElSliderTrackHeightSmall}"
+                                                CornerRadius="{DynamicResource ElSliderRadius}"
+                                                Background="{DynamicResource ElBrushBorder}"
+                                                Canvas.Left="{Binding Left}"
+                                                Canvas.Top="{Binding Top}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Thumb x:Name="PART_Thumb"
+                                   Background="{DynamicResource ElBrushBgBase}"
+                                   BorderThickness="{DynamicResource ElSliderThumbBorderWidth}"
+                                   Focusable="False">
+                                <Thumb.Style>
+                                    <Style TargetType="{x:Type Thumb}">
+                                        <Setter Property="Width" Value="{DynamicResource ElSliderThumbSizeDefault}" />
+                                        <Setter Property="Height" Value="{DynamicResource ElSliderThumbSizeDefault}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                                        <Setter Property="HorizontalAlignment" Value="Left" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                    </Style>
+                                </Thumb.Style>
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="{DynamicResource ElSliderThumbRadius}"
+                                                SnapsToDevicePixels="True" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+
+                            <Thumb x:Name="PART_ThumbEnd"
+                                   Background="{DynamicResource ElBrushBgBase}"
+                                   BorderThickness="{DynamicResource ElSliderThumbBorderWidth}"
+                                   Focusable="False">
+                                <Thumb.Style>
+                                    <Style TargetType="{x:Type Thumb}">
+                                        <Setter Property="Width" Value="{DynamicResource ElSliderThumbSizeDefault}" />
+                                        <Setter Property="Height" Value="{DynamicResource ElSliderThumbSizeDefault}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                                        <Setter Property="HorizontalAlignment" Value="Left" />
+                                        <Setter Property="VerticalAlignment" Value="Center" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Style>
+                                </Thumb.Style>
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="{DynamicResource ElSliderThumbRadius}"
+                                                SnapsToDevicePixels="True" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+
+                            <ItemsControl x:Name="PART_Marks"
+                                          IsHitTestVisible="False"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Label}"
+                                                   Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                   FontSize="{DynamicResource ElFormItemErrorFontSize}"
+                                                   Canvas.Left="{Binding Left}"
+                                                   Canvas.Top="{Binding Top}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border x:Name="PART_Tooltip"
+                                    Background="{DynamicResource ElBrushTextRegular}"
+                                    CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    IsHitTestVisible="False">
+                                <Border.Style>
+                                    <Style TargetType="{x:Type Border}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{TemplateBinding TooltipText}"
+                                           Foreground="{DynamicResource ElBrushBgBase}"
+                                           FontSize="{TemplateBinding FontSize}" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBox x:Name="PART_Input"
+                                     HorizontalContentAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     TextAlignment="Center"
+                                     Padding="0">
+                                <TextBox.Style>
+                                    <Style TargetType="{x:Type TextBox}">
+                                        <Setter Property="Width" Value="{DynamicResource ElSliderHeightDefault}" />
+                                        <Setter Property="Height" Value="{DynamicResource ElSliderHeightDefault}" />
+                                        <Setter Property="Margin" Value="{DynamicResource ElSelectIconGap}" />
+                                        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+                                        <Setter Property="BorderThickness" Value="{DynamicResource ElInputBorderWidth}" />
+                                        <Setter Property="FontSize" Value="{DynamicResource ElFormLabelFontSize}" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Style>
+                                </TextBox.Style>
+                            </TextBox>
+                            <TextBox x:Name="PART_EndInput"
+                                     HorizontalContentAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     TextAlignment="Center"
+                                     Padding="0">
+                                <TextBox.Style>
+                                    <Style TargetType="{x:Type TextBox}">
+                                        <Setter Property="Width" Value="{DynamicResource ElSliderHeightDefault}" />
+                                        <Setter Property="Height" Value="{DynamicResource ElSliderHeightDefault}" />
+                                        <Setter Property="Margin" Value="{DynamicResource ElSelectIconGap}" />
+                                        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+                                        <Setter Property="BorderThickness" Value="{DynamicResource ElInputBorderWidth}" />
+                                        <Setter Property="FontSize" Value="{DynamicResource ElFormLabelFontSize}" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Style>
+                                </TextBox.Style>
+                            </TextBox>
+                        </StackPanel>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Range" Value="True">
+                            <Setter TargetName="PART_ThumbEnd" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowInput" Value="True">
+                            <Setter TargetName="PART_Input" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowInput" Value="True" />
+                                <Condition Property="Range" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_EndInput" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowTooltip" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Tooltip" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowTooltip" Value="True" />
+                                <Condition Property="IsKeyboardFocused" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Tooltip" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Track" Property="Background" Value="{DynamicResource ElBrushBorderLight}" />
                             <Setter TargetName="PART_Fill" Property="Background" Value="{DynamicResource ElBrushPrimaryLight5}" />
                             <Setter TargetName="PART_Thumb" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight5}" />
+                            <Setter TargetName="PART_ThumbEnd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight5}" />
                         </Trigger>
 
                         <Trigger Property="Size" Value="Small">
@@ -88,12 +247,37 @@
                             <Setter TargetName="PART_Fill" Property="Height" Value="{DynamicResource ElSliderTrackHeightSmall}" />
                             <Setter TargetName="PART_Thumb" Property="Width" Value="{DynamicResource ElSliderThumbSizeSmall}" />
                             <Setter TargetName="PART_Thumb" Property="Height" Value="{DynamicResource ElSliderThumbSizeSmall}" />
+                            <Setter TargetName="PART_ThumbEnd" Property="Width" Value="{DynamicResource ElSliderThumbSizeSmall}" />
+                            <Setter TargetName="PART_ThumbEnd" Property="Height" Value="{DynamicResource ElSliderThumbSizeSmall}" />
+                            <Setter TargetName="PART_Input" Property="Width" Value="{DynamicResource ElSliderHeightSmall}" />
+                            <Setter TargetName="PART_Input" Property="Height" Value="{DynamicResource ElSliderHeightSmall}" />
+                            <Setter TargetName="PART_EndInput" Property="Width" Value="{DynamicResource ElSliderHeightSmall}" />
+                            <Setter TargetName="PART_EndInput" Property="Height" Value="{DynamicResource ElSliderHeightSmall}" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter TargetName="PART_Track" Property="Height" Value="{DynamicResource ElSliderTrackHeightLarge}" />
                             <Setter TargetName="PART_Fill" Property="Height" Value="{DynamicResource ElSliderTrackHeightLarge}" />
                             <Setter TargetName="PART_Thumb" Property="Width" Value="{DynamicResource ElSliderThumbSizeLarge}" />
                             <Setter TargetName="PART_Thumb" Property="Height" Value="{DynamicResource ElSliderThumbSizeLarge}" />
+                            <Setter TargetName="PART_ThumbEnd" Property="Width" Value="{DynamicResource ElSliderThumbSizeLarge}" />
+                            <Setter TargetName="PART_ThumbEnd" Property="Height" Value="{DynamicResource ElSliderThumbSizeLarge}" />
+                            <Setter TargetName="PART_Input" Property="Width" Value="{DynamicResource ElSliderHeightLarge}" />
+                            <Setter TargetName="PART_Input" Property="Height" Value="{DynamicResource ElSliderHeightLarge}" />
+                            <Setter TargetName="PART_EndInput" Property="Width" Value="{DynamicResource ElSliderHeightLarge}" />
+                            <Setter TargetName="PART_EndInput" Property="Height" Value="{DynamicResource ElSliderHeightLarge}" />
+                        </Trigger>
+
+                        <Trigger Property="Vertical" Value="True">
+                            <Setter TargetName="PART_Track" Property="Width" Value="{DynamicResource ElSliderTrackHeightDefault}" />
+                            <Setter TargetName="PART_Track" Property="VerticalAlignment" Value="Stretch" />
+                            <Setter TargetName="PART_Track" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Fill" Property="Width" Value="{DynamicResource ElSliderTrackHeightDefault}" />
+                            <Setter TargetName="PART_Fill" Property="VerticalAlignment" Value="Bottom" />
+                            <Setter TargetName="PART_Fill" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Thumb" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Thumb" Property="VerticalAlignment" Value="Bottom" />
+                            <Setter TargetName="PART_ThumbEnd" Property="HorizontalAlignment" Value="Center" />
+                            <Setter TargetName="PART_ThumbEnd" Property="VerticalAlignment" Value="Bottom" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

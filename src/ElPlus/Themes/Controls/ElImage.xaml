@@ -41,6 +41,16 @@
                                            Margin="{DynamicResource ElImagePreviewToolbarGap}"
                                            HorizontalAlignment="Center" />
                             </StackPanel>
+                            <ContentPresenter x:Name="PART_PlaceholderTemplate"
+                                              ContentTemplate="{TemplateBinding PlaceholderTemplate}"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch"
+                                              Visibility="Collapsed" />
+                            <ContentPresenter x:Name="PART_ErrorTemplate"
+                                              ContentTemplate="{TemplateBinding ErrorTemplate}"
+                                              HorizontalAlignment="Stretch"
+                                              VerticalAlignment="Stretch"
+                                              Visibility="Collapsed" />
                         </Grid>
                     </Border>
                 </ControlTemplate>

@@ -3,7 +3,8 @@
                     xmlns:el="clr-namespace:ElPlus"
                     xmlns:icons="clr-namespace:ElPlus.Icons">
 
-    <!-- ElPagination 默认样式：上一页 / 页码 / 下一页 / 总数 / 跳转 / 每页条数，布局由 Layout 属性控制显隐 -->
+    <!-- ElPagination 默认样式：上一页 / 页码 / 下一页 / 总数 / 跳转 / 每页条数，布局由 Layout 属性控制显隐。
+         Background 为布尔属性（new 隐藏基类 Brush 属性），模板内 PART_Root 不使用 TemplateBinding Background，保持透明隔离，背景仅由页码数据模板触发器消费。 -->
 
     <Style x:Key="ElPagerButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="{x:Null}" />
@@ -56,11 +57,22 @@
                        Foreground="{DynamicResource ElBrushTextRegular}" />
         </Border>
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Background, RelativeSource={RelativeSource AncestorType={x:Type el:ElPagination}}}" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
                 <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
                 <Setter TargetName="text" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
                 <Setter TargetName="text" Property="FontWeight" Value="{DynamicResource ElPaginationCurrentFontWeight}" />
             </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Background, RelativeSource={RelativeSource AncestorType={x:Type el:ElPagination}}}" Value="True" />
+                    <Condition Binding="{Binding IsCurrent}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="text" Property="Foreground" Value="{DynamicResource ElBrushWhite}" />
+            </MultiDataTrigger>
             <DataTrigger Binding="{Binding IsMore}" Value="True">
                 <Setter TargetName="text" Property="Foreground" Value="{DynamicResource ElBrushTextPlaceholder}" />
                 <Setter TargetName="bd" Property="Cursor" Value="Arrow" />
@@ -103,7 +115,6 @@
     </Style>
 
     <Style TargetType="{x:Type el:ElPagination}">
-        <Setter Property="Background" Value="{x:Null}" />
         <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
         <Setter Property="FontSize" Value="{DynamicResource ElPaginationFontSizeDefault}" />
         <Setter Property="Focusable" Value="False" />
@@ -112,7 +123,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElPagination}">
                     <Border x:Name="PART_Root"
-                            Background="{TemplateBinding Background}"
+                            Background="{x:Null}"
                             SnapsToDevicePixels="True">
                         <WrapPanel Orientation="Horizontal">
                             <TextBlock x:Name="PART_Total"
@@ -131,11 +142,19 @@
                                     Style="{StaticResource ElPagerButtonStyle}"
                                     Height="{TemplateBinding ButtonHeight}"
                                     Margin="{DynamicResource ElPaginationGap}">
-                                <Path Data="{x:Static icons:ElIcons.ArrowLeft}"
-                                      Stretch="Uniform"
-                                      Width="{DynamicResource ElPaginationIconSize}"
-                                      Height="{DynamicResource ElPaginationIconSize}"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path x:Name="PrevIcon"
+                                          Data="{x:Static icons:ElIcons.ArrowLeft}"
+                                          Stretch="Uniform"
+                                          Width="{DynamicResource ElPaginationIconSize}"
+                                          Height="{DynamicResource ElPaginationIconSize}"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                    <TextBlock x:Name="PrevLabel"
+                                               Text="{TemplateBinding PrevText}"
+                                               Visibility="Collapsed"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
                             </Button>
 
                             <ItemsControl x:Name="PART_Pager"
@@ -154,11 +173,19 @@
                                     Style="{StaticResource ElPagerButtonStyle}"
                                     Height="{TemplateBinding ButtonHeight}"
                                     Margin="{DynamicResource ElPaginationGap}">
-                                <Path Data="{x:Static icons:ElIcons.ArrowRight}"
-                                      Stretch="Uniform"
-                                      Width="{DynamicResource ElPaginationIconSize}"
-                                      Height="{DynamicResource ElPaginationIconSize}"
-                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Path x:Name="NextIcon"
+                                          Data="{x:Static icons:ElIcons.ArrowRight}"
+                                          Stretch="Uniform"
+                                          Width="{DynamicResource ElPaginationIconSize}"
+                                          Height="{DynamicResource ElPaginationIconSize}"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" />
+                                    <TextBlock x:Name="NextLabel"
+                                               Text="{TemplateBinding NextText}"
+                                               Visibility="Collapsed"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
                             </Button>
 
                             <StackPanel x:Name="PART_JumperHost"
@@ -166,7 +193,8 @@
                                         VerticalAlignment="Center"
                                         Margin="{DynamicResource ElPaginationGap}"
                                         Visibility="Collapsed">
-                                <TextBlock Text="前往"
+                                <TextBlock x:Name="PART_JumperPre"
+                                           Text="前往"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource ElBrushTextRegular}" />
                                 <TextBox x:Name="PART_JumperBox"
@@ -174,12 +202,23 @@
                                          Width="{DynamicResource ElPaginationJumpWidth}"
                                          Height="{TemplateBinding ButtonHeight}"
                                          Margin="{DynamicResource ElPaginationJumpGap}" />
-                                <TextBlock Text="页"
+                                <TextBlock x:Name="PART_JumperPost"
+                                           Text="页"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource ElBrushTextRegular}" />
                             </StackPanel>
                         </WrapPanel>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasPrevText" Value="True">
+                            <Setter TargetName="PrevIcon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PrevLabel" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasNextText" Value="True">
+                            <Setter TargetName="NextIcon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="NextLabel" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

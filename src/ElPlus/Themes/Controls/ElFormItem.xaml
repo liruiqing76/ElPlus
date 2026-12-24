@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:el="clr-namespace:ElPlus">
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
 
     <!--
         ElFormItem 的默认样式。
@@ -38,23 +39,49 @@
                                     <Setter Property="Margin" Value="{DynamicResource ElFormItemLabelMargin}" />
                                 </Style>
                             </StackPanel.Style>
-                            <TextBlock x:Name="PART_Required"
-                                       Text="*"
-                                       Foreground="{DynamicResource ElBrushDanger}"
-                                       FontSize="{DynamicResource ElFormLabelFontSize}"
-                                       Margin="{DynamicResource ElFormItemRequiredGap}"
-                                       VerticalAlignment="Center">
-                                <TextBlock.Style>
-                                    <Style TargetType="{x:Type TextBlock}">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <TextBlock Text="{TemplateBinding Label}"
-                                       Foreground="{DynamicResource ElBrushTextRegular}"
-                                       FontSize="{DynamicResource ElFormLabelFontSize}"
-                                       FontWeight="{DynamicResource ElFormLabelFontWeight}"
-                                       VerticalAlignment="Center" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="PART_Required"
+                                           Text="*"
+                                           Foreground="{DynamicResource ElBrushDanger}"
+                                           FontSize="{DynamicResource ElFormLabelFontSize}"
+                                           Margin="{DynamicResource ElFormItemRequiredGap}"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Grid.Column" Value="0" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock x:Name="PART_LabelText"
+                                           Text="{TemplateBinding Label}"
+                                           Foreground="{DynamicResource ElBrushTextRegular}"
+                                           FontSize="{DynamicResource ElFormLabelFontSize}"
+                                           FontWeight="{DynamicResource ElFormLabelFontWeight}"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Grid.Column" Value="1" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock x:Name="PART_LabelSuffix"
+                                           Text="{TemplateBinding EffectiveLabelSuffix}"
+                                           Foreground="{DynamicResource ElBrushTextRegular}"
+                                           FontSize="{DynamicResource ElFormLabelFontSize}"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Grid.Column" Value="2" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
                         </StackPanel>
 
                         <ContentPresenter x:Name="PART_Content"
@@ -70,16 +97,36 @@
                             </ContentPresenter.Style>
                         </ContentPresenter>
 
+                        <Path x:Name="PART_StatusIcon"
+                              Stretch="Uniform"
+                              IsHitTestVisible="False">
+                            <Path.Style>
+                                <Style TargetType="{x:Type Path}">
+                                    <Setter Property="Grid.Row" Value="0" />
+                                    <Setter Property="Grid.Column" Value="1" />
+                                    <Setter Property="HorizontalAlignment" Value="Right" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Width" Value="{DynamicResource ElFormLabelFontSize}" />
+                                    <Setter Property="Height" Value="{DynamicResource ElFormLabelFontSize}" />
+                                    <Setter Property="Data" Value="{x:Static icons:ElIcons.CircleCheck}" />
+                                    <Setter Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                                </Style>
+                            </Path.Style>
+                        </Path>
+
                         <TextBlock x:Name="PART_Error"
                                    Text="{TemplateBinding Error}"
                                    Foreground="{DynamicResource ElBrushDanger}"
                                    FontSize="{DynamicResource ElFormItemErrorFontSize}"
-                                   Margin="{DynamicResource ElFormItemErrorMargin}"
                                    TextWrapping="Wrap">
                             <TextBlock.Style>
                                 <Style TargetType="{x:Type TextBlock}">
                                     <Setter Property="Grid.Row" Value="1" />
                                     <Setter Property="Grid.Column" Value="1" />
+                                    <Setter Property="HorizontalAlignment" Value="Left" />
+                                    <Setter Property="VerticalAlignment" Value="Top" />
+                                    <Setter Property="Margin" Value="{DynamicResource ElFormItemErrorMargin}" />
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </Style>
                             </TextBlock.Style>
@@ -89,6 +136,9 @@
                         <Trigger Property="IsRequired" Value="True">
                             <Setter TargetName="PART_Required" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <Trigger Property="EffectiveHideRequiredAsterisk" Value="True">
+                            <Setter TargetName="PART_Required" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="ShowError" Value="True">
                             <Setter TargetName="PART_Error" Property="Visibility" Value="Visible" />
                         </Trigger>
@@ -96,6 +146,57 @@
                         <Trigger Property="EffectiveLabelPosition" Value="Left">
                             <Setter TargetName="PART_Label" Property="HorizontalAlignment" Value="Left" />
                         </Trigger>
+
+                        <Trigger Property="EffectiveRequireAsteriskPosition" Value="Right">
+                            <Setter TargetName="PART_Required" Property="Grid.Column" Value="2" />
+                            <Setter TargetName="PART_LabelText" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="PART_LabelSuffix" Property="Grid.Column" Value="1" />
+                        </Trigger>
+
+                        <Trigger Property="InlineMessage" Value="True">
+                            <Setter TargetName="PART_Error" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="PART_Error" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="PART_Error" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="PART_Error" Property="VerticalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Error" Property="Margin" Value="0" />
+                        </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EffectiveStatusIcon" Value="True" />
+                                <Condition Property="ValidateState" Value="Success" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StatusIcon" Property="Data" Value="{x:Static icons:ElIcons.CircleCheck}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EffectiveStatusIcon" Value="True" />
+                                <Condition Property="ValidateState" Value="Error" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StatusIcon" Property="Data" Value="{x:Static icons:ElIcons.CircleClose}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EffectiveStatusIcon" Value="True" />
+                                <Condition Property="ValidateState" Value="Warning" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StatusIcon" Property="Data" Value="{x:Static icons:ElIcons.Warning}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Fill" Value="{DynamicResource ElBrushWarning}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EffectiveStatusIcon" Value="True" />
+                                <Condition Property="ValidateState" Value="Validating" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_StatusIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_StatusIcon" Property="Data" Value="{x:Static icons:ElIcons.Loading}" />
+                            <Setter TargetName="PART_StatusIcon" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                        </MultiTrigger>
 
                         <Trigger Property="EffectiveLabelPosition" Value="Top">
                             <Setter TargetName="PART_Label" Property="Grid.Row" Value="0" />
@@ -109,11 +210,31 @@
                             <Setter TargetName="PART_Error" Property="Grid.Row" Value="2" />
                             <Setter TargetName="PART_Error" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Error" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="PART_StatusIcon" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_StatusIcon" Property="Grid.Column" Value="1" />
                         </Trigger>
+
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="EffectiveLabelPosition" Value="Top" />
+                                <Condition Property="InlineMessage" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Error" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_Error" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="PART_Error" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="PART_Error" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="PART_Error" Property="VerticalAlignment" Value="Center" />
+                            <Setter TargetName="PART_Error" Property="Margin" Value="0" />
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="EffectiveInline" Value="True">
+                <Setter Property="Margin" Value="0" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
 </ResourceDictionary>

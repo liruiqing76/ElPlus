@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
-    <!-- ElDescriptions 默认样式与条目模板：网格布局由 ElDescriptionsPanel 完成，条目内标签 / 内容布局由模板触发器切换 -->
+    <!-- ElDescriptions 默认样式与条目模板：网格布局由 ElDescriptionsPanel 完成，条目内标签 / 内容布局由模板触发器切换；支持 Title / Extra / Colon / LabelAlign / Align / LabelTemplate -->
 
     <DataTemplate x:Key="ElDescriptionsItemTemplate">
         <Border x:Name="CellBorder"
@@ -22,20 +22,36 @@
                         Grid.Row="0"
                         Grid.Column="0"
                         Width="{DynamicResource ElDescriptionsLabelWidth}"
-                        Background="{x:Null}">
-                    <ContentPresenter Content="{Binding Label}"
-                                      VerticalAlignment="Center"
-                                      TextElement.Foreground="{DynamicResource ElBrushTextSecondary}"
-                                      TextElement.FontWeight="{DynamicResource ElDescriptionsLabelFontWeight}" />
+                        Background="{x:Null}"
+                        Tag="{Binding LabelClassName, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}">
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                HorizontalAlignment="{Binding LabelAlign, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}">
+                        <ContentPresenter x:Name="LabelPresenter"
+                                          Content="{Binding Label}"
+                                          ContentTemplate="{Binding LabelTemplate, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{DynamicResource ElBrushTextSecondary}"
+                                          TextElement.FontWeight="{DynamicResource ElDescriptionsLabelFontWeight}" />
+                        <TextBlock x:Name="ColonText"
+                                   Text=":"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    </StackPanel>
                 </Border>
                 <ContentPresenter x:Name="ValuePresenter"
                                   Grid.Row="0"
                                   Grid.Column="1"
                                   Content="{Binding Content}"
+                                  Tag="{Binding ContentClassName, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}"
+                                  HorizontalAlignment="{Binding Align, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}"
                                   VerticalAlignment="Center" />
             </Grid>
         </Border>
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Colon, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}" Value="False">
+                <Setter TargetName="ColonText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Direction, RelativeSource={RelativeSource AncestorType={x:Type el:ElDescriptions}}}" Value="Vertical">
                 <Setter TargetName="ValuePresenter" Property="Grid.Row" Value="1" />
                 <Setter TargetName="ValuePresenter" Property="Grid.Column" Value="0" />
@@ -58,9 +74,40 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElDescriptions}">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ElDescriptionsRadius}">
-                        <ItemsPresenter />
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElDescriptionsRadius}"
+                            Tag="{TemplateBinding ClassName}">
+                        <StackPanel>
+                            <Grid x:Name="HeaderBar" Margin="{DynamicResource ElDescriptionsCellPaddingDefault}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter x:Name="TitlePresenter"
+                                                  Grid.Column="0"
+                                                  Content="{TemplateBinding Title}"
+                                                  VerticalAlignment="Center"
+                                                  TextElement.FontWeight="{DynamicResource ElDescriptionsLabelFontWeight}" />
+                                <ContentPresenter x:Name="ExtraPresenter"
+                                                  Grid.Column="1"
+                                                  Content="{TemplateBinding Extra}"
+                                                  HorizontalAlignment="Right"
+                                                  VerticalAlignment="Center" />
+                            </Grid>
+                            <ItemsPresenter />
+                        </StackPanel>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasHeader" Value="False">
+                            <Setter TargetName="HeaderBar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Title" Value="{x:Null}">
+                            <Setter TargetName="TitlePresenter" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Extra" Value="{x:Null}">
+                            <Setter TargetName="ExtraPresenter" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

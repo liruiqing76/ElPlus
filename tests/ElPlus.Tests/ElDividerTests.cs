@@ -15,6 +15,7 @@ public class ElDividerTests
             var divider = new ElDivider();
             Assert.Equal(ElDividerDirection.Horizontal, divider.Direction);
             Assert.Equal(ElDividerContentPosition.Center, divider.ContentPosition);
+            Assert.Equal(ElDividerBorderStyle.Solid, divider.BorderStyle);
             Assert.Null(divider.Content);
         });
     }
@@ -31,13 +32,13 @@ public class ElDividerTests
             {
                 Assert.NotNull(divider.Template);
                 Assert.IsType<Grid>(divider.Template!.FindName(ElDivider.PartRoot, divider));
-                var line = Assert.IsType<Border>(divider.Template.FindName(ElDivider.PartLine, divider));
+                var line = Assert.IsType<System.Windows.Shapes.Rectangle>(divider.Template.FindName(ElDivider.PartLine, divider));
                 var mask = Assert.IsType<Border>(divider.Template.FindName(ElDivider.PartContentMask, divider));
                 var content = Assert.IsType<ContentPresenter>(divider.Template.FindName(ElDivider.PartContent, divider));
                 Assert.Equal(1d, line.Height);
                 Assert.Equal(Visibility.Visible, mask.Visibility);
                 Assert.Equal("标题", content.Content);
-                Assert.Equal(ColorOf("ElBrushBorderLight"), ColorOf(line.Background));
+                Assert.Equal(ColorOf("ElBrushBorderLight"), ColorOf(line.Fill));
                 Assert.Equal(ColorOf("ElBrushBgBase"), ColorOf(mask.Background));
             }
             finally
@@ -92,7 +93,7 @@ public class ElDividerTests
             try
             {
                 var root = Assert.IsType<Grid>(divider.Template!.FindName(ElDivider.PartRoot, divider));
-                var line = Assert.IsType<Border>(divider.Template.FindName(ElDivider.PartLine, divider));
+                var line = Assert.IsType<System.Windows.Shapes.Rectangle>(divider.Template.FindName(ElDivider.PartLine, divider));
                 var mask = Assert.IsType<Border>(divider.Template.FindName(ElDivider.PartContentMask, divider));
 
                 Assert.True(double.IsNaN(line.Height));
@@ -127,13 +128,13 @@ public class ElDividerTests
             var window = Wpf.ShowOffscreen(divider, 300, 120);
             try
             {
-                var line = Assert.IsType<Border>(divider.Template!.FindName(ElDivider.PartLine, divider));
-                var light = ColorOf(line.Background);
+                var line = Assert.IsType<System.Windows.Shapes.Rectangle>(divider.Template!.FindName(ElDivider.PartLine, divider));
+                var light = ColorOf(line.Fill);
 
                 ElTheme.SetMode(ElThemeMode.Dark);
                 Wpf.DoEvents();
-                Assert.Equal(ColorOf("ElBrushBorderLight"), ColorOf(line.Background));
-                Assert.NotEqual(light, ColorOf(line.Background));
+                Assert.Equal(ColorOf("ElBrushBorderLight"), ColorOf(line.Fill));
+                Assert.NotEqual(light, ColorOf(line.Fill));
             }
             finally
             {

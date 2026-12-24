@@ -1,9 +1,28 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using ElPlus.Icons;
 
 namespace ElPlus;
+
+/// <summary>文本域可调整尺寸方向，对应 Element Plus <c>el-input</c> 的 <c>resize</c>。</summary>
+public enum ElInputResize
+{
+    /// <summary>不可调整（默认）。</summary>
+    None,
+
+    /// <summary>水平与垂直方向均可调整。</summary>
+    Both,
+
+    /// <summary>仅可水平调整。</summary>
+    Horizontal,
+
+    /// <summary>仅可垂直调整。</summary>
+    Vertical,
+}
 
 /// <summary>输入框类型，对应 Element Plus <c>el-input</c> 的 <c>type</c>。</summary>
 public enum ElInputType
@@ -30,8 +49,10 @@ public enum ElInputType
 [TemplatePart(Name = PartTextBox, Type = typeof(TextBox))]
 [TemplatePart(Name = PartPassword, Type = typeof(PasswordBox))]
 [TemplatePart(Name = PartClear, Type = typeof(Button))]
+[TemplatePart(Name = PartClearIcon, Type = typeof(ElIcon))]
 [TemplatePart(Name = PartTogglePassword, Type = typeof(Button))]
 [TemplatePart(Name = PartWordLimit, Type = typeof(TextBlock))]
+[TemplatePart(Name = PartResize, Type = typeof(Thumb))]
 public class ElInput : Control, IElFormControl
 {
     /// <summary>模板根元素部件名。</summary>
@@ -46,11 +67,17 @@ public class ElInput : Control, IElFormControl
     /// <summary>清除按钮部件名。</summary>
     public const string PartClear = "PART_Clear";
 
+    /// <summary>清除按钮图标部件名。</summary>
+    public const string PartClearIcon = "PART_ClearIcon";
+
     /// <summary>切换密码可见性按钮部件名。</summary>
     public const string PartTogglePassword = "PART_TogglePassword";
 
     /// <summary>字数统计文本部件名。</summary>
     public const string PartWordLimit = "PART_WordLimit";
+
+    /// <summary>文本域右下角缩放拖拽部件名。</summary>
+    public const string PartResize = "PART_Resize";
 
     private static readonly DependencyPropertyKey HasTextPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(HasText),
@@ -70,10 +97,17 @@ public class ElInput : Control, IElFormControl
         typeof(ElInput),
         new FrameworkPropertyMetadata(false));
 
+    private static readonly DependencyPropertyKey HasMinLengthErrorPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(HasMinLengthError),
+        typeof(bool),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(false));
+
     private TextBox? _textBox;
     private PasswordBox? _passwordBox;
     private Button? _clearButton;
     private Button? _togglePasswordButton;
+    private Thumb? _resizeThumb;
     private bool _syncing;
     private bool _fromInput;
     private bool _imeComposing;
@@ -127,6 +161,48 @@ public class ElInput : Control, IElFormControl
         typeof(ElInput),
         new FrameworkPropertyMetadata(false));
 
+    /// <summary>最小输入长度，默认 0 表示不限制。</summary>
+    public static readonly DependencyProperty MinLengthProperty = DependencyProperty.Register(
+        nameof(MinLength),
+        typeof(int),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(0, OnMaxLengthChanged), IsValidMaxLength);
+
+    /// <summary>多行文本域的默认行数，默认 3。</summary>
+    public static readonly DependencyProperty RowsProperty = DependencyProperty.Register(
+        nameof(Rows),
+        typeof(int),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(3, OnTextAreaLayoutChanged), IsValidRows);
+
+    /// <summary>多行文本域是否随内容自动增高，默认 false。</summary>
+    public static readonly DependencyProperty AutosizeProperty = DependencyProperty.Register(
+        nameof(Autosize),
+        typeof(bool),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(false, OnTextAreaLayoutChanged));
+
+    /// <summary>自动增高时的最大行数，0 表示不限制，默认 0。</summary>
+    public static readonly DependencyProperty MaxLinesProperty = DependencyProperty.Register(
+        nameof(MaxLines),
+        typeof(int),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(0, OnTextAreaLayoutChanged), IsValidMaxLength);
+
+    /// <summary>显示格式化委托（把原始值转为展示文本），默认 null。</summary>
+    public static readonly DependencyProperty FormatterProperty = DependencyProperty.Register(
+        nameof(Formatter),
+        typeof(Func<string, string>),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(null, OnTextChanged));
+
+    /// <summary>输入解析委托（把用户输入转回原始值），默认 null。</summary>
+    public static readonly DependencyProperty ParserProperty = DependencyProperty.Register(
+        nameof(Parser),
+        typeof(Func<string, string>),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(null));
+
     /// <summary>最大输入长度，默认 0 表示不限制。</summary>
     public static readonly DependencyProperty MaxLengthProperty = DependencyProperty.Register(
         nameof(MaxLength),
@@ -162,12 +238,33 @@ public class ElInput : Control, IElFormControl
         typeof(ElInput),
         new FrameworkPropertyMetadata(null));
 
+    /// <summary>清除按钮图标几何数据，默认 <see cref="ElIcons.CircleClose"/>（内置圆形关闭图标）。</summary>
+    public static readonly DependencyProperty ClearIconProperty = DependencyProperty.Register(
+        nameof(ClearIcon),
+        typeof(Geometry),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(ElIcons.CircleClose));
+
     /// <summary>加载后是否自动聚焦，默认 false。</summary>
     public static readonly DependencyProperty AutofocusProperty = DependencyProperty.Register(
         nameof(Autofocus),
         typeof(bool),
         typeof(ElInput),
         new FrameworkPropertyMetadata(false));
+
+    /// <summary>文本域可调整尺寸方向，默认 <see cref="ElInputResize.None"/>；单行模式不生效。</summary>
+    public static readonly DependencyProperty ResizeProperty = DependencyProperty.Register(
+        nameof(Resize),
+        typeof(ElInputResize),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(ElInputResize.None));
+
+    /// <summary>输入文本水平对齐方式，默认 <see cref="TextAlignment.Left"/>（等价于 Element Plus 的 input-style 文本对齐配置）。</summary>
+    public static readonly DependencyProperty TextAlignmentProperty = DependencyProperty.Register(
+        nameof(TextAlignment),
+        typeof(System.Windows.TextAlignment),
+        typeof(ElInput),
+        new FrameworkPropertyMetadata(System.Windows.TextAlignment.Left));
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElInput));
@@ -180,6 +277,9 @@ public class ElInput : Control, IElFormControl
 
     /// <summary>密码是否处于明文可见状态（只读）。</summary>
     public static readonly DependencyProperty PasswordVisibleProperty = PasswordVisiblePropertyKey.DependencyProperty;
+
+    /// <summary>当前文本是否少于 <see cref="MinLength"/>（只读），默认 false；空文本不视为长度不足。</summary>
+    public static readonly DependencyProperty HasMinLengthErrorProperty = HasMinLengthErrorPropertyKey.DependencyProperty;
 
     /// <summary>输入文本，默认空字符串。</summary>
     public string Text
@@ -214,6 +314,48 @@ public class ElInput : Control, IElFormControl
     {
         get => (bool)GetValue(ShowPasswordProperty);
         set => SetValue(ShowPasswordProperty, value);
+    }
+
+    /// <summary>最小输入长度，默认 0 表示不限制。</summary>
+    public int MinLength
+    {
+        get => (int)GetValue(MinLengthProperty);
+        set => SetValue(MinLengthProperty, value);
+    }
+
+    /// <summary>多行文本域的默认行数，默认 3。</summary>
+    public int Rows
+    {
+        get => (int)GetValue(RowsProperty);
+        set => SetValue(RowsProperty, value);
+    }
+
+    /// <summary>多行文本域是否随内容自动增高，默认 false。</summary>
+    public bool Autosize
+    {
+        get => (bool)GetValue(AutosizeProperty);
+        set => SetValue(AutosizeProperty, value);
+    }
+
+    /// <summary>自动增高时的最大行数，0 表示不限制，默认 0。</summary>
+    public int MaxLines
+    {
+        get => (int)GetValue(MaxLinesProperty);
+        set => SetValue(MaxLinesProperty, value);
+    }
+
+    /// <summary>显示格式化委托，默认 null。</summary>
+    public Func<string, string>? Formatter
+    {
+        get => (Func<string, string>?)GetValue(FormatterProperty);
+        set => SetValue(FormatterProperty, value);
+    }
+
+    /// <summary>输入解析委托，默认 null。</summary>
+    public Func<string, string>? Parser
+    {
+        get => (Func<string, string>?)GetValue(ParserProperty);
+        set => SetValue(ParserProperty, value);
     }
 
     /// <summary>最大输入长度，默认 0 表示不限制。</summary>
@@ -251,11 +393,32 @@ public class ElInput : Control, IElFormControl
         set => SetValue(SuffixIconProperty, value);
     }
 
+    /// <summary>清除按钮图标几何数据，默认 <see cref="ElIcons.CircleClose"/>。</summary>
+    public Geometry? ClearIcon
+    {
+        get => (Geometry?)GetValue(ClearIconProperty);
+        set => SetValue(ClearIconProperty, value);
+    }
+
     /// <summary>加载后是否自动聚焦，默认 false。</summary>
     public bool Autofocus
     {
         get => (bool)GetValue(AutofocusProperty);
         set => SetValue(AutofocusProperty, value);
+    }
+
+    /// <summary>文本域可调整尺寸方向，默认 <see cref="ElInputResize.None"/>。</summary>
+    public ElInputResize Resize
+    {
+        get => (ElInputResize)GetValue(ResizeProperty);
+        set => SetValue(ResizeProperty, value);
+    }
+
+    /// <summary>输入文本水平对齐方式，默认 <see cref="TextAlignment.Left"/>。</summary>
+    public System.Windows.TextAlignment TextAlignment
+    {
+        get => (System.Windows.TextAlignment)GetValue(TextAlignmentProperty);
+        set => SetValue(TextAlignmentProperty, value);
     }
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域。</summary>
@@ -274,8 +437,17 @@ public class ElInput : Control, IElFormControl
     /// <summary>密码是否处于明文可见状态（只读）。</summary>
     public bool PasswordVisible => (bool)GetValue(PasswordVisibleProperty);
 
+    /// <summary>当前文本是否少于 <see cref="MinLength"/>（只读）；空文本不视为长度不足。</summary>
+    public bool HasMinLengthError => (bool)GetValue(HasMinLengthErrorProperty);
+
     /// <summary>文本发生变化时触发（用户输入、清空、密码切换或外部赋值都会触发）。</summary>
     public event EventHandler? ValueChanged;
+
+    /// <summary>点击清除按钮清空文本时触发（清空后会再触发一次 <see cref="ValueChanged"/>）。</summary>
+    public event EventHandler? Clear;
+
+    /// <inheritdoc />
+    protected override AutomationPeer OnCreateAutomationPeer() => new ElInputAutomationPeer(this);
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -288,6 +460,7 @@ public class ElInput : Control, IElFormControl
         _passwordBox = GetTemplateChild(PartPassword) as PasswordBox;
         _clearButton = GetTemplateChild(PartClear) as Button;
         _togglePasswordButton = GetTemplateChild(PartTogglePassword) as Button;
+        _resizeThumb = GetTemplateChild(PartResize) as Thumb;
 
         if (_textBox is not null)
         {
@@ -301,6 +474,8 @@ public class ElInput : Control, IElFormControl
         {
             _passwordBox.PasswordChanged += OnPasswordBoxPasswordChanged;
             _passwordBox.LostKeyboardFocus += OnInnerLostKeyboardFocus;
+            _passwordBox.PreviewTextInput += OnPasswordPreviewTextInput;
+            _passwordBox.PreviewKeyDown += OnPasswordPreviewKeyDown;
         }
 
         if (_clearButton is not null)
@@ -313,8 +488,14 @@ public class ElInput : Control, IElFormControl
             _togglePasswordButton.Click += OnTogglePasswordClick;
         }
 
+        if (_resizeThumb is not null)
+        {
+            _resizeThumb.DragDelta += OnResizeDragDelta;
+        }
+
         SyncToInputs();
         UpdateMaxLength();
+        UpdateTextAreaLayout();
         UpdateComputed();
     }
 
@@ -355,6 +536,8 @@ public class ElInput : Control, IElFormControl
         {
             FocusInput();
         }
+
+        RefreshStandaloneValidationState();
     }
 
     private void DetachParts()
@@ -371,6 +554,8 @@ public class ElInput : Control, IElFormControl
         {
             _passwordBox.PasswordChanged -= OnPasswordBoxPasswordChanged;
             _passwordBox.LostKeyboardFocus -= OnInnerLostKeyboardFocus;
+            _passwordBox.PreviewTextInput -= OnPasswordPreviewTextInput;
+            _passwordBox.PreviewKeyDown -= OnPasswordPreviewKeyDown;
         }
 
         if (_clearButton is not null)
@@ -381,6 +566,40 @@ public class ElInput : Control, IElFormControl
         if (_togglePasswordButton is not null)
         {
             _togglePasswordButton.Click -= OnTogglePasswordClick;
+        }
+
+        if (_resizeThumb is not null)
+        {
+            _resizeThumb.DragDelta -= OnResizeDragDelta;
+        }
+    }
+
+    private void OnResizeDragDelta(object sender, DragDeltaEventArgs e)
+    {
+        if (Type != ElInputType.TextArea || Resize == ElInputResize.None)
+        {
+            return;
+        }
+
+        if (Resize is ElInputResize.Vertical or ElInputResize.Both)
+        {
+            var currentHeight = double.IsNaN(Height) || Height <= 0 ? ActualHeight : Height;
+            var minHeight = double.IsNaN(MinHeight) || MinHeight <= 0 ? 0d : MinHeight;
+            var next = Math.Max(minHeight, currentHeight + e.VerticalChange);
+            if (next > 0)
+            {
+                Height = next;
+            }
+        }
+
+        if (Resize is ElInputResize.Horizontal or ElInputResize.Both)
+        {
+            var currentWidth = double.IsNaN(Width) || Width <= 0 ? ActualWidth : Width;
+            var next = Math.Max(0d, currentWidth + e.HorizontalChange);
+            if (next > 0)
+            {
+                Width = next;
+            }
         }
     }
 
@@ -400,6 +619,7 @@ public class ElInput : Control, IElFormControl
         var input = (ElInput)d;
         input.SetPasswordVisible(false);
         input.SyncToInputs();
+        input.UpdateTextAreaLayout();
     }
 
     private static void OnMaxLengthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -411,15 +631,42 @@ public class ElInput : Control, IElFormControl
 
     private static bool IsValidMaxLength(object value) => value is int length && length >= 0;
 
+    private static bool IsValidRows(object value) => value is int rows && rows > 0;
+
+    private static void OnTextAreaLayoutChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElInput)d).UpdateTextAreaLayout();
+
+    private void UpdateTextAreaLayout()
+    {
+        if (_textBox is null)
+        {
+            return;
+        }
+
+        if (Type == ElInputType.TextArea)
+        {
+            _textBox.MinLines = Rows;
+            _textBox.MaxLines = Autosize
+                ? (MaxLines > 0 ? MaxLines : int.MaxValue)
+                : Rows;
+        }
+        else
+        {
+            _textBox.MinLines = 1;
+            _textBox.MaxLines = int.MaxValue;
+        }
+    }
+
     private void SyncToInputs()
     {
         _syncing = true;
         try
         {
             var text = Text;
-            if (_textBox is not null && !string.Equals(_textBox.Text, text, StringComparison.Ordinal))
+            var display = Formatter?.Invoke(text) ?? text;
+            if (_textBox is not null && !string.Equals(_textBox.Text, display, StringComparison.Ordinal))
             {
-                _textBox.Text = text;
+                _textBox.Text = display;
             }
 
             if (_passwordBox is not null && !string.Equals(_passwordBox.Password, text, StringComparison.Ordinal))
@@ -460,6 +707,76 @@ public class ElInput : Control, IElFormControl
         {
             SetValue(WordLimitTextPropertyKey, limit);
         }
+
+        var hasMinLengthError = MinLength > 0 && text.Length > 0 && text.Length < MinLength;
+        if (!Equals(HasMinLengthError, hasMinLengthError))
+        {
+            SetValue(HasMinLengthErrorPropertyKey, hasMinLengthError);
+        }
+
+        if (IsLoaded)
+        {
+            RefreshStandaloneValidationState();
+        }
+    }
+
+    private void RefreshStandaloneValidationState()
+    {
+        if (FindAncestorFormItem() is not null)
+        {
+            return;
+        }
+
+        var current = ElValidate.GetState(this);
+        if (MinLength <= 0)
+        {
+            if (current == ElValidationState.Error)
+            {
+                ElValidate.SetState(this, ElValidationState.None);
+            }
+
+            return;
+        }
+
+        var next = HasMinLengthError ? ElValidationState.Error : ElValidationState.None;
+        if (current != next)
+        {
+            ElValidate.SetState(this, next);
+        }
+    }
+
+    private DependencyObject? FindAncestorFormItem()
+    {
+        DependencyObject? current = this;
+        while (current is not null)
+        {
+            DependencyObject? parent = current is Visual ? VisualTreeHelper.GetParent(current) : null;
+            parent ??= LogicalTreeHelper.GetParent(current);
+            if (parent is ElFormItem)
+            {
+                return parent;
+            }
+
+            current = parent;
+        }
+
+        return null;
+    }
+
+    internal string? ValidateMinLength(object? value, string label)
+    {
+        if (MinLength <= 0)
+        {
+            return null;
+        }
+
+        var length = ElFormValueHelper.GetLength(value);
+        if (length is null || length.Value == 0 || length.Value >= MinLength)
+        {
+            return null;
+        }
+
+        return ElLocale.For(this).InputMinLength(label, MinLength);
     }
 
     private void OnTextBoxTextChanged(object sender, TextChangedEventArgs e)
@@ -472,7 +789,8 @@ public class ElInput : Control, IElFormControl
         _fromInput = true;
         try
         {
-            SetCurrentValue(TextProperty, _textBox.Text);
+            var raw = _textBox.Text;
+            SetCurrentValue(TextProperty, Parser?.Invoke(raw) ?? raw);
         }
         finally
         {
@@ -544,6 +862,7 @@ public class ElInput : Control, IElFormControl
 
     private void NotifyUserEdited()
     {
+        RefreshStandaloneValidationState();
         ValueChanged?.Invoke(this, EventArgs.Empty);
         ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
     }
@@ -552,14 +871,45 @@ public class ElInput : Control, IElFormControl
     {
         if (!IsKeyboardFocusWithin)
         {
-            ElValidate.RaiseValidateRequested(this, ElFormTrigger.Blur);
+            RefreshStandaloneValidationState();
+        }
+    }
+
+    private void OnPasswordPreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (Readonly)
+        {
+            e.Handled = true;
+        }
+    }
+
+    private void OnPasswordPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!Readonly)
+        {
+            return;
+        }
+
+        if (e.Key is not (Key.Tab or Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End))
+        {
+            e.Handled = true;
         }
     }
 
     private void OnClearClick(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        SetCurrentValue(TextProperty, string.Empty);
+        _fromInput = true;
+        try
+        {
+            SetCurrentValue(TextProperty, string.Empty);
+        }
+        finally
+        {
+            _fromInput = false;
+        }
+
+        Clear?.Invoke(this, EventArgs.Empty);
         NotifyUserEdited();
         FocusInput();
     }

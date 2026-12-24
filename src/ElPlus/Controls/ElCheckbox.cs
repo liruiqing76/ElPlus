@@ -12,10 +12,16 @@ namespace ElPlus;
 /// 尺寸走 <see cref="Size"/> 三档，禁用沿用 <see cref="UIElement.IsEnabled"/>。
 /// </para>
 /// </summary>
+[TemplatePart(Name = PartBorder, Type = typeof(Border))]
 public class ElCheckbox : CheckBox, IElFormControl
 {
+    /// <summary>带边框模式的外层边框部件名。</summary>
+    public const string PartBorder = "PART_Border";
+
     private bool _initialCaptured;
     private bool? _initialChecked;
+    private object? _initialCheckedValue;
+    private bool _syncing;
 
     static ElCheckbox()
     {
@@ -38,6 +44,34 @@ public class ElCheckbox : CheckBox, IElFormControl
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElCheckbox));
+
+    /// <summary>是否显示外层边框（边框样式复选框），默认 false。</summary>
+    public static readonly DependencyProperty BorderProperty = DependencyProperty.Register(
+        nameof(Border),
+        typeof(bool),
+        typeof(ElCheckbox),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>选中时对应的值，默认 true。</summary>
+    public static readonly DependencyProperty TrueValueProperty = DependencyProperty.Register(
+        nameof(TrueValue),
+        typeof(object),
+        typeof(ElCheckbox),
+        new FrameworkPropertyMetadata(true, OnValueMappingChanged));
+
+    /// <summary>未选中时对应的值，默认 false。</summary>
+    public static readonly DependencyProperty FalseValueProperty = DependencyProperty.Register(
+        nameof(FalseValue),
+        typeof(object),
+        typeof(ElCheckbox),
+        new FrameworkPropertyMetadata(false, OnValueMappingChanged));
+
+    /// <summary>由 <see cref="TrueValue"/> / <see cref="FalseValue"/> 映射出的选中值（双向绑定默认开启），默认 false。</summary>
+    public static readonly DependencyProperty CheckedValueProperty = DependencyProperty.Register(
+        nameof(CheckedValue),
+        typeof(object),
+        typeof(ElCheckbox),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCheckedValueChanged));
 
     internal bool SuppressValidation { get; set; }
 
@@ -70,11 +104,40 @@ public class ElCheckbox : CheckBox, IElFormControl
         set => ElSizeScope.SetSize(this, value);
     }
 
+    /// <summary>是否显示外层边框，默认 false。</summary>
+    public bool Border
+    {
+        get => (bool)GetValue(BorderProperty);
+        set => SetValue(BorderProperty, value);
+    }
+
+    /// <summary>选中时对应的值，默认 true。</summary>
+    public object? TrueValue
+    {
+        get => GetValue(TrueValueProperty);
+        set => SetValue(TrueValueProperty, value);
+    }
+
+    /// <summary>未选中时对应的值，默认 false。</summary>
+    public object? FalseValue
+    {
+        get => GetValue(FalseValueProperty);
+        set => SetValue(FalseValueProperty, value);
+    }
+
+    /// <summary>由 <see cref="TrueValue"/> / <see cref="FalseValue"/> 映射出的选中值，默认 false。</summary>
+    public object? CheckedValue
+    {
+        get => GetValue(CheckedValueProperty);
+        set => SetValue(CheckedValueProperty, value);
+    }
+
     /// <inheritdoc />
     protected override void OnChecked(RoutedEventArgs e)
     {
         base.OnChecked(e);
-        if (!SuppressValidation)
+        SyncCheckedValueFromState();
+        if (!SuppressValidation && !_syncing)
         {
             ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
         }
@@ -84,7 +147,8 @@ public class ElCheckbox : CheckBox, IElFormControl
     protected override void OnUnchecked(RoutedEventArgs e)
     {
         base.OnUnchecked(e);
-        if (!SuppressValidation)
+        SyncCheckedValueFromState();
+        if (!SuppressValidation && !_syncing)
         {
             ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
         }
@@ -101,7 +165,7 @@ public class ElCheckbox : CheckBox, IElFormControl
     }
 
     /// <inheritdoc />
-    object? IElFormControl.GetFormValue() => IsChecked == true ? EffectiveValue : null;
+    object? IElFormControl.GetFormValue() => IsChecked == true ? TrueValue : FalseValue;
 
     /// <inheritdoc />
     void IElFormControl.ResetFormValue()
@@ -109,10 +173,22 @@ public class ElCheckbox : CheckBox, IElFormControl
         if (!_initialCaptured)
         {
             _initialChecked = IsChecked;
+            _initialCheckedValue = CheckedValue;
             _initialCaptured = true;
         }
 
-        IsChecked = _initialChecked;
+        _syncing = true;
+        SuppressValidation = true;
+        try
+        {
+            IsChecked = _initialChecked;
+            CheckedValue = _initialCheckedValue;
+        }
+        finally
+        {
+            SuppressValidation = false;
+            _syncing = false;
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -120,7 +196,60 @@ public class ElCheckbox : CheckBox, IElFormControl
         if (!_initialCaptured)
         {
             _initialChecked = IsChecked;
+            _initialCheckedValue = CheckedValue;
             _initialCaptured = true;
+        }
+    }
+
+    private void SyncCheckedValueFromState()
+    {
+        if (_syncing)
+        {
+            return;
+        }
+
+        _syncing = true;
+        try
+        {
+            var value = IsChecked == true ? TrueValue : FalseValue;
+            if (!Equals(CheckedValue, value))
+            {
+                SetCurrentValue(CheckedValueProperty, value);
+            }
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    private static void OnValueMappingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElCheckbox)d).SyncCheckedValueFromState();
+
+    private static void OnCheckedValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var checkbox = (ElCheckbox)d;
+        if (checkbox._syncing)
+        {
+            return;
+        }
+
+        var target = Equals(checkbox.CheckedValue, checkbox.TrueValue);
+        if (checkbox.IsChecked == target)
+        {
+            return;
+        }
+
+        checkbox._syncing = true;
+        checkbox.SuppressValidation = true;
+        try
+        {
+            checkbox.SetCurrentValue(IsCheckedProperty, target);
+        }
+        finally
+        {
+            checkbox.SuppressValidation = false;
+            checkbox._syncing = false;
         }
     }
 }

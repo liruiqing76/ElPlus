@@ -71,13 +71,7 @@ public static class ElTableLayout
         var visible = new List<ElTableColumn>();
         if (columns is not null)
         {
-            foreach (var column in columns)
-            {
-                if (column.IsVisible)
-                {
-                    visible.Add(column);
-                }
-            }
+            CollectLeaves(columns, visible);
         }
 
         var selection = showSelection ? Math.Max(0d, selectionWidth) : 0d;
@@ -182,6 +176,26 @@ public static class ElTableLayout
             FixedLeftWidth = fixedLeft,
             FixedRightWidth = fixedRight,
         };
+    }
+
+    private static void CollectLeaves(IEnumerable<ElTableColumn> columns, List<ElTableColumn> leaves)
+    {
+        foreach (var column in columns)
+        {
+            if (!column.IsVisible)
+            {
+                continue;
+            }
+
+            if (column.Children.Count > 0)
+            {
+                CollectLeaves(column.Children, leaves);
+            }
+            else
+            {
+                leaves.Add(column);
+            }
+        }
     }
 
     /// <summary>按点分路径读取单元格值；路径为空或对象为 null 时返回 null。</summary>

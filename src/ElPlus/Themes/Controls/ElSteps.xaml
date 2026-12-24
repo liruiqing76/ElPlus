@@ -3,10 +3,10 @@
                     xmlns:el="clr-namespace:ElPlus"
                     xmlns:icons="clr-namespace:ElPlus.Icons">
 
-    <!-- ElSteps 默认样式：水平 / 垂直两套条目模板，状态颜色通过 DataTrigger 切换语义令牌 -->
+    <!-- ElSteps 默认样式：水平 / 垂直 / 简化三套条目模板；状态颜色、自定义图标模板、标题 / 描述模板、居中与间距均通过绑定 / 触发器切换 -->
 
     <DataTemplate x:Key="ElStepHorizontalTemplate">
-        <Grid>
+        <Grid Margin="{Binding StepSpacing, RelativeSource={RelativeSource AncestorType={x:Type el:ElSteps}}}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -34,6 +34,15 @@
                                Foreground="{DynamicResource ElBrushTextSecondary}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center" />
+                    <Path x:Name="StepIcon"
+                          Data="{Binding Icon}"
+                          Fill="{DynamicResource ElBrushTextSecondary}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElStepsIconFontSize}"
+                          Height="{DynamicResource ElStepsIconFontSize}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
                     <Path x:Name="CheckIcon"
                           Data="{x:Static icons:ElIcons.Check}"
                           Fill="{DynamicResource ElBrushWhite}"
@@ -52,6 +61,12 @@
                           HorizontalAlignment="Center"
                           VerticalAlignment="Center"
                           Visibility="Collapsed" />
+                    <ContentPresenter x:Name="CustomIcon"
+                                      Content="{Binding}"
+                                      ContentTemplate="{Binding StatusIconTemplate}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Visibility="Collapsed" />
                 </Grid>
                 <Border x:Name="LineRight"
                         Grid.Column="2"
@@ -59,18 +74,33 @@
                         Background="{DynamicResource ElBrushBorderLighter}"
                         VerticalAlignment="Center" />
             </Grid>
-            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="{DynamicResource ElStepsTitleGap}">
-                <TextBlock Text="{Binding Title}"
+            <StackPanel x:Name="TextPanel"
+                        Grid.Row="1"
+                        HorizontalAlignment="Left"
+                        Margin="{DynamicResource ElStepsTitleGap}">
+                <TextBlock x:Name="TitleText"
+                           Text="{Binding Title}"
                            FontSize="{DynamicResource ElStepsTitleFontSize}"
                            Foreground="{DynamicResource ElBrushTextRegular}"
-                           HorizontalAlignment="Center"
+                           HorizontalAlignment="Left"
                            TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Description}"
+                <ContentPresenter x:Name="TitlePresenter"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding TitleTemplate}"
+                                  HorizontalAlignment="Left"
+                                  Visibility="Collapsed" />
+                <TextBlock x:Name="DescText"
+                           Text="{Binding Description}"
                            FontSize="{DynamicResource ElStepsDescFontSize}"
                            Foreground="{DynamicResource ElBrushTextSecondary}"
-                           HorizontalAlignment="Center"
+                           HorizontalAlignment="Left"
                            Margin="{DynamicResource ElStepsDescGap}"
                            TextTrimming="CharacterEllipsis" />
+                <ContentPresenter x:Name="DescPresenter"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding DescriptionTemplate}"
+                                  HorizontalAlignment="Left"
+                                  Visibility="Collapsed" />
             </StackPanel>
         </Grid>
         <DataTemplate.Triggers>
@@ -80,16 +110,22 @@
             <DataTrigger Binding="{Binding IsLast}" Value="True">
                 <Setter TargetName="LineRight" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Finish">
                 <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Success">
                 <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Process">
@@ -101,7 +137,33 @@
                 <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
                 <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushDanger}" />
                 <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="ErrorIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasTitleTemplate}" Value="True">
+                <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="TitlePresenter" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasDescriptionTemplate}" Value="True">
+                <Setter TargetName="DescText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="DescPresenter" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding AlignCenter, RelativeSource={RelativeSource AncestorType={x:Type el:ElSteps}}}" Value="True">
+                <Setter TargetName="TextPanel" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="TitleText" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="TitleText" Property="TextAlignment" Value="Center" />
+                <Setter TargetName="DescText" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="DescText" Property="TextAlignment" Value="Center" />
+                <Setter TargetName="TitlePresenter" Property="HorizontalAlignment" Value="Center" />
+                <Setter TargetName="DescPresenter" Property="HorizontalAlignment" Value="Center" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasCustomIcon}" Value="True">
+                <Setter TargetName="CircleBg" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CheckIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ErrorIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CustomIcon" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -128,6 +190,15 @@
                                Foreground="{DynamicResource ElBrushTextSecondary}"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center" />
+                    <Path x:Name="StepIcon"
+                          Data="{Binding Icon}"
+                          Fill="{DynamicResource ElBrushTextSecondary}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElStepsIconFontSize}"
+                          Height="{DynamicResource ElStepsIconFontSize}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
                     <Path x:Name="CheckIcon"
                           Data="{x:Static icons:ElIcons.Check}"
                           Fill="{DynamicResource ElBrushWhite}"
@@ -146,6 +217,12 @@
                           HorizontalAlignment="Center"
                           VerticalAlignment="Center"
                           Visibility="Collapsed" />
+                    <ContentPresenter x:Name="CustomIcon"
+                                      Content="{Binding}"
+                                      ContentTemplate="{Binding StatusIconTemplate}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Visibility="Collapsed" />
                 </Grid>
                 <Border x:Name="LineBottom"
                         Grid.Row="1"
@@ -154,31 +231,47 @@
                         HorizontalAlignment="Center" />
             </Grid>
             <StackPanel Grid.Column="1" Margin="{DynamicResource ElStepsCircleGap}" VerticalAlignment="Top">
-                <TextBlock Text="{Binding Title}"
+                <TextBlock x:Name="TitleText"
+                           Text="{Binding Title}"
                            FontSize="{DynamicResource ElStepsTitleFontSize}"
                            Foreground="{DynamicResource ElBrushTextRegular}"
                            TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Description}"
+                <ContentPresenter x:Name="TitlePresenter"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding TitleTemplate}"
+                                  Visibility="Collapsed" />
+                <TextBlock x:Name="DescText"
+                           Text="{Binding Description}"
                            FontSize="{DynamicResource ElStepsDescFontSize}"
                            Foreground="{DynamicResource ElBrushTextSecondary}"
                            Margin="{DynamicResource ElStepsDescGap}"
                            TextTrimming="CharacterEllipsis" />
+                <ContentPresenter x:Name="DescPresenter"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding DescriptionTemplate}"
+                                  Visibility="Collapsed" />
             </StackPanel>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsLast}" Value="True">
                 <Setter TargetName="LineBottom" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
+            <DataTrigger Binding="{Binding HasIcon}" Value="True">
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Finish">
                 <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Success">
                 <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
                 <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="CheckIcon" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <DataTrigger Binding="{Binding Status}" Value="Process">
@@ -190,7 +283,72 @@
                 <Setter TargetName="CircleBg" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
                 <Setter TargetName="CircleBg" Property="Stroke" Value="{DynamicResource ElBrushDanger}" />
                 <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="ErrorIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasTitleTemplate}" Value="True">
+                <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="TitlePresenter" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasDescriptionTemplate}" Value="True">
+                <Setter TargetName="DescText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="DescPresenter" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasCustomIcon}" Value="True">
+                <Setter TargetName="CircleBg" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="NumberText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="StepIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CheckIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ErrorIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="CustomIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ElStepSimpleTemplate">
+        <Grid Margin="{Binding StepSpacing, RelativeSource={RelativeSource AncestorType={x:Type el:ElSteps}}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="TitleText"
+                           Text="{Binding Title}"
+                           FontSize="{DynamicResource ElStepsTitleFontSize}"
+                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+                <ContentPresenter x:Name="TitlePresenter"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding TitleTemplate}"
+                                  VerticalAlignment="Center"
+                                  Visibility="Collapsed" />
+                <Path x:Name="Arrow"
+                        Data="{x:Static icons:ElIcons.ArrowRight}"
+                        Fill="{DynamicResource ElBrushTextPlaceholder}"
+                        Width="{DynamicResource ElStepsIconFontSize}"
+                        Height="{DynamicResource ElStepsIconFontSize}"
+                        Margin="{DynamicResource ElStepsCircleGap}"
+                        Stretch="Uniform"
+                        VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="Arrow" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Process">
+                <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="TitleText" Property="FontWeight" Value="{DynamicResource ElCollapseHeaderFontWeight}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Finish">
+                <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Success">
+                <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="Error">
+                <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasTitleTemplate}" Value="True">
+                <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="TitlePresenter" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -222,6 +380,16 @@
                     <Setter.Value>
                         <ItemsPanelTemplate>
                             <StackPanel Orientation="Vertical" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+            <Trigger Property="Simple" Value="True">
+                <Setter Property="ItemTemplate" Value="{StaticResource ElStepSimpleTemplate}" />
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
                         </ItemsPanelTemplate>
                     </Setter.Value>
                 </Setter>

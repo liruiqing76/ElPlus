@@ -27,7 +27,13 @@ public class ElDescriptionsItem : DependencyObject
 
     /// <summary>占据的列数（至少 1），默认 1。</summary>
     public static readonly DependencyProperty SpanProperty = DependencyProperty.Register(
-        nameof(Span), typeof(int), typeof(ElDescriptionsItem), new FrameworkPropertyMetadata(1));
+        nameof(Span), typeof(int), typeof(ElDescriptionsItem), new FrameworkPropertyMetadata(1, OnSpanChanged));
+
+    /// <summary>布局相关属性变化时触发。</summary>
+    public event EventHandler? LayoutChanged;
+
+    private static void OnSpanChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElDescriptionsItem)d).LayoutChanged?.Invoke(d, EventArgs.Empty);
 
     /// <summary>标签内容，默认 null。</summary>
     public object? Label

@@ -90,7 +90,7 @@ public partial class TablePage : UserControl
             ElTableSortOrder.Descending => "降序",
             _ => "取消",
         };
-        TableStatusText.Text = $"排序：{e.Column.EffectiveHeader} {order}";
+        TableStatusText.Text = $"排序：{e.Column?.EffectiveHeader ?? "无"} {order}";
     }
 
     private void OnPageChanged(object? sender, int page) =>

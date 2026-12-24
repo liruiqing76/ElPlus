@@ -13,15 +13,37 @@
                     TextElement.Foreground="{DynamicResource ElBrushTextRegular}">
                 <ContentPresenter Content="{Binding Content}" VerticalAlignment="Center" />
             </Border>
-            <TextBlock x:Name="SeparatorText"
-                       Text="{Binding EffectiveSeparator}"
-                       Margin="{DynamicResource ElBreadcrumbSeparatorMargin}"
-                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
-                       VerticalAlignment="Center" />
+            <Grid x:Name="SeparatorHost" Margin="{DynamicResource ElBreadcrumbSeparatorMargin}" VerticalAlignment="Center">
+                <TextBlock x:Name="SeparatorText"
+                           Text="{Binding EffectiveSeparator}"
+                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                           VerticalAlignment="Center" />
+                <Path x:Name="SeparatorIconPath"
+                      Data="{Binding EffectiveSeparatorIcon}"
+                      Fill="{DynamicResource ElBrushTextPlaceholder}"
+                      Width="{DynamicResource ElBreadcrumbFontSize}"
+                      Height="{DynamicResource ElBreadcrumbFontSize}"
+                      Stretch="Uniform"
+                      VerticalAlignment="Center"
+                      Visibility="Collapsed" />
+                <ContentPresenter x:Name="SeparatorPresenter"
+                                  Content="{Binding}"
+                                  ContentTemplate="{Binding EffectiveSeparatorTemplate}"
+                                  Visibility="Collapsed" />
+            </Grid>
         </StackPanel>
         <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding IsLast}" Value="True">
+            <DataTrigger Binding="{Binding HasSeparatorIcon}" Value="True">
                 <Setter TargetName="SeparatorText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SeparatorIconPath" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HasSeparatorTemplate}" Value="True">
+                <Setter TargetName="SeparatorText" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SeparatorIconPath" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="SeparatorPresenter" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsLast}" Value="True">
+                <Setter TargetName="SeparatorHost" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="BreadcrumbItem" Property="Cursor" Value="Arrow" />
                 <Setter TargetName="BreadcrumbItem" Property="TextElement.Foreground" Value="{DynamicResource ElBrushTextSecondary}" />
             </DataTrigger>

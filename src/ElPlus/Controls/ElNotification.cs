@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace ElPlus;
@@ -28,7 +30,8 @@ public static class ElNotification
         var key = new HostKey(window, options.Position);
         if (!Hosts.TryGetValue(key, out var host) || host.IsClosed)
         {
-            host = new NotificationHost(window, options.Position);
+            var offset = options.Offset ?? OverlayServiceHelper.ReadToken("ElNotificationOffset", 16d);
+            host = new NotificationHost(window, options.Position, offset);
             Hosts[key] = host;
         }
 
@@ -80,13 +83,15 @@ public static class ElNotification
         private readonly StackPanel _panel = new();
         private readonly List<NotificationEntry> _entries = new();
         private readonly RoutedEventHandler _itemClickHandler;
+        private readonly MouseButtonEventHandler _itemMouseUpHandler;
         private OverlayHandle? _overlay;
 
-        public NotificationHost(Window window, ElNotificationPosition position)
+        public NotificationHost(Window window, ElNotificationPosition position, double offset)
         {
             _window = window;
             _position = position;
             _itemClickHandler = OnItemClick;
+            _itemMouseUpHandler = OnItemMouseUp;
             _panel.Orientation = Orientation.Vertical;
             _panel.HorizontalAlignment = position is ElNotificationPosition.TopLeft or ElNotificationPosition.BottomLeft
                 ? HorizontalAlignment.Left
@@ -95,7 +100,7 @@ public static class ElNotification
             var options = new OverlayOptions
             {
                 Placement = MapPlacement(position),
-                Offset = OverlayServiceHelper.ReadToken("ElNotificationOffset", 16d),
+                Offset = offset,
                 Padding = 4,
                 Flip = false,
                 ShowArrow = false,
@@ -118,6 +123,7 @@ public static class ElNotification
                 Message = options.Message,
                 Type = options.Type,
                 ShowClose = options.ShowClose,
+                CustomIcon = options.Icon,
             };
 
             var item = new ContentControl
@@ -125,6 +131,7 @@ public static class ElNotification
                 DataContext = model,
                 Focusable = false,
                 IsTabStop = false,
+                Tag = options.CustomClass,
             };
             if (OverlayServiceHelper.ResolveStyle("ElNotificationItem") is { } style)
             {
@@ -132,6 +139,7 @@ public static class ElNotification
             }
 
             item.AddHandler(ButtonBase.ClickEvent, _itemClickHandler);
+            item.AddHandler(UIElement.PreviewMouseLeftButtonUpEvent, _itemMouseUpHandler);
 
             NotificationEntry? entry = null;
             var handle = new ElNotificationHandle(title, options.Message, _ =>
@@ -141,7 +149,8 @@ public static class ElNotification
                     CloseEntry(entry);
                 }
             });
-            entry = new NotificationEntry(item, handle);
+            entry = new NotificationEntry(item, handle, options.OnClose);
+            entry.OnClick = options.OnClick;
             _entries.Add(entry);
             _panel.Children.Add(item);
 
@@ -173,14 +182,73 @@ public static class ElNotification
 
         private void OnItemClick(object sender, RoutedEventArgs e)
         {
-            if (sender is ContentControl item)
+            if (sender is not ContentControl item)
             {
-                var entry = _entries.FirstOrDefault(candidate => ReferenceEquals(candidate.Item, item));
-                if (entry is not null)
-                {
-                    CloseEntry(entry);
-                }
+                return;
             }
+
+            var entry = _entries.FirstOrDefault(candidate => ReferenceEquals(candidate.Item, item));
+            if (entry is null)
+            {
+                return;
+            }
+
+            var source = e.OriginalSource as DependencyObject;
+            if (entry.OnClick is not null && !IsCloseButtonSource(source, item) && !IsButtonSource(source, item))
+            {
+                entry.OnClick(entry.Handle);
+            }
+
+            CloseEntry(entry);
+        }
+
+        private void OnItemMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is not ContentControl item)
+            {
+                return;
+            }
+
+            var entry = _entries.FirstOrDefault(candidate => ReferenceEquals(candidate.Item, item));
+            var source = e.OriginalSource as DependencyObject;
+            if (entry?.OnClick is null || IsCloseButtonSource(source, item) || IsButtonSource(source, item))
+            {
+                return;
+            }
+
+            entry.OnClick(entry.Handle);
+        }
+
+        private static bool IsButtonSource(DependencyObject? source, DependencyObject stopAt)
+        {
+            while (source is not null && !ReferenceEquals(source, stopAt))
+            {
+                if (source is ButtonBase)
+                {
+                    return true;
+                }
+
+                source = source is Visual or System.Windows.Media.Media3D.Visual3D
+                    ? VisualTreeHelper.GetParent(source)
+                    : LogicalTreeHelper.GetParent(source);
+            }
+
+            return false;
+        }
+
+        private static bool IsCloseButtonSource(DependencyObject? source, DependencyObject stopAt)
+        {
+            while (source is not null && !ReferenceEquals(source, stopAt))
+            {
+                if (source is Button { Name: "PART_Close" })
+                {
+                    return true;
+                }
+
+                source = VisualTreeHelper.GetParent(source);
+            }
+
+            return false;
         }
 
         private void CloseEntry(NotificationEntry entry)
@@ -194,9 +262,11 @@ public static class ElNotification
             entry.Timer?.Stop();
             entry.Timer = null;
             entry.Item.RemoveHandler(ButtonBase.ClickEvent, _itemClickHandler);
+            entry.Item.RemoveHandler(UIElement.PreviewMouseLeftButtonUpEvent, _itemMouseUpHandler);
             _panel.Children.Remove(entry.Item);
             _entries.Remove(entry);
             entry.Handle.MarkClosed();
+            entry.OnClose?.Invoke(entry.Handle);
 
             if (_entries.Count == 0)
             {
@@ -237,6 +307,7 @@ public static class ElNotification
                 entry.Timer = null;
                 entry.Closed = true;
                 entry.Handle.MarkClosed();
+                entry.OnClose?.Invoke(entry.Handle);
             }
 
             _entries.Clear();
@@ -260,15 +331,20 @@ public static class ElNotification
 
     private sealed class NotificationEntry
     {
-        public NotificationEntry(ContentControl item, ElNotificationHandle handle)
+        public NotificationEntry(ContentControl item, ElNotificationHandle handle, Action<ElNotificationHandle>? onClose)
         {
             Item = item;
             Handle = handle;
+            OnClose = onClose;
         }
 
         public ContentControl Item { get; }
 
         public ElNotificationHandle Handle { get; }
+
+        public Action<ElNotificationHandle>? OnClose { get; }
+
+        public Action<ElNotificationHandle>? OnClick { get; set; }
 
         public DispatcherTimer? Timer { get; set; }
 
@@ -284,5 +360,9 @@ public static class ElNotification
         public ElMessageType Type { get; init; }
 
         public bool ShowClose { get; init; }
+
+        public Geometry? CustomIcon { get; init; }
+
+        public bool HasCustomIcon => CustomIcon is not null;
     }
 }

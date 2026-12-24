@@ -102,6 +102,7 @@
                                          SelectionBrush="{DynamicResource ElBrushPrimaryLight5}"
                                          FontSize="{TemplateBinding FontSize}"
                                          Padding="0"
+                                         TextAlignment="{TemplateBinding TextAlignment}"
                                          IsReadOnly="{TemplateBinding Readonly}"
                                          MaxLength="{TemplateBinding MaxLength}"
                                          FocusVisualStyle="{x:Null}">
@@ -156,7 +157,8 @@
                                         Width="{DynamicResource ElInputClearBoxSize}"
                                         Height="{DynamicResource ElInputClearBoxSize}"
                                         Margin="{DynamicResource ElInputIconGap}">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.CircleClose}"
+                                    <el:ElIcon x:Name="PART_ClearIcon"
+                                               Data="{TemplateBinding ClearIcon}"
                                                IconSize="{DynamicResource ElInputIconSize}"
                                                Foreground="{DynamicResource ElBrushTextPlaceholder}" />
                                 </Button>
@@ -185,6 +187,27 @@
                                            Margin="{DynamicResource ElInputIconGap}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
+
+                            <Thumb x:Name="PART_Resize"
+                                   Grid.ColumnSpan="3"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Bottom">
+                                <Thumb.Style>
+                                    <Style TargetType="{x:Type Thumb}">
+                                        <Setter Property="Width" Value="{DynamicResource ElInputIconSize}" />
+                                        <Setter Property="Height" Value="{DynamicResource ElInputIconSize}" />
+                                        <Setter Property="Cursor" Value="SizeNWSE" />
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </Style>
+                                </Thumb.Style>
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                        <Border Background="{DynamicResource ElBrushFill}"
+                                                CornerRadius="{DynamicResource ElInputRadius}"
+                                                Opacity="0" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -244,6 +267,29 @@
                             <Setter TargetName="PART_Placeholder" Property="VerticalAlignment" Value="Top" />
                             <Setter TargetName="PART_Actions" Property="VerticalAlignment" Value="Bottom" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="TextArea" />
+                                <Condition Property="Resize" Value="Vertical" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Resize" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Resize" Property="Cursor" Value="SizeNS" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="TextArea" />
+                                <Condition Property="Resize" Value="Horizontal" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Resize" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Resize" Property="Cursor" Value="SizeWE" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Type" Value="TextArea" />
+                                <Condition Property="Resize" Value="Both" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_Resize" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
 
                         <!-- 悬停 -->
                         <MultiTrigger>
@@ -261,6 +307,11 @@
                         <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=PART_Password}" Value="True">
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
                         </DataTrigger>
+
+                        <!-- 最小长度不足（独立使用时由控件自身提示；表单校验态优先覆盖） -->
+                        <Trigger Property="HasMinLengthError" Value="True">
+                            <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
 
                         <!-- 校验状态（放在悬停 / 焦点之后，校验态优先） -->
                         <Trigger Property="el:ElValidate.State" Value="Error">

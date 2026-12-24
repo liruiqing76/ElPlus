@@ -286,7 +286,9 @@ public class ElTableTests
             {
                 Wpf.DoEvents();
                 var headerHost = Assert.IsType<ContentPresenter>(table.Template.FindName(ElTable.PartHeaderHost, table));
-                var headerRow = Assert.IsType<ElTableRow>(headerHost.Content);
+                var headerRow = headerHost.Content is ElTableRow direct
+                    ? direct
+                    : Assert.IsType<StackPanel>(headerHost.Content).Children.OfType<ElTableRow>().First();
                 var cell = headerRow.MainCanvas!.Children.OfType<Border>()
                     .First(b => b.Width == 160);
                 cell.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(

@@ -37,6 +37,12 @@ public class ElTimeSelect : Control, IElFormControl
         typeof(ElTimeSelect),
         new FrameworkPropertyMetadata(false));
 
+    private static readonly DependencyPropertyKey FormattedValuePropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(FormattedValue),
+        typeof(string),
+        typeof(ElTimeSelect),
+        new FrameworkPropertyMetadata(string.Empty));
+
     private Border? _root;
     private Button? _clearButton;
     private OverlayHandle? _handle;
@@ -94,6 +100,20 @@ public class ElTimeSelect : Control, IElFormControl
         typeof(ElTimeSelect),
         new FrameworkPropertyMetadata("HH:mm", OnOptionsChanged));
 
+    /// <summary>可选时间下限（含），格式 <c>HH:mm</c> 或 <c>HH:mm:ss</c>；null 表示不限制，默认 null。</summary>
+    public static readonly DependencyProperty MinTimeProperty = DependencyProperty.Register(
+        nameof(MinTime),
+        typeof(string),
+        typeof(ElTimeSelect),
+        new FrameworkPropertyMetadata(null, OnOptionsChanged));
+
+    /// <summary>可选时间上限（含），格式 <c>HH:mm</c> 或 <c>HH:mm:ss</c>；null 表示不限制，默认 null。</summary>
+    public static readonly DependencyProperty MaxTimeProperty = DependencyProperty.Register(
+        nameof(MaxTime),
+        typeof(string),
+        typeof(ElTimeSelect),
+        new FrameworkPropertyMetadata(null, OnOptionsChanged));
+
     /// <summary>占位提示文本，默认 null。</summary>
     public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.Register(
         nameof(Placeholder),
@@ -107,6 +127,27 @@ public class ElTimeSelect : Control, IElFormControl
         typeof(bool),
         typeof(ElTimeSelect),
         new FrameworkPropertyMetadata(false));
+
+    /// <summary>是否允许手工编辑，默认 true；WPF 端选择器不支持直接键入，保留 API 用于对齐 Element Plus。</summary>
+    public static readonly DependencyProperty EditableProperty = DependencyProperty.Register(
+        nameof(Editable),
+        typeof(bool),
+        typeof(ElTimeSelect),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>绑定值格式化字符串；设置后 <see cref="FormattedValue"/> 按它输出，默认 null。</summary>
+    public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(
+        nameof(ValueFormat),
+        typeof(string),
+        typeof(ElTimeSelect),
+        new FrameworkPropertyMetadata(null, OnOptionsChanged));
+
+    /// <summary>下拉面板附加类名，默认 null；WPF 无 CSS 类，等价写入面板表面 <see cref="FrameworkElement.Tag"/>。</summary>
+    public static readonly DependencyProperty PopperClassProperty = DependencyProperty.Register(
+        nameof(PopperClass),
+        typeof(string),
+        typeof(ElTimeSelect),
+        new FrameworkPropertyMetadata(null, OnPopperClassChanged));
 
     /// <summary>下拉面板是否打开（双向绑定默认开启），默认 false。</summary>
     public static readonly DependencyProperty IsDropDownOpenProperty = DependencyProperty.Register(
@@ -123,6 +164,23 @@ public class ElTimeSelect : Control, IElFormControl
 
     /// <summary>当前是否存在选中值（只读）。</summary>
     public static readonly DependencyProperty HasSelectionProperty = HasSelectionPropertyKey.DependencyProperty;
+
+    /// <summary>按 <see cref="ValueFormat"/>（未设置时按 <see cref="Format"/>）格式化后的值文本（只读）。</summary>
+    public static readonly DependencyProperty FormattedValueProperty = FormattedValuePropertyKey.DependencyProperty;
+
+    /// <summary>可选时间下限（含），默认 null。</summary>
+    public string? MinTime
+    {
+        get => (string?)GetValue(MinTimeProperty);
+        set => SetValue(MinTimeProperty, value);
+    }
+
+    /// <summary>可选时间上限（含），默认 null。</summary>
+    public string? MaxTime
+    {
+        get => (string?)GetValue(MaxTimeProperty);
+        set => SetValue(MaxTimeProperty, value);
+    }
 
     /// <summary>选中时间，默认 null。</summary>
     public TimeSpan? Value
@@ -173,6 +231,30 @@ public class ElTimeSelect : Control, IElFormControl
         set => SetValue(ClearableProperty, value);
     }
 
+    /// <summary>是否允许手工编辑，默认 true。</summary>
+    public bool Editable
+    {
+        get => (bool)GetValue(EditableProperty);
+        set => SetValue(EditableProperty, value);
+    }
+
+    /// <summary>绑定值格式化字符串，默认 null。</summary>
+    public string? ValueFormat
+    {
+        get => (string?)GetValue(ValueFormatProperty);
+        set => SetValue(ValueFormatProperty, value);
+    }
+
+    /// <summary>下拉面板附加类名，默认 null。</summary>
+    public string? PopperClass
+    {
+        get => (string?)GetValue(PopperClassProperty);
+        set => SetValue(PopperClassProperty, value);
+    }
+
+    /// <summary>按 <see cref="ValueFormat"/>（未设置时按 <see cref="Format"/>）格式化后的值文本（只读）。</summary>
+    public string FormattedValue => (string?)GetValue(FormattedValueProperty) ?? string.Empty;
+
     /// <summary>下拉面板是否打开，默认 false。</summary>
     public bool IsDropDownOpen
     {
@@ -205,9 +287,16 @@ public class ElTimeSelect : Control, IElFormControl
             return options;
         }
 
+        TimeSpan? min = ElTimeEngine.TryParse(MinTime, out var parsedMin) ? parsedMin : null;
+        TimeSpan? max = ElTimeEngine.TryParse(MaxTime, out var parsedMax) ? parsedMax : null;
         var guard = 0;
         for (var time = Start; time <= End && guard < 10000; time += Step, guard++)
         {
+            if ((min is not null && time < min.Value) || (max is not null && time > max.Value))
+            {
+                continue;
+            }
+
             options.Add(new ElSelectOption
             {
                 Label = ElTimeEngine.Format(time, Format),
@@ -358,6 +447,15 @@ public class ElTimeSelect : Control, IElFormControl
         }
     }
 
+    private static void OnPopperClassChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var select = (ElTimeSelect)d;
+        if (select._surface is not null)
+        {
+            select._surface.Tag = select.PopperClass;
+        }
+    }
+
     private static void OnDropDownOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var select = (ElTimeSelect)d;
@@ -385,6 +483,12 @@ public class ElTimeSelect : Control, IElFormControl
             SetValue(DisplayTextPropertyKey, text);
         }
 
+        var formatted = value is null ? string.Empty : ElTimeEngine.Format(value.Value, ValueFormat ?? Format);
+        if (!string.Equals(FormattedValue, formatted, StringComparison.Ordinal))
+        {
+            SetValue(FormattedValuePropertyKey, formatted);
+        }
+
         var has = value is not null;
         if (!Equals(HasSelection, has))
         {
@@ -400,6 +504,7 @@ public class ElTimeSelect : Control, IElFormControl
         }
 
         _surface = ElDropDown.CreateSurface(this, "ElTimeSelectDropdownSurface");
+        _surface.Tag = PopperClass;
         _listBox = ElDropDown.CreateListBox(this, "ElTimeSelectPanel");
         if (TryFindResource("ElTimeSelectOptionItemStyle") is Style itemStyle)
         {

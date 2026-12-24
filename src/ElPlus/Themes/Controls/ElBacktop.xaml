@@ -20,13 +20,20 @@
                             CornerRadius="{DynamicResource ElBacktopRadius}"
                             Effect="{DynamicResource ElBacktopShadow}"
                             SnapsToDevicePixels="True">
-                        <Path Data="{x:Static icons:ElIcons.CaretTop}"
-                              Fill="{DynamicResource ElBrushTextRegular}"
-                              Width="{DynamicResource ElBacktopIconSize}"
-                              Height="{DynamicResource ElBacktopIconSize}"
-                              Stretch="Uniform"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center" />
+                        <Grid>
+                            <Path x:Name="PART_DefaultIcon"
+                                  Data="{x:Static icons:ElIcons.CaretTop}"
+                                  Fill="{DynamicResource ElBrushTextRegular}"
+                                  Width="{DynamicResource ElBacktopIconSize}"
+                                  Height="{DynamicResource ElBacktopIconSize}"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                            <Grid x:Name="PART_IconHost"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Visibility="Collapsed" />
+                        </Grid>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

@@ -22,6 +22,10 @@ internal static class M4TestUtil
         {
             RoutedEvent = Keyboard.PreviewKeyDownEvent,
         });
+        target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source!, 0, key)
+        {
+            RoutedEvent = Keyboard.KeyDownEvent,
+        });
     }
 
     public static void Click(ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

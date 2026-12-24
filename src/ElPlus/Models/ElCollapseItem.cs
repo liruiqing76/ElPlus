@@ -3,6 +3,16 @@ using System.Windows.Markup;
 
 namespace ElPlus;
 
+/// <summary>展开图标位置，对应 Element Plus <c>el-collapse</c> 的 <c>expand-icon-position</c>。</summary>
+public enum ElCollapseIconPosition
+{
+    /// <summary>左侧（默认）。</summary>
+    Left,
+
+    /// <summary>右侧。</summary>
+    Right,
+}
+
 /// <summary>折叠面板条目模型，对应 Element Plus <c>el-collapse-item</c>。</summary>
 [ContentProperty(nameof(Content))]
 public class ElCollapseItem : DependencyObject
@@ -21,7 +31,13 @@ public class ElCollapseItem : DependencyObject
 
     /// <summary>是否展开，默认 false。</summary>
     public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
-        nameof(IsExpanded), typeof(bool), typeof(ElCollapseItem), new FrameworkPropertyMetadata(false));
+        nameof(IsExpanded), typeof(bool), typeof(ElCollapseItem), new FrameworkPropertyMetadata(false, OnIsExpandedChanged));
+
+    /// <summary>条目展开状态变化时触发。</summary>
+    public event EventHandler? IsExpandedChanged;
+
+    private static void OnIsExpandedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElCollapseItem)d).IsExpandedChanged?.Invoke(d, EventArgs.Empty);
 
     /// <summary>是否禁用，默认 false。</summary>
     public static readonly DependencyProperty IsDisabledProperty = DependencyProperty.Register(

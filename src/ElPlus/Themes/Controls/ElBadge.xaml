@@ -35,6 +35,10 @@
                                 Margin="{DynamicResource ElBadgeOverlayMargin}"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top">
+                            <Border.RenderTransform>
+                                <TranslateTransform X="{Binding Offset.X, RelativeSource={RelativeSource TemplatedParent}}"
+                                                    Y="{Binding Offset.Y, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Border.RenderTransform>
                             <TextBlock x:Name="PART_Value"
                                        Text="{TemplateBinding DisplayValue}"
                                        Foreground="{TemplateBinding Foreground}"

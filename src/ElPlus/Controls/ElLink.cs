@@ -42,7 +42,7 @@ public enum ElLinkUnderline
 /// <summary>
 /// Element Plus 风格文字链接。用法：<c>&lt;el:ElLink Type="Primary" Click="OnOpen"&gt;查看详情&lt;/el:ElLink&gt;</c>。
 /// <para>
-/// 对应 Element Plus 的 <c>type</c> / <c>underline</c> / <c>icon</c> / <c>href</c> / <c>size</c>；
+/// 对应 Element Plus 的 <c>type</c> / <c>underline</c> / <c>icon</c> / <c>href</c> / <c>target</c> / <c>size</c>；
 /// 禁用沿用 WPF 的 <see cref="UIElement.IsEnabled"/>（对应 Element Plus 的 <c>disabled</c>）。
 /// 点击沿用 <see cref="Button"/> 的 <c>Click</c> / <c>Command</c>；若设置了 <see cref="Href"/>，点击后还会冒泡
 /// <see cref="RequestNavigate"/>，由宿主决定如何打开（库内不调用浏览器 / 进程 API）。
@@ -91,6 +91,13 @@ public class ElLink : Button
         typeof(ElLink),
         new FrameworkPropertyMetadata(null));
 
+    /// <summary>链接打开目标（如 <c>_blank</c>），默认 null；仅随 <see cref="RequestNavigate"/> 交给宿主处理。</summary>
+    public static readonly DependencyProperty TargetProperty = DependencyProperty.Register(
+        nameof(Target),
+        typeof(string),
+        typeof(ElLink),
+        new FrameworkPropertyMetadata(null));
+
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElLink));
 
@@ -132,6 +139,16 @@ public class ElLink : Button
     {
         get => (string?)GetValue(HrefProperty);
         set => SetValue(HrefProperty, value);
+    }
+
+    /// <summary>
+    /// 链接打开目标（如 <c>_blank</c>），默认 null。控件不自行打开地址，
+    /// 由宿主在 <see cref="RequestNavigate"/> 中读取本属性决定导航方式。
+    /// </summary>
+    public string? Target
+    {
+        get => (string?)GetValue(TargetProperty);
+        set => SetValue(TargetProperty, value);
     }
 
     /// <summary>

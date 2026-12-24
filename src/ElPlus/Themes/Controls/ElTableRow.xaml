@@ -21,7 +21,7 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{DynamicResource ElBrushBorderLighter}"
                             BorderThickness="{DynamicResource ElTableRowBorderThickness}">
-                        <Grid ClipToBounds="True">
+                        <Grid ClipToBounds="False">
                             <Canvas x:Name="PART_Main"
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Stretch" />
@@ -50,9 +50,18 @@
             <Trigger Property="IsSelected" Value="True">
                 <Setter Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
             </Trigger>
+            <Trigger Property="IsCurrent" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+            </Trigger>
             <Trigger Property="IsHeader" Value="True">
                 <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
                 <Setter Property="Foreground" Value="{DynamicResource ElBrushTextSecondary}" />
+            </Trigger>
+            <Trigger Property="IsSummary" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </Trigger>
+            <Trigger Property="IsExpanded" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLighter}" />
             </Trigger>
         </Style.Triggers>
     </Style>

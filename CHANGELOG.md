@@ -3,6 +3,55 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [v1.0] · M6 交付与稳定化（2026-12-24）
+
+### 新增
+
+- **i18n**：`ElLocale`（内置 `ZhCN` / `EnUS`，支持 `With(...)` 自定义文案与 `FromName`）；`ElConfig.DefaultLocale`；
+  覆盖选择器 / 树 / 级联 / 表格空态与加载、分页总数与跳转、日期面板（星期 / 今天 / 确定 / 时间 / 周）、
+  时间面板（此刻 / 确定）、日历标题与今天、上传拖拽 / 点击 / 预览 / 错误、消息框按钮与校验提示、
+  表格筛选按钮、标签页新增标题、取色器按钮、输入框最小长度提示等内置文案；显式设置属性始终优先。
+- **配置作用域**：`ElConfigScope` 继承式附加属性 `Locale`（局部语言）与 `Theme`（局部主题令牌，写入元素资源字典，清除即恢复）；
+  尺寸继续使用 `ElSizeScope.Size`。
+- **主题交付**：`ElThemeSerializer`（`Serialize / Deserialize / Save / Load`，JSON 支持颜色 / 分模式颜色 / 标量与组件令牌 /
+  `Thickness` / `CornerRadius` / `FontFamily` / `Color` / `DropShadowEffect` / 样式字典，非法输入抛 `FormatException`）；
+  新增内置示例主题 `Ocean`、`Violet`（内置共 7 套）；新增 `docs/THEMING.md`。
+- **NuGet 交付**：`ElPlus.csproj` 增加 `Version=1.0.0`、包元数据、README / LICENSE 打包、符号包 `.snupkg`；
+  根目录新增 `README.md`、`LICENSE`（MIT）。
+- **可访问性**：新增 `ElSelectAutomationPeer`、`ElDatePickerAutomationPeer`、`ElTreeSelectAutomationPeer`、
+  `ElCascaderAutomationPeer`、`ElMenuAutomationPeer`、`ElDialogAutomationPeer`（`IWindowProvider`）、
+  `ElTableAutomationPeer`、`ElTabsAutomationPeer`、`ElTreeAutomationPeer`、`ElPaginationAutomationPeer`；
+  选择 / 日期类暴露 `IExpandCollapseProvider` + `IValueProvider`。
+- **性能与基准**：`PerformanceTests` 固化主题切换（≤100ms 预算、模板不重建）、主题解析、10k×10 表格与 5k 节点树虚拟化基准；
+  新增 `docs/PERFORMANCE.md`。
+- **文档与样例**：新增 `docs/BACKLOG.md`（未交付清单唯一入口：未实现组件、能力缺口、i18n / 可访问性 / 工程待办、已实现防误判清单）；新增 `docs/MIGRATION.md`（0.x→1.0）、`docs/THEMING.md`、`docs/PERFORMANCE.md`；
+  Demo 新增后台管理样例页 `AdminPage`（登录表单、员工表格、筛选分页、弹窗新增、删除确认、主题与语言切换），
+  截图基线新增 103–106（admin 明暗、Ocean、Violet）。
+
+### 变更（破坏性）
+
+- `ElMessageBoxOptions.ConfirmButtonText` / `CancelButtonText` / `InputErrorMessage` 默认值改为 `null`（使用当前语言包文案）；
+  中文语言下行为不变，显式赋值仍优先。已登记到 `docs/STANDARDS.md` 与 `docs/MIGRATION.md`。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：896 条全部通过；`dotnet pack` 生成 `ElPlus.1.0.0.nupkg` + `.snupkg`；
+  Demo 截图基线 106 张生成成功。
+
+## [未发布] · 对齐修复（2026-12-24）
+
+### 新增
+
+- **ElTree 拖拽**：`Draggable` / `AllowDrag` / `AllowNodeDrop` / `MoveNode`，以及 `NodeDragStart / NodeDragEnter / NodeDragOver / NodeDragLeave / NodeDrop / NodeDragEnd` 事件；支持 Before / Inner / After 三种放置位置。
+- **ElProgress 条纹流动**：`StripedFlow` / `Duration`，新增令牌 `ElProgressStripeDuration` / `ElProgressStripeSize`。
+- **ElInput 自动化**：新增 `ElInputAutomationPeer`，向辅助技术暴露编辑框类型与 `IValueProvider`。
+- **其余对齐项**：H-01～H-10、M-01～M-50、L-01～L-07 涉及的浮层、表单、日期、表格、树、导航等行为修复与测试。
+
+### 已知取舍
+
+- `ElCarousel` 过渡动画与 `ElAffix` 非顶部固定仍按原取舍保留。
+- 上述对齐修复已并入 v1.0 交付；M6 的 i18n、主题序列化、NuGet、文档与可访问性见 v1.0 一节。
+
 ## [v0.7] · M5 导航与其它（2026-12-23）
 
 ### 新增
@@ -25,7 +74,7 @@
 
 ### 已知取舍
 
-- `ElTree` 拖拽排序 / 拖放节点留待 v1.1；节点过滤为本地 Label 包含匹配并保留祖先链。
+- `ElTree` 节点过滤为本地 Label 包含匹配并保留祖先链；拖拽排序已在未发布版本补齐。
 - `ElCarousel` 以固定间隔自动播放，不做过渡动画；`ElAffix` 仅支持相对目标滚动容器顶部偏移。
 - `ElMenu` 折叠态弹出子菜单经 `OverlayManager`，不使用 `ContextMenu`。
 

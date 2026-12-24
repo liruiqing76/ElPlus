@@ -305,7 +305,7 @@
                             </Grid.ColumnDefinitions>
                             <Grid Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock x:Name="PART_Placeholder"
-                                           Text="{TemplateBinding Placeholder}"
+                                           Text="{TemplateBinding EffectivePlaceholder}"
                                            FontSize="{TemplateBinding FontSize}"
                                            Foreground="{DynamicResource ElBrushTextPlaceholder}"
                                            VerticalAlignment="Center"

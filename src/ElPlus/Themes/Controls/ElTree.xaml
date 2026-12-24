@@ -92,10 +92,14 @@
             <DataTrigger Binding="{Binding IsExpanded}" Value="True">
                 <Setter TargetName="ExpanderArrow" Property="Data" Value="{x:Static icons:ElIcons.ArrowDown}" />
             </DataTrigger>
-            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsSelected}" Value="True" />
+                    <Condition Binding="{Binding HighlightCurrent, RelativeSource={RelativeSource AncestorType={x:Type el:ElTree}}}" Value="True" />
+                </MultiDataTrigger.Conditions>
                 <Setter TargetName="NodeRow" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
                 <Setter TargetName="LabelText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
-            </DataTrigger>
+            </MultiDataTrigger>
             <DataTrigger Binding="{Binding IsDisabled}" Value="True">
                 <Setter TargetName="NodeRow" Property="Opacity" Value="0.55" />
                 <Setter TargetName="NodeRow" Property="Cursor" Value="Arrow" />
@@ -162,7 +166,7 @@
 
                             <TextBlock x:Name="PART_Empty"
                                        Grid.Row="1"
-                                       Text="暂无数据"
+                                       Text="{TemplateBinding EmptyText}"
                                        FontSize="{DynamicResource ElTreeEmptyFontSize}"
                                        Foreground="{DynamicResource ElBrushTextPlaceholder}"
                                        HorizontalAlignment="Center"

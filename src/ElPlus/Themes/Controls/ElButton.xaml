@@ -58,6 +58,9 @@
                                        Visibility="Collapsed"
                                        VerticalAlignment="Center" />
                             <ContentPresenter x:Name="PART_Content"
+                                              Content="{TemplateBinding DisplayContent}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              ContentStringFormat="{TemplateBinding ContentStringFormat}"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
                                               RecognizesAccessKey="True"
@@ -529,6 +532,41 @@
                 <Setter Property="Background" Value="{DynamicResource ElBrushDangerLight9}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDangerLight5}" />
                 <Setter Property="Foreground" Value="{DynamicResource ElBrushDangerLight5}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </MultiTrigger>
+
+            <!-- 文字按钮：无底色与边框，悬停浅底主色字，禁用占位字 -->
+            <Trigger Property="Text" Value="True">
+                <Setter Property="Background" Value="{x:Null}" />
+                <Setter Property="BorderBrush" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Text" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+                <Setter Property="BorderBrush" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Text" Value="True" />
+                    <Condition Property="IsPressed" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+                <Setter Property="BorderBrush" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimaryDark2}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Text" Value="True" />
+                    <Condition Property="IsEnabled" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Background" Value="{x:Null}" />
+                <Setter Property="BorderBrush" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
                 <Setter Property="Cursor" Value="Arrow" />
             </MultiTrigger>
 

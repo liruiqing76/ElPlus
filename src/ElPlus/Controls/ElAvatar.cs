@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -18,8 +19,8 @@ public enum ElAvatarShape
 /// Element Plus 风格头像。用法：<c>&lt;el:ElAvatar&gt;张&lt;/el:ElAvatar&gt;</c>、
 /// <c>&lt;el:ElAvatar Icon="{x:Static icons:ElIcons.UserFilled}" /&gt;</c> 或 <c>&lt;el:ElAvatar Source="{Binding Photo}" /&gt;</c>。
 /// <para>
-/// 对应 Element Plus 的 <c>shape</c> / <c>src</c> / <c>icon</c> / <c>size</c>（三档 24 / 40 / 56，元素尺寸与字号同步切换）。
-/// <c>Content</c> 是文字或自定义内容；<see cref="Source"/> 以 <see cref="ImageBrush"/> 形式铺在圆角底上（UniformToFill 裁切），
+/// 对应 Element Plus 的 <c>shape</c> / <c>src</c> / <c>icon</c> / <c>fit</c> / <c>alt</c> / <c>size</c>（三档 24 / 40 / 56，元素尺寸与字号同步切换）。
+/// <c>Content</c> 是文字或自定义内容；<see cref="Source"/> 以 <see cref="ImageBrush"/> 形式铺在圆角底上（默认 Cover 裁切），
 /// 自然跟随圆角 / 圆形轮廓；<see cref="Icon"/> 是矢量图标（取 <c>ElIcons</c>）。
 /// </para>
 /// </summary>
@@ -63,6 +64,20 @@ public class ElAvatar : ContentControl
         typeof(ElAvatar),
         new FrameworkPropertyMetadata(null));
 
+    /// <summary>头像图片填充方式，默认 <see cref="ElImageFit.Cover"/>（保持比例填满并裁剪）。</summary>
+    public static readonly DependencyProperty FitProperty = DependencyProperty.Register(
+        nameof(Fit),
+        typeof(ElImageFit),
+        typeof(ElAvatar),
+        new FrameworkPropertyMetadata(ElImageFit.Cover, OnFitChanged));
+
+    /// <summary>头像图片替代文本，默认 null；写入无障碍名称。</summary>
+    public static readonly DependencyProperty AltProperty = DependencyProperty.Register(
+        nameof(Alt),
+        typeof(string),
+        typeof(ElAvatar),
+        new FrameworkPropertyMetadata(null, OnAltChanged));
+
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElAvatar));
 
@@ -88,6 +103,23 @@ public class ElAvatar : ContentControl
     }
 
     /// <summary>
+    /// 头像图片填充方式，默认 <see cref="ElImageFit.Cover"/>。
+    /// 对应 Element Plus 的 <c>fit</c>，映射为图片画刷的 <see cref="Stretch"/>。
+    /// </summary>
+    public ElImageFit Fit
+    {
+        get => (ElImageFit)GetValue(FitProperty);
+        set => SetValue(FitProperty, value);
+    }
+
+    /// <summary>头像图片替代文本，默认 null；写入无障碍名称（AutomationProperties.Name）。</summary>
+    public string? Alt
+    {
+        get => (string?)GetValue(AltProperty);
+        set => SetValue(AltProperty, value);
+    }
+
+    /// <summary>
     /// 控件尺寸，对应 Element Plus 的 size；未设置（null）时继承 <see cref="ElSizeScope"/> 作用域，
     /// 最终回退到 <see cref="ElSize.Default"/>。
     /// </summary>
@@ -96,4 +128,36 @@ public class ElAvatar : ContentControl
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
     }
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        UpdateFit();
+        UpdateAlt();
+    }
+
+    private static void OnFitChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElAvatar)d).UpdateFit();
+
+    private static void OnAltChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElAvatar)d).UpdateAlt();
+
+    private void UpdateFit()
+    {
+        if (GetTemplateChild(PartImage) is Border { Background: ImageBrush brush })
+        {
+            brush.Stretch = Fit switch
+            {
+                ElImageFit.Fill => Stretch.Fill,
+                ElImageFit.Contain => Stretch.Uniform,
+                ElImageFit.Cover => Stretch.UniformToFill,
+                ElImageFit.None => Stretch.None,
+                ElImageFit.ScaleDown => Stretch.Uniform,
+                _ => Stretch.UniformToFill,
+            };
+        }
+    }
+
+    private void UpdateAlt() => AutomationProperties.SetName(this, Alt ?? string.Empty);
 }

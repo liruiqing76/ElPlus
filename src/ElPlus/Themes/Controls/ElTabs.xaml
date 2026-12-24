@@ -1,8 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:el="clr-namespace:ElPlus">
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
 
-    <!-- ElTabs 默认样式：标签头列表 + 内容区，支持默认下划线 / 卡片风格与四个标签位置 -->
+    <!-- ElTabs 默认样式：标签头列表 + 内容区，支持默认下划线 / 卡片风格、四个标签位置、关闭 / 新增 / 均分拉伸 -->
 
     <ItemsPanelTemplate x:Key="ElTabsHorizontalPanelTemplate">
         <StackPanel Orientation="Horizontal" />
@@ -11,6 +12,34 @@
     <ItemsPanelTemplate x:Key="ElTabsVerticalPanelTemplate">
         <StackPanel Orientation="Vertical" />
     </ItemsPanelTemplate>
+
+    <ItemsPanelTemplate x:Key="ElTabsStretchPanelTemplate">
+        <UniformGrid Rows="1" />
+    </ItemsPanelTemplate>
+
+    <Style x:Key="ElTabsAddButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextSecondary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElTabsRadius}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <DataTemplate x:Key="ElTabHeaderTemplate">
         <Border x:Name="TabHeader"
@@ -23,9 +52,29 @@
                 Cursor="Hand"
                 SnapsToDevicePixels="True">
             <Grid>
-                <ContentPresenter Content="{Binding Header}"
-                                  VerticalAlignment="Center"
-                                  HorizontalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Path x:Name="HeaderIcon"
+                          Data="{Binding Icon}"
+                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type el:ElTabs}}}"
+                          Width="{DynamicResource ElFontSizeExtraSmall}"
+                          Height="{DynamicResource ElFontSizeExtraSmall}"
+                          Margin="{DynamicResource ElBreadcrumbIconGap}"
+                          Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <ContentPresenter Content="{Binding Header}"
+                                      ContentTemplate="{Binding LabelTemplate, RelativeSource={RelativeSource AncestorType={x:Type el:ElTabs}}}"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center" />
+                    <Path x:Name="TabClose"
+                          Data="{x:Static icons:ElIcons.Close}"
+                          Fill="{DynamicResource ElBrushTextSecondary}"
+                          Width="{DynamicResource ElFontSizeExtraSmall}"
+                          Height="{DynamicResource ElFontSizeExtraSmall}"
+                          Margin="{DynamicResource ElTreeIconGap}"
+                          Stretch="Uniform"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+                </StackPanel>
                 <Border x:Name="ActiveBar"
                         Height="{DynamicResource ElTabsBarWidth}"
                         VerticalAlignment="Bottom"
@@ -34,6 +83,16 @@
             </Grid>
         </Border>
         <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                <Setter TargetName="HeaderIcon" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding CanClose, RelativeSource={RelativeSource AncestorType={x:Type el:ElTabs}}}" Value="True" />
+                    <Condition Binding="{Binding IsClosable}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="TabClose" Property="Visibility" Value="Visible" />
+            </MultiDataTrigger>
             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                 <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible" />
                 <Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="{DynamicResource ElBrushPrimary}" />
@@ -61,21 +120,41 @@
                 <ControlTemplate TargetType="{x:Type el:ElTabs}">
                     <Grid>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
+                            <RowDefinition x:Name="HeaderRow" Height="Auto" />
+                            <RowDefinition x:Name="ContentRow" Height="*" />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <ItemsControl x:Name="PART_Headers"
-                                      Grid.Row="0"
-                                      Grid.Column="0"
-                                      Grid.ColumnSpan="2"
-                                      ItemsPanel="{StaticResource ElTabsHorizontalPanelTemplate}"
-                                      ItemTemplate="{StaticResource ElTabHeaderTemplate}"
-                                      Focusable="False" />
+                        <Grid x:Name="HeaderBar"
+                              Grid.Row="0"
+                              Grid.Column="0"
+                              Grid.ColumnSpan="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ItemsControl x:Name="PART_Headers"
+                                          Grid.Row="0"
+                                          Grid.Column="0"
+                                          ItemsPanel="{StaticResource ElTabsHorizontalPanelTemplate}"
+                                          ItemTemplate="{StaticResource ElTabHeaderTemplate}"
+                                          Focusable="False" />
+                            <Button x:Name="PART_AddButton"
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    Style="{StaticResource ElTabsAddButtonStyle}"
+                                    Height="{TemplateBinding ItemHeight}"
+                                    Padding="{DynamicResource ElTabsItemPaddingDefault}"
+                                    Content="+"
+                                    Visibility="Collapsed" />
+                        </Grid>
 
                         <ContentPresenter x:Name="PART_Content"
                                           Grid.Row="1"
@@ -84,26 +163,39 @@
                                           Margin="{DynamicResource ElTabsContentPadding}" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="CanAdd" Value="True">
+                            <Setter TargetName="PART_AddButton" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Stretch" Value="True">
+                            <Setter TargetName="PART_Headers" Property="ItemsPanel" Value="{StaticResource ElTabsStretchPanelTemplate}" />
+                        </Trigger>
                         <Trigger Property="TabPosition" Value="Left">
-                            <Setter TargetName="PART_Headers" Property="Grid.RowSpan" Value="2" />
-                            <Setter TargetName="PART_Headers" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="HeaderBar" Property="Grid.RowSpan" Value="2" />
+                            <Setter TargetName="HeaderBar" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="HeaderBar" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Headers" Property="ItemsPanel" Value="{StaticResource ElTabsVerticalPanelTemplate}" />
+                            <Setter TargetName="PART_AddButton" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_AddButton" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Content" Property="Grid.Row" Value="0" />
                             <Setter TargetName="PART_Content" Property="Grid.Column" Value="1" />
                             <Setter TargetName="PART_Content" Property="Grid.ColumnSpan" Value="1" />
                         </Trigger>
                         <Trigger Property="TabPosition" Value="Right">
-                            <Setter TargetName="PART_Headers" Property="Grid.RowSpan" Value="2" />
-                            <Setter TargetName="PART_Headers" Property="Grid.Column" Value="1" />
-                            <Setter TargetName="PART_Headers" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="HeaderBar" Property="Grid.RowSpan" Value="2" />
+                            <Setter TargetName="HeaderBar" Property="Grid.ColumnSpan" Value="1" />
+                            <Setter TargetName="HeaderBar" Property="Grid.Column" Value="1" />
                             <Setter TargetName="PART_Headers" Property="ItemsPanel" Value="{StaticResource ElTabsVerticalPanelTemplate}" />
+                            <Setter TargetName="PART_AddButton" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="PART_AddButton" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Content" Property="Grid.Row" Value="0" />
                             <Setter TargetName="PART_Content" Property="Grid.Column" Value="0" />
                             <Setter TargetName="PART_Content" Property="Grid.ColumnSpan" Value="1" />
                         </Trigger>
                         <Trigger Property="TabPosition" Value="Bottom">
-                            <Setter TargetName="PART_Headers" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="HeaderBar" Property="Grid.Row" Value="1" />
                             <Setter TargetName="PART_Content" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HeaderRow" Property="Height" Value="*" />
+                            <Setter TargetName="ContentRow" Property="Height" Value="Auto" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

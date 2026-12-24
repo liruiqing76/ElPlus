@@ -6,7 +6,8 @@
         ElTooltip 的默认样式与浮层表面资源。
         约束：默认样式 TargetType 固定为 el:ElTooltip 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
         结构：默认样式只渲染触发元素（ContentPresenter）；提示气泡由 C# 经 OverlayManager 创建，
-        样式取本字典的 ElTooltipSurface（深色底 + 箭头 PART_Arrow，箭头方向由 OverlayArrowAttachment 按实际方位调整）。
+        样式取本字典的 ElTooltipSurface（DataContext 为 ElTooltip，Effect=Dark/Light 与 RawContent 由 DataTrigger 切换），
+        箭头方向由 OverlayArrowAttachment 按实际方位调整。
     -->
 
     <PathGeometry x:Key="ElTooltipArrowGeometry" Figures="M 0 8 L 4 0 L 8 8 Z" />
@@ -20,10 +21,13 @@
                     <Grid>
                         <Border x:Name="PART_Surface"
                                 Background="{DynamicResource ElBrushTextPrimary}"
+                                BorderBrush="{x:Null}"
+                                BorderThickness="0"
                                 CornerRadius="{DynamicResource ElTooltipRadius}"
                                 Padding="{DynamicResource ElTooltipPadding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter x:Name="PART_Content"
+                                              DataContext="{x:Null}"
                                               TextElement.Foreground="{DynamicResource ElBrushBgBase}"
                                               TextElement.FontSize="{DynamicResource ElTooltipFontSize}"
                                               TextElement.FontFamily="{DynamicResource ElFontFamily}" />
@@ -31,6 +35,8 @@
                         <Path x:Name="PART_Arrow"
                               Data="{StaticResource ElTooltipArrowGeometry}"
                               Fill="{DynamicResource ElBrushTextPrimary}"
+                              Stroke="{x:Null}"
+                              StrokeThickness="0"
                               Width="{DynamicResource ElPopupArrowSize}"
                               Height="{DynamicResource ElPopupArrowSize}"
                               Stretch="Fill"
@@ -38,6 +44,21 @@
                               Visibility="Collapsed"
                               IsHitTestVisible="False" />
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Effect}" Value="{x:Static el:ElPopupEffect.Light}">
+                            <Setter TargetName="PART_Surface" Property="Background" Value="{DynamicResource ElBrushBgOverlay}" />
+                            <Setter TargetName="PART_Surface" Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
+                            <Setter TargetName="PART_Surface" Property="BorderThickness" Value="{DynamicResource ElPopupBorderWidth}" />
+                            <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+                            <Setter TargetName="PART_Arrow" Property="Fill" Value="{DynamicResource ElBrushBgOverlay}" />
+                            <Setter TargetName="PART_Arrow" Property="Stroke" Value="{DynamicResource ElBrushBorderLight}" />
+                            <Setter TargetName="PART_Arrow" Property="StrokeThickness" Value="{DynamicResource ElPopupArrowStrokeThickness}" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding RawContent}" Value="True">
+                            <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+                            <Setter TargetName="PART_Content" Property="TextElement.FontSize" Value="{DynamicResource ElFontSizeBase}" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

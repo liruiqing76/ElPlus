@@ -16,7 +16,7 @@
 | M3 | v0.4 | 浮层与全局反馈 | 3 周 | 2027-02-23 ~ 2027-03-15 | ✅ 完成（9 个控件 / 服务类 + OverlayManager 专项升级 + Demo 反馈页 + 测试 459，截图 80） |
 | M4 | v0.5 | 复杂录入（日期 / 级联 / 上传…） | 5 周 | 2027-03-16 ~ 2027-04-19 | ✅ 完成（10 个控件类 + 日期面板 / 时间 / 树数据基础设施 + 可注入时钟 + 虚拟化下拉 + Demo 2 页 + 测试 604，截图 94） |
 | M5 | v0.6 / v0.7 | 数据展示与导航 | 6 周 | 2027-04-20 ~ 2027-05-31 | ✅ 完成（表格引擎 + 16 个控件类 + 树 / 导航 + Demo 3 页 + 测试 706，截图 102） |
-| M6 | v1.0 | 交付：文档站、i18n、NuGet、稳定化 | 4 周 | 2027-06-01 ~ 2027-06-28 | ⬜ |
+| M6 | v1.0 | 交付：文档站、i18n、NuGet、稳定化 | 4 周 | 2027-06-01 ~ 2027-06-28 | ✅ 完成（配置作用域 / i18n / 主题序列化 / NuGet / AutomationPeer / 性能基准 / AdminPage；测试 896，截图 106；未完成项见 `docs/BACKLOG.md`） |
 | **合计** | | | **27 周 ≈ 6.5 个月** | 至 2027-06 底 v1.0 | |
 
 - 排期按**每周约 30 小时有效开发 + AI 辅助**估算，未含返工大改；业余时间按比例拉长，里程碑顺序与出口标准不变。
@@ -47,7 +47,7 @@
 2. Typography（Text / Title / Paragraph，省略与可复制）✅（Task 点击复制未做，保留原生 Text 能力）
 3. Space、Divider、Tag、Badge、Avatar ✅
 4. Card、Alert、Result、Empty ✅
-5. Progress、Skeleton、Segmented ✅（Progress 的 indeterminate / striped 动画、Segmented 的按下态暂未复刻）
+5. Progress、Skeleton、Segmented ✅（Progress 已补齐 Indeterminate / Striped / StripedFlow；Segmented 按下态未复刻，登记于 `docs/BACKLOG.md` F-09）
 6. Icon 增强（`Size` 三档继承 + `IconSize` 显式像素 + 颜色令牌化 + `Spin` 不可见停表）✅
 
 **明确取舍**：`Container / Header / Aside / Row / Col` 这类布局容器**不逐个复刻**——WPF 的 `Grid` / `StackPanel` / `DockPanel` 已是更好的答案；在 Demo 文档给出「Element Plus 布局 → WPF 布局」对照表即可（布局响应式断点属于不做项）。
@@ -160,7 +160,7 @@
 **M5 第二阶段 · v0.7 导航与其它（约 2.5 周）**
 - `ElTabs`、`ElBreadcrumb`、`ElSteps`
 - `ElMenu`（垂直/水平/折叠、子菜单、选中/展开受控）
-- `ElTree`（展开/折叠、勾选 + 半选、懒加载、过滤、自定义节点模板；拖拽放 v1.1）
+- `ElTree`（展开/折叠、勾选 + 半选、懒加载、过滤、自定义节点模板；节点拖拽已在 M-51 补齐）
 - `ElBacktop`、`ElAffix`
 - `ElCarousel`（自动播放、指示器、受控；若时间紧可移 v1.1 并登记）
 
@@ -173,6 +173,8 @@
 ---
 
 ### M6 · v1.0 交付与稳定化（约 4 周）
+
+**状态：已完成（2026-12-24）** —— 配置作用域 / i18n / 主题序列化与示例主题 / NuGet 包 / 文档（THEMING、MIGRATION、PERFORMANCE）/ 可访问性对等体 / 性能基准 / 截图基线 106 张 / 后台管理样例 `AdminPage` 已交付；构建 0 错 0 警告，896 条测试全绿。剩余未交付项统一见 [`docs/BACKLOG.md`](BACKLOG.md)。
 
 **目标**：让外部使用者「不看源码也能用起来，并且敢长期用」。
 
@@ -202,7 +204,7 @@
 | 级别 | 含义 | 内容 |
 |---|---|---|
 | **A · 1.0 必须** | 不做就不算「能用」 | M1–M6 已列的核心控件；按钮/输入/选择/表单/日期/弹窗/提示/消息/表格/树/分页/标签页/菜单/面包屑/步骤；主题与 i18n；NuGet；文档站 |
-| **B · 1.0 后（v1.1+）** | 价值明确但可等 | Table 进阶（合并单元格、多级表头、树形/展开行、列宽拖拽）、Tree 拖拽、Transfer 虚拟化、TableV2 / TreeV2 / SelectV2 虚拟化版、Carousel、Tour、Watermark、QR Code、Mention、锚点 Anchor、图片懒加载、InfiniteScroll（以「触底命令」实现）、主题商店、Fluent/Segoe 字体适配 |
+| **B · 1.0 后（v1.1+）** | 价值明确但可等 | 未实现组件：Popconfirm、ButtonGroup、Anchor、Tour、Watermark、InfiniteScroll、InputTag、Mention、Splitter、Scrollbar、TableV2 / TreeV2 / SelectV2；能力补齐：DatePicker Week / Quarter / MonthRange、Table 树形懒加载、Carousel 过渡动画、Dialog/Drawer 进入动画、Typography copyable；i18n 剩余硬编码收口与可访问性全量审计；主题商店、Fluent/Segoe 字体适配（完整清单见 `docs/BACKLOG.md`） |
 | **C · 明确不做** | 路线不属于 WPF | HTML/CSS 层复刻、响应式栅格断点、SSR、Vue 模板语法兼容、浏览器专属动画/过渡语义、移动端手势体系、富文本编辑器与 Markdown 组件 |
 
 ---

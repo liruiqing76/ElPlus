@@ -30,6 +30,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <Border x:Name="PART_Header"
@@ -48,6 +49,10 @@
                                                Foreground="{DynamicResource ElBrushTextPrimary}"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis" />
+                                    <ContentPresenter x:Name="PART_HeaderContent"
+                                                      Grid.Column="0"
+                                                      VerticalAlignment="Center"
+                                                      Visibility="Collapsed" />
                                     <Button x:Name="PART_Close"
                                             Grid.Column="1"
                                             Width="{DynamicResource ElDialogCloseSize}"
@@ -65,7 +70,7 @@
                                                             Background="{DynamicResource ElBrushFillLight}"
                                                             Opacity="0"
                                                             CornerRadius="{DynamicResource ElCornerRadiusCircle}" />
-                                                    <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
+                                                    <el:ElIcon Data="{Binding CloseIcon, RelativeSource={RelativeSource AncestorType={x:Type el:ElDialog}}}"
                                                                IconSize="{TemplateBinding Width}"
                                                                Foreground="{TemplateBinding Foreground}"
                                                                HorizontalAlignment="Center"
@@ -82,10 +87,21 @@
                                 </Grid>
                             </Border>
 
-                            <ContentPresenter x:Name="PART_Content"
-                                              Grid.Row="1"
-                                              Content="{Binding Content}"
-                                              Margin="{DynamicResource ElDialogBodyPadding}" />
+                            <ScrollViewer x:Name="PART_BodyScroll"
+                                          Grid.Row="1"
+                                          Focusable="False"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ContentPresenter x:Name="PART_Content"
+                                                  Content="{Binding Content}"
+                                                  Margin="{DynamicResource ElDialogBodyPadding}" />
+                            </ScrollViewer>
+
+                            <ContentPresenter x:Name="PART_Footer"
+                                              Grid.Row="2"
+                                              Content="{Binding Footer}"
+                                              Margin="{DynamicResource ElDialogBodyPadding}"
+                                              Visibility="Collapsed" />
                         </Grid>
                     </Border>
                 </ControlTemplate>

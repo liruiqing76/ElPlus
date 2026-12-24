@@ -1,17 +1,52 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using ElPlus.Icons;
 
 namespace ElPlus;
 
-/// <summary>评分项的内部视图模型：驱动模板里每个星级的填充宽度。</summary>
+/// <summary>评分项的内部视图模型：驱动模板里每个星级的填充宽度与自定义图标。</summary>
 internal sealed class ElRateStar : INotifyPropertyChanged
 {
     private double _starSize;
     private double _fillWidth;
+    private Geometry? _voidIcon;
+    private Geometry? _activeIcon;
+
+    public Geometry? VoidIcon
+    {
+        get => _voidIcon;
+        set
+        {
+            if (ReferenceEquals(_voidIcon, value))
+            {
+                return;
+            }
+
+            _voidIcon = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(VoidIcon)));
+        }
+    }
+
+    public Geometry? ActiveIcon
+    {
+        get => _activeIcon;
+        set
+        {
+            if (ReferenceEquals(_activeIcon, value))
+            {
+                return;
+            }
+
+            _activeIcon = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActiveIcon)));
+        }
+    }
 
     public double StarSize
     {
@@ -55,6 +90,7 @@ internal sealed class ElRateStar : INotifyPropertyChanged
 /// </summary>
 [TemplatePart(Name = PartStars, Type = typeof(ItemsControl))]
 [TemplatePart(Name = PartScore, Type = typeof(TextBlock))]
+[TemplatePart(Name = PartText, Type = typeof(TextBlock))]
 public class ElRate : Control, IElFormControl
 {
     /// <summary>星级列表部件名。</summary>
@@ -63,11 +99,20 @@ public class ElRate : Control, IElFormControl
     /// <summary>分数文本部件名。</summary>
     public const string PartScore = "PART_Score";
 
+    /// <summary>辅助文字部件名。</summary>
+    public const string PartText = "PART_Text";
+
     private static readonly DependencyPropertyKey ScoreTextPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(ScoreText),
         typeof(string),
         typeof(ElRate),
         new FrameworkPropertyMetadata("0"));
+
+    private static readonly DependencyPropertyKey CurrentTextPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(CurrentText),
+        typeof(string),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata(string.Empty));
 
     private readonly ObservableCollection<ElRateStar> _stars = new();
     private ItemsControl? _starsControl;
@@ -107,6 +152,13 @@ public class ElRate : Control, IElFormControl
         typeof(ElRate),
         new FrameworkPropertyMetadata(false, OnVisualOptionChanged));
 
+    /// <summary>是否允许再次点击当前分数时清空为 0，默认 false。</summary>
+    public static readonly DependencyProperty ClearableProperty = DependencyProperty.Register(
+        nameof(Clearable),
+        typeof(bool),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata(false));
+
     /// <summary>是否在星级右侧显示分数文本，默认 false。</summary>
     public static readonly DependencyProperty ShowScoreProperty = DependencyProperty.Register(
         nameof(ShowScore),
@@ -114,11 +166,49 @@ public class ElRate : Control, IElFormControl
         typeof(ElRate),
         new FrameworkPropertyMetadata(false));
 
+    /// <summary>是否在星级右侧显示辅助文字（来自 <see cref="Texts"/>），默认 false。</summary>
+    public static readonly DependencyProperty ShowTextProperty = DependencyProperty.Register(
+        nameof(ShowText),
+        typeof(bool),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>与分数档位对应的辅助文字列表，默认 null。</summary>
+    public static readonly DependencyProperty TextsProperty = DependencyProperty.Register(
+        nameof(Texts),
+        typeof(IList<string>),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata(null, OnTextOptionChanged));
+
+    /// <summary>分数文本模板，使用 <c>{value}</c> 占位，默认 <c>"{value}"</c>。</summary>
+    public static readonly DependencyProperty ScoreTemplateProperty = DependencyProperty.Register(
+        nameof(ScoreTemplate),
+        typeof(string),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata("{value}", OnTextOptionChanged));
+
+    /// <summary>未选中时的自定义图标几何，默认 null（使用内置空心星）。</summary>
+    public static readonly DependencyProperty VoidIconProperty = DependencyProperty.Register(
+        nameof(VoidIcon),
+        typeof(Geometry),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata(null, OnVisualOptionChanged));
+
+    /// <summary>选中时的自定义图标几何，默认 null（使用内置实心星）。</summary>
+    public static readonly DependencyProperty ActiveIconProperty = DependencyProperty.Register(
+        nameof(ActiveIcon),
+        typeof(Geometry),
+        typeof(ElRate),
+        new FrameworkPropertyMetadata(null, OnVisualOptionChanged));
+
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElRate), OnSizeChanged);
 
     /// <summary>分数显示文本（只读），如“3”或“3.5”。</summary>
     public static readonly DependencyProperty ScoreTextProperty = ScoreTextPropertyKey.DependencyProperty;
+
+    /// <summary>辅助文字（只读），由 <see cref="Texts"/> 与当前分数推导。</summary>
+    public static readonly DependencyProperty CurrentTextProperty = CurrentTextPropertyKey.DependencyProperty;
 
     /// <summary>当前分数，默认 0。</summary>
     public double Value
@@ -141,11 +231,53 @@ public class ElRate : Control, IElFormControl
         set => SetValue(AllowHalfProperty, value);
     }
 
+    /// <summary>是否允许再次点击当前分数时清空为 0，默认 false。</summary>
+    public bool Clearable
+    {
+        get => (bool)GetValue(ClearableProperty);
+        set => SetValue(ClearableProperty, value);
+    }
+
     /// <summary>是否显示分数文本，默认 false。</summary>
     public bool ShowScore
     {
         get => (bool)GetValue(ShowScoreProperty);
         set => SetValue(ShowScoreProperty, value);
+    }
+
+    /// <summary>是否显示辅助文字，默认 false。</summary>
+    public bool ShowText
+    {
+        get => (bool)GetValue(ShowTextProperty);
+        set => SetValue(ShowTextProperty, value);
+    }
+
+    /// <summary>辅助文字列表，默认 null。</summary>
+    public IList<string>? Texts
+    {
+        get => (IList<string>?)GetValue(TextsProperty);
+        set => SetValue(TextsProperty, value);
+    }
+
+    /// <summary>分数文本模板，默认 <c>"{value}"</c>。</summary>
+    public string ScoreTemplate
+    {
+        get => (string?)GetValue(ScoreTemplateProperty) ?? "{value}";
+        set => SetValue(ScoreTemplateProperty, value);
+    }
+
+    /// <summary>未选中时的自定义图标几何，默认 null。</summary>
+    public Geometry? VoidIcon
+    {
+        get => (Geometry?)GetValue(VoidIconProperty);
+        set => SetValue(VoidIconProperty, value);
+    }
+
+    /// <summary>选中时的自定义图标几何，默认 null。</summary>
+    public Geometry? ActiveIcon
+    {
+        get => (Geometry?)GetValue(ActiveIconProperty);
+        set => SetValue(ActiveIconProperty, value);
     }
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域。</summary>
@@ -157,6 +289,9 @@ public class ElRate : Control, IElFormControl
 
     /// <summary>分数显示文本（只读）。</summary>
     public string ScoreText => (string?)GetValue(ScoreTextProperty) ?? "0";
+
+    /// <summary>辅助文字（只读）。</summary>
+    public string CurrentText => (string?)GetValue(CurrentTextProperty) ?? string.Empty;
 
     /// <summary>分数变化时触发。</summary>
     public event EventHandler? ValueChanged;
@@ -274,6 +409,8 @@ public class ElRate : Control, IElFormControl
 
     private static void OnVisualOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ElRate)d).UpdateStars();
 
+    private static void OnTextOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ElRate)d).UpdateScoreText();
+
     private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((ElRate)d).UpdateStars();
 
     private static bool IsValidMax(object value) => value is int max && max > 0 && max <= 100;
@@ -308,10 +445,14 @@ public class ElRate : Control, IElFormControl
 
         var starSize = ResolveStarSize();
         var display = _hoverValue ?? Value;
+        var voidIcon = VoidIcon ?? ElIcons.Star;
+        var activeIcon = ActiveIcon ?? ElIcons.StarFilled;
         for (var i = 0; i < _stars.Count; i++)
         {
             var star = _stars[i];
             star.StarSize = starSize;
+            star.VoidIcon = voidIcon;
+            star.ActiveIcon = activeIcon;
             var fraction = Math.Clamp(display - i, 0d, 1d);
             if (AllowHalf && fraction > 0.5 && fraction < 1)
             {
@@ -324,10 +465,35 @@ public class ElRate : Control, IElFormControl
 
     private void UpdateScoreText()
     {
-        var text = Value.ToString("0.#", CultureInfo.InvariantCulture);
+        var valueText = Value.ToString("0.#", CultureInfo.InvariantCulture);
+        var template = string.IsNullOrEmpty(ScoreTemplate) ? "{value}" : ScoreTemplate;
+        var text = template.Contains("{value}", StringComparison.Ordinal)
+            ? template.Replace("{value}", valueText, StringComparison.Ordinal)
+            : template;
         if (!string.Equals(ScoreText, text, StringComparison.Ordinal))
         {
             SetValue(ScoreTextPropertyKey, text);
+        }
+
+        var currentText = string.Empty;
+        if (Value > 0)
+        {
+            currentText = valueText;
+            var texts = Texts;
+            if (texts is not null && texts.Count > 0)
+            {
+                var index = Math.Clamp((int)Math.Ceiling(Value) - 1, 0, texts.Count - 1);
+                var selected = texts[index];
+                if (!string.IsNullOrEmpty(selected))
+                {
+                    currentText = selected;
+                }
+            }
+        }
+
+        if (!string.Equals(CurrentText, currentText, StringComparison.Ordinal))
+        {
+            SetValue(CurrentTextPropertyKey, currentText);
         }
     }
 
@@ -338,15 +504,29 @@ public class ElRate : Control, IElFormControl
             return;
         }
 
-        var width = _starsControl.ActualWidth;
-        if (width <= 0 || Max <= 0)
+        if (_starsControl.ActualWidth <= 0 || Max <= 0)
         {
             return;
         }
 
         var x = e.GetPosition(_starsControl).X;
-        var starWidth = width / Max;
-        var raw = Math.Clamp(x / starWidth, 0d, Max);
+        var starSize = Math.Max(1d, ResolveStarSize());
+        var gap = TryFindResource("ElRateGap") as Thickness? ?? default;
+        var raw = Math.Clamp(x / (starSize + gap.Left + gap.Right), 0d, Max);
+        for (var i = 0; i < Max; i++)
+        {
+            if (_starsControl.ItemContainerGenerator.ContainerFromIndex(i) is FrameworkElement container)
+            {
+                var origin = container.TranslatePoint(new Point(0, 0), _starsControl);
+                var starLeft = origin.X + gap.Left;
+                var starRight = starLeft + starSize;
+                if (x <= starRight || i == Max - 1)
+                {
+                    raw = i + Math.Clamp((x - starLeft) / starSize, 0d, 1d);
+                    break;
+                }
+            }
+        }
         var value = AllowHalf
             ? Math.Clamp(Math.Ceiling(raw * 2) / 2, 0d, Max)
             : Math.Clamp(Math.Ceiling(raw), 0d, Max);
@@ -374,6 +554,12 @@ public class ElRate : Control, IElFormControl
 
         OnStarsMouseMove(sender, e);
         var value = _hoverValue ?? Value;
+        if (Clearable && value.Equals(Value))
+        {
+            value = 0d;
+            _hoverValue = null;
+        }
+
         SetValueFromUser(value);
         Focus();
         e.Handled = true;

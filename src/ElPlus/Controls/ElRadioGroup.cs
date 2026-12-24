@@ -4,6 +4,16 @@ using System.Windows.Controls.Primitives;
 
 namespace ElPlus;
 
+/// <summary>单选 / 复选框组的排布方向。</summary>
+public enum ElGroupDirection
+{
+    /// <summary>横向排布（默认）。</summary>
+    Horizontal,
+
+    /// <summary>纵向排布。</summary>
+    Vertical,
+}
+
 /// <summary>
 /// 单选框组，对应 Element Plus 的 <c>el-radio-group</c>。
 /// 用法：<c>&lt;el:ElRadioGroup SelectedValue="{Binding Gender}"&gt; ... &lt;/el:ElRadioGroup&gt;</c>，
@@ -29,6 +39,13 @@ public class ElRadioGroup : Panel, IElFormControl
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElRadioGroup));
 
+    /// <summary>子项排布方向，默认 <see cref="ElGroupDirection.Horizontal"/>。</summary>
+    public static readonly DependencyProperty DirectionProperty = DependencyProperty.Register(
+        nameof(Direction),
+        typeof(ElGroupDirection),
+        typeof(ElRadioGroup),
+        new FrameworkPropertyMetadata(ElGroupDirection.Horizontal, FrameworkPropertyMetadataOptions.AffectsMeasure));
+
     /// <summary>初始化单选框组并监听子单选框的选中事件。</summary>
     public ElRadioGroup()
     {
@@ -48,6 +65,13 @@ public class ElRadioGroup : Panel, IElFormControl
     {
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
+    }
+
+    /// <summary>子项排布方向，默认 <see cref="ElGroupDirection.Horizontal"/>。</summary>
+    public ElGroupDirection Direction
+    {
+        get => (ElGroupDirection)GetValue(DirectionProperty);
+        set => SetValue(DirectionProperty, value);
     }
 
     /// <inheritdoc />
@@ -80,13 +104,27 @@ public class ElRadioGroup : Panel, IElFormControl
             }
 
             child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
-            if (index > 0)
+            if (Direction == ElGroupDirection.Vertical)
             {
-                width += gap;
+                if (index > 0)
+                {
+                    height += gap;
+                }
+
+                width = Math.Max(width, child.DesiredSize.Width);
+                height += child.DesiredSize.Height;
+            }
+            else
+            {
+                if (index > 0)
+                {
+                    width += gap;
+                }
+
+                width += child.DesiredSize.Width;
+                height = Math.Max(height, child.DesiredSize.Height);
             }
 
-            width += child.DesiredSize.Width;
-            height = Math.Max(height, child.DesiredSize.Height);
             index++;
         }
 
@@ -98,6 +136,7 @@ public class ElRadioGroup : Panel, IElFormControl
     {
         var gap = ResolveGap();
         double x = 0;
+        double y = 0;
         foreach (UIElement child in InternalChildren)
         {
             if (child.Visibility != Visibility.Visible)
@@ -107,11 +146,29 @@ public class ElRadioGroup : Panel, IElFormControl
 
             var width = child.DesiredSize.Width;
             var height = child.DesiredSize.Height;
-            child.Arrange(new Rect(x, 0, width, height));
-            x += width + gap;
+            if (Direction == ElGroupDirection.Vertical)
+            {
+                child.Arrange(new Rect(0, y, width, height));
+                y += height + gap;
+            }
+            else
+            {
+                child.Arrange(new Rect(x, 0, width, height));
+                x += width + gap;
+            }
         }
 
         return finalSize;
+    }
+
+    /// <inheritdoc />
+    protected override void OnVisualChildrenChanged(DependencyObject? visualAdded, DependencyObject? visualRemoved)
+    {
+        base.OnVisualChildrenChanged(visualAdded, visualRemoved);
+        if (visualAdded is not null)
+        {
+            SyncRadiosFromValue();
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -172,11 +229,25 @@ public class ElRadioGroup : Panel, IElFormControl
 
     private IEnumerable<ElRadio> Radios()
     {
-        foreach (UIElement child in InternalChildren)
+        var list = new List<ElRadio>();
+        Collect(this, list);
+        return list;
+
+        static void Collect(DependencyObject node, List<ElRadio> target)
         {
-            if (child is ElRadio radio)
+            foreach (var child in LogicalTreeHelper.GetChildren(node))
             {
-                yield return radio;
+                if (child is not DependencyObject dependencyObject)
+                {
+                    continue;
+                }
+
+                if (dependencyObject is ElRadio radio)
+                {
+                    target.Add(radio);
+                }
+
+                Collect(dependencyObject, target);
             }
         }
     }

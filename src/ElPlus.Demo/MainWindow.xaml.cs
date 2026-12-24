@@ -146,6 +146,10 @@ public partial class MainWindow : Window
                     page = _navigationPage = new NavigationPage();
                     entry = (page, "导航", "ElTabs / ElBreadcrumb / ElSteps / ElMenu / ElCarousel / ElAffix / ElBacktop");
                     break;
+                case "admin":
+                    page = new AdminPage();
+                    entry = (page, "样例", "后台管理样例 · 登录表单 / 数据表格 / 筛选 / 分页 / 弹窗 / 主题与语言切换");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");

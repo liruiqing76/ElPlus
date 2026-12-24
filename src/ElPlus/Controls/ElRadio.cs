@@ -13,8 +13,12 @@ namespace ElPlus;
 /// 禁用沿用 <see cref="UIElement.IsEnabled"/>。
 /// </para>
 /// </summary>
+[TemplatePart(Name = PartBorder, Type = typeof(Border))]
 public class ElRadio : RadioButton, IElFormControl
 {
+    /// <summary>带边框模式的外层边框部件名。</summary>
+    public const string PartBorder = "PART_Border";
+
     private bool _initialCaptured;
     private bool? _initialChecked;
 
@@ -33,6 +37,13 @@ public class ElRadio : RadioButton, IElFormControl
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElRadio));
 
+    /// <summary>是否显示外层边框（边框样式单选框），默认 false。</summary>
+    public static readonly DependencyProperty BorderProperty = DependencyProperty.Register(
+        nameof(Border),
+        typeof(bool),
+        typeof(ElRadio),
+        new FrameworkPropertyMetadata(false));
+
     internal bool SuppressValidation { get; set; }
 
     internal object? EffectiveValue => Value ?? Content;
@@ -49,6 +60,13 @@ public class ElRadio : RadioButton, IElFormControl
     {
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
+    }
+
+    /// <summary>是否显示外层边框，默认 false。</summary>
+    public bool Border
+    {
+        get => (bool)GetValue(BorderProperty);
+        set => SetValue(BorderProperty, value);
     }
 
     /// <summary>初始化单选框并订阅加载事件以记录初始选中状态。</summary>

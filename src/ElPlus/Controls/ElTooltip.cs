@@ -5,16 +5,29 @@ using System.Windows.Threading;
 
 namespace ElPlus;
 
+/// <summary>浮层外观主题（Tooltip / Popover 共用），对应 Element Plus 的 <c>effect</c>。</summary>
+public enum ElPopupEffect
+{
+    /// <summary>深色底浅色字（Tooltip 默认）。</summary>
+    Dark,
+
+    /// <summary>浅色底深色字（Popover 默认）。</summary>
+    Light,
+}
+
 /// <summary>
 /// Element Plus 风格文字提示。用法：<c>&lt;el:ElTooltip Tip="更多说明"&gt;&lt;el:ElButton Content="悬停" /&gt;&lt;/el:ElTooltip&gt;</c>。
 /// <para>
 /// 对应 Element Plus 的 <c>el-tooltip</c>：<see cref="ContentControl.Content"/> 是触发元素（默认插槽），
 /// <see cref="Tip"/> 对应 <c>content</c>（因 WPF <c>Content</c> 已表示子元素而改名）；支持 12 方位、延迟、受控 <see cref="IsOpen"/>、
-/// <see cref="Disabled"/>、<see cref="ShowArrow"/> 与四种触发方式；浮层统一走 <see cref="OverlayManager"/>，箭头方向随翻转更新。
+/// <see cref="Disabled"/>、<see cref="ShowArrow"/>、<see cref="Effect"/>、<see cref="Offset"/>、<see cref="Enterable"/>、
+/// <see cref="RawContent"/>、<see cref="TriggerKeys"/> 与四种触发方式；浮层统一走 <see cref="OverlayManager"/>，箭头方向随翻转更新。
 /// </para>
 /// </summary>
 public class ElTooltip : ContentControl
 {
+    private static readonly Key[] DefaultTriggerKeys = [Key.Enter, Key.Space];
+
     private OverlayHandle? _handle;
     private ContentControl? _surface;
     private DispatcherTimer? _timer;
@@ -38,7 +51,7 @@ public class ElTooltip : ContentControl
         nameof(Placement),
         typeof(OverlayPlacement),
         typeof(ElTooltip),
-        new FrameworkPropertyMetadata(OverlayPlacement.Bottom));
+        new FrameworkPropertyMetadata(OverlayPlacement.Bottom, OnOverlayOptionChanged));
 
     /// <summary>触发方式，默认 <see cref="ElOverlayTrigger.Hover"/>。</summary>
     public static readonly DependencyProperty TriggerProperty = DependencyProperty.Register(
@@ -52,7 +65,7 @@ public class ElTooltip : ContentControl
         nameof(ShowArrow),
         typeof(bool),
         typeof(ElTooltip),
-        new FrameworkPropertyMetadata(true));
+        new FrameworkPropertyMetadata(true, OnOverlayOptionChanged));
 
     /// <summary>是否禁用提示（禁用时不响应触发，已打开的会关闭），默认 false。</summary>
     public static readonly DependencyProperty DisabledProperty = DependencyProperty.Register(
@@ -81,6 +94,70 @@ public class ElTooltip : ContentControl
         typeof(double),
         typeof(ElTooltip),
         new FrameworkPropertyMetadata(200d));
+
+    /// <summary>
+    /// 浮层外观主题，默认 <see cref="ElPopupEffect.Dark"/>（与 Element Plus 一致）。
+    /// 有意隐藏 <see cref="UIElement.EffectProperty"/>（位图效果）：提示气泡不支持在自身挂位图效果，需要阴影请套外层容器。
+    /// </summary>
+    public static new readonly DependencyProperty EffectProperty = DependencyProperty.Register(
+        nameof(Effect),
+        typeof(ElPopupEffect),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(ElPopupEffect.Dark));
+
+    /// <summary>浮层与触发元素之间的间距（DIP）；默认 <see cref="double.NaN"/> 表示使用令牌 <c>ElTooltipOffset</c>（10）。</summary>
+    public static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
+        nameof(Offset),
+        typeof(double),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(double.NaN, OnOverlayOptionChanged));
+
+    /// <summary>鼠标是否可以移入提示气泡并保持显示，默认 true；设为 false 时气泡不响应鼠标命中，移出触发元素即隐藏。</summary>
+    public static readonly DependencyProperty EnterableProperty = DependencyProperty.Register(
+        nameof(Enterable),
+        typeof(bool),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(true, OnEnterableChanged));
+
+    /// <summary>
+    /// 是否按原始内容呈现，默认 false。对应 Element Plus 的 <c>raw-content</c>（HTML 字符串）；
+    /// WPF 无 HTML 渲染，等价行为是：为 true 时不再套用提示气泡的小字号与深色前景，按普通正文原样显示。
+    /// </summary>
+    public static readonly DependencyProperty RawContentProperty = DependencyProperty.Register(
+        nameof(RawContent),
+        typeof(bool),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>
+    /// 点击触发方式下可用于切换显示的按键集合（对应 Element Plus 的 <c>trigger-keys</c>）；默认 null 等价于 Enter 与 Space。
+    /// </summary>
+    public static readonly DependencyProperty TriggerKeysProperty = DependencyProperty.Register(
+        nameof(TriggerKeys),
+        typeof(IList<Key>),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>浮层附加类名，默认 null；WPF 无 CSS 类，等价写入浮层表面 <see cref="FrameworkElement.Tag"/>。</summary>
+    public static readonly DependencyProperty PopperClassProperty = DependencyProperty.Register(
+        nameof(PopperClass),
+        typeof(string),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(null, OnPopperClassChanged));
+
+    /// <summary>保留 Element Plus <c>teleported</c> API，默认 true；WPF 端浮层始终挂载到窗口 AdornerLayer。</summary>
+    public static readonly DependencyProperty TeleportedProperty = DependencyProperty.Register(
+        nameof(Teleported),
+        typeof(bool),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>保留 Element Plus <c>persistent</c> API，默认 true；WPF 端浮层关闭即释放表面内容。</summary>
+    public static readonly DependencyProperty PersistentProperty = DependencyProperty.Register(
+        nameof(Persistent),
+        typeof(bool),
+        typeof(ElTooltip),
+        new FrameworkPropertyMetadata(true));
 
     /// <summary>提示内容（字符串或 UIElement），对应 Element Plus 的 <c>content</c>，默认 null。</summary>
     public object? Tip
@@ -124,6 +201,33 @@ public class ElTooltip : ContentControl
         set => SetValue(IsOpenProperty, value);
     }
 
+    /// <summary>浮层附加类名，默认 null。</summary>
+    public string? PopperClass
+    {
+        get => (string?)GetValue(PopperClassProperty);
+        set => SetValue(PopperClassProperty, value);
+    }
+
+    /// <summary>保留 Element Plus <c>teleported</c> API，默认 true。</summary>
+    public bool Teleported
+    {
+        get => (bool)GetValue(TeleportedProperty);
+        set => SetValue(TeleportedProperty, value);
+    }
+
+    /// <summary>保留 Element Plus <c>persistent</c> API，默认 true。</summary>
+    public bool Persistent
+    {
+        get => (bool)GetValue(PersistentProperty);
+        set => SetValue(PersistentProperty, value);
+    }
+
+    /// <summary>提示完成打开（浮层已显示）后触发。</summary>
+    public event EventHandler? Opened;
+
+    /// <summary>提示关闭后触发。</summary>
+    public event EventHandler? Closed;
+
     /// <summary>悬停延迟显示毫秒数，默认 100。</summary>
     public double ShowAfter
     {
@@ -138,6 +242,41 @@ public class ElTooltip : ContentControl
         set => SetValue(HideAfterProperty, value);
     }
 
+    /// <summary>浮层外观主题，默认 <see cref="ElPopupEffect.Dark"/>；有意隐藏 <see cref="UIElement.Effect"/>（位图效果）。</summary>
+    public new ElPopupEffect Effect
+    {
+        get => (ElPopupEffect)GetValue(EffectProperty);
+        set => SetValue(EffectProperty, value);
+    }
+
+    /// <summary>浮层与触发元素之间的间距（DIP）；NaN 表示使用令牌 <c>ElTooltipOffset</c>（10）。</summary>
+    public double Offset
+    {
+        get => (double)GetValue(OffsetProperty);
+        set => SetValue(OffsetProperty, value);
+    }
+
+    /// <summary>鼠标是否可以移入提示气泡并保持显示，默认 true。</summary>
+    public bool Enterable
+    {
+        get => (bool)GetValue(EnterableProperty);
+        set => SetValue(EnterableProperty, value);
+    }
+
+    /// <summary>是否按原始内容呈现（不套用气泡的小字号与深色前景），默认 false。</summary>
+    public bool RawContent
+    {
+        get => (bool)GetValue(RawContentProperty);
+        set => SetValue(RawContentProperty, value);
+    }
+
+    /// <summary>点击触发方式下可用于切换显示的按键集合；null 等价于 Enter 与 Space。</summary>
+    public IList<Key>? TriggerKeys
+    {
+        get => (IList<Key>?)GetValue(TriggerKeysProperty);
+        set => SetValue(TriggerKeysProperty, value);
+    }
+
     /// <summary>当前打开的浮层句柄（未打开时为 null）。</summary>
     public OverlayHandle? Handle => _handle;
 
@@ -147,6 +286,9 @@ public class ElTooltip : ContentControl
         MouseEnter += OnTriggerMouseEnter;
         MouseLeave += OnTriggerMouseLeave;
         MouseLeftButtonUp += OnTriggerMouseLeftButtonUp;
+        PreviewMouseLeftButtonUp += OnPreviewTriggerMouseLeftButtonUp;
+        KeyDown += OnTriggerKeyDown;
+        PreviewKeyDown += OnPreviewTriggerKeyDown;
         GotKeyboardFocus += OnTriggerGotKeyboardFocus;
         LostKeyboardFocus += OnTriggerLostKeyboardFocus;
         ContextMenuOpening += OnTriggerContextMenuOpening;
@@ -154,15 +296,8 @@ public class ElTooltip : ContentControl
         Unloaded += OnUnloaded;
     }
 
-    /// <inheritdoc />
-    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
-    {
-        base.OnPropertyChanged(e);
-        if (e.Property == PlacementProperty && _handle is not null)
-        {
-            ApplyArrow();
-        }
-    }
+    private static void OnOverlayOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElTooltip)d).RefreshOverlay();
 
     private static void OnTipChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -183,6 +318,15 @@ public class ElTooltip : ContentControl
         }
     }
 
+    private static void OnPopperClassChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var tooltip = (ElTooltip)d;
+        if (tooltip._surface is not null)
+        {
+            tooltip._surface.Tag = tooltip.PopperClass;
+        }
+    }
+
     private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var tooltip = (ElTooltip)d;
@@ -198,6 +342,15 @@ public class ElTooltip : ContentControl
         else
         {
             tooltip.ClosePopup();
+        }
+    }
+
+    private static void OnEnterableChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var tooltip = (ElTooltip)d;
+        if (tooltip._surface is not null)
+        {
+            tooltip._surface.SetCurrentValue(IsHitTestVisibleProperty, (bool)e.NewValue);
         }
     }
 
@@ -240,7 +393,7 @@ public class ElTooltip : ContentControl
             return;
         }
 
-        if (_pointerOverPopup)
+        if (Enterable && _pointerOverPopup)
         {
             return;
         }
@@ -248,9 +401,89 @@ public class ElTooltip : ContentControl
         ScheduleHide();
     }
 
-    private void OnTriggerMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private bool _clickHandledInPreview;
+    private bool _keyHandledInPreview;
+
+    private void OnPreviewTriggerMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (Trigger != ElOverlayTrigger.Click || Disabled)
+        {
+            return;
+        }
+
+        _clickHandledInPreview = true;
+        ToggleByClick();
+    }
+
+    private void OnTriggerMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_clickHandledInPreview)
+        {
+            _clickHandledInPreview = false;
+            return;
+        }
+
+        if (Trigger != ElOverlayTrigger.Click || Disabled)
+        {
+            return;
+        }
+
+        ToggleByClick();
+    }
+
+    private void ToggleByClick()
+    {
+        CancelTimer();
+        if (_handle is not null)
+        {
+            ClosePopup();
+        }
+        else
+        {
+            OpenNow();
+        }
+    }
+
+    private void OnPreviewTriggerKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Trigger != ElOverlayTrigger.Click || Disabled)
+        {
+            return;
+        }
+
+        IList<Key> keys = TriggerKeys ?? DefaultTriggerKeys;
+        if (!keys.Contains(e.Key))
+        {
+            return;
+        }
+
+        _keyHandledInPreview = true;
+        CancelTimer();
+        if (_handle is not null)
+        {
+            ClosePopup();
+        }
+        else
+        {
+            OpenNow();
+        }
+    }
+
+    private void OnTriggerKeyDown(object sender, KeyEventArgs e)
+    {
+        if (_keyHandledInPreview)
+        {
+            _keyHandledInPreview = false;
+            return;
+        }
+
+        if (Trigger != ElOverlayTrigger.Click || Disabled)
+        {
+            return;
+        }
+
+        IList<Key> keys = TriggerKeys ?? DefaultTriggerKeys;
+        if (!keys.Contains(e.Key))
         {
             return;
         }
@@ -264,6 +497,8 @@ public class ElTooltip : ContentControl
         {
             OpenNow();
         }
+
+        e.Handled = true;
     }
 
     private void OnTriggerGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
@@ -349,6 +584,9 @@ public class ElTooltip : ContentControl
         {
             Focusable = false,
             IsTabStop = false,
+            DataContext = this,
+            IsHitTestVisible = Enterable,
+            Tag = PopperClass,
         };
         if (TryFindResource("ElTooltipSurface") is Style style)
         {
@@ -362,7 +600,7 @@ public class ElTooltip : ContentControl
         var options = new OverlayOptions
         {
             Placement = Placement,
-            Offset = ReadToken("ElTooltipOffset", 10d),
+            Offset = ResolveOffset(),
             Flip = true,
             ShowArrow = ShowArrow,
             DismissOnClickOutside = true,
@@ -377,6 +615,7 @@ public class ElTooltip : ContentControl
         catch (InvalidOperationException)
         {
             _surface = null;
+            surface.DataContext = null;
             surface.Content = null;
             return;
         }
@@ -389,6 +628,7 @@ public class ElTooltip : ContentControl
         surface.MouseLeave += OnSurfaceMouseLeave;
         ApplyArrow();
         SetIsOpenSilently(true);
+        Opened?.Invoke(this, EventArgs.Empty);
     }
 
     private void ClosePopup()
@@ -412,6 +652,7 @@ public class ElTooltip : ContentControl
         _pointerOverPopup = false;
         CleanupSurface();
         SetIsOpenSilently(false);
+        Closed?.Invoke(this, EventArgs.Empty);
     }
 
     private void CleanupSurface()
@@ -422,6 +663,7 @@ public class ElTooltip : ContentControl
             _surface.MouseEnter -= OnSurfaceMouseEnter;
             _surface.MouseLeave -= OnSurfaceMouseLeave;
             _surface.Content = null;
+            _surface.DataContext = null;
             _surface = null;
         }
     }
@@ -430,6 +672,11 @@ public class ElTooltip : ContentControl
 
     private void OnSurfaceMouseEnter(object sender, MouseEventArgs e)
     {
+        if (!Enterable)
+        {
+            return;
+        }
+
         _pointerOverPopup = true;
         CancelTimer();
     }
@@ -437,13 +684,35 @@ public class ElTooltip : ContentControl
     private void OnSurfaceMouseLeave(object sender, MouseEventArgs e)
     {
         _pointerOverPopup = false;
-        if (Trigger == ElOverlayTrigger.Hover && !Disabled)
+        if (Enterable && Trigger == ElOverlayTrigger.Hover && !Disabled)
         {
             ScheduleHide();
         }
     }
 
     private void OnPlacementChanged(object? sender, EventArgs e) => ApplyArrow();
+
+    private double ResolveOffset()
+    {
+        var offset = Offset;
+        return double.IsNaN(offset) || offset < 0 ? ReadToken("ElTooltipOffset", 10d) : offset;
+    }
+
+    private void RefreshOverlay()
+    {
+        if (_handle is not { } handle || _surface is null)
+        {
+            return;
+        }
+
+        var options = handle.Options;
+        options.Placement = Placement;
+        options.Offset = ResolveOffset();
+        options.ShowArrow = ShowArrow;
+        _surface.InvalidateMeasure();
+        _surface.InvalidateArrange();
+        ApplyArrow();
+    }
 
     private void ApplyArrow()
     {

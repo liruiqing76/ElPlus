@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using ElPlus.Icons;
 
 namespace ElPlus;
 
@@ -60,6 +61,30 @@ public class ElSelect : Control, IElFormControl
         typeof(ElSelect),
         new FrameworkPropertyMetadata(false));
 
+    private static readonly DependencyPropertyKey VisibleLabelsPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(VisibleLabels),
+        typeof(IReadOnlyList<string>),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(Array.Empty<string>()));
+
+    private static readonly DependencyPropertyKey CollapsedTagsTextPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(CollapsedTagsText),
+        typeof(string),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(string.Empty));
+
+    private static readonly DependencyPropertyKey HasCollapsedTagsPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(HasCollapsedTags),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false));
+
+    private static readonly DependencyPropertyKey CollapsedTagsVisibilityPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(CollapsedTagsVisibility),
+        typeof(Visibility),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(Visibility.Collapsed));
+
     private readonly List<ElSelectOption> _entries = new();
     private readonly List<ElSelectOption> _allOptions = new();
     private Border? _root;
@@ -75,6 +100,7 @@ public class ElSelect : Control, IElFormControl
     private bool _initialCaptured;
     private object? _initialValue;
     private IList? _initialValues;
+    private INotifyCollectionChanged? _itemsSourceObservable;
 
     static ElSelect()
     {
@@ -85,6 +111,7 @@ public class ElSelect : Control, IElFormControl
     public ElSelect()
     {
         Options.CollectionChanged += OnOptionsChanged;
+        AddHandler(ElTag.CloseEvent, new RoutedEventHandler(OnTagClose));
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
@@ -155,6 +182,27 @@ public class ElSelect : Control, IElFormControl
         typeof(ElSelect),
         new FrameworkPropertyMetadata(false));
 
+    /// <summary>选择器左侧前缀图标几何（通常来自 <see cref="ElIcons"/>）；null 表示不显示，默认 null。</summary>
+    public static readonly DependencyProperty PrefixIconProperty = DependencyProperty.Register(
+        nameof(PrefixIcon),
+        typeof(Geometry),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>选择器右侧后缀图标几何（通常来自 <see cref="ElIcons"/>）；默认 <see cref="ElIcons.ArrowDown"/>。</summary>
+    public static readonly DependencyProperty SuffixIconProperty = DependencyProperty.Register(
+        nameof(SuffixIcon),
+        typeof(Geometry),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(ElIcons.ArrowDown));
+
+    /// <summary>清除按钮图标几何（通常来自 <see cref="ElIcons"/>）；默认 <see cref="ElIcons.CircleClose"/>。</summary>
+    public static readonly DependencyProperty ClearIconProperty = DependencyProperty.Register(
+        nameof(ClearIcon),
+        typeof(Geometry),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(ElIcons.CircleClose));
+
     /// <summary>占位提示文本，默认 null。</summary>
     public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.Register(
         nameof(Placeholder),
@@ -193,6 +241,118 @@ public class ElSelect : Control, IElFormControl
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElSelect));
 
+    /// <summary>多选时最多可选择的项数，0 表示不限制，默认 0。</summary>
+    public static readonly DependencyProperty MultipleLimitProperty = DependencyProperty.Register(
+        nameof(MultipleLimit),
+        typeof(int),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(0), IsValidCount);
+
+    /// <summary>多选时是否折叠多余标签（最多显示 <see cref="MaxCollapseTags"/> 个并显示 +N），默认 false。</summary>
+    public static readonly DependencyProperty CollapseTagsProperty = DependencyProperty.Register(
+        nameof(CollapseTags),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false, OnSelectionVisualOptionChanged));
+
+    /// <summary>折叠标签时最多显示的标签数量（仅在 <see cref="CollapseTags"/> 为 true 时生效），默认 1，必须大于等于 1。</summary>
+    public static readonly DependencyProperty MaxCollapseTagsProperty = DependencyProperty.Register(
+        nameof(MaxCollapseTags),
+        typeof(int),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(1, OnSelectionVisualOptionChanged), IsValidMaxCollapseTags);
+
+    /// <summary>是否允许由筛选文本创建新选项，默认 false。</summary>
+    public static readonly DependencyProperty AllowCreateProperty = DependencyProperty.Register(
+        nameof(AllowCreate),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false, OnEntriesOptionChanged));
+
+    /// <summary>下拉打开时是否默认高亮第一个可选项，默认 false。</summary>
+    public static readonly DependencyProperty DefaultFirstOptionProperty = DependencyProperty.Register(
+        nameof(DefaultFirstOption),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>多选选择后是否保留筛选关键字，默认 true。</summary>
+    public static readonly DependencyProperty ReserveKeywordProperty = DependencyProperty.Register(
+        nameof(ReserveKeyword),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>自定义筛选回调（参数为查询文本与选项，返回是否保留），默认 null 使用标签包含匹配。</summary>
+    public static readonly DependencyProperty FilterMethodProperty = DependencyProperty.Register(
+        nameof(FilterMethod),
+        typeof(Func<string, ElSelectOption, bool>),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(null, OnEntriesOptionChanged));
+
+    /// <summary>对象值比较使用的属性路径，默认 null（按对象引用 / <c>Equals</c> 比较）。</summary>
+    public static readonly DependencyProperty ValueKeyProperty = DependencyProperty.Register(
+        nameof(ValueKey),
+        typeof(string),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(null, OnSelectionVisualOptionChanged));
+
+    /// <summary>下拉面板是否处于加载态，默认 false。</summary>
+    public static readonly DependencyProperty LoadingProperty = DependencyProperty.Register(
+        nameof(Loading),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false, OnEntriesOptionChanged));
+
+    /// <summary>加载态显示的文本，默认“加载中”。</summary>
+    public static readonly DependencyProperty LoadingTextProperty = DependencyProperty.Register(
+        nameof(LoadingText),
+        typeof(string),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata("加载中", OnEntriesOptionChanged));
+
+    /// <summary>筛选无匹配时显示的文本，默认“无数据”。</summary>
+    public static readonly DependencyProperty NoMatchTextProperty = DependencyProperty.Register(
+        nameof(NoMatchText),
+        typeof(string),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata("无数据", OnEntriesOptionChanged));
+
+    /// <summary>下拉面板宽度是否严格等于选择器宽度，默认 false（至少等于选择器宽度）。</summary>
+    public static readonly DependencyProperty FitInputWidthProperty = DependencyProperty.Register(
+        nameof(FitInputWidth),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>多选标签类型，默认 <see cref="ElTagType.Primary"/>。</summary>
+    public static readonly DependencyProperty TagTypeProperty = DependencyProperty.Register(
+        nameof(TagType),
+        typeof(ElTagType),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(ElTagType.Primary));
+
+    /// <summary>保留 Element Plus <c>teleported</c> API；WPF 浮层统一由 <see cref="OverlayManager"/> 挂在窗口 AdornerLayer，默认 true。</summary>
+    public static readonly DependencyProperty TeleportedProperty = DependencyProperty.Register(
+        nameof(Teleported),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>是否保留下拉面板状态（关闭时不清空筛选与重同步），默认 false。</summary>
+    public static readonly DependencyProperty PersistentProperty = DependencyProperty.Register(
+        nameof(Persistent),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>获得焦点时是否自动展开下拉面板（可搜索模式），默认 false。</summary>
+    public static readonly DependencyProperty AutomaticDropdownProperty = DependencyProperty.Register(
+        nameof(AutomaticDropdown),
+        typeof(bool),
+        typeof(ElSelect),
+        new FrameworkPropertyMetadata(false));
+
     /// <summary>单选时显示的文本（只读），未选中时为空字符串。</summary>
     public static readonly DependencyProperty DisplayTextProperty = DisplayTextPropertyKey.DependencyProperty;
 
@@ -204,6 +364,18 @@ public class ElSelect : Control, IElFormControl
 
     /// <summary>当前筛选文本是否非空（只读）。</summary>
     public static readonly DependencyProperty HasFilterTextProperty = HasFilterTextPropertyKey.DependencyProperty;
+
+    /// <summary>多选时实际展示的标签文本（折叠模式下只含首个标签，只读）。</summary>
+    public static readonly DependencyProperty VisibleLabelsProperty = VisibleLabelsPropertyKey.DependencyProperty;
+
+    /// <summary>折叠标签时额外数量的文本（如“+2”），只读。</summary>
+    public static readonly DependencyProperty CollapsedTagsTextProperty = CollapsedTagsTextPropertyKey.DependencyProperty;
+
+    /// <summary>是否存在被折叠的多选标签（只读）。</summary>
+    public static readonly DependencyProperty HasCollapsedTagsProperty = HasCollapsedTagsPropertyKey.DependencyProperty;
+
+    /// <summary>折叠标签提示的可见性（只读）。</summary>
+    public static readonly DependencyProperty CollapsedTagsVisibilityProperty = CollapsedTagsVisibilityPropertyKey.DependencyProperty;
 
     /// <summary>远程搜索回调：输入筛选文本后调用，返回新的选项集合；<see cref="Remote"/> 为 true 时生效。</summary>
     public Func<string, Task<IEnumerable?>>? RemoteMethod { get; set; }
@@ -271,6 +443,27 @@ public class ElSelect : Control, IElFormControl
         set => SetValue(ClearableProperty, value);
     }
 
+    /// <summary>选择器左侧前缀图标几何，默认 null（不显示）。</summary>
+    public Geometry? PrefixIcon
+    {
+        get => (Geometry?)GetValue(PrefixIconProperty);
+        set => SetValue(PrefixIconProperty, value);
+    }
+
+    /// <summary>选择器右侧后缀图标几何，默认 <see cref="ElIcons.ArrowDown"/>。</summary>
+    public Geometry? SuffixIcon
+    {
+        get => (Geometry?)GetValue(SuffixIconProperty);
+        set => SetValue(SuffixIconProperty, value);
+    }
+
+    /// <summary>清除按钮图标几何，默认 <see cref="ElIcons.CircleClose"/>。</summary>
+    public Geometry? ClearIcon
+    {
+        get => (Geometry?)GetValue(ClearIconProperty);
+        set => SetValue(ClearIconProperty, value);
+    }
+
     /// <summary>占位提示文本，默认 null。</summary>
     public string? Placeholder
     {
@@ -288,7 +481,7 @@ public class ElSelect : Control, IElFormControl
     /// <summary>无选项时显示的文本，默认“无数据”。</summary>
     public string EmptyText
     {
-        get => (string?)GetValue(EmptyTextProperty) ?? "无数据";
+        get => ElLocale.ReadDefaultText(this, EmptyTextProperty, "el.common.noData");
         set => SetValue(EmptyTextProperty, value);
     }
 
@@ -325,8 +518,145 @@ public class ElSelect : Control, IElFormControl
     /// <summary>筛选文本是否非空（只读）。</summary>
     public bool HasFilterText => (bool)GetValue(HasFilterTextProperty);
 
+    /// <summary>多选时最多可选择的项数，0 表示不限制，默认 0。</summary>
+    public int MultipleLimit
+    {
+        get => (int)GetValue(MultipleLimitProperty);
+        set => SetValue(MultipleLimitProperty, value);
+    }
+
+    /// <summary>多选时是否折叠多余标签，默认 false。</summary>
+    public bool CollapseTags
+    {
+        get => (bool)GetValue(CollapseTagsProperty);
+        set => SetValue(CollapseTagsProperty, value);
+    }
+
+    /// <summary>折叠标签时最多显示的标签数量，默认 1（必须大于等于 1）。</summary>
+    public int MaxCollapseTags
+    {
+        get => (int)GetValue(MaxCollapseTagsProperty);
+        set => SetValue(MaxCollapseTagsProperty, value);
+    }
+
+    /// <summary>是否允许由筛选文本创建新选项，默认 false。</summary>
+    public bool AllowCreate
+    {
+        get => (bool)GetValue(AllowCreateProperty);
+        set => SetValue(AllowCreateProperty, value);
+    }
+
+    /// <summary>下拉打开时是否默认高亮第一个可选项，默认 false。</summary>
+    public bool DefaultFirstOption
+    {
+        get => (bool)GetValue(DefaultFirstOptionProperty);
+        set => SetValue(DefaultFirstOptionProperty, value);
+    }
+
+    /// <summary>多选选择后是否保留筛选关键字，默认 true。</summary>
+    public bool ReserveKeyword
+    {
+        get => (bool)GetValue(ReserveKeywordProperty);
+        set => SetValue(ReserveKeywordProperty, value);
+    }
+
+    /// <summary>自定义筛选回调，默认 null。</summary>
+    public Func<string, ElSelectOption, bool>? FilterMethod
+    {
+        get => (Func<string, ElSelectOption, bool>?)GetValue(FilterMethodProperty);
+        set => SetValue(FilterMethodProperty, value);
+    }
+
+    /// <summary>对象值比较使用的属性路径，默认 null。</summary>
+    public string? ValueKey
+    {
+        get => (string?)GetValue(ValueKeyProperty);
+        set => SetValue(ValueKeyProperty, value);
+    }
+
+    /// <summary>下拉面板是否处于加载态，默认 false。</summary>
+    public bool Loading
+    {
+        get => (bool)GetValue(LoadingProperty);
+        set => SetValue(LoadingProperty, value);
+    }
+
+    /// <summary>加载态显示的文本，默认“加载中”。</summary>
+    public string LoadingText
+    {
+        get => ElLocale.ReadDefaultText(this, LoadingTextProperty, "el.common.loading");
+        set => SetValue(LoadingTextProperty, value);
+    }
+
+    /// <summary>筛选无匹配时显示的文本，默认“无数据”。</summary>
+    public string NoMatchText
+    {
+        get => ElLocale.ReadDefaultText(this, NoMatchTextProperty, "el.common.noData");
+        set => SetValue(NoMatchTextProperty, value);
+    }
+
+    /// <summary>下拉面板宽度是否严格等于选择器宽度，默认 false。</summary>
+    public bool FitInputWidth
+    {
+        get => (bool)GetValue(FitInputWidthProperty);
+        set => SetValue(FitInputWidthProperty, value);
+    }
+
+    /// <summary>多选标签类型，默认 <see cref="ElTagType.Primary"/>。</summary>
+    public ElTagType TagType
+    {
+        get => (ElTagType)GetValue(TagTypeProperty);
+        set => SetValue(TagTypeProperty, value);
+    }
+
+    /// <summary>保留 Element Plus <c>teleported</c> API，默认 true。</summary>
+    public bool Teleported
+    {
+        get => (bool)GetValue(TeleportedProperty);
+        set => SetValue(TeleportedProperty, value);
+    }
+
+    /// <summary>是否保留下拉面板状态，默认 false。</summary>
+    public bool Persistent
+    {
+        get => (bool)GetValue(PersistentProperty);
+        set => SetValue(PersistentProperty, value);
+    }
+
+    /// <summary>获得焦点时是否自动展开下拉面板（可搜索模式），默认 false。</summary>
+    public bool AutomaticDropdown
+    {
+        get => (bool)GetValue(AutomaticDropdownProperty);
+        set => SetValue(AutomaticDropdownProperty, value);
+    }
+
+    /// <summary>多选时实际展示的标签文本（只读）。</summary>
+    public IReadOnlyList<string> VisibleLabels => (IReadOnlyList<string>?)GetValue(VisibleLabelsProperty) ?? Array.Empty<string>();
+
+    /// <summary>折叠标签时额外数量的文本（只读）。</summary>
+    public string CollapsedTagsText => (string?)GetValue(CollapsedTagsTextProperty) ?? string.Empty;
+
+    /// <summary>是否存在被折叠的多选标签（只读）。</summary>
+    public bool HasCollapsedTags => (bool)GetValue(HasCollapsedTagsProperty);
+
+    /// <summary>折叠标签提示的可见性（只读）。</summary>
+    public Visibility CollapsedTagsVisibility => (Visibility)GetValue(CollapsedTagsVisibilityProperty);
+
     /// <summary>选中值发生变化时触发。</summary>
     public event EventHandler? SelectionChanged;
+
+    /// <summary>点击清除按钮（或调用 <see cref="ClearSelection"/>）清空选中值时触发。</summary>
+    public event EventHandler? Clear;
+
+    /// <summary>多选模式下点击标签关闭按钮移除某个选中项时触发，事件参数携带被移除的值与标签文本。</summary>
+    public event EventHandler<RemoveTagEventArgs>? RemoveTag;
+
+    /// <summary>下拉面板打开 / 关闭状态变化时触发，事件参数 <see cref="VisibleChangeEventArgs.Visible"/> 表示当前是否打开。</summary>
+    public event EventHandler<VisibleChangeEventArgs>? VisibleChange;
+
+    /// <inheritdoc />
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new ElSelectAutomationPeer(this);
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -347,6 +677,10 @@ public class ElSelect : Control, IElFormControl
         }
 
         base.OnApplyTemplate();
+
+        ElLocale.ApplyDefaultText(this, EmptyTextProperty, "el.common.noData");
+        ElLocale.ApplyDefaultText(this, LoadingTextProperty, "el.common.loading");
+        ElLocale.ApplyDefaultText(this, NoMatchTextProperty, "el.common.noData");
 
         _root = GetTemplateChild(PartRoot) as Border;
         _filterBox = GetTemplateChild(PartFilter) as TextBox;
@@ -438,6 +772,16 @@ public class ElSelect : Control, IElFormControl
     }
 
     /// <inheritdoc />
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        base.OnGotKeyboardFocus(e);
+        if (AutomaticDropdown && Filterable && IsEnabled && IsLoaded && !IsDropDownOpen)
+        {
+            IsDropDownOpen = true;
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
     {
         base.OnLostKeyboardFocus(e);
@@ -474,6 +818,7 @@ public class ElSelect : Control, IElFormControl
             _initialCaptured = true;
         }
 
+        AttachItemsSourceCollection();
         RebuildEntries();
         UpdateSelectionVisuals();
 
@@ -485,6 +830,7 @@ public class ElSelect : Control, IElFormControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        DetachItemsSourceCollection();
         if (IsDropDownOpen)
         {
             _suppressDropDownChange = true;
@@ -509,6 +855,7 @@ public class ElSelect : Control, IElFormControl
     private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var select = (ElSelect)d;
+        select.AttachItemsSourceCollection();
         if (select.IsLoaded)
         {
             select.RebuildEntries();
@@ -516,11 +863,68 @@ public class ElSelect : Control, IElFormControl
         }
     }
 
+    private void AttachItemsSourceCollection()
+    {
+        if (ReferenceEquals(_itemsSourceObservable, ItemsSource))
+        {
+            return;
+        }
+
+        DetachItemsSourceCollection();
+        if (ItemsSource is INotifyCollectionChanged observable)
+        {
+            _itemsSourceObservable = observable;
+            observable.CollectionChanged += OnItemsSourceCollectionChanged;
+        }
+    }
+
+    private void DetachItemsSourceCollection()
+    {
+        if (_itemsSourceObservable is not null)
+        {
+            _itemsSourceObservable.CollectionChanged -= OnItemsSourceCollectionChanged;
+            _itemsSourceObservable = null;
+        }
+    }
+
+    private void OnItemsSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        RebuildEntries();
+        UpdateSelectionVisuals();
+    }
+
     private static void OnVisualOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var select = (ElSelect)d;
         select.UpdateSelectionVisuals();
     }
+
+    private static void OnSelectionVisualOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var select = (ElSelect)d;
+        select.UpdateSelectionVisuals();
+    }
+
+    private static void OnEntriesOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var select = (ElSelect)d;
+        if (!select.IsLoaded)
+        {
+            return;
+        }
+
+        select.RebuildEntries();
+        select.UpdateSelectionVisuals();
+    }
+
+    private static bool IsValidCount(object value) => value is int count && count >= 0;
+
+    private static bool IsValidMaxCollapseTags(object value) => value is int count && count >= 1;
 
     private static void OnSelectedValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -552,6 +956,8 @@ public class ElSelect : Control, IElFormControl
         {
             select.CloseDropDownInternal();
         }
+
+        select.VisibleChange?.Invoke(select, new VisibleChangeEventArgs((bool)e.NewValue));
     }
 
     private static void OnFilterTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -629,8 +1035,13 @@ public class ElSelect : Control, IElFormControl
             Flip = true,
             DismissOnClickOutside = true,
             DismissOnEscape = true,
-            MatchTargetWidth = true,
+            MatchTargetWidth = FitInputWidth,
         };
+
+        if (!FitInputWidth && ActualWidth > 0)
+        {
+            _dropdown.MinWidth = ActualWidth;
+        }
 
         _handle = OverlayManager.Show(this, _dropdown, options);
         _handle.Closed += OnOverlayClosed;
@@ -658,7 +1069,8 @@ public class ElSelect : Control, IElFormControl
     private void OnOverlayClosed(object? sender, EventArgs e)
     {
         _handle = null;
-        if (IsDropDownOpen)
+        var wasOpen = IsDropDownOpen;
+        if (wasOpen)
         {
             _suppressDropDownChange = true;
             try
@@ -672,6 +1084,10 @@ public class ElSelect : Control, IElFormControl
         }
 
         CleanupAfterClose();
+        if (wasOpen)
+        {
+            VisibleChange?.Invoke(this, new VisibleChangeEventArgs(false));
+        }
     }
 
     private void CleanupAfterClose()
@@ -691,7 +1107,7 @@ public class ElSelect : Control, IElFormControl
         _listBox = null;
         _dropdown = null;
 
-        if (Filterable)
+        if (Filterable && !Persistent)
         {
             _remoteItems = null;
             _remoteVersion++;
@@ -811,8 +1227,51 @@ public class ElSelect : Control, IElFormControl
             SetCurrentValue(SelectedValueProperty, null);
         }
 
+        Clear?.Invoke(this, EventArgs.Empty);
         ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
         FocusSelect();
+    }
+
+    private void OnTagClose(object sender, RoutedEventArgs e)
+    {
+        var tag = e.OriginalSource as ElTag ?? e.Source as ElTag;
+        if (!Multiple || tag is null)
+        {
+            return;
+        }
+
+        var label = tag.Content as string ?? tag.DataContext as string;
+        var values = SelectedValues;
+        if (string.IsNullOrEmpty(label) || values is null)
+        {
+            return;
+        }
+
+        var list = new List<object?>();
+        object? removed = null;
+        var found = false;
+        foreach (var item in values)
+        {
+            var itemLabel = FindLabel(item) ?? item?.ToString() ?? string.Empty;
+            if (!found && string.Equals(itemLabel, label, StringComparison.Ordinal))
+            {
+                removed = item;
+                found = true;
+                continue;
+            }
+
+            list.Add(item);
+        }
+
+        if (!found)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        SetCurrentValue(SelectedValuesProperty, list);
+        RemoveTag?.Invoke(this, new RemoveTagEventArgs(removed, label!));
+        ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
     }
 
     private void OnFilterBoxTextChanged(object sender, TextChangedEventArgs e)
@@ -921,10 +1380,37 @@ public class ElSelect : Control, IElFormControl
         var filter = FilterText.Trim();
         if (!Remote && filter.Length > 0)
         {
-            options = options.Where(o => (o.Label ?? string.Empty).Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (AllowCreate && !options.Any(o => string.Equals(o.Label, filter, StringComparison.OrdinalIgnoreCase)))
+            {
+                options.Insert(0, new ElSelectOption { Label = filter, Value = filter });
+            }
+
+            if (FilterMethod is not null)
+            {
+                // 自定义过滤与 AllowCreate 组合：新创建的选项同样经过 FilterMethod 判定，由业务决定是否保留。
+                options = options.Where(o => FilterMethod(filter, o)).ToList();
+            }
+            else
+            {
+                options = options.Where(o => (o.Label ?? string.Empty).Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
         }
 
         _allOptions.AddRange(options);
+
+        if (Loading)
+        {
+            _entries.Add(new ElSelectOption { Label = LoadingText, IsPlaceholder = true, Disabled = true });
+            UpdateEntriesSelection();
+            if (_listBox is not null)
+            {
+                _listBox.ItemsSource = null;
+                _listBox.ItemsSource = _entries;
+                HighlightInitial();
+            }
+
+            return;
+        }
 
         var hasGroups = options.Any(o => !string.IsNullOrEmpty(o.Group));
         if (hasGroups)
@@ -956,7 +1442,8 @@ public class ElSelect : Control, IElFormControl
 
         if (_entries.Count == 0)
         {
-            _entries.Add(new ElSelectOption { Label = EmptyText, IsPlaceholder = true, Disabled = true });
+            var emptyLabel = FilterText.Length > 0 && !string.IsNullOrEmpty(NoMatchText) ? NoMatchText : EmptyText;
+            _entries.Add(new ElSelectOption { Label = emptyLabel, IsPlaceholder = true, Disabled = true });
         }
 
         UpdateEntriesSelection();
@@ -1066,6 +1553,38 @@ public class ElSelect : Control, IElFormControl
             SetValue(SelectedLabelsPropertyKey, labels);
         }
 
+        IReadOnlyList<string> visibleLabels = labels;
+        var collapsedText = string.Empty;
+        var hasCollapsed = false;
+        var maxVisibleTags = Math.Max(1, MaxCollapseTags);
+        if (Multiple && CollapseTags && labels.Count > maxVisibleTags)
+        {
+            visibleLabels = labels.Take(maxVisibleTags).ToList();
+            collapsedText = $"+{labels.Count - maxVisibleTags}";
+            hasCollapsed = true;
+        }
+
+        if (!LabelsEqual(VisibleLabels, new List<string>(visibleLabels)))
+        {
+            SetValue(VisibleLabelsPropertyKey, visibleLabels);
+        }
+
+        if (!string.Equals(CollapsedTagsText, collapsedText, StringComparison.Ordinal))
+        {
+            SetValue(CollapsedTagsTextPropertyKey, collapsedText);
+        }
+
+        if (!Equals(HasCollapsedTags, hasCollapsed))
+        {
+            SetValue(HasCollapsedTagsPropertyKey, hasCollapsed);
+        }
+
+        var collapsedVisibility = hasCollapsed ? Visibility.Visible : Visibility.Collapsed;
+        if (!Equals(CollapsedTagsVisibility, collapsedVisibility))
+        {
+            SetValue(CollapsedTagsVisibilityPropertyKey, collapsedVisibility);
+        }
+
         if (!Equals(HasSelection, hasSelection))
         {
             SetValue(HasSelectionPropertyKey, hasSelection);
@@ -1076,7 +1595,7 @@ public class ElSelect : Control, IElFormControl
     {
         foreach (var option in _allOptions)
         {
-            if (Equals(option.Value ?? option.Label, value))
+            if (ValuesEqual(option.Value ?? option.Label, value))
             {
                 return option.Label;
             }
@@ -1084,13 +1603,35 @@ public class ElSelect : Control, IElFormControl
 
         foreach (var option in Options)
         {
-            if (Equals(option.Value ?? option.Label, value))
+            if (ValuesEqual(option.Value ?? option.Label, value))
             {
                 return option.Label;
             }
         }
 
         return null;
+    }
+
+    private bool ValuesEqual(object? left, object? right)
+    {
+        if (Equals(left, right))
+        {
+            return true;
+        }
+
+        if (string.IsNullOrEmpty(ValueKey) || left is null || right is null)
+        {
+            return false;
+        }
+
+        var leftValue = ElFormValueHelper.ResolvePath(left, ValueKey!);
+        var rightValue = ElFormValueHelper.ResolvePath(right, ValueKey!);
+        if (ReferenceEquals(leftValue, ElFormValueHelper.NotFound) || ReferenceEquals(rightValue, ElFormValueHelper.NotFound))
+        {
+            return false;
+        }
+
+        return Equals(leftValue, rightValue);
     }
 
     private static bool LabelsEqual(IReadOnlyList<string> a, List<string> b)
@@ -1123,7 +1664,7 @@ public class ElSelect : Control, IElFormControl
 
             foreach (var item in values)
             {
-                if (Equals(item, value))
+                if (ValuesEqual(item, value))
                 {
                     return true;
                 }
@@ -1132,7 +1673,7 @@ public class ElSelect : Control, IElFormControl
             return false;
         }
 
-        return SelectedValue is not null && Equals(SelectedValue, value);
+        return SelectedValue is not null && ValuesEqual(SelectedValue, value);
     }
 
     private void HighlightInitial()
@@ -1143,16 +1684,19 @@ public class ElSelect : Control, IElFormControl
         }
 
         ElSelectOption? target = null;
-        if (Multiple)
+        if (DefaultFirstOption)
+        {
+            target = _entries.FirstOrDefault(IsSelectable);
+        }
+        else if (Multiple)
         {
             target = _entries.FirstOrDefault(e => !e.IsGroupHeader && !e.IsPlaceholder && e.IsSelected);
         }
         else if (SelectedValue is not null)
         {
-            target = _entries.FirstOrDefault(e => !e.IsGroupHeader && !e.IsPlaceholder && Equals(e.Value ?? e.Label, SelectedValue));
+            target = _entries.FirstOrDefault(e => !e.IsGroupHeader && !e.IsPlaceholder && ValuesEqual(e.Value ?? e.Label, SelectedValue));
         }
 
-        target ??= _entries.FirstOrDefault(IsSelectable);
         _listBox.SelectedItem = target;
     }
 
@@ -1260,17 +1804,30 @@ public class ElSelect : Control, IElFormControl
                 }
             }
 
-            if (list.Any(v => Equals(v, value)))
+            var existing = list.FindIndex(v => ValuesEqual(v, value));
+            if (existing >= 0)
             {
-                list.RemoveAll(v => Equals(v, value));
+                list.RemoveAt(existing);
             }
             else
             {
+                if (MultipleLimit > 0 && list.Count >= MultipleLimit)
+                {
+                    return;
+                }
+
                 list.Add(value);
             }
 
             SetCurrentValue(SelectedValuesProperty, list);
-            UpdateEntriesSelection();
+            if (!ReserveKeyword && Filterable && FilterText.Length > 0)
+            {
+                SetCurrentValue(FilterTextProperty, string.Empty);
+            }
+            else
+            {
+                UpdateEntriesSelection();
+            }
         }
         else
         {
@@ -1314,5 +1871,38 @@ public class ElSelect : Control, IElFormControl
         }
 
         return list;
+    }
+
+    /// <summary>选择器移除多选标签的事件参数。</summary>
+    public sealed class RemoveTagEventArgs : EventArgs
+    {
+        /// <summary>初始化事件参数。</summary>
+        /// <param name="value">被移除的选中值。</param>
+        /// <param name="label">被移除标签的显示文本。</param>
+        public RemoveTagEventArgs(object? value, string label)
+        {
+            Value = value;
+            Label = label;
+        }
+
+        /// <summary>被移除的选中值。</summary>
+        public object? Value { get; }
+
+        /// <summary>被移除标签的显示文本。</summary>
+        public string Label { get; }
+    }
+
+    /// <summary>选择器下拉面板可见性变化的事件参数。</summary>
+    public sealed class VisibleChangeEventArgs : EventArgs
+    {
+        /// <summary>初始化事件参数。</summary>
+        /// <param name="visible">下拉面板当前是否打开。</param>
+        public VisibleChangeEventArgs(bool visible)
+        {
+            Visible = visible;
+        }
+
+        /// <summary>下拉面板当前是否打开（true 为打开，false 为关闭）。</summary>
+        public bool Visible { get; }
     }
 }

@@ -43,9 +43,22 @@ public class ElTabPane : DependencyObject
     public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(
         nameof(Header), typeof(object), typeof(ElTabPane), new FrameworkPropertyMetadata(null));
 
+    /// <summary>标签图标几何，默认 null。</summary>
+    public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
+        nameof(Icon), typeof(Geometry), typeof(ElTabPane), new FrameworkPropertyMetadata(null));
+
+    /// <summary>该面板是否可关闭（父级 Closable 为 true 时生效），默认 true。</summary>
+    public static readonly DependencyProperty IsClosableProperty = DependencyProperty.Register(
+        nameof(IsClosable), typeof(bool), typeof(ElTabPane), new FrameworkPropertyMetadata(true));
+
+    /// <summary>面板内容是否已经首次展示（Lazy 模式下用于判断延迟加载），默认 false；由 <see cref="ElTabs"/> 维护。</summary>
+    public static readonly DependencyProperty HasLoadedProperty = DependencyProperty.Register(
+        nameof(HasLoaded), typeof(bool), typeof(ElTabPane), new FrameworkPropertyMetadata(false));
+
     /// <summary>面板内容，默认 null。</summary>
     public static readonly DependencyProperty ContentProperty = DependencyProperty.Register(
-        nameof(Content), typeof(object), typeof(ElTabPane), new FrameworkPropertyMetadata(null));
+        nameof(Content), typeof(object), typeof(ElTabPane),
+        new FrameworkPropertyMetadata(null, OnContentChanged));
 
     /// <summary>是否禁用，默认 false。</summary>
     public static readonly DependencyProperty IsDisabledProperty = DependencyProperty.Register(
@@ -69,6 +82,27 @@ public class ElTabPane : DependencyObject
         set => SetValue(HeaderProperty, value);
     }
 
+    /// <summary>标签图标几何，默认 null。</summary>
+    public Geometry? Icon
+    {
+        get => (Geometry?)GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>该面板是否可关闭，默认 true。</summary>
+    public bool IsClosable
+    {
+        get => (bool)GetValue(IsClosableProperty);
+        set => SetValue(IsClosableProperty, value);
+    }
+
+    /// <summary>面板内容是否已经首次展示，默认 false。</summary>
+    public bool HasLoaded
+    {
+        get => (bool)GetValue(HasLoadedProperty);
+        set => SetValue(HasLoadedProperty, value);
+    }
+
     /// <summary>面板内容，默认 null。</summary>
     public object? Content
     {
@@ -89,6 +123,31 @@ public class ElTabPane : DependencyObject
         get => (bool)GetValue(IsSelectedProperty);
         set => SetValue(IsSelectedProperty, value);
     }
+
+    /// <summary>内容变更时触发，供 <see cref="ElTabs"/> 实时刷新当前展示内容。</summary>
+    internal event EventHandler? ContentChanged;
+
+    private static void OnContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElTabPane)d).ContentChanged?.Invoke(d, EventArgs.Empty);
+}
+
+/// <summary>标签页切换事件参数。</summary>
+public sealed class ElTabChangeEventArgs : EventArgs
+{
+    /// <summary>初始化切换事件参数。</summary>
+    /// <param name="oldName">切换前的面板名称。</param>
+    /// <param name="newName">切换后的面板名称。</param>
+    public ElTabChangeEventArgs(string? oldName, string? newName)
+    {
+        OldName = oldName;
+        NewName = newName;
+    }
+
+    /// <summary>切换前的面板名称。</summary>
+    public string? OldName { get; }
+
+    /// <summary>切换后的面板名称。</summary>
+    public string? NewName { get; }
 }
 
 /// <summary>面包屑条目模型，对应 Element Plus <c>el-breadcrumb-item</c>。</summary>
@@ -105,11 +164,38 @@ public class ElBreadcrumbItem : DependencyObject
 
     /// <summary>条目自定义分隔符，默认 null（使用父级 <see cref="ElBreadcrumb.Separator"/>）。</summary>
     public static readonly DependencyProperty SeparatorProperty = DependencyProperty.Register(
-        nameof(Separator), typeof(string), typeof(ElBreadcrumbItem), new FrameworkPropertyMetadata(null));
+        nameof(Separator), typeof(string), typeof(ElBreadcrumbItem),
+        new FrameworkPropertyMetadata(null, OnSeparatorOptionChanged));
+
+    /// <summary>条目自定义分隔符图标，默认 null（使用父级 <see cref="ElBreadcrumb.SeparatorIcon"/>）。</summary>
+    public static readonly DependencyProperty SeparatorIconProperty = DependencyProperty.Register(
+        nameof(SeparatorIcon), typeof(Geometry), typeof(ElBreadcrumbItem),
+        new FrameworkPropertyMetadata(null, OnSeparatorOptionChanged));
+
+    /// <summary>条目自定义分隔符模板（DataContext 为当前条目），默认 null（使用父级模板）。</summary>
+    public static readonly DependencyProperty SeparatorTemplateProperty = DependencyProperty.Register(
+        nameof(SeparatorTemplate), typeof(DataTemplate), typeof(ElBreadcrumbItem),
+        new FrameworkPropertyMetadata(null, OnSeparatorOptionChanged));
 
     /// <summary>实际显示的分隔符（由 <see cref="ElBreadcrumb"/> 同步），默认 “/”。</summary>
     public static readonly DependencyProperty EffectiveSeparatorProperty = DependencyProperty.Register(
         nameof(EffectiveSeparator), typeof(string), typeof(ElBreadcrumbItem), new FrameworkPropertyMetadata("/"));
+
+    /// <summary>实际显示的分隔符图标（由 <see cref="ElBreadcrumb"/> 同步），默认 null。</summary>
+    public static readonly DependencyProperty EffectiveSeparatorIconProperty = DependencyProperty.Register(
+        nameof(EffectiveSeparatorIcon), typeof(Geometry), typeof(ElBreadcrumbItem), new FrameworkPropertyMetadata(null));
+
+    /// <summary>实际显示的分隔符模板（由 <see cref="ElBreadcrumb"/> 同步），默认 null。</summary>
+    public static readonly DependencyProperty EffectiveSeparatorTemplateProperty = DependencyProperty.Register(
+        nameof(EffectiveSeparatorTemplate), typeof(DataTemplate), typeof(ElBreadcrumbItem), new FrameworkPropertyMetadata(null));
+
+    /// <summary>是否设置了自定义分隔符图标（由 <see cref="ElBreadcrumb"/> 同步），默认 false。</summary>
+    public static readonly DependencyProperty HasSeparatorIconProperty = DependencyProperty.Register(
+        nameof(HasSeparatorIcon), typeof(bool), typeof(ElBreadcrumbItem), new FrameworkPropertyMetadata(false));
+
+    /// <summary>是否设置了自定义分隔符模板（由 <see cref="ElBreadcrumb"/> 同步），默认 false。</summary>
+    public static readonly DependencyProperty HasSeparatorTemplateProperty = DependencyProperty.Register(
+        nameof(HasSeparatorTemplate), typeof(bool), typeof(ElBreadcrumbItem), new FrameworkPropertyMetadata(false));
 
     /// <summary>是否为最后一项（由 <see cref="ElBreadcrumb"/> 维护），默认 false。</summary>
     public static readonly DependencyProperty IsLastProperty = DependencyProperty.Register(
@@ -136,11 +222,53 @@ public class ElBreadcrumbItem : DependencyObject
         set => SetValue(SeparatorProperty, value);
     }
 
+    /// <summary>条目自定义分隔符图标，默认 null。</summary>
+    public Geometry? SeparatorIcon
+    {
+        get => (Geometry?)GetValue(SeparatorIconProperty);
+        set => SetValue(SeparatorIconProperty, value);
+    }
+
+    /// <summary>条目自定义分隔符模板，默认 null。</summary>
+    public DataTemplate? SeparatorTemplate
+    {
+        get => (DataTemplate?)GetValue(SeparatorTemplateProperty);
+        set => SetValue(SeparatorTemplateProperty, value);
+    }
+
     /// <summary>实际显示的分隔符，默认 “/”。</summary>
     public string EffectiveSeparator
     {
         get => (string?)GetValue(EffectiveSeparatorProperty) ?? "/";
         set => SetValue(EffectiveSeparatorProperty, value);
+    }
+
+    /// <summary>实际显示的分隔符图标，默认 null。</summary>
+    public Geometry? EffectiveSeparatorIcon
+    {
+        get => (Geometry?)GetValue(EffectiveSeparatorIconProperty);
+        set => SetValue(EffectiveSeparatorIconProperty, value);
+    }
+
+    /// <summary>实际显示的分隔符模板，默认 null。</summary>
+    public DataTemplate? EffectiveSeparatorTemplate
+    {
+        get => (DataTemplate?)GetValue(EffectiveSeparatorTemplateProperty);
+        set => SetValue(EffectiveSeparatorTemplateProperty, value);
+    }
+
+    /// <summary>是否设置了自定义分隔符图标，默认 false。</summary>
+    public bool HasSeparatorIcon
+    {
+        get => (bool)GetValue(HasSeparatorIconProperty);
+        set => SetValue(HasSeparatorIconProperty, value);
+    }
+
+    /// <summary>是否设置了自定义分隔符模板，默认 false。</summary>
+    public bool HasSeparatorTemplate
+    {
+        get => (bool)GetValue(HasSeparatorTemplateProperty);
+        set => SetValue(HasSeparatorTemplateProperty, value);
     }
 
     /// <summary>是否为最后一项，默认 false。</summary>
@@ -149,6 +277,12 @@ public class ElBreadcrumbItem : DependencyObject
         get => (bool)GetValue(IsLastProperty);
         set => SetValue(IsLastProperty, value);
     }
+
+    /// <summary>分隔符相关属性变化时触发，供 <see cref="ElBreadcrumb"/> 重新同步生效分隔符。</summary>
+    internal event EventHandler? OptionChanged;
+
+    private static void OnSeparatorOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElBreadcrumbItem)d).OptionChanged?.Invoke(d, EventArgs.Empty);
 }
 
 /// <summary>步骤状态，对应 Element Plus <c>el-step</c> 的 <c>status</c>。</summary>
@@ -191,13 +325,19 @@ public class ElStep : DependencyObject
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(
         nameof(Description), typeof(string), typeof(ElStep), new FrameworkPropertyMetadata(null));
 
-    /// <summary>当前状态（由 <see cref="ElSteps"/> 按 Active 计算），默认 <see cref="ElStepStatus.Wait"/>。</summary>
+    /// <summary>当前状态，默认 <see cref="ElStepStatus.Wait"/>；显式设置后不再由 <see cref="ElSteps.Active"/> 覆盖，未显式设置时按 Active 推导。</summary>
     public static readonly DependencyProperty StatusProperty = DependencyProperty.Register(
-        nameof(Status), typeof(ElStepStatus), typeof(ElStep), new FrameworkPropertyMetadata(ElStepStatus.Wait));
+        nameof(Status), typeof(ElStepStatus), typeof(ElStep),
+        new FrameworkPropertyMetadata(ElStepStatus.Wait, OnStatusChanged));
 
     /// <summary>自定义图标几何，默认 null（显示序号）。</summary>
     public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
-        nameof(Icon), typeof(Geometry), typeof(ElStep), new FrameworkPropertyMetadata(null));
+        nameof(Icon), typeof(Geometry), typeof(ElStep),
+        new FrameworkPropertyMetadata(null, (d, _) => ((ElStep)d).HasIcon = ((ElStep)d).Icon is not null));
+
+    /// <summary>是否设置了自定义图标几何，默认 false。</summary>
+    public static readonly DependencyProperty HasIconProperty = DependencyProperty.Register(
+        nameof(HasIcon), typeof(bool), typeof(ElStep), new FrameworkPropertyMetadata(false));
 
     /// <summary>序号（从 0 开始，由 <see cref="ElSteps"/> 维护），默认 0。</summary>
     public static readonly DependencyProperty IndexProperty = DependencyProperty.Register(
@@ -215,6 +355,37 @@ public class ElStep : DependencyObject
     public static readonly DependencyProperty IsLastProperty = DependencyProperty.Register(
         nameof(IsLast), typeof(bool), typeof(ElStep), new FrameworkPropertyMetadata(false));
 
+    /// <summary>标题自定义模板（DataContext 为当前步骤），默认 null。</summary>
+    public static readonly DependencyProperty TitleTemplateProperty = DependencyProperty.Register(
+        nameof(TitleTemplate), typeof(DataTemplate), typeof(ElStep),
+        new FrameworkPropertyMetadata(null, OnTemplateOptionChanged));
+
+    /// <summary>描述自定义模板（DataContext 为当前步骤），默认 null。</summary>
+    public static readonly DependencyProperty DescriptionTemplateProperty = DependencyProperty.Register(
+        nameof(DescriptionTemplate), typeof(DataTemplate), typeof(ElStep),
+        new FrameworkPropertyMetadata(null, OnTemplateOptionChanged));
+
+    /// <summary>条目级自定义图标模板（DataContext 为当前步骤），默认 null。</summary>
+    public static readonly DependencyProperty IconTemplateProperty = DependencyProperty.Register(
+        nameof(IconTemplate), typeof(DataTemplate), typeof(ElStep),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>实际生效的状态图标模板（由 <see cref="ElSteps"/> 按状态同步），默认 null。</summary>
+    public static readonly DependencyProperty StatusIconTemplateProperty = DependencyProperty.Register(
+        nameof(StatusIconTemplate), typeof(DataTemplate), typeof(ElStep), new FrameworkPropertyMetadata(null));
+
+    /// <summary>是否设置了标题模板，默认 false。</summary>
+    public static readonly DependencyProperty HasTitleTemplateProperty = DependencyProperty.Register(
+        nameof(HasTitleTemplate), typeof(bool), typeof(ElStep), new FrameworkPropertyMetadata(false));
+
+    /// <summary>是否设置了描述模板，默认 false。</summary>
+    public static readonly DependencyProperty HasDescriptionTemplateProperty = DependencyProperty.Register(
+        nameof(HasDescriptionTemplate), typeof(bool), typeof(ElStep), new FrameworkPropertyMetadata(false));
+
+    /// <summary>是否使用自定义图标模板，默认 false。</summary>
+    public static readonly DependencyProperty HasCustomIconProperty = DependencyProperty.Register(
+        nameof(HasCustomIcon), typeof(bool), typeof(ElStep), new FrameworkPropertyMetadata(false));
+
     /// <summary>标题，默认 null。</summary>
     public string? Title
     {
@@ -229,11 +400,40 @@ public class ElStep : DependencyObject
         set => SetValue(DescriptionProperty, value);
     }
 
-    /// <summary>当前状态，默认 <see cref="ElStepStatus.Wait"/>。</summary>
+    /// <summary>当前状态，默认 <see cref="ElStepStatus.Wait"/>；显式设置后不会被 <see cref="ElSteps.Active"/> 覆盖。</summary>
     public ElStepStatus Status
     {
         get => (ElStepStatus)GetValue(StatusProperty);
         set => SetValue(StatusProperty, value);
+    }
+
+    /// <summary>是否由使用方显式设置了 <see cref="Status"/>（显式设置后 <see cref="ElSteps"/> 不再按 Active 覆盖）。</summary>
+    internal bool IsStatusExplicit { get; private set; }
+
+    private bool _applyingDerivedStatus;
+
+    /// <summary>由 <see cref="ElSteps"/> 按 Active 推导状态，不标记为显式设置。</summary>
+    /// <param name="status">推导出的状态。</param>
+    internal void ApplyDerivedStatus(ElStepStatus status)
+    {
+        _applyingDerivedStatus = true;
+        try
+        {
+            Status = status;
+        }
+        finally
+        {
+            _applyingDerivedStatus = false;
+        }
+    }
+
+    private static void OnStatusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var step = (ElStep)d;
+        if (!step._applyingDerivedStatus)
+        {
+            step.IsStatusExplicit = true;
+        }
     }
 
     /// <summary>自定义图标几何，默认 null。</summary>
@@ -241,6 +441,13 @@ public class ElStep : DependencyObject
     {
         get => (Geometry?)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>是否设置了自定义图标几何，默认 false。</summary>
+    public bool HasIcon
+    {
+        get => (bool)GetValue(HasIconProperty);
+        set => SetValue(HasIconProperty, value);
     }
 
     /// <summary>序号（从 0 开始），默认 0。</summary>
@@ -269,6 +476,62 @@ public class ElStep : DependencyObject
     {
         get => (bool)GetValue(IsLastProperty);
         set => SetValue(IsLastProperty, value);
+    }
+
+    /// <summary>标题自定义模板，默认 null。</summary>
+    public DataTemplate? TitleTemplate
+    {
+        get => (DataTemplate?)GetValue(TitleTemplateProperty);
+        set => SetValue(TitleTemplateProperty, value);
+    }
+
+    /// <summary>描述自定义模板，默认 null。</summary>
+    public DataTemplate? DescriptionTemplate
+    {
+        get => (DataTemplate?)GetValue(DescriptionTemplateProperty);
+        set => SetValue(DescriptionTemplateProperty, value);
+    }
+
+    /// <summary>条目级自定义图标模板，默认 null。</summary>
+    public DataTemplate? IconTemplate
+    {
+        get => (DataTemplate?)GetValue(IconTemplateProperty);
+        set => SetValue(IconTemplateProperty, value);
+    }
+
+    /// <summary>实际生效的状态图标模板，默认 null。</summary>
+    public DataTemplate? StatusIconTemplate
+    {
+        get => (DataTemplate?)GetValue(StatusIconTemplateProperty);
+        set => SetValue(StatusIconTemplateProperty, value);
+    }
+
+    /// <summary>是否设置了标题模板，默认 false。</summary>
+    public bool HasTitleTemplate
+    {
+        get => (bool)GetValue(HasTitleTemplateProperty);
+        set => SetValue(HasTitleTemplateProperty, value);
+    }
+
+    /// <summary>是否设置了描述模板，默认 false。</summary>
+    public bool HasDescriptionTemplate
+    {
+        get => (bool)GetValue(HasDescriptionTemplateProperty);
+        set => SetValue(HasDescriptionTemplateProperty, value);
+    }
+
+    /// <summary>是否使用自定义图标模板，默认 false。</summary>
+    public bool HasCustomIcon
+    {
+        get => (bool)GetValue(HasCustomIconProperty);
+        set => SetValue(HasCustomIconProperty, value);
+    }
+
+    private static void OnTemplateOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var step = (ElStep)d;
+        step.HasTitleTemplate = step.TitleTemplate is not null;
+        step.HasDescriptionTemplate = step.DescriptionTemplate is not null;
     }
 }
 
@@ -306,6 +569,10 @@ public class ElMenuItem : DependencyObject
     public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register(
         nameof(IsSelected), typeof(bool), typeof(ElMenuItem), new FrameworkPropertyMetadata(false));
 
+    /// <summary>路由地址（路由集成用，选中时通过 <see cref="ElMenu.RouteSelected"/> 通知宿主导航），默认 null。</summary>
+    public static readonly DependencyProperty RouteProperty = DependencyProperty.Register(
+        nameof(Route), typeof(string), typeof(ElMenuItem), new FrameworkPropertyMetadata(null));
+
     /// <summary>菜单项标识，默认 null。</summary>
     public string? Name
     {
@@ -339,6 +606,13 @@ public class ElMenuItem : DependencyObject
     {
         get => (bool)GetValue(IsSelectedProperty);
         set => SetValue(IsSelectedProperty, value);
+    }
+
+    /// <summary>路由地址，默认 null。</summary>
+    public string? Route
+    {
+        get => (string?)GetValue(RouteProperty);
+        set => SetValue(RouteProperty, value);
     }
 }
 
@@ -419,6 +693,10 @@ public class ElCarouselItem : DependencyObject
     public static readonly DependencyProperty ContentProperty = DependencyProperty.Register(
         nameof(Content), typeof(object), typeof(ElCarouselItem), new FrameworkPropertyMetadata(null));
 
+    /// <summary>条目名称（供 <c>SetActiveItem(name)</c> 定位），默认 null。</summary>
+    public static readonly DependencyProperty NameProperty = DependencyProperty.Register(
+        nameof(Name), typeof(string), typeof(ElCarouselItem), new FrameworkPropertyMetadata(null));
+
     /// <summary>是否为当前激活项（由 <see cref="ElCarousel"/> 维护），默认 false。</summary>
     public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(
         nameof(IsActive), typeof(bool), typeof(ElCarouselItem), new FrameworkPropertyMetadata(false));
@@ -435,5 +713,12 @@ public class ElCarouselItem : DependencyObject
     {
         get => (bool)GetValue(IsActiveProperty);
         set => SetValue(IsActiveProperty, value);
+    }
+
+    /// <summary>条目名称，默认 null。</summary>
+    public string? Name
+    {
+        get => (string?)GetValue(NameProperty);
+        set => SetValue(NameProperty, value);
     }
 }

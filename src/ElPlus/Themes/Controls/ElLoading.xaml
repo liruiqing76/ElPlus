@@ -17,7 +17,7 @@
                     <Border Padding="{DynamicResource ElLoadingPadding}">
                         <StackPanel HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
-                            <el:ElIcon Data="{x:Static icons:ElIcons.Loading}"
+                            <el:ElIcon Data="{Binding SpinnerGeometry}"
                                        Spin="True"
                                        IconSize="{DynamicResource ElLoadingIconSize}"
                                        Foreground="{DynamicResource ElBrushPrimary}"

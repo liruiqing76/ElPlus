@@ -70,7 +70,7 @@ Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
 | `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
-| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 102 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
+| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 106 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
 | `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
 
 ## 延伸阅读
@@ -78,6 +78,8 @@ Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
 - **`docs/STANDARDS.md`**：完整规范（令牌、控件、命名、C# / XAML 风格、测试、Demo、依赖、变更记录）
 - **`docs/ROADMAP.md`**：长期规划（里程碑、范围分级、风险、发布节奏；「下一步做什么」看这里）
 - **`docs/COMPARISON.md`**：Element Plus ↔ ElPlus 对照表（通用映射、控件 props 对照、差异与取舍、未交付清单）
+- **`docs/PARITY.md`**：逐组件对齐缺口清单（按 M0–M5 排序的补充开发执行表）
+- **`docs/BACKLOG.md`**：未交付清单（未实现组件、能力缺口、i18n / 可访问性 / 工程待办、已实现防误判清单）
 - **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
 - **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）
 - `.editorconfig`：格式化与风格规则

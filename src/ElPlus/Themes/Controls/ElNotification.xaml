@@ -51,6 +51,29 @@
                                             <DataTrigger Binding="{Binding Type}" Value="{x:Static el:ElMessageType.Error}">
                                                 <Setter Property="Data" Value="{x:Static icons:ElIcons.CircleCloseFilled}" />
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasCustomIcon}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+
+                            <Path x:Name="PART_CustomIcon"
+                                  Grid.Column="0"
+                                  Data="{Binding CustomIcon}"
+                                  Fill="{TemplateBinding Foreground}"
+                                  Width="{DynamicResource ElNotificationIconSize}"
+                                  Height="{DynamicResource ElNotificationIconSize}"
+                                  Stretch="Uniform"
+                                  VerticalAlignment="Top">
+                                <Path.Style>
+                                    <Style TargetType="{x:Type Path}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasCustomIcon}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Path.Style>

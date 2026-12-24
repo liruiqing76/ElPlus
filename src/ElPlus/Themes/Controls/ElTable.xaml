@@ -30,6 +30,8 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <Border x:Name="PART_HeaderBorder"
@@ -49,18 +51,30 @@
                                           Focusable="False" />
 
                             <Border x:Name="PART_Empty" Grid.Row="1" Visibility="Collapsed">
-                                <el:ElEmpty x:Name="PART_EmptyView"
-                                            Description="{TemplateBinding EmptyText}" />
+                                <Grid>
+                                    <el:ElEmpty x:Name="PART_EmptyView"
+                                                Description="{TemplateBinding EmptyText}" />
+                                    <ContentPresenter x:Name="PART_EmptyContent" Visibility="Collapsed" />
+                                </Grid>
                             </Border>
 
                             <Border x:Name="PART_Loading"
                                     Grid.Row="1"
                                     Background="{DynamicResource ElBrushBgOverlay}"
                                     Visibility="Collapsed">
-                                <TextBlock Text="加载中…"
+                                <TextBlock x:Name="PART_LoadingText"
+                                           Text="加载中…"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource ElBrushTextSecondary}" />
+                            </Border>
+
+                            <Border Grid.Row="2" ClipToBounds="True">
+                                <ContentPresenter x:Name="PART_SummaryHost" Visibility="Collapsed" />
+                            </Border>
+
+                            <Border Grid.Row="3" ClipToBounds="True">
+                                <ContentPresenter x:Name="PART_AppendHost" Visibility="Collapsed" />
                             </Border>
                         </Grid>
                     </Border>

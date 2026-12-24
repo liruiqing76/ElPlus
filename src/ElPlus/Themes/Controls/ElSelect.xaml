@@ -204,6 +204,26 @@
                             </Grid.ColumnDefinitions>
 
                             <Grid Grid.Column="0" VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="PART_PrefixIcon"
+                                      Grid.Column="0"
+                                      Data="{TemplateBinding PrefixIcon}"
+                                      Stretch="Uniform"
+                                      Width="{DynamicResource ElSelectIconSize}"
+                                      Height="{DynamicResource ElSelectIconSize}"
+                                      Margin="{DynamicResource ElSelectIconGap}"
+                                      Fill="{DynamicResource ElBrushTextPlaceholder}"
+                                      VerticalAlignment="Center">
+                                    <Path.Style>
+                                        <Style TargetType="{x:Type Path}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Grid Grid.Column="1">
                                 <TextBlock x:Name="PART_Placeholder"
                                            Text="{TemplateBinding Placeholder}"
                                            FontSize="{TemplateBinding FontSize}"
@@ -229,28 +249,38 @@
                                     </TextBlock.Style>
                                 </TextBlock>
 
-                                <ItemsControl x:Name="PART_Tags"
-                                              ItemsSource="{TemplateBinding SelectedLabels}"
-                                              Focusable="False"
-                                              VerticalAlignment="Center">
-                                    <ItemsControl.Style>
-                                        <Style TargetType="{x:Type ItemsControl}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </Style>
-                                    </ItemsControl.Style>
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <WrapPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <el:ElTag Content="{Binding}"
-                                                      Size="Small"
-                                                      Margin="{DynamicResource ElSelectTagMargin}" />
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <ItemsControl x:Name="PART_Tags"
+                                                  ItemsSource="{TemplateBinding VisibleLabels}"
+                                                  Focusable="False"
+                                                  VerticalAlignment="Center">
+                                        <ItemsControl.Style>
+                                            <Style TargetType="{x:Type ItemsControl}">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </Style>
+                                        </ItemsControl.Style>
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <el:ElTag Content="{Binding}"
+                                                          Type="{Binding TagType, RelativeSource={RelativeSource AncestorType={x:Type el:ElSelect}}}"
+                                                          Closable="True"
+                                                          Size="Small"
+                                                          Margin="{DynamicResource ElSelectTagMargin}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <el:ElTag x:Name="PART_CollapsedTags"
+                                              Content="{TemplateBinding CollapsedTagsText}"
+                                              Type="{TemplateBinding TagType}"
+                                              Visibility="{TemplateBinding CollapsedTagsVisibility}"
+                                              Size="Small"
+                                              Margin="{DynamicResource ElSelectTagMargin}" />
+                                </StackPanel>
 
                                 <TextBox x:Name="PART_Filter"
                                          Background="{x:Null}"
@@ -269,6 +299,7 @@
                                         </Style>
                                     </TextBox.Style>
                                 </TextBox>
+                                </Grid>
                             </Grid>
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -277,12 +308,12 @@
                                         Width="{DynamicResource ElSelectClearBoxSize}"
                                         Height="{DynamicResource ElSelectClearBoxSize}"
                                         Margin="{DynamicResource ElSelectIconGap}">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.CircleClose}"
+                                    <el:ElIcon Data="{TemplateBinding ClearIcon}"
                                                IconSize="{DynamicResource ElSelectIconSize}"
                                                Foreground="{DynamicResource ElBrushTextPlaceholder}" />
                                 </Button>
                                 <Path x:Name="PART_Arrow"
-                                      Data="{x:Static icons:ElIcons.ArrowDown}"
+                                      Data="{TemplateBinding SuffixIcon}"
                                       Stretch="Uniform"
                                       Width="{DynamicResource ElSelectIconSize}"
                                       Height="{DynamicResource ElSelectIconSize}"
@@ -298,6 +329,9 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="PrefixIcon" Value="{x:Null}">
+                            <Setter TargetName="PART_PrefixIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="HasSelection" Value="False">
                             <Setter TargetName="PART_Display" Property="Foreground" Value="{DynamicResource ElBrushTextPlaceholder}" />
                             <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
@@ -309,6 +343,7 @@
                             <Setter TargetName="PART_Tags" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_Display" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+
                         <Trigger Property="Filterable" Value="True">
                             <Setter TargetName="PART_Filter" Property="Visibility" Value="Visible" />
                         </Trigger>

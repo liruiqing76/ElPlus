@@ -14,7 +14,7 @@
     <DataTemplate x:Key="ElRateStarTemplate">
         <Grid Width="{Binding StarSize}" Height="{Binding StarSize}" Margin="{DynamicResource ElRateGap}">
             <Path x:Name="VoidIcon"
-                  Data="{x:Static icons:ElIcons.Star}"
+                  Data="{Binding VoidIcon}"
                   Stretch="Uniform"
                   Width="{Binding StarSize}"
                   Height="{Binding StarSize}"
@@ -31,7 +31,7 @@
                     HorizontalAlignment="Left"
                     VerticalAlignment="Center">
                 <Path x:Name="FilledIcon"
-                      Data="{x:Static icons:ElIcons.StarFilled}"
+                      Data="{Binding ActiveIcon}"
                       Stretch="Uniform"
                       Width="{Binding StarSize}"
                       Height="{Binding StarSize}"
@@ -89,10 +89,25 @@
                                 </Style>
                             </TextBlock.Style>
                         </TextBlock>
+                        <TextBlock x:Name="PART_Text"
+                                   Text="{TemplateBinding CurrentText}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   Margin="{DynamicResource ElRateScoreGap}"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="ShowScore" Value="True">
                             <Setter TargetName="PART_Score" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowText" Value="True">
+                            <Setter TargetName="PART_Text" Property="Visibility" Value="Visible" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

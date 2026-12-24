@@ -32,6 +32,7 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
                             <Path x:Name="PART_Icon"
@@ -54,6 +55,29 @@
                                             <DataTrigger Binding="{Binding Type}" Value="{x:Static el:ElMessageType.Error}">
                                                 <Setter Property="Data" Value="{x:Static icons:ElIcons.CircleCloseFilled}" />
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding HasCustomIcon}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+
+                            <Path x:Name="PART_CustomIcon"
+                                  Grid.Column="0"
+                                  Data="{Binding CustomIcon}"
+                                  Fill="{TemplateBinding Foreground}"
+                                  Width="{DynamicResource ElMessageIconSize}"
+                                  Height="{DynamicResource ElMessageIconSize}"
+                                  Stretch="Uniform"
+                                  VerticalAlignment="Center">
+                                <Path.Style>
+                                    <Style TargetType="{x:Type Path}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasCustomIcon}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Path.Style>
@@ -67,8 +91,27 @@
                                        VerticalAlignment="Center"
                                        TextWrapping="Wrap" />
 
+                            <TextBlock x:Name="PART_Count"
+                                       Grid.Column="2"
+                                       Text="{Binding CountText}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{DynamicResource ElMessageFontSize}"
+                                       Margin="{DynamicResource ElMessageIconGap}"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasCount}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
                             <Button x:Name="PART_Close"
-                                    Grid.Column="2"
+                                    Grid.Column="3"
                                     Width="{DynamicResource ElMessageCloseSize}"
                                     Height="{DynamicResource ElMessageCloseSize}"
                                     Margin="{DynamicResource ElMessageCloseGap}"
@@ -130,6 +173,9 @@
                 <Setter Property="Background" Value="{DynamicResource ElBrushDangerLight9}" />
                 <Setter Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDangerLight7}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Plain}" Value="True">
+                <Setter Property="Background" Value="{x:Null}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>

@@ -10,7 +10,9 @@ namespace ElPlus;
 /// <para>
 /// 对应 Element Plus 的 <c>el-popover</c>：<see cref="ContentControl.Content"/> 是触发元素（默认插槽），
 /// <see cref="Title"/> 与 <see cref="Body"/> 分别对应 <c>title</c> 与 <c>content</c>（因 WPF <c>Content</c> 已表示子元素而改名）；
-/// 支持触发方式、受控 <see cref="IsOpen"/>、箭头随翻转更新，浮层统一走 <see cref="OverlayManager"/>。
+/// 支持触发方式、受控 <see cref="IsOpen"/>、箭头随翻转更新、<see cref="Width"/>、<see cref="Effect"/>、
+/// <see cref="ShowAfter"/> / <see cref="HideAfter"/>、<see cref="Offset"/>、<see cref="Enterable"/>，
+/// 浮层统一走 <see cref="OverlayManager"/>。
 /// </para>
 /// </summary>
 public class ElPopover : ContentControl
@@ -45,7 +47,7 @@ public class ElPopover : ContentControl
         nameof(Placement),
         typeof(OverlayPlacement),
         typeof(ElPopover),
-        new FrameworkPropertyMetadata(OverlayPlacement.Bottom, OnPlacementChanged));
+        new FrameworkPropertyMetadata(OverlayPlacement.Bottom, OnOverlayOptionChanged));
 
     /// <summary>触发方式，默认 <see cref="ElOverlayTrigger.Click"/>。</summary>
     public static readonly DependencyProperty TriggerProperty = DependencyProperty.Register(
@@ -59,7 +61,7 @@ public class ElPopover : ContentControl
         nameof(ShowArrow),
         typeof(bool),
         typeof(ElPopover),
-        new FrameworkPropertyMetadata(true));
+        new FrameworkPropertyMetadata(true, OnOverlayOptionChanged));
 
     /// <summary>是否禁用弹出（禁用时不响应触发，已打开的会关闭），默认 false。</summary>
     public static readonly DependencyProperty DisabledProperty = DependencyProperty.Register(
@@ -74,6 +76,75 @@ public class ElPopover : ContentControl
         typeof(bool),
         typeof(ElPopover),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnIsOpenChanged));
+
+    /// <summary>
+    /// 弹出框宽度（DIP），对应 Element Plus 的 <c>width</c>；默认 <see cref="double.NaN"/> 表示不设固定宽度（由最小宽度令牌与内容决定）。
+    /// 有意隐藏 <see cref="FrameworkElement.WidthProperty"/>：该值只作用于浮层表面，不改变触发元素自身宽度。
+    /// </summary>
+    public static new readonly DependencyProperty WidthProperty = DependencyProperty.Register(
+        nameof(Width),
+        typeof(double),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(double.NaN, OnWidthChanged));
+
+    /// <summary>
+    /// 浮层外观主题，默认 <see cref="ElPopupEffect.Light"/>。
+    /// 有意隐藏 <see cref="UIElement.EffectProperty"/>（位图效果）：弹出框不支持在自身挂位图效果，需要阴影请套外层容器。
+    /// </summary>
+    public static new readonly DependencyProperty EffectProperty = DependencyProperty.Register(
+        nameof(Effect),
+        typeof(ElPopupEffect),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(ElPopupEffect.Light));
+
+    /// <summary>悬停触发后延迟显示的毫秒数，默认 0（立即显示）。</summary>
+    public static readonly DependencyProperty ShowAfterProperty = DependencyProperty.Register(
+        nameof(ShowAfter),
+        typeof(double),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(0d));
+
+    /// <summary>移出后延迟隐藏的毫秒数，默认 200；小于等于 0 立即隐藏。</summary>
+    public static readonly DependencyProperty HideAfterProperty = DependencyProperty.Register(
+        nameof(HideAfter),
+        typeof(double),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(200d));
+
+    /// <summary>浮层与触发元素之间的间距（DIP）；默认 <see cref="double.NaN"/> 表示使用令牌 <c>ElPopoverOffset</c>（10）。</summary>
+    public static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
+        nameof(Offset),
+        typeof(double),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(double.NaN, OnOverlayOptionChanged));
+
+    /// <summary>鼠标是否可以移入弹出框并保持显示，默认 true；设为 false 时气泡不响应鼠标命中，移出触发元素即隐藏。</summary>
+    public static readonly DependencyProperty EnterableProperty = DependencyProperty.Register(
+        nameof(Enterable),
+        typeof(bool),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(true, OnEnterableChanged));
+
+    /// <summary>浮层附加类名，默认 null；WPF 无 CSS 类，等价写入浮层表面 <see cref="FrameworkElement.Tag"/>。</summary>
+    public static readonly DependencyProperty PopperClassProperty = DependencyProperty.Register(
+        nameof(PopperClass),
+        typeof(string),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(null, OnPopperClassChanged));
+
+    /// <summary>保留 Element Plus <c>teleported</c> API，默认 true；WPF 端浮层始终挂载到窗口 AdornerLayer。</summary>
+    public static readonly DependencyProperty TeleportedProperty = DependencyProperty.Register(
+        nameof(Teleported),
+        typeof(bool),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>保留 Element Plus <c>persistent</c> API，默认 true；WPF 端浮层关闭即释放表面内容。</summary>
+    public static readonly DependencyProperty PersistentProperty = DependencyProperty.Register(
+        nameof(Persistent),
+        typeof(bool),
+        typeof(ElPopover),
+        new FrameworkPropertyMetadata(true));
 
     /// <summary>弹出框标题，默认 null。</summary>
     public string? Title
@@ -124,6 +195,75 @@ public class ElPopover : ContentControl
         set => SetValue(IsOpenProperty, value);
     }
 
+    /// <summary>浮层附加类名，默认 null。</summary>
+    public string? PopperClass
+    {
+        get => (string?)GetValue(PopperClassProperty);
+        set => SetValue(PopperClassProperty, value);
+    }
+
+    /// <summary>保留 Element Plus <c>teleported</c> API，默认 true。</summary>
+    public bool Teleported
+    {
+        get => (bool)GetValue(TeleportedProperty);
+        set => SetValue(TeleportedProperty, value);
+    }
+
+    /// <summary>保留 Element Plus <c>persistent</c> API，默认 true。</summary>
+    public bool Persistent
+    {
+        get => (bool)GetValue(PersistentProperty);
+        set => SetValue(PersistentProperty, value);
+    }
+
+    /// <summary>浮层完成打开后触发。</summary>
+    public event EventHandler? Opened;
+
+    /// <summary>浮层关闭后触发。</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>弹出框宽度（DIP）；NaN 表示不设固定宽度。有意隐藏 <see cref="FrameworkElement.Width"/>，只作用于浮层表面。</summary>
+    public new double Width
+    {
+        get => (double)GetValue(WidthProperty);
+        set => SetValue(WidthProperty, value);
+    }
+
+    /// <summary>浮层外观主题，默认 <see cref="ElPopupEffect.Light"/>；有意隐藏 <see cref="UIElement.Effect"/>（位图效果）。</summary>
+    public new ElPopupEffect Effect
+    {
+        get => (ElPopupEffect)GetValue(EffectProperty);
+        set => SetValue(EffectProperty, value);
+    }
+
+    /// <summary>悬停延迟显示毫秒数，默认 0。</summary>
+    public double ShowAfter
+    {
+        get => (double)GetValue(ShowAfterProperty);
+        set => SetValue(ShowAfterProperty, value);
+    }
+
+    /// <summary>移出延迟隐藏毫秒数，默认 200。</summary>
+    public double HideAfter
+    {
+        get => (double)GetValue(HideAfterProperty);
+        set => SetValue(HideAfterProperty, value);
+    }
+
+    /// <summary>浮层与触发元素之间的间距（DIP）；NaN 表示使用令牌 <c>ElPopoverOffset</c>（10）。</summary>
+    public double Offset
+    {
+        get => (double)GetValue(OffsetProperty);
+        set => SetValue(OffsetProperty, value);
+    }
+
+    /// <summary>鼠标是否可以移入弹出框并保持显示，默认 true。</summary>
+    public bool Enterable
+    {
+        get => (bool)GetValue(EnterableProperty);
+        set => SetValue(EnterableProperty, value);
+    }
+
     /// <summary>当前打开的浮层句柄（未打开时为 null）。</summary>
     public OverlayHandle? Handle => _handle;
 
@@ -133,6 +273,7 @@ public class ElPopover : ContentControl
         MouseEnter += OnTriggerMouseEnter;
         MouseLeave += OnTriggerMouseLeave;
         MouseLeftButtonUp += OnTriggerMouseLeftButtonUp;
+        PreviewMouseLeftButtonUp += OnPreviewTriggerMouseLeftButtonUp;
         GotKeyboardFocus += OnTriggerGotKeyboardFocus;
         LostKeyboardFocus += OnTriggerLostKeyboardFocus;
         ContextMenuOpening += OnTriggerContextMenuOpening;
@@ -143,8 +284,8 @@ public class ElPopover : ContentControl
     private static void OnTitleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((ElPopover)d).UpdateTitleVisibility();
 
-    private static void OnPlacementChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((ElPopover)d).ApplyArrow();
+    private static void OnOverlayOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElPopover)d).RefreshOverlay();
 
     private static void OnDisabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -153,6 +294,15 @@ public class ElPopover : ContentControl
         {
             popover.CancelTimer();
             popover.ClosePopup();
+        }
+    }
+
+    private static void OnPopperClassChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var popover = (ElPopover)d;
+        if (popover._surface is not null)
+        {
+            popover._surface.Tag = popover.PopperClass;
         }
     }
 
@@ -171,6 +321,18 @@ public class ElPopover : ContentControl
         else
         {
             popover.ClosePopup();
+        }
+    }
+
+    private static void OnWidthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElPopover)d).UpdateSurfaceWidth();
+
+    private static void OnEnterableChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var popover = (ElPopover)d;
+        if (popover._surface is not null)
+        {
+            popover._surface.SetCurrentValue(IsHitTestVisibleProperty, (bool)e.NewValue);
         }
     }
 
@@ -196,27 +358,57 @@ public class ElPopover : ContentControl
         }
 
         CancelTimer();
-        OpenNow();
+        if (ShowAfter > 0)
+        {
+            _timer = CreateTimer(ShowAfter, () => OpenNow());
+        }
+        else
+        {
+            OpenNow();
+        }
     }
 
     private void OnTriggerMouseLeave(object sender, MouseEventArgs e)
     {
-        if (Trigger != ElOverlayTrigger.Hover || Disabled || _pointerOverPopup)
+        if (Trigger != ElOverlayTrigger.Hover || Disabled || (Enterable && _pointerOverPopup))
         {
             return;
         }
 
-        CancelTimer();
-        _timer = CreateTimer(150, ClosePopup);
+        ScheduleHide();
     }
 
-    private void OnTriggerMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private bool _clickHandledInPreview;
+
+    private void OnPreviewTriggerMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         if (Trigger != ElOverlayTrigger.Click || Disabled)
         {
             return;
         }
 
+        _clickHandledInPreview = true;
+        ToggleByClick();
+    }
+
+    private void OnTriggerMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_clickHandledInPreview)
+        {
+            _clickHandledInPreview = false;
+            return;
+        }
+
+        if (Trigger != ElOverlayTrigger.Click || Disabled)
+        {
+            return;
+        }
+
+        ToggleByClick();
+    }
+
+    private void ToggleByClick()
+    {
         CancelTimer();
         if (_handle is not null)
         {
@@ -253,6 +445,19 @@ public class ElPopover : ContentControl
 
         e.Handled = true;
         OpenNow();
+    }
+
+    private void ScheduleHide()
+    {
+        CancelTimer();
+        if (HideAfter > 0)
+        {
+            _timer = CreateTimer(HideAfter, ClosePopup);
+        }
+        else
+        {
+            ClosePopup();
+        }
     }
 
     private DispatcherTimer CreateTimer(double milliseconds, Action action)
@@ -297,6 +502,8 @@ public class ElPopover : ContentControl
         var surface = new ContentControl
         {
             DataContext = this,
+            IsHitTestVisible = Enterable,
+            Tag = PopperClass,
         };
         if (TryFindResource("ElPopoverSurface") is Style style)
         {
@@ -305,12 +512,13 @@ public class ElPopover : ContentControl
 
         surface.ApplyTemplate();
         _surface = surface;
+        UpdateSurfaceWidth();
         UpdateTitleVisibility();
 
         var options = new OverlayOptions
         {
             Placement = Placement,
-            Offset = ReadToken("ElPopoverOffset", 10d),
+            Offset = ResolveOffset(),
             Flip = true,
             ShowArrow = ShowArrow,
             DismissOnClickOutside = true,
@@ -325,6 +533,7 @@ public class ElPopover : ContentControl
         catch (InvalidOperationException)
         {
             _surface = null;
+            surface.DataContext = null;
             return;
         }
 
@@ -336,6 +545,7 @@ public class ElPopover : ContentControl
         surface.MouseLeave += OnSurfaceMouseLeave;
         ApplyArrow();
         SetIsOpenSilently(true);
+        Opened?.Invoke(this, EventArgs.Empty);
     }
 
     private void ClosePopup()
@@ -359,6 +569,7 @@ public class ElPopover : ContentControl
         _pointerOverPopup = false;
         CleanupSurface();
         SetIsOpenSilently(false);
+        Closed?.Invoke(this, EventArgs.Empty);
     }
 
     private void CleanupSurface()
@@ -377,6 +588,11 @@ public class ElPopover : ContentControl
 
     private void OnSurfaceMouseEnter(object sender, MouseEventArgs e)
     {
+        if (!Enterable)
+        {
+            return;
+        }
+
         _pointerOverPopup = true;
         CancelTimer();
     }
@@ -384,13 +600,35 @@ public class ElPopover : ContentControl
     private void OnSurfaceMouseLeave(object sender, MouseEventArgs e)
     {
         _pointerOverPopup = false;
-        if (Trigger == ElOverlayTrigger.Hover && !Disabled)
+        if (Enterable && Trigger == ElOverlayTrigger.Hover && !Disabled)
         {
-            _timer = CreateTimer(150, ClosePopup);
+            ScheduleHide();
         }
     }
 
     private void OnPlacementChanged(object? sender, EventArgs e) => ApplyArrow();
+
+    private double ResolveOffset()
+    {
+        var offset = Offset;
+        return double.IsNaN(offset) || offset < 0 ? ReadToken("ElPopoverOffset", 10d) : offset;
+    }
+
+    private void RefreshOverlay()
+    {
+        if (_handle is not { } handle || _surface is null)
+        {
+            return;
+        }
+
+        var options = handle.Options;
+        options.Placement = Placement;
+        options.Offset = ResolveOffset();
+        options.ShowArrow = ShowArrow;
+        _surface.InvalidateMeasure();
+        _surface.InvalidateArrange();
+        ApplyArrow();
+    }
 
     private void ApplyArrow()
     {
@@ -400,9 +638,19 @@ public class ElPopover : ContentControl
         }
     }
 
+    private void UpdateSurfaceWidth()
+    {
+        if (_surface is null)
+        {
+            return;
+        }
+
+        _surface.Width = Width > 0 ? Width : double.NaN;
+    }
+
     private void UpdateTitleVisibility()
     {
-        if (_surface?.Template is { } template && template.FindName("PART_Title", _surface) is TextBlock title)
+        if (_surface is { } surface && surface.Template is { } template && template.FindName("PART_Title", surface) is TextBlock title)
         {
             title.Visibility = string.IsNullOrEmpty(Title) ? Visibility.Collapsed : Visibility.Visible;
         }

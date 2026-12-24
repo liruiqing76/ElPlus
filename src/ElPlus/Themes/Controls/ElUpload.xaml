@@ -71,6 +71,14 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ElUploadPictureButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource ElUploadRemoveButtonStyle}">
+        <Setter Property="Margin" Value="{DynamicResource ElUploadItemGap}" />
+    </Style>
+
+    <Style x:Key="ElUploadPictureRetryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource ElUploadPictureButtonStyle}">
+        <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+
     <Style x:Key="ElUploadProgressBarStyle" TargetType="{x:Type ProgressBar}">
         <Setter Property="Height" Value="{DynamicResource ElUploadProgressHeight}" />
         <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
@@ -103,6 +111,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
@@ -146,7 +155,15 @@
                            Foreground="{DynamicResource ElBrushTextSecondary}"
                            VerticalAlignment="Center"
                            Margin="{DynamicResource ElUploadItemGap}" />
-                <Button Grid.Column="3"
+                <Button x:Name="Preview" Grid.Column="3"
+                        Style="{StaticResource ElUploadRemoveButtonStyle}"
+                        Tag="{Binding}"
+                        Margin="{DynamicResource ElUploadItemGap}">
+                    <TextBlock Text="{Binding PreviewText, RelativeSource={RelativeSource AncestorType={x:Type el:ElUpload}}}"
+                               FontSize="{DynamicResource ElUploadStatusFontSize}"
+                               Foreground="{DynamicResource ElBrushPrimary}" />
+                </Button>
+                <Button x:Name="Remove" Grid.Column="4"
                         Style="{StaticResource ElUploadRemoveButtonStyle}"
                         Tag="{Binding}">
                     <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
@@ -166,6 +183,72 @@
             <DataTrigger Binding="{Binding IsFail}" Value="True">
                 <Setter TargetName="FailIcon" Property="Visibility" Value="Visible" />
                 <Setter TargetName="ErrorText" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ElUploadPictureItemTemplate">
+        <Border Padding="{DynamicResource ElUploadItemPadding}"
+                CornerRadius="{DynamicResource ElUploadItemRadius}"
+                Background="{DynamicResource ElBrushFillLighter}">
+            <StackPanel VerticalAlignment="Center">
+                <Grid>
+                    <Image Source="{Binding PreviewUrl}"
+                           Width="{DynamicResource ElUploadItemHeight}"
+                           Height="{DynamicResource ElUploadItemHeight}"
+                           Stretch="Uniform"
+                           Margin="{DynamicResource ElUploadItemGap}" />
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center">
+                        <Button x:Name="Preview"
+                                Style="{StaticResource ElUploadPictureButtonStyle}"
+                                Tag="{Binding}">
+                            <el:ElIcon Data="{x:Static icons:ElIcons.View}"
+                                       IconSize="{DynamicResource ElUploadRemoveSize}"
+                                       Foreground="{DynamicResource ElBrushPrimary}" />
+                        </Button>
+                        <Button x:Name="Retry"
+                                Style="{StaticResource ElUploadPictureRetryButtonStyle}"
+                                Tag="{Binding}">
+                            <el:ElIcon Data="{x:Static icons:ElIcons.RefreshRight}"
+                                       IconSize="{DynamicResource ElUploadRemoveSize}"
+                                       Foreground="{DynamicResource ElBrushPrimary}" />
+                        </Button>
+                        <Button x:Name="Remove"
+                                Style="{StaticResource ElUploadPictureButtonStyle}"
+                                Tag="{Binding}">
+                            <el:ElIcon Data="{x:Static icons:ElIcons.Delete}"
+                                       IconSize="{DynamicResource ElUploadRemoveSize}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{Binding Name}"
+                           FontSize="{DynamicResource ElUploadStatusFontSize}"
+                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="{DynamicResource ElUploadItemHeight}" />
+                <ProgressBar x:Name="PictureProgressBar"
+                             Style="{StaticResource ElUploadProgressBarStyle}"
+                             Value="{Binding Progress}"
+                             Visibility="Collapsed" />
+                <TextBlock x:Name="PictureErrorText"
+                           Text="{Binding Error}"
+                           FontSize="{DynamicResource ElUploadStatusFontSize}"
+                           Foreground="{DynamicResource ElBrushDanger}"
+                           TextTrimming="CharacterEllipsis"
+                           MaxWidth="{DynamicResource ElUploadItemHeight}"
+                           Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsUploading}" Value="True">
+                <Setter TargetName="PictureProgressBar" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsFail}" Value="True">
+                <Setter TargetName="Retry" Property="Visibility" Value="Visible" />
+                <Setter TargetName="PictureErrorText" Property="Visibility" Value="Visible" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -192,7 +275,8 @@
                                            IconSize="{DynamicResource ElUploadIconSize}"
                                            Foreground="{DynamicResource ElBrushTextPlaceholder}"
                                            HorizontalAlignment="Center" />
-                                <TextBlock Text="将文件拖到此处，或"
+                                <TextBlock x:Name="PART_DragText"
+                                           Text="将文件拖到此处，或"
                                            Margin="{DynamicResource ElUploadDragGap}"
                                            FontSize="{DynamicResource ElUploadTextFontSize}"
                                            Foreground="{DynamicResource ElBrushTextSecondary}"

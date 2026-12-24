@@ -45,4 +45,7 @@ public sealed class ElDateCell
 
     /// <summary>是否被禁用（由 DisabledDate 判定）。</summary>
     public bool IsDisabled { get; init; }
+
+    /// <summary>单元格附加类名（由 <c>CellClassName</c> / <c>DateCellClassName</c> 回调计算），默认空字符串。</summary>
+    public string ClassName { get; init; } = string.Empty;
 }

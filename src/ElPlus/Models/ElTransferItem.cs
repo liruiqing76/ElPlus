@@ -9,12 +9,29 @@ namespace ElPlus;
 public sealed class ElTransferItem : INotifyPropertyChanged
 {
     private bool _isChecked;
+    private string? _displayLabel;
 
     /// <summary>条目的唯一键（用于与 <see cref="ElTransfer.TargetValues"/> 比对）。</summary>
     public object? Key { get; set; }
 
     /// <summary>显示文本。</summary>
     public string Label { get; set; } = string.Empty;
+
+    /// <summary>经过 <see cref="ElTransfer.Format"/> 格式化后的显示文本；未设置时回退为 <see cref="Label"/>。</summary>
+    public string DisplayLabel
+    {
+        get => string.IsNullOrEmpty(_displayLabel) ? Label : _displayLabel!;
+        set
+        {
+            if (string.Equals(_displayLabel, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _displayLabel = value;
+            OnPropertyChanged();
+        }
+    }
 
     /// <summary>是否禁用（禁用项不可勾选、不可移动）。</summary>
     public bool Disabled { get; set; }

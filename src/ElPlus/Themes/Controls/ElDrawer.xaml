@@ -27,6 +27,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <Border x:Name="PART_Header"
@@ -45,6 +46,10 @@
                                                Foreground="{DynamicResource ElBrushTextPrimary}"
                                                VerticalAlignment="Center"
                                                TextTrimming="CharacterEllipsis" />
+                                    <ContentPresenter x:Name="PART_HeaderContent"
+                                                      Grid.Column="0"
+                                                      VerticalAlignment="Center"
+                                                      Visibility="Collapsed" />
                                     <Button x:Name="PART_Close"
                                             Grid.Column="1"
                                             Width="{DynamicResource ElDrawerCloseSize}"
@@ -62,7 +67,7 @@
                                                             Background="{DynamicResource ElBrushFillLight}"
                                                             Opacity="0"
                                                             CornerRadius="{DynamicResource ElCornerRadiusCircle}" />
-                                                    <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
+                                                    <el:ElIcon Data="{Binding CloseIcon, RelativeSource={RelativeSource AncestorType={x:Type el:ElDrawer}}}"
                                                                IconSize="{TemplateBinding Width}"
                                                                Foreground="{TemplateBinding Foreground}"
                                                                HorizontalAlignment="Center"
@@ -83,6 +88,20 @@
                                               Grid.Row="1"
                                               Content="{Binding Content}"
                                               Margin="{DynamicResource ElDrawerBodyPadding}" />
+
+                            <ContentPresenter x:Name="PART_Footer"
+                                              Grid.Row="2"
+                                              Content="{Binding Footer}"
+                                              Margin="{DynamicResource ElDrawerBodyPadding}"
+                                              Visibility="Collapsed" />
+
+                            <Border x:Name="PART_Resizer"
+                                    Grid.RowSpan="3"
+                                    Width="0"
+                                    Height="0"
+                                    Background="{DynamicResource ElBrushFillLighter}"
+                                    Visibility="Collapsed"
+                                    SnapsToDevicePixels="True" />
                         </Grid>
                     </Border>
                 </ControlTemplate>

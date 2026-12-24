@@ -7,10 +7,34 @@
 
     <BooleanToVisibilityConverter x:Key="ElMenuBoolToVisibility" />
 
+    <Style x:Key="ElMenuOverflowButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElMenuItemRadius}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <DataTemplate DataType="{x:Type el:ElMenuItem}">
         <Border x:Name="MenuRow"
-                Height="{Binding ItemHeight, RelativeSource={RelativeSource AncestorType={x:Type el:ElMenu}}, FallbackValue=44}"
-                Padding="{Binding ItemPadding, RelativeSource={RelativeSource AncestorType={x:Type el:ElMenu}}, FallbackValue='16,0,16,0'}"
+                Height="{Binding Path=(el:ElMenu.MenuItemHeight), RelativeSource={RelativeSource Self}}"
+                Padding="{Binding Path=(el:ElMenu.MenuItemPadding), RelativeSource={RelativeSource Self}}"
                 Background="{x:Null}"
                 CornerRadius="{DynamicResource ElMenuItemRadius}"
                 Cursor="Hand"
@@ -60,8 +84,8 @@
     <DataTemplate DataType="{x:Type el:ElSubMenu}">
         <StackPanel>
             <Border x:Name="MenuRow"
-                    Height="{Binding ItemHeight, RelativeSource={RelativeSource AncestorType={x:Type el:ElMenu}}, FallbackValue=44}"
-                    Padding="{Binding ItemPadding, RelativeSource={RelativeSource AncestorType={x:Type el:ElMenu}}, FallbackValue='16,0,16,0'}"
+                    Height="{Binding Path=(el:ElMenu.MenuItemHeight), RelativeSource={RelativeSource Self}}"
+                    Padding="{Binding Path=(el:ElMenu.MenuItemPadding), RelativeSource={RelativeSource Self}}"
                     Background="{x:Null}"
                     CornerRadius="{DynamicResource ElMenuItemRadius}"
                     Cursor="Hand"
@@ -100,6 +124,7 @@
             </Border>
             <ItemsControl x:Name="SubItems"
                           ItemsSource="{Binding Children}"
+                          ItemTemplate="{Binding ItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type el:ElMenu}}}"
                           Margin="{DynamicResource ElMenuSubMenuMargin}"
                           Visibility="{Binding IsExpanded, Converter={StaticResource ElMenuBoolToVisibility}}"
                           Focusable="False" />
@@ -134,7 +159,20 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElMenu}">
                     <Border Background="{TemplateBinding Background}">
-                        <ItemsPresenter />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ItemsPresenter Grid.Column="0" />
+                            <Button x:Name="PART_OverflowButton"
+                                    Grid.Column="1"
+                                    Style="{StaticResource ElMenuOverflowButtonStyle}"
+                                    Height="{TemplateBinding ItemHeight}"
+                                    Width="{TemplateBinding ItemHeight}"
+                                    Content="..."
+                                    Visibility="Collapsed" />
+                        </Grid>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

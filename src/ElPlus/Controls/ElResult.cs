@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using ElPlus.Icons;
 
 namespace ElPlus;
 
@@ -63,7 +65,14 @@ public class ElResult : ContentControl
         nameof(Icon),
         typeof(ElResultIcon),
         typeof(ElResult),
-        new FrameworkPropertyMetadata(ElResultIcon.Info));
+        new FrameworkPropertyMetadata(ElResultIcon.Info, OnIconChanged));
+
+    /// <summary>自定义大图标几何数据，默认 null（使用 <see cref="Icon"/> 对应的内置图标）。</summary>
+    public static readonly DependencyProperty CustomIconProperty = DependencyProperty.Register(
+        nameof(CustomIcon),
+        typeof(Geometry),
+        typeof(ElResult),
+        new FrameworkPropertyMetadata(null, OnIconChanged));
 
     /// <summary>标题文字，默认 null（收起）。</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
@@ -98,5 +107,38 @@ public class ElResult : ContentControl
     {
         get => (string?)GetValue(SubTitleProperty);
         set => SetValue(SubTitleProperty, value);
+    }
+
+    /// <summary>自定义大图标几何数据，默认 null（使用 <see cref="Icon"/> 对应的内置图标）。</summary>
+    public Geometry? CustomIcon
+    {
+        get => (Geometry?)GetValue(CustomIconProperty);
+        set => SetValue(CustomIconProperty, value);
+    }
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        UpdateIcon();
+    }
+
+    private static void OnIconChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElResult)d).UpdateIcon();
+
+    private void UpdateIcon()
+    {
+        if (GetTemplateChild(PartIcon) is not ElIcon icon)
+        {
+            return;
+        }
+
+        icon.Data = CustomIcon ?? Icon switch
+        {
+            ElResultIcon.Success => ElIcons.CircleCheckFilled,
+            ElResultIcon.Warning => ElIcons.WarningFilled,
+            ElResultIcon.Error => ElIcons.CircleCloseFilled,
+            _ => ElIcons.InfoFilled,
+        };
     }
 }

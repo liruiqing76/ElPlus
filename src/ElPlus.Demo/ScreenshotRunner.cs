@@ -122,6 +122,10 @@ internal static class ScreenshotRunner
             ("100-navigation-light.png", "navigation", "Light", ElThemeMode.Light, null, w => w.NavigationPage?.PrepareNavigationDemo()),
             ("101-navigation-dark.png", "navigation", "Light", ElThemeMode.Dark, null, w => w.NavigationPage?.PrepareNavigationDemo()),
             ("102-navigation-compact.png", "navigation", "Compact", ElThemeMode.Light, null, w => w.NavigationPage?.PrepareNavigationDemo()),
+            ("103-admin-light.png", "admin", "Light", ElThemeMode.Light, null, null),
+            ("104-admin-dark.png", "admin", "Light", ElThemeMode.Dark, null, null),
+            ("105-theme-ocean.png", "theme", "Ocean", ElThemeMode.Light, null, null),
+            ("106-theme-violet.png", "theme", "Violet", ElThemeMode.Light, null, null),
         };
 
         foreach (var step in steps)

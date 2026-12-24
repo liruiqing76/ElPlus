@@ -65,6 +65,7 @@ public class ElTransfer : Control
 
     private readonly List<ElTransferItem> _allEntries = new();
     private readonly HashSet<ElTransferItem> _hookedEntries = new();
+    private INotifyCollectionChanged? _observedSource;
     private ListBox? _leftList;
     private ListBox? _rightList;
     private Button? _toRight;
@@ -95,12 +96,12 @@ public class ElTransfer : Control
     /// <summary>右侧当前显示的条目集合（已应用目标筛选与过滤）。</summary>
     public ObservableCollection<ElTransferItem> RightItems { get; } = new();
 
-    /// <summary>源数据集合（元素可以是 <see cref="ElTransferItem"/>，也可以是配合 <see cref="DisplayMemberPath"/> / <see cref="ValueMemberPath"/> 的任意对象）。</summary>
+    /// <summary>源数据集合（元素可以是 <see cref="ElTransferItem"/>，也可以是配合 <see cref="DisplayMemberPath"/> / <see cref="ValueMemberPath"/> 的任意对象）；实现 <see cref="INotifyCollectionChanged"/> 时自动监听增删并刷新。</summary>
     public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
         nameof(ItemsSource),
         typeof(IEnumerable),
         typeof(ElTransfer),
-        new FrameworkPropertyMetadata(null, OnSourceChanged));
+        new FrameworkPropertyMetadata(null, OnItemsSourceChanged));
 
     /// <summary>条目显示文本的属性路径（源数据为普通对象时使用），默认 null。</summary>
     public static readonly DependencyProperty DisplayMemberPathProperty = DependencyProperty.Register(
@@ -112,6 +113,13 @@ public class ElTransfer : Control
     /// <summary>条目唯一键的属性路径（源数据为普通对象时使用），默认 null（以对象本身为键）。</summary>
     public static readonly DependencyProperty ValueMemberPathProperty = DependencyProperty.Register(
         nameof(ValueMemberPath),
+        typeof(string),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata(null, OnSourceChanged));
+
+    /// <summary>条目禁用状态的属性路径（源数据为普通对象时使用），默认 null（不禁用）。</summary>
+    public static readonly DependencyProperty DisabledMemberPathProperty = DependencyProperty.Register(
+        nameof(DisabledMemberPath),
         typeof(string),
         typeof(ElTransfer),
         new FrameworkPropertyMetadata(null, OnSourceChanged));
@@ -144,13 +152,58 @@ public class ElTransfer : Control
         typeof(ElTransfer),
         new FrameworkPropertyMetadata(false));
 
+    /// <summary>过滤输入框占位文本，默认“请输入搜索内容”。</summary>
+    public static readonly DependencyProperty FilterPlaceholderProperty = DependencyProperty.Register(
+        nameof(FilterPlaceholder),
+        typeof(string),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata("请输入搜索内容"));
+
+    /// <summary>自定义过滤回调（参数为条目与过滤文本，返回 true 表示匹配），默认 null。</summary>
+    public static readonly DependencyProperty FilterMethodProperty = DependencyProperty.Register(
+        nameof(FilterMethod),
+        typeof(Func<ElTransferItem, string, bool>),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata(null, OnSourceChanged));
+
+    /// <summary>四个移动按钮的文本（顺序：移入右、全部移入右、移入左、全部移入左），默认 null（使用内置文本）。</summary>
+    public static readonly DependencyProperty ButtonTextsProperty = DependencyProperty.Register(
+        nameof(ButtonTexts),
+        typeof(IList<string>),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata(null, OnButtonTextsChanged));
+
+    /// <summary>条目显示文本格式化回调（参数为条目，返回显示文本），默认 null。</summary>
+    public static readonly DependencyProperty FormatProperty = DependencyProperty.Register(
+        nameof(Format),
+        typeof(Func<ElTransferItem, string>),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata(null, OnSourceChanged));
+
+    /// <summary>右侧（目标）条目排序方式，默认 <see cref="ElTransferTargetOrder.Original"/>。</summary>
+    public static readonly DependencyProperty TargetOrderProperty = DependencyProperty.Register(
+        nameof(TargetOrder),
+        typeof(ElTransferTargetOrder),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata(ElTransferTargetOrder.Original, OnSourceChanged));
+
+    /// <summary>自定义条目模板（数据上下文为 <see cref="ElTransferItem"/>），默认 null。</summary>
+    public static readonly DependencyProperty ItemTemplateProperty = DependencyProperty.Register(
+        nameof(ItemTemplate),
+        typeof(DataTemplate),
+        typeof(ElTransfer),
+        new FrameworkPropertyMetadata(null, OnItemTemplateChanged));
+
+    /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
+    public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElTransfer), OnSizeChanged);
+
     /// <summary>左侧计数文本（如 “3/5”，只读）。</summary>
     public static readonly DependencyProperty LeftCountTextProperty = LeftCountTextPropertyKey.DependencyProperty;
 
     /// <summary>右侧计数文本（只读）。</summary>
     public static readonly DependencyProperty RightCountTextProperty = RightCountTextPropertyKey.DependencyProperty;
 
-    /// <summary>源数据集合，默认 null。</summary>
+    /// <summary>源数据集合；实现 <see cref="INotifyCollectionChanged"/> 时自动监听增删并刷新，默认 null。</summary>
     public IEnumerable? ItemsSource
     {
         get => (IEnumerable?)GetValue(ItemsSourceProperty);
@@ -169,6 +222,13 @@ public class ElTransfer : Control
     {
         get => (string?)GetValue(ValueMemberPathProperty);
         set => SetValue(ValueMemberPathProperty, value);
+    }
+
+    /// <summary>条目禁用状态属性路径（源数据为普通对象时使用），默认 null。</summary>
+    public string? DisabledMemberPath
+    {
+        get => (string?)GetValue(DisabledMemberPathProperty);
+        set => SetValue(DisabledMemberPathProperty, value);
     }
 
     /// <summary>右侧条目的键集合，默认 null。</summary>
@@ -197,6 +257,55 @@ public class ElTransfer : Control
     {
         get => (bool)GetValue(FilterableProperty);
         set => SetValue(FilterableProperty, value);
+    }
+
+    /// <summary>过滤输入框占位文本，默认“请输入搜索内容”。</summary>
+    public string FilterPlaceholder
+    {
+        get => (string?)GetValue(FilterPlaceholderProperty) ?? "请输入搜索内容";
+        set => SetValue(FilterPlaceholderProperty, value);
+    }
+
+    /// <summary>自定义过滤回调，默认 null。</summary>
+    public Func<ElTransferItem, string, bool>? FilterMethod
+    {
+        get => (Func<ElTransferItem, string, bool>?)GetValue(FilterMethodProperty);
+        set => SetValue(FilterMethodProperty, value);
+    }
+
+    /// <summary>四个移动按钮的文本（移入右、全部移入右、移入左、全部移入左），默认 null。</summary>
+    public IList<string>? ButtonTexts
+    {
+        get => (IList<string>?)GetValue(ButtonTextsProperty);
+        set => SetValue(ButtonTextsProperty, value);
+    }
+
+    /// <summary>条目显示文本格式化回调，默认 null。</summary>
+    public Func<ElTransferItem, string>? Format
+    {
+        get => (Func<ElTransferItem, string>?)GetValue(FormatProperty);
+        set => SetValue(FormatProperty, value);
+    }
+
+    /// <summary>右侧条目排序方式，默认按源数据顺序。</summary>
+    public ElTransferTargetOrder TargetOrder
+    {
+        get => (ElTransferTargetOrder)GetValue(TargetOrderProperty);
+        set => SetValue(TargetOrderProperty, value);
+    }
+
+    /// <summary>自定义条目模板，默认 null。</summary>
+    public DataTemplate? ItemTemplate
+    {
+        get => (DataTemplate?)GetValue(ItemTemplateProperty);
+        set => SetValue(ItemTemplateProperty, value);
+    }
+
+    /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域。</summary>
+    public ElSize? Size
+    {
+        get => ElSizeScope.GetSize(this);
+        set => ElSizeScope.SetSize(this, value);
     }
 
     /// <summary>左侧计数文本（只读）。</summary>
@@ -253,8 +362,75 @@ public class ElTransfer : Control
             _rightFilter.TextChanged += OnRightFilterTextChanged;
         }
 
+        ApplyButtonTexts();
+        ApplyItemTemplates();
+        ApplySize();
         RebuildEntries();
         RebuildLists();
+    }
+
+    private static void OnButtonTextsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElTransfer)d).ApplyButtonTexts();
+
+    private static void OnItemTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElTransfer)d).ApplyItemTemplates();
+
+    private void ApplyButtonTexts()
+    {
+        var defaults = new[] { ">", ">>", "<", "<<" };
+        var texts = ButtonTexts;
+        SetButtonText(_toRight, texts is not null && texts.Count > 0 ? texts[0] : defaults[0]);
+        SetButtonText(_allRight, texts is not null && texts.Count > 1 ? texts[1] : defaults[1]);
+        SetButtonText(_toLeft, texts is not null && texts.Count > 2 ? texts[2] : defaults[2]);
+        SetButtonText(_allLeft, texts is not null && texts.Count > 3 ? texts[3] : defaults[3]);
+    }
+
+    private static void SetButtonText(Button? button, string text)
+    {
+        if (button is not null)
+        {
+            button.Content = text;
+        }
+    }
+
+    private void ApplyItemTemplates()
+    {
+        var template = ItemTemplate ?? TryFindResource("ElTransferItemTemplate") as DataTemplate;
+        if (_leftList is not null)
+        {
+            _leftList.ItemTemplate = template;
+        }
+
+        if (_rightList is not null)
+        {
+            _rightList.ItemTemplate = template;
+        }
+    }
+
+    private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElTransfer)d).ApplySize();
+
+    private void ApplySize()
+    {
+        var size = ElSizeScope.GetEffectiveSize(this);
+        var key = size switch
+        {
+            ElSize.Small => "ElFontSizeExtraSmall",
+            ElSize.Large => "ElFontSizeMedium",
+            _ => "ElTransferItemFontSize",
+        };
+        if (TryFindResource(key) is double fontSize)
+        {
+            if (_leftList is not null)
+            {
+                _leftList.FontSize = fontSize;
+            }
+
+            if (_rightList is not null)
+            {
+                _rightList.FontSize = fontSize;
+            }
+        }
     }
 
     /// <inheritdoc />
@@ -297,11 +473,40 @@ public class ElTransfer : Control
         }
     }
 
+    private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var transfer = (ElTransfer)d;
+        transfer.ObserveSource(e.NewValue);
+        transfer.RebuildEntries();
+        transfer.RebuildLists();
+    }
+
     private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var transfer = (ElTransfer)d;
         transfer.RebuildEntries();
         transfer.RebuildLists();
+    }
+
+    private void ObserveSource(object? value)
+    {
+        if (_observedSource is not null)
+        {
+            _observedSource.CollectionChanged -= OnSourceCollectionChanged;
+            _observedSource = null;
+        }
+
+        if (value is INotifyCollectionChanged observable)
+        {
+            _observedSource = observable;
+            observable.CollectionChanged += OnSourceCollectionChanged;
+        }
+    }
+
+    private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        RebuildEntries();
+        RebuildLists();
     }
 
     private static void OnTargetValuesChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -348,12 +553,16 @@ public class ElTransfer : Control
                     var resolvedLabel = string.IsNullOrWhiteSpace(DisplayMemberPath)
                         ? ElFormValueHelper.NotFound
                         : ElFormValueHelper.ResolvePath(item, DisplayMemberPath);
+                    var resolvedDisabled = string.IsNullOrWhiteSpace(DisabledMemberPath)
+                        ? ElFormValueHelper.NotFound
+                        : ElFormValueHelper.ResolvePath(item, DisabledMemberPath);
                     entry = new ElTransferItem
                     {
                         Key = ReferenceEquals(resolvedKey, ElFormValueHelper.NotFound) ? item : resolvedKey,
                         Label = ReferenceEquals(resolvedLabel, ElFormValueHelper.NotFound)
                             ? item.ToString() ?? string.Empty
                             : resolvedLabel?.ToString() ?? string.Empty,
+                        Disabled = resolvedDisabled is true,
                         Data = item,
                     };
                 }
@@ -386,32 +595,77 @@ public class ElTransfer : Control
             }
         }
 
+        foreach (var entry in _allEntries)
+        {
+            entry.DisplayLabel = Format is null ? entry.Label : Format(entry);
+        }
+
         var leftFilter = _leftFilterText.Trim();
         var rightFilter = _rightFilterText.Trim();
         LeftItems.Clear();
         RightItems.Clear();
         var leftTotal = 0;
         var rightTotal = 0;
+        var entryByKey = new Dictionary<object, ElTransferItem>();
         foreach (var entry in _allEntries)
         {
-            var isTarget = targetKeys.Any(k => Equals(k, entry.Key));
-            if (isTarget)
+            if (entry.Key is not null && !entryByKey.ContainsKey(entry.Key))
             {
-                rightTotal++;
-                if (rightFilter.Length == 0 || entry.Label.Contains(rightFilter, StringComparison.OrdinalIgnoreCase))
+                entryByKey.Add(entry.Key, entry);
+            }
+        }
+
+        var orderedRight = new List<ElTransferItem>();
+        if (TargetOrder == ElTransferTargetOrder.Original)
+        {
+            foreach (var entry in _allEntries)
+            {
+                if (targetKeys.Any(k => Equals(k, entry.Key)))
                 {
-                    entry.IsChecked = false;
-                    RightItems.Add(entry);
+                    orderedRight.Add(entry);
                 }
             }
-            else
+        }
+        else
+        {
+            var keys = TargetOrder == ElTransferTargetOrder.Unshift ? targetKeys.AsEnumerable().Reverse() : targetKeys;
+            foreach (var key in keys)
             {
-                leftTotal++;
-                if (leftFilter.Length == 0 || entry.Label.Contains(leftFilter, StringComparison.OrdinalIgnoreCase))
+                if (key is not null && entryByKey.TryGetValue(key, out var entry) && !orderedRight.Contains(entry))
                 {
-                    entry.IsChecked = false;
-                    LeftItems.Add(entry);
+                    orderedRight.Add(entry);
                 }
+            }
+        }
+
+        foreach (var entry in orderedRight)
+        {
+            rightTotal++;
+            var matched = rightFilter.Length == 0
+                || (FilterMethod is not null
+                    ? FilterMethod(entry, rightFilter)
+                    : entry.DisplayLabel.Contains(rightFilter, StringComparison.OrdinalIgnoreCase));
+            if (matched)
+            {
+                RightItems.Add(entry);
+            }
+        }
+
+        foreach (var entry in _allEntries)
+        {
+            if (orderedRight.Contains(entry))
+            {
+                continue;
+            }
+
+            leftTotal++;
+            var matched = leftFilter.Length == 0
+                || (FilterMethod is not null
+                    ? FilterMethod(entry, leftFilter)
+                    : entry.DisplayLabel.Contains(leftFilter, StringComparison.OrdinalIgnoreCase));
+            if (matched)
+            {
+                LeftItems.Add(entry);
             }
         }
 
@@ -474,6 +728,14 @@ public class ElTransfer : Control
         if (keyList.Count == 0)
         {
             return;
+        }
+
+        foreach (var entry in _allEntries)
+        {
+            if (keyList.Any(key => Equals(key, entry.Key)))
+            {
+                entry.IsChecked = false;
+            }
         }
 
         if (TargetValues is { } current && !current.IsReadOnly && !current.IsFixedSize)

@@ -59,7 +59,7 @@ public class ThemeEngineTests
                 Assert.Equal(28d, border.Height);
                 Assert.Equal(new CornerRadius(2), border.CornerRadius);
                 Assert.Equal(new CornerRadius(4), app.TryFindResource("ElCardRadius")); // → ElCornerRadiusLarge，被 Compact 覆盖为 4
-                Assert.Equal(new Thickness(11, 5, 11, 5), app.TryFindResource("ElButtonPaddingDefault"));
+                Assert.Equal(new Thickness(11, 0, 11, 0), app.TryFindResource("ElButtonPaddingDefault"));
                 Assert.Equal(13d, app.TryFindResource("ElFontSizeBase"));
                 Assert.Equal(new CornerRadius(2), app.TryFindResource("ElInputRadius"));
             }

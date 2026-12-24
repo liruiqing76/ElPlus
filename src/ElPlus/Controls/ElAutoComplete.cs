@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace ElPlus;
 
@@ -49,6 +50,8 @@ public class ElAutoComplete : Control, IElFormControl
     private bool _suppressDropDownChange;
     private bool _initialCaptured;
     private string? _initialText;
+    private DispatcherTimer? _debounceTimer;
+    private string _pendingQuery = string.Empty;
 
     static ElAutoComplete()
     {
@@ -72,19 +75,19 @@ public class ElAutoComplete : Control, IElFormControl
         typeof(ElAutoComplete),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnTextChanged));
 
-    /// <summary>静态建议集合；未设置 <see cref="FetchSuggestions"/> 时按输入文本忽略大小写过滤。</summary>
+    /// <summary>静态建议集合；未设置 <see cref="FetchSuggestions"/> 时按输入文本忽略大小写过滤；下拉打开期间变更会立即刷新列表。</summary>
     public static readonly DependencyProperty SuggestionsProperty = DependencyProperty.Register(
         nameof(Suggestions),
         typeof(IEnumerable),
         typeof(ElAutoComplete),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, OnSuggestionOptionChanged));
 
-    /// <summary>建议项的显示文本属性路径（如 <c>Name</c>）；为空时使用项自身的 <c>ToString()</c>。</summary>
+    /// <summary>建议项的显示文本属性路径（如 <c>Name</c>）；为空时使用项自身的 <c>ToString()</c>；下拉打开期间变更会立即刷新列表。</summary>
     public static readonly DependencyProperty DisplayMemberPathProperty = DependencyProperty.Register(
         nameof(DisplayMemberPath),
         typeof(string),
         typeof(ElAutoComplete),
-        new FrameworkPropertyMetadata(null));
+        new FrameworkPropertyMetadata(null, OnSuggestionOptionChanged));
 
     /// <summary>选中建议项后的原始对象（双向绑定默认开启），默认 null。</summary>
     public static readonly DependencyProperty SelectedItemProperty = DependencyProperty.Register(
@@ -123,6 +126,55 @@ public class ElAutoComplete : Control, IElFormControl
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElAutoComplete));
+
+    /// <summary>输入防抖延迟（毫秒），默认 0（立即触发）；大于 0 时延后触发建议获取。</summary>
+    public static readonly DependencyProperty DebounceProperty = DependencyProperty.Register(
+        nameof(Debounce),
+        typeof(int),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(0));
+
+    /// <summary>下拉面板首选方位，默认 <see cref="OverlayPlacement.BottomStart"/>。</summary>
+    public static readonly DependencyProperty PlacementProperty = DependencyProperty.Register(
+        nameof(Placement),
+        typeof(OverlayPlacement),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(OverlayPlacement.BottomStart));
+
+    /// <summary>从建议项对象中取值的属性路径（用于 <see cref="SelectedItem"/>）；默认 null 表示使用对象本身。</summary>
+    public static readonly DependencyProperty ValueKeyProperty = DependencyProperty.Register(
+        nameof(ValueKey),
+        typeof(string),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>下拉打开时是否默认高亮第一项，默认 false。</summary>
+    public static readonly DependencyProperty HighlightFirstItemProperty = DependencyProperty.Register(
+        nameof(HighlightFirstItem),
+        typeof(bool),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(false, OnHighlightFirstItemChanged));
+
+    /// <summary>回车且没有匹配建议时，是否把输入文本作为选中值，默认 false。</summary>
+    public static readonly DependencyProperty SelectWhenUnmatchedProperty = DependencyProperty.Register(
+        nameof(SelectWhenUnmatched),
+        typeof(bool),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>下拉面板宽度是否与输入框一致，默认 false。</summary>
+    public static readonly DependencyProperty FitInputWidthProperty = DependencyProperty.Register(
+        nameof(FitInputWidth),
+        typeof(bool),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>自定义建议项模板（数据上下文为 <see cref="ElSelectOption"/>，原始项在 <c>Value</c>），默认 null。</summary>
+    public static readonly DependencyProperty SuggestionTemplateProperty = DependencyProperty.Register(
+        nameof(SuggestionTemplate),
+        typeof(DataTemplate),
+        typeof(ElAutoComplete),
+        new FrameworkPropertyMetadata(null, OnSuggestionTemplateChanged));
 
     /// <summary>当前输入是否非空（只读）。</summary>
     public static readonly DependencyProperty HasTextProperty = HasTextPropertyKey.DependencyProperty;
@@ -192,6 +244,55 @@ public class ElAutoComplete : Control, IElFormControl
 
     /// <summary>当前输入是否非空（只读）。</summary>
     public bool HasText => (bool)GetValue(HasTextProperty);
+
+    /// <summary>输入防抖延迟（毫秒），默认 0。</summary>
+    public int Debounce
+    {
+        get => (int)GetValue(DebounceProperty);
+        set => SetValue(DebounceProperty, value);
+    }
+
+    /// <summary>下拉面板首选方位，默认 <see cref="OverlayPlacement.BottomStart"/>。</summary>
+    public OverlayPlacement Placement
+    {
+        get => (OverlayPlacement)GetValue(PlacementProperty);
+        set => SetValue(PlacementProperty, value);
+    }
+
+    /// <summary>从建议项对象中取值的属性路径，默认 null。</summary>
+    public string? ValueKey
+    {
+        get => (string?)GetValue(ValueKeyProperty);
+        set => SetValue(ValueKeyProperty, value);
+    }
+
+    /// <summary>下拉打开时是否默认高亮第一项，默认 false。</summary>
+    public bool HighlightFirstItem
+    {
+        get => (bool)GetValue(HighlightFirstItemProperty);
+        set => SetValue(HighlightFirstItemProperty, value);
+    }
+
+    /// <summary>回车且没有匹配建议时，是否把输入文本作为选中值，默认 false。</summary>
+    public bool SelectWhenUnmatched
+    {
+        get => (bool)GetValue(SelectWhenUnmatchedProperty);
+        set => SetValue(SelectWhenUnmatchedProperty, value);
+    }
+
+    /// <summary>下拉面板宽度是否与输入框一致，默认 false。</summary>
+    public bool FitInputWidth
+    {
+        get => (bool)GetValue(FitInputWidthProperty);
+        set => SetValue(FitInputWidthProperty, value);
+    }
+
+    /// <summary>自定义建议项模板，默认 null。</summary>
+    public DataTemplate? SuggestionTemplate
+    {
+        get => (DataTemplate?)GetValue(SuggestionTemplateProperty);
+        set => SetValue(SuggestionTemplateProperty, value);
+    }
 
     /// <summary>输入文本发生变化时触发。</summary>
     public event EventHandler? ValueChanged;
@@ -274,7 +375,20 @@ public class ElAutoComplete : Control, IElFormControl
             case Key.Enter:
                 if (IsDropDownOpen)
                 {
-                    PickHighlighted();
+                    if (_listBox?.SelectedItem is ElSelectOption)
+                    {
+                        PickHighlighted();
+                    }
+                    else if (SelectWhenUnmatched)
+                    {
+                        SelectUnmatchedText();
+                    }
+
+                    e.Handled = true;
+                }
+                else if (SelectWhenUnmatched)
+                {
+                    SelectUnmatchedText();
                     e.Handled = true;
                 }
 
@@ -318,7 +432,7 @@ public class ElAutoComplete : Control, IElFormControl
     /// <summary>清除输入文本与选中项，并触发校验变化。</summary>
     public void Clear()
     {
-        _fetchVersion++;
+        InvalidatePendingFetch();
         SetCurrentValue(SelectedItemProperty, null);
         SetTextInternal(string.Empty);
         if (IsDropDownOpen)
@@ -329,7 +443,15 @@ public class ElAutoComplete : Control, IElFormControl
         ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
         if (IsLoaded && _textBox is not null)
         {
-            _textBox.Focus();
+            _suppressFocusFetch = true;
+            try
+            {
+                _textBox.Focus();
+            }
+            finally
+            {
+                _suppressFocusFetch = false;
+            }
         }
     }
 
@@ -351,6 +473,7 @@ public class ElAutoComplete : Control, IElFormControl
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        InvalidatePendingFetch();
         if (IsDropDownOpen)
         {
             _suppressDropDownChange = true;
@@ -368,6 +491,21 @@ public class ElAutoComplete : Control, IElFormControl
         control.SyncTextBox();
         control.ValueChanged?.Invoke(control, EventArgs.Empty);
     }
+
+    private static void OnSuggestionOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElAutoComplete)d).RefreshSuggestionsIfOpen();
+
+    private static void OnHighlightFirstItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var control = (ElAutoComplete)d;
+        if (control._listBox is not null)
+        {
+            control.BindEntries();
+        }
+    }
+
+    private static void OnSuggestionTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElAutoComplete)d).ApplySuggestionTemplate();
 
     private static void OnDropDownOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -446,7 +584,7 @@ public class ElAutoComplete : Control, IElFormControl
         SetCurrentValue(TextProperty, text);
         if (string.IsNullOrEmpty(text))
         {
-            _fetchVersion++;
+            InvalidatePendingFetch();
             if (IsDropDownOpen)
             {
                 IsDropDownOpen = false;
@@ -455,14 +593,54 @@ public class ElAutoComplete : Control, IElFormControl
             return;
         }
 
-        _ = FetchAndShowAsync(text);
+        ScheduleFetch(text);
+    }
+
+    private void ScheduleFetch(string query)
+    {
+        StopDebounceTimer();
+        _fetchVersion++;
+        if (Debounce <= 0)
+        {
+            _ = FetchAndShowAsync(query);
+            return;
+        }
+
+        _pendingQuery = query;
+        if (_debounceTimer is null)
+        {
+            _debounceTimer = new DispatcherTimer();
+            _debounceTimer.Tick += OnDebounceTick;
+        }
+
+        _debounceTimer.Stop();
+        _debounceTimer.Interval = TimeSpan.FromMilliseconds(Debounce);
+        _debounceTimer.Start();
+    }
+
+    private void StopDebounceTimer()
+    {
+        _debounceTimer?.Stop();
+        _pendingQuery = string.Empty;
+    }
+
+    private void InvalidatePendingFetch()
+    {
+        _fetchVersion++;
+        StopDebounceTimer();
+    }
+
+    private void OnDebounceTick(object? sender, EventArgs e)
+    {
+        _debounceTimer?.Stop();
+        _ = FetchAndShowAsync(_pendingQuery);
     }
 
     private void OnTextBoxGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (!_suppressFocusFetch && TriggerOnFocus && !IsDropDownOpen)
         {
-            _ = FetchAndShowAsync(Text);
+            ScheduleFetch(Text);
         }
     }
 
@@ -470,7 +648,7 @@ public class ElAutoComplete : Control, IElFormControl
     {
         if (!_suppressFocusFetch && IsEnabled && TriggerOnFocus && !IsDropDownOpen)
         {
-            _ = FetchAndShowAsync(Text);
+            ScheduleFetch(Text);
         }
     }
 
@@ -606,10 +784,7 @@ public class ElAutoComplete : Control, IElFormControl
             _listBox.ItemContainerStyle = itemStyle;
         }
 
-        if (TryFindResource("ElAutoCompleteOptionTemplate") is DataTemplate template)
-        {
-            _listBox.ItemTemplate = template;
-        }
+        ApplySuggestionTemplate();
 
         _listBox.PreviewKeyDown += OnListPreviewKeyDown;
         _listBox.PreviewMouseLeftButtonUp += OnListMouseLeftButtonUp;
@@ -619,13 +794,47 @@ public class ElAutoComplete : Control, IElFormControl
         BindEntries();
 
         var offset = ElDropDown.ReadDouble(this, "ElAutoCompleteDropdownOffset", 4d);
-        _handle = ElDropDown.Show(this, _surface, offset);
+        var options = new OverlayOptions
+        {
+            Placement = Placement,
+            Offset = offset,
+            Flip = true,
+            DismissOnClickOutside = true,
+            DismissOnEscape = true,
+            MatchTargetWidth = FitInputWidth,
+        };
+        _handle = OverlayManager.Show(this, _surface, options);
         _handle.Closed += OnOverlayClosed;
 
         if (_surface.IsLoaded)
         {
             _listBox.Focus();
         }
+    }
+
+    private void ApplySuggestionTemplate()
+    {
+        if (_listBox is null)
+        {
+            return;
+        }
+
+        var template = SuggestionTemplate ?? TryFindResource("ElAutoCompleteOptionTemplate") as DataTemplate;
+        if (template is not null)
+        {
+            _listBox.ItemTemplate = template;
+        }
+    }
+
+    private void RefreshSuggestionsIfOpen()
+    {
+        if (!IsDropDownOpen && _handle is null)
+        {
+            return;
+        }
+
+        StopDebounceTimer();
+        _ = FetchAndShowAsync(Text);
     }
 
     private void BindEntries()
@@ -636,7 +845,7 @@ public class ElAutoComplete : Control, IElFormControl
         }
 
         _listBox.ItemsSource = _entries;
-        var selected = _entries.FirstOrDefault();
+        var selected = HighlightFirstItem ? _entries.FirstOrDefault() : null;
         _listBox.SelectedItem = selected;
         if (selected is not null)
         {
@@ -646,6 +855,7 @@ public class ElAutoComplete : Control, IElFormControl
 
     private void CloseDropDownInternal()
     {
+        InvalidatePendingFetch();
         var handle = _handle;
         _handle = null;
         if (handle is not null)
@@ -659,6 +869,7 @@ public class ElAutoComplete : Control, IElFormControl
 
     private void OnOverlayClosed(object? sender, EventArgs e)
     {
+        InvalidatePendingFetch();
         _handle = null;
         if (IsDropDownOpen)
         {
@@ -740,16 +951,31 @@ public class ElAutoComplete : Control, IElFormControl
         {
             Pick(option);
         }
-        else if (_entries.Count > 0)
+    }
+
+    private void SelectUnmatchedText()
+    {
+        InvalidatePendingFetch();
+        SetCurrentValue(SelectedItemProperty, Text);
+        ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+        SuggestionSelected?.Invoke(this, EventArgs.Empty);
+    }
+
+    private object? ResolveSelectedValue(object? item)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(ValueKey))
         {
-            Pick(_entries[0]);
+            return item;
         }
+
+        var resolved = ElFormValueHelper.ResolvePath(item, ValueKey);
+        return ReferenceEquals(resolved, ElFormValueHelper.NotFound) ? item : resolved;
     }
 
     private void Pick(ElSelectOption option)
     {
-        _fetchVersion++;
-        SetCurrentValue(SelectedItemProperty, option.Value);
+        InvalidatePendingFetch();
+        SetCurrentValue(SelectedItemProperty, ResolveSelectedValue(option.Value));
         SetTextInternal(option.Label ?? string.Empty);
         IsDropDownOpen = false;
         ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);

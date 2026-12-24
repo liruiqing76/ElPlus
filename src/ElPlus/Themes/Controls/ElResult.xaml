@@ -59,15 +59,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Icon" Value="Success">
-                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.CircleCheckFilled}" />
                             <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
                         </Trigger>
                         <Trigger Property="Icon" Value="Warning">
-                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.WarningFilled}" />
                             <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
                         </Trigger>
                         <Trigger Property="Icon" Value="Error">
-                            <Setter TargetName="PART_Icon" Property="Data" Value="{x:Static icons:ElIcons.CircleCloseFilled}" />
                             <Setter TargetName="PART_Icon" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
                         </Trigger>
                         <Trigger Property="Title" Value="{x:Null}">

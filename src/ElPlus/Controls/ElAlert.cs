@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using ElPlus.Icons;
 
 namespace ElPlus;
 
@@ -34,7 +36,7 @@ public enum ElAlertEffect
 /// Element Plus 风格提示条。用法：<c>&lt;el:ElAlert Content="保存成功" Type="Success" ShowIcon="True" /&gt;</c>。
 /// <para>
 /// 对应 Element Plus 的 <c>title</c> / <c>description</c> / <c>type</c> / <c>effect</c> / <c>closable</c> /
-/// <c>show-icon</c> / <c>center</c>：<see cref="ContentControl.Content"/> 是标题，<see cref="Description"/> 是辅助说明。
+/// <c>close-text</c> / <c>show-icon</c> / <c>center</c>：<see cref="ContentControl.Content"/> 是标题，<see cref="Description"/> 是辅助说明。
 /// 点击关闭按钮时触发冒泡的 <see cref="Close"/> 事件并把自身折叠（与 Element Plus 一致）；
 /// 需要保留提示条可订阅事件后自行把 <c>Visibility</c> 设回 Visible。
 /// </para>
@@ -61,6 +63,9 @@ public class ElAlert : ContentControl
     /// <summary>模板关闭按钮部件名。</summary>
     public const string PartClose = "PART_Close";
 
+    /// <summary>模板类型图标部件名。</summary>
+    public const string PartIcon = "PART_Icon";
+
     private ButtonBase? _closeButton;
 
     static ElAlert()
@@ -73,7 +78,14 @@ public class ElAlert : ContentControl
         nameof(Type),
         typeof(ElAlertType),
         typeof(ElAlert),
-        new FrameworkPropertyMetadata(ElAlertType.Info));
+        new FrameworkPropertyMetadata(ElAlertType.Info, OnIconChanged));
+
+    /// <summary>自定义类型图标几何数据，默认 null（使用 <see cref="Type"/> 对应的内置图标）。</summary>
+    public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
+        nameof(Icon),
+        typeof(Geometry),
+        typeof(ElAlert),
+        new FrameworkPropertyMetadata(null, OnIconChanged));
 
     /// <summary>主题效果，默认 <see cref="ElAlertEffect.Light"/>。</summary>
     public static readonly new DependencyProperty EffectProperty = DependencyProperty.Register(
@@ -95,6 +107,13 @@ public class ElAlert : ContentControl
         typeof(bool),
         typeof(ElAlert),
         new FrameworkPropertyMetadata(false));
+
+    /// <summary>关闭按钮文字，默认 null（显示关闭图标）；非空时以文字替代图标。</summary>
+    public static readonly DependencyProperty CloseTextProperty = DependencyProperty.Register(
+        nameof(CloseText),
+        typeof(string),
+        typeof(ElAlert),
+        new FrameworkPropertyMetadata(null));
 
     /// <summary>是否显示类型图标，默认 false（与 Element Plus 一致）。</summary>
     public static readonly DependencyProperty ShowIconProperty = DependencyProperty.Register(
@@ -142,6 +161,20 @@ public class ElAlert : ContentControl
         set => SetValue(ClosableProperty, value);
     }
 
+    /// <summary>自定义类型图标几何数据，默认 null（使用 <see cref="Type"/> 对应的内置图标）。</summary>
+    public Geometry? Icon
+    {
+        get => (Geometry?)GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>关闭按钮文字，默认 null（显示关闭图标）；非空时以文字替代图标。</summary>
+    public string? CloseText
+    {
+        get => (string?)GetValue(CloseTextProperty);
+        set => SetValue(CloseTextProperty, value);
+    }
+
     /// <summary>是否显示类型图标，默认 false。</summary>
     public bool ShowIcon
     {
@@ -178,6 +211,27 @@ public class ElAlert : ContentControl
         {
             _closeButton.Click += OnCloseButtonClick;
         }
+
+        UpdateIcon();
+    }
+
+    private static void OnIconChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElAlert)d).UpdateIcon();
+
+    private void UpdateIcon()
+    {
+        if (GetTemplateChild(PartIcon) is not ElIcon icon)
+        {
+            return;
+        }
+
+        icon.Data = Icon ?? Type switch
+        {
+            ElAlertType.Success => ElIcons.SuccessFilled,
+            ElAlertType.Warning => ElIcons.WarningFilled,
+            ElAlertType.Error => ElIcons.CircleCloseFilled,
+            _ => ElIcons.InfoFilled,
+        };
     }
 
     private void OnCloseButtonClick(object sender, RoutedEventArgs e)

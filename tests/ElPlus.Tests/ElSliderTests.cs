@@ -28,7 +28,7 @@ public class ElSliderTests
         Wpf.EnsureTheme();
         Wpf.Run(() =>
         {
-            var slider = new ElSlider { Min = 0, Max = 10, Step = 2 };
+            var slider = new ElSlider { Min = 0, Max = 10, Step = 2, StepStrictly = true };
             var window = Wpf.ShowOffscreen(slider, 240, 100);
             try
             {
@@ -166,7 +166,7 @@ public class ElSliderTests
         Wpf.EnsureTheme();
         Wpf.Run(() =>
         {
-            var slider = new ElSlider { Min = 0, Max = 10, Step = 2 };
+            var slider = new ElSlider { Min = 0, Max = 10, Step = 2, StepStrictly = true };
             var changes = 0;
             slider.ValueChanged += (_, _) => changes++;
             var window = Wpf.ShowOffscreen(slider, 240, 100);

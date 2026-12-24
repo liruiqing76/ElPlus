@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using ElPlus.Icons;
 
 namespace ElPlus;
 
@@ -25,6 +27,7 @@ public enum ElInputNumberControlsPosition
 /// </summary>
 [TemplatePart(Name = PartRoot, Type = typeof(Border))]
 [TemplatePart(Name = PartTextBox, Type = typeof(TextBox))]
+[TemplatePart(Name = PartPlaceholder, Type = typeof(TextBlock))]
 [TemplatePart(Name = PartIncrease, Type = typeof(Button))]
 [TemplatePart(Name = PartDecrease, Type = typeof(Button))]
 public class ElInputNumber : Control, IElFormControl
@@ -35,11 +38,20 @@ public class ElInputNumber : Control, IElFormControl
     /// <summary>数值输入框部件名。</summary>
     public const string PartTextBox = "PART_TextBox";
 
+    /// <summary>占位提示文本部件名（无文本时显示 <see cref="Placeholder"/>）。</summary>
+    public const string PartPlaceholder = "PART_Placeholder";
+
     /// <summary>增加按钮部件名。</summary>
     public const string PartIncrease = "PART_Increase";
 
     /// <summary>减少按钮部件名。</summary>
     public const string PartDecrease = "PART_Decrease";
+
+    private static readonly DependencyPropertyKey HasTextPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(HasText),
+        typeof(bool),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(false));
 
     private TextBox? _textBox;
     private Button? _increaseButton;
@@ -101,6 +113,34 @@ public class ElInputNumber : Control, IElFormControl
         typeof(ElInputNumber),
         new FrameworkPropertyMetadata(-1, OnRangeChanged), IsValidPrecision);
 
+    /// <summary>是否显示加减按钮，默认 true。</summary>
+    public static readonly DependencyProperty ControlsProperty = DependencyProperty.Register(
+        nameof(Controls),
+        typeof(bool),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>清空输入时回填的数值，默认 null（清空后 Value 为 null）。</summary>
+    public static readonly DependencyProperty ValueOnClearProperty = DependencyProperty.Register(
+        nameof(ValueOnClear),
+        typeof(double?),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>输入框展示文本格式化委托（接收当前数值，返回展示文本），默认 null。</summary>
+    public static readonly DependencyProperty FormatterProperty = DependencyProperty.Register(
+        nameof(Formatter),
+        typeof(Func<double?, string>),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(null, OnFormatterChanged));
+
+    /// <summary>输入文本解析委托（接收用户输入文本，返回数值；返回 null 或 NaN 时还原），默认 null。</summary>
+    public static readonly DependencyProperty ParserProperty = DependencyProperty.Register(
+        nameof(Parser),
+        typeof(Func<string, double?>),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(null));
+
     /// <summary>加减按钮位置，默认 <see cref="ElInputNumberControlsPosition.Default"/>。</summary>
     public static readonly DependencyProperty ControlsPositionProperty = DependencyProperty.Register(
         nameof(ControlsPosition),
@@ -115,6 +155,20 @@ public class ElInputNumber : Control, IElFormControl
         typeof(ElInputNumber),
         new FrameworkPropertyMetadata(null));
 
+    /// <summary>增加按钮图标几何（通常来自 <see cref="ElIcons"/>）；默认 <see cref="ElIcons.CaretTop"/>。</summary>
+    public static readonly DependencyProperty IncreaseIconProperty = DependencyProperty.Register(
+        nameof(IncreaseIcon),
+        typeof(Geometry),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(ElIcons.CaretTop));
+
+    /// <summary>减少按钮图标几何（通常来自 <see cref="ElIcons"/>）；默认 <see cref="ElIcons.CaretBottom"/>。</summary>
+    public static readonly DependencyProperty DecreaseIconProperty = DependencyProperty.Register(
+        nameof(DecreaseIcon),
+        typeof(Geometry),
+        typeof(ElInputNumber),
+        new FrameworkPropertyMetadata(ElIcons.CaretBottom));
+
     /// <summary>是否只读，默认 false。</summary>
     public static readonly DependencyProperty ReadonlyProperty = DependencyProperty.Register(
         nameof(Readonly),
@@ -124,6 +178,9 @@ public class ElInputNumber : Control, IElFormControl
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElInputNumber));
+
+    /// <summary>当前输入框文本是否非空（只读），默认 false；为 false 时模板显示 <see cref="Placeholder"/>。</summary>
+    public static readonly DependencyProperty HasTextProperty = HasTextPropertyKey.DependencyProperty;
 
     /// <summary>当前数值，默认 null。</summary>
     public double? Value
@@ -167,6 +224,34 @@ public class ElInputNumber : Control, IElFormControl
         set => SetValue(PrecisionProperty, value);
     }
 
+    /// <summary>是否显示加减按钮，默认 true。</summary>
+    public bool Controls
+    {
+        get => (bool)GetValue(ControlsProperty);
+        set => SetValue(ControlsProperty, value);
+    }
+
+    /// <summary>清空输入时回填的数值，默认 null（清空后 Value 为 null）。</summary>
+    public double? ValueOnClear
+    {
+        get => (double?)GetValue(ValueOnClearProperty);
+        set => SetValue(ValueOnClearProperty, value);
+    }
+
+    /// <summary>展示文本格式化委托，默认 null。</summary>
+    public Func<double?, string>? Formatter
+    {
+        get => (Func<double?, string>?)GetValue(FormatterProperty);
+        set => SetValue(FormatterProperty, value);
+    }
+
+    /// <summary>输入文本解析委托，默认 null。</summary>
+    public Func<string, double?>? Parser
+    {
+        get => (Func<string, double?>?)GetValue(ParserProperty);
+        set => SetValue(ParserProperty, value);
+    }
+
     /// <summary>加减按钮位置，默认左侧减少 / 右侧增加。</summary>
     public ElInputNumberControlsPosition ControlsPosition
     {
@@ -179,6 +264,20 @@ public class ElInputNumber : Control, IElFormControl
     {
         get => (string?)GetValue(PlaceholderProperty);
         set => SetValue(PlaceholderProperty, value);
+    }
+
+    /// <summary>增加按钮图标几何，默认 <see cref="ElIcons.CaretTop"/>。</summary>
+    public Geometry? IncreaseIcon
+    {
+        get => (Geometry?)GetValue(IncreaseIconProperty);
+        set => SetValue(IncreaseIconProperty, value);
+    }
+
+    /// <summary>减少按钮图标几何，默认 <see cref="ElIcons.CaretBottom"/>。</summary>
+    public Geometry? DecreaseIcon
+    {
+        get => (Geometry?)GetValue(DecreaseIconProperty);
+        set => SetValue(DecreaseIconProperty, value);
     }
 
     /// <summary>是否只读，默认 false。</summary>
@@ -194,6 +293,9 @@ public class ElInputNumber : Control, IElFormControl
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
     }
+
+    /// <summary>当前输入框文本是否非空（只读）；为 false 时显示占位提示。</summary>
+    public bool HasText => (bool)GetValue(HasTextProperty);
 
     /// <summary>数值变化时触发。</summary>
     public event EventHandler? ValueChanged;
@@ -213,6 +315,7 @@ public class ElInputNumber : Control, IElFormControl
         {
             _textBox.LostKeyboardFocus += OnTextBoxLostKeyboardFocus;
             _textBox.PreviewKeyDown += OnTextBoxKeyDown;
+            _textBox.TextChanged += OnTextBoxTextChanged;
         }
 
         if (_increaseButton is not null)
@@ -274,6 +377,7 @@ public class ElInputNumber : Control, IElFormControl
         {
             _textBox.LostKeyboardFocus -= OnTextBoxLostKeyboardFocus;
             _textBox.PreviewKeyDown -= OnTextBoxKeyDown;
+            _textBox.TextChanged -= OnTextBoxTextChanged;
         }
 
         if (_increaseButton is not null)
@@ -335,12 +439,19 @@ public class ElInputNumber : Control, IElFormControl
 
     private static bool IsValidPrecision(object value) => value is int precision && precision >= -1 && precision <= 15;
 
+    private static void OnFormatterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElInputNumber)d).SyncTextFromValue();
+
     private void OnTextBoxLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         CommitText();
-        if (!IsKeyboardFocusWithin)
+    }
+
+    private void OnTextBoxTextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_textBox is not null)
         {
-            ElValidate.RaiseValidateRequested(this, ElFormTrigger.Blur);
+            UpdateHasText(_textBox.Text);
         }
     }
 
@@ -377,16 +488,29 @@ public class ElInputNumber : Control, IElFormControl
         var text = _textBox.Text.Trim();
         if (text.Length == 0)
         {
-            if (Value is not null)
+            var fallback = ValueOnClear;
+            if (!Equals(Value, fallback))
             {
-                SetValueFromUser(null);
+                SetValueFromUser(fallback);
             }
 
             return;
         }
 
-        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed)
-            && !double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out parsed))
+        double parsed;
+        if (Parser is not null)
+        {
+            var custom = Parser(text);
+            if (custom is null || double.IsNaN(custom.Value))
+            {
+                SyncTextFromValue();
+                return;
+            }
+
+            parsed = custom.Value;
+        }
+        else if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out parsed)
+                 && !double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out parsed))
         {
             SyncTextFromValue();
             return;
@@ -470,16 +594,31 @@ public class ElInputNumber : Control, IElFormControl
 
     private void SyncTextFromValue()
     {
-        if (_textBox is null)
+        var text = FormatValue(Value);
+        if (_textBox is not null)
         {
-            return;
+            _textBox.Text = text;
         }
 
-        _textBox.Text = FormatValue(Value);
+        UpdateHasText(text);
+    }
+
+    private void UpdateHasText(string? text)
+    {
+        var hasText = !string.IsNullOrEmpty(text);
+        if (!Equals(HasText, hasText))
+        {
+            SetValue(HasTextPropertyKey, hasText);
+        }
     }
 
     private string FormatValue(double? value)
     {
+        if (Formatter is not null)
+        {
+            return Formatter(value) ?? string.Empty;
+        }
+
         if (value is null)
         {
             return string.Empty;

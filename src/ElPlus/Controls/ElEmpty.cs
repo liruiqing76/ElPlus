@@ -14,6 +14,7 @@ namespace ElPlus;
 /// </para>
 /// </summary>
 [TemplatePart(Name = PartRoot, Type = typeof(Border))]
+[TemplatePart(Name = PartImageHost, Type = typeof(FrameworkElement))]
 [TemplatePart(Name = PartIllustration, Type = typeof(Border))]
 [TemplatePart(Name = PartCustomImage, Type = typeof(Image))]
 [TemplatePart(Name = PartDescription, Type = typeof(TextBlock))]
@@ -23,6 +24,9 @@ public class ElEmpty : ContentControl
 {
     /// <summary>模板根元素部件名（Padding 承载 Border）。</summary>
     public const string PartRoot = "PART_Root";
+
+    /// <summary>模板图片宿主部件名（承载内置插画或自定义图片，受 <see cref="ImageSize"/> 控制）。</summary>
+    public const string PartImageHost = "PART_ImageHost";
 
     /// <summary>模板内置插画部件名（自定义图片为空时显示）。</summary>
     public const string PartIllustration = "PART_Illustration";
@@ -44,12 +48,26 @@ public class ElEmpty : ContentControl
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ElEmpty), new FrameworkPropertyMetadata(typeof(ElEmpty)));
     }
 
+    /// <summary>空状态图片尺寸（宽高，像素），默认 <see cref="double.NaN"/>（使用 <c>ElEmptyImageSize</c> 令牌）。</summary>
+    public static readonly DependencyProperty ImageSizeProperty = DependencyProperty.Register(
+        nameof(ImageSize),
+        typeof(double),
+        typeof(ElEmpty),
+        new FrameworkPropertyMetadata(double.NaN, OnImageSizeChanged));
+
     /// <summary>说明文字，默认「暂无数据」。</summary>
     public static readonly DependencyProperty DescriptionProperty = DependencyProperty.Register(
         nameof(Description),
         typeof(string),
         typeof(ElEmpty),
         new FrameworkPropertyMetadata("暂无数据"));
+
+    /// <summary>自定义图片的拉伸方式，默认 <see cref="Stretch.Uniform"/>（对应 Element Plus 的 <c>image-style</c> 等价控制）。</summary>
+    public static readonly DependencyProperty ImageStretchProperty = DependencyProperty.Register(
+        nameof(ImageStretch),
+        typeof(Stretch),
+        typeof(ElEmpty),
+        new FrameworkPropertyMetadata(Stretch.Uniform));
 
     /// <summary>自定义空状态图片，默认 null（使用内置矢量图形）。</summary>
     public static readonly DependencyProperty ImageProperty = DependencyProperty.Register(
@@ -58,11 +76,25 @@ public class ElEmpty : ContentControl
         typeof(ElEmpty),
         new FrameworkPropertyMetadata(null, OnImageChanged));
 
+    /// <summary>空状态图片尺寸（宽高，像素），默认 <see cref="double.NaN"/>（使用 <c>ElEmptyImageSize</c> 令牌）。</summary>
+    public double ImageSize
+    {
+        get => (double)GetValue(ImageSizeProperty);
+        set => SetValue(ImageSizeProperty, value);
+    }
+
     /// <summary>说明文字，默认「暂无数据」。</summary>
     public string? Description
     {
         get => (string?)GetValue(DescriptionProperty);
         set => SetValue(DescriptionProperty, value);
+    }
+
+    /// <summary>自定义图片的拉伸方式，默认 <see cref="Stretch.Uniform"/>。</summary>
+    public Stretch ImageStretch
+    {
+        get => (Stretch)GetValue(ImageStretchProperty);
+        set => SetValue(ImageStretchProperty, value);
     }
 
     /// <summary>自定义空状态图片，默认 null。</summary>
@@ -76,11 +108,40 @@ public class ElEmpty : ContentControl
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        ElLocale.ApplyDefaultText(this, DescriptionProperty, "el.common.empty");
         UpdateImageState();
+        UpdateImageSize();
     }
 
     private static void OnImageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((ElEmpty)d).UpdateImageState();
+
+    private static void OnImageSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElEmpty)d).UpdateImageSize();
+
+    private void UpdateImageSize()
+    {
+        if (GetTemplateChild(PartImageHost) is not FrameworkElement host)
+        {
+            return;
+        }
+
+        var size = ImageSize;
+        if (double.IsNaN(size) && TryFindResource("ElEmptyImageSize") is double token)
+        {
+            size = token;
+        }
+
+        if (double.IsNaN(size))
+        {
+            host.ClearValue(WidthProperty);
+            host.ClearValue(HeightProperty);
+            return;
+        }
+
+        host.Width = size;
+        host.Height = size;
+    }
 
     private void UpdateImageState()
     {

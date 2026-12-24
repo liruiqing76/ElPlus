@@ -97,6 +97,16 @@ public sealed class ElDatePanel
         ViewDate = ViewDate.AddYears(delta);
     }
 
+    /// <summary>为已选起点应用时间部分（用于范围选择首次点击时应用 DefaultTime）。</summary>
+    /// <param name="time">时间部分。</param>
+    public void ApplyStartTime(TimeSpan time)
+    {
+        if (SelectedStart is not null)
+        {
+            SelectedStart = SelectedStart.Value.Date + time;
+        }
+    }
+
     /// <summary>生成当前视图的单元格列表。</summary>
     public IReadOnlyList<ElDateCell> BuildCells() => View switch
     {
@@ -117,12 +127,26 @@ public sealed class ElDatePanel
             return false;
         }
 
+        if (View == ElDatePanelView.Year && Type != ElDatePickerType.Year)
+        {
+            ViewDate = new DateTime(date.Year, ViewDate.Month, 1);
+            View = ElDatePanelView.Month;
+            return false;
+        }
+
         if (View == ElDatePanelView.Year || Type == ElDatePickerType.Year)
         {
             SelectedStart = new DateTime(date.Year, 1, 1);
             SelectedEnd = null;
             View = ElDatePanelView.Date;
             return true;
+        }
+
+        if (View == ElDatePanelView.Month && Type != ElDatePickerType.Month)
+        {
+            ViewDate = new DateTime(date.Year, date.Month, 1);
+            View = ElDatePanelView.Date;
+            return false;
         }
 
         if (View == ElDatePanelView.Month || Type == ElDatePickerType.Month)

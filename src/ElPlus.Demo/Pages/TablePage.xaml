@@ -25,9 +25,10 @@
                                    Text="已选 0 行 · 点击表头可排序" />
                     </Grid>
 
-                    <el:ElTable x:Name="DemoTable" Height="340" ShowSelection="True" Stripe="True"
+                    <el:ElTable x:Name="DemoTable" Height="340" ShowSelection="True" Stripe="True" HighlightCurrentRow="True"
                                 SelectionChanged="OnTableSelectionChanged" RowClick="OnTableRowClick" SortChanged="OnTableSortChanged">
                         <el:ElTable.Columns>
+                            <el:ElTableColumn Type="Index" Header="序号" Width="64" Fixed="Left" />
                             <el:ElTableColumn Header="编号" BindingPath="Id" Width="86" Sortable="True" Fixed="Left" />
                             <el:ElTableColumn Header="姓名" BindingPath="Name" Width="110" />
                             <el:ElTableColumn Header="部门" BindingPath="Dept" Width="110" />

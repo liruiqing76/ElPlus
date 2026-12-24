@@ -28,6 +28,28 @@ public static class ElConfig
         }
     }
 
+    private static ElLocale? _defaultLocale;
+
+    /// <summary>
+    /// 全局默认语言包：未通过 <see cref="ElConfigScope.LocaleProperty"/> 指定局部语言时使用，默认 null（等同 <see cref="ElLocale.ZhCN"/>）。
+    /// 修改后触发 <see cref="ElLocale.Changed"/> 与 <see cref="Changed"/>。
+    /// </summary>
+    public static ElLocale? DefaultLocale
+    {
+        get => _defaultLocale;
+        set
+        {
+            if (ReferenceEquals(_defaultLocale, value))
+            {
+                return;
+            }
+
+            _defaultLocale = value;
+            ElLocale.NotifyChanged();
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
     /// <summary>全局配置发生变化后触发（UI 线程）。</summary>
     public static event EventHandler? Changed;
 }

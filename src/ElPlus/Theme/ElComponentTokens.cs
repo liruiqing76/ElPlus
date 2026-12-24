@@ -25,9 +25,9 @@ public static class ElComponentTokens
         ["ElButtonHeightSmall"] = Ref("ElControlHeightSmall"),
         ["ElButtonHeightDefault"] = Ref("ElControlHeightDefault"),
         ["ElButtonHeightLarge"] = Ref("ElControlHeightLarge"),
-        ["ElButtonPaddingSmall"] = new Thickness(11, 5, 11, 5),
-        ["ElButtonPaddingDefault"] = new Thickness(15, 8, 15, 8),
-        ["ElButtonPaddingLarge"] = new Thickness(19, 12, 19, 12),
+        ["ElButtonPaddingSmall"] = new Thickness(11, 0, 11, 0),
+        ["ElButtonPaddingDefault"] = new Thickness(15, 0, 15, 0),
+        ["ElButtonPaddingLarge"] = new Thickness(19, 0, 19, 0),
         ["ElButtonFontSizeSmall"] = Ref("ElFontSizeExtraSmall"),
         ["ElButtonFontSizeDefault"] = Ref("ElFontSizeBase"),
         ["ElButtonFontSizeLarge"] = Ref("ElFontSizeMedium"),
@@ -337,6 +337,8 @@ public static class ElComponentTokens
         ["ElProgressTextMinWidth"] = 50d,
         ["ElProgressTextMargin"] = new Thickness(6, 0, 0, 0),
         ["ElProgressCircleSize"] = 126d,
+        ["ElProgressStripeSize"] = 12d,
+        ["ElProgressStripeDuration"] = 2d,
 
         // ── Skeleton ────────────────────────────────────────────
         ["ElSkeletonLineHeight"] = 16d,

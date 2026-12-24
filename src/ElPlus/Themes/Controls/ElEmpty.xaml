@@ -42,7 +42,7 @@
                                 </Border>
                                 <Image x:Name="PART_CustomImage"
                                        Source="{TemplateBinding Image}"
-                                       Stretch="Uniform"
+                                       Stretch="{TemplateBinding ImageStretch}"
                                        Visibility="Collapsed" />
                             </Grid>
 

@@ -30,7 +30,7 @@ public enum ElBadgeType
 /// <c>Content</c> 是被标记的内容，数字徽标叠在内容右上角；没有内容时徽标居中独立显示。
 /// <see cref="Value"/> 为数字且大于 <see cref="Max"/> 时显示 <c>{Max}+</c>；<see cref="ShowZero"/> 为 false 时 0 值隐藏。
 /// 显示文案与显隐由 C# 计算到只读属性 <see cref="DisplayValue"/> / <see cref="IsBadgeVisible"/>，外观全部走模板与样式触发器。
-/// <c>offset</c> 在 WPF 中用外层 <c>Margin</c> 表达，不单独复刻。
+/// <see cref="Offset"/> 对应 Element Plus 的 <c>offset</c>（相对默认位置的像素偏移，默认 (0, 0)）。
 /// </para>
 /// </summary>
 [TemplatePart(Name = PartRoot, Type = typeof(Grid))]
@@ -112,6 +112,13 @@ public class ElBadge : ContentControl
         typeof(ElBadge),
         new FrameworkPropertyMetadata(ElBadgeType.Danger));
 
+    /// <summary>徽标相对默认位置的偏移（X / Y，像素），默认 (0, 0)。</summary>
+    public static readonly DependencyProperty OffsetProperty = DependencyProperty.Register(
+        nameof(Offset),
+        typeof(Point),
+        typeof(ElBadge),
+        new FrameworkPropertyMetadata(new Point(0, 0)));
+
     /// <summary>徽标值（数字或文本），默认 null。</summary>
     public object? Value
     {
@@ -152,6 +159,13 @@ public class ElBadge : ContentControl
     {
         get => (ElBadgeType)GetValue(TypeProperty);
         set => SetValue(TypeProperty, value);
+    }
+
+    /// <summary>徽标相对默认位置的偏移（X / Y，像素），默认 (0, 0)。</summary>
+    public Point Offset
+    {
+        get => (Point)GetValue(OffsetProperty);
+        set => SetValue(OffsetProperty, value);
     }
 
     /// <summary>徽标显示文案（只读）。</summary>

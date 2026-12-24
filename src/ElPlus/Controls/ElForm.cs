@@ -18,6 +18,16 @@ public enum ElFormLabelPosition
     Top,
 }
 
+/// <summary>必填星号位置，对应 Element Plus <c>el-form</c> 的 <c>require-asterisk-position</c>。</summary>
+public enum ElFormRequireAsteriskPosition
+{
+    /// <summary>星号在标签左侧（默认）。</summary>
+    Left,
+
+    /// <summary>星号在标签右侧。</summary>
+    Right,
+}
+
 /// <summary>
 /// Element Plus 风格表单容器。用法：<c>&lt;el:ElForm Model="{Binding User}"&gt; ... &lt;/el:ElForm&gt;</c>。
 /// <para>
@@ -37,6 +47,8 @@ public class ElForm : ContentControl
     public const string PartRoot = "PART_Root";
 
     private readonly List<ElFormItem> _items = new();
+    private StackPanel? _inlinePanel;
+    private Orientation? _inlinePanelOrientation;
 
     static ElForm()
     {
@@ -64,6 +76,62 @@ public class ElForm : ContentControl
         typeof(ElForm),
         new FrameworkPropertyMetadata(ElFormLabelPosition.Right, OnFormSettingsChanged));
 
+    /// <summary>标签后缀文字（追加在标签文字后），默认 null。</summary>
+    public static readonly DependencyProperty LabelSuffixProperty = DependencyProperty.Register(
+        nameof(LabelSuffix),
+        typeof(string),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(null, OnFormSettingsChanged));
+
+    /// <summary>是否隐藏必填星号，默认 false。</summary>
+    public static readonly DependencyProperty HideRequiredAsteriskProperty = DependencyProperty.Register(
+        nameof(HideRequiredAsterisk),
+        typeof(bool),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(false, OnFormSettingsChanged));
+
+    /// <summary>是否为行内表单（表单项紧凑横向排布），默认 false；为 true 时会把纵向内容面板切换为横向排列。</summary>
+    public static readonly DependencyProperty InlineProperty = DependencyProperty.Register(
+        nameof(Inline),
+        typeof(bool),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(false, OnInlineChanged));
+
+    /// <summary>必填星号位置，默认 <see cref="ElFormRequireAsteriskPosition.Left"/>。</summary>
+    public static readonly DependencyProperty RequireAsteriskPositionProperty = DependencyProperty.Register(
+        nameof(RequireAsteriskPosition),
+        typeof(ElFormRequireAsteriskPosition),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(ElFormRequireAsteriskPosition.Left, OnFormSettingsChanged));
+
+    /// <summary>是否在输入控件右侧显示校验状态图标，默认 false。</summary>
+    public static readonly DependencyProperty StatusIconProperty = DependencyProperty.Register(
+        nameof(StatusIcon),
+        typeof(bool),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(false, OnFormSettingsChanged));
+
+    /// <summary>规则变化时是否自动重新校验已经校验过的字段，默认 true。</summary>
+    public static readonly DependencyProperty ValidateOnRuleChangeProperty = DependencyProperty.Register(
+        nameof(ValidateOnRuleChange),
+        typeof(bool),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(true));
+
+    /// <summary>校验失败时是否自动滚动到第一个出错的表单项，默认 false。</summary>
+    public static readonly DependencyProperty ScrollToErrorProperty = DependencyProperty.Register(
+        nameof(ScrollToError),
+        typeof(bool),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>是否禁用表单内的全部输入控件，默认 false。</summary>
+    public static readonly DependencyProperty DisabledProperty = DependencyProperty.Register(
+        nameof(Disabled),
+        typeof(bool),
+        typeof(ElForm),
+        new FrameworkPropertyMetadata(false, OnFormDisabledChanged));
+
     /// <summary>校验失败时是否显示错误文案，默认 true。</summary>
     public static readonly DependencyProperty ShowMessageProperty = DependencyProperty.Register(
         nameof(ShowMessage),
@@ -74,8 +142,18 @@ public class ElForm : ContentControl
     /// <summary>控件尺寸；设置后沿作用域继承给表单内的输入控件，默认 null（继承祖先作用域）。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElForm));
 
-    /// <summary>按字段名（<see cref="ElFormItem.Prop"/>）集中配置的校验规则；与表单项自身的 <see cref="ElFormItem.Rules"/> 合并生效。</summary>
-    public Dictionary<string, List<ElFormRule>> Rules { get; } = new(StringComparer.Ordinal);
+    /// <summary>
+    /// 按字段名（<see cref="ElFormItem.Prop"/>）集中配置的校验规则；与表单项自身的 <see cref="ElFormItem.Rules"/> 合并生效。
+    /// 通过索引器赋值、Add、Remove、Clear 修改时，会同步刷新各表单项的必填状态，
+    /// 并在 <see cref="ValidateOnRuleChange"/> 为 true 时重新校验已校验过的字段。
+    /// </summary>
+    public FormRules Rules { get; }
+
+    /// <summary>初始化表单容器并创建可通知变更的规则字典。</summary>
+    public ElForm()
+    {
+        Rules = new FormRules(this);
+    }
 
     /// <summary>表单数据模型，默认 null。</summary>
     public object? Model
@@ -98,11 +176,67 @@ public class ElForm : ContentControl
         set => SetValue(LabelPositionProperty, value);
     }
 
+    /// <summary>标签后缀文字（追加在标签文字后），默认 null。</summary>
+    public string? LabelSuffix
+    {
+        get => (string?)GetValue(LabelSuffixProperty);
+        set => SetValue(LabelSuffixProperty, value);
+    }
+
+    /// <summary>是否隐藏必填星号，默认 false。</summary>
+    public bool HideRequiredAsterisk
+    {
+        get => (bool)GetValue(HideRequiredAsteriskProperty);
+        set => SetValue(HideRequiredAsteriskProperty, value);
+    }
+
     /// <summary>校验失败时是否显示错误文案，默认 true。</summary>
     public bool ShowMessage
     {
         get => (bool)GetValue(ShowMessageProperty);
         set => SetValue(ShowMessageProperty, value);
+    }
+
+    /// <summary>是否为行内表单，默认 false。</summary>
+    public bool Inline
+    {
+        get => (bool)GetValue(InlineProperty);
+        set => SetValue(InlineProperty, value);
+    }
+
+    /// <summary>必填星号位置，默认 <see cref="ElFormRequireAsteriskPosition.Left"/>。</summary>
+    public ElFormRequireAsteriskPosition RequireAsteriskPosition
+    {
+        get => (ElFormRequireAsteriskPosition)GetValue(RequireAsteriskPositionProperty);
+        set => SetValue(RequireAsteriskPositionProperty, value);
+    }
+
+    /// <summary>是否显示校验状态图标，默认 false。</summary>
+    public bool StatusIcon
+    {
+        get => (bool)GetValue(StatusIconProperty);
+        set => SetValue(StatusIconProperty, value);
+    }
+
+    /// <summary>规则变化时是否自动重新校验已校验字段，默认 true。</summary>
+    public bool ValidateOnRuleChange
+    {
+        get => (bool)GetValue(ValidateOnRuleChangeProperty);
+        set => SetValue(ValidateOnRuleChangeProperty, value);
+    }
+
+    /// <summary>校验失败时是否滚动到第一个出错字段，默认 false。</summary>
+    public bool ScrollToError
+    {
+        get => (bool)GetValue(ScrollToErrorProperty);
+        set => SetValue(ScrollToErrorProperty, value);
+    }
+
+    /// <summary>是否禁用表单内全部输入控件，默认 false。</summary>
+    public bool Disabled
+    {
+        get => (bool)GetValue(DisabledProperty);
+        set => SetValue(DisabledProperty, value);
     }
 
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域。</summary>
@@ -188,8 +322,66 @@ public class ElForm : ContentControl
         }
     }
 
+    internal void NotifyFormRulesChanged()
+    {
+        foreach (var item in CollectItems())
+        {
+            item.SyncFromForm();
+            item.NotifyRulesChanged();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnContentChanged(object oldContent, object newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
+        UpdateInlineLayout();
+    }
+
     private static void OnFormSettingsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((ElForm)d).NotifySettingsChanged();
+
+    private static void OnInlineChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var form = (ElForm)d;
+        form.UpdateInlineLayout();
+        form.NotifySettingsChanged();
+    }
+
+    private void UpdateInlineLayout()
+    {
+        if (_inlinePanel is not null && _inlinePanelOrientation.HasValue)
+        {
+            var panel = _inlinePanel;
+            var orientation = _inlinePanelOrientation.Value;
+            _inlinePanel = null;
+            _inlinePanelOrientation = null;
+            if (!ReferenceEquals(panel, Content))
+            {
+                panel.Orientation = orientation;
+            }
+            else if (!Inline)
+            {
+                panel.Orientation = orientation;
+            }
+        }
+
+        if (Inline && Content is StackPanel stackPanel && stackPanel.Orientation == Orientation.Vertical)
+        {
+            _inlinePanel = stackPanel;
+            _inlinePanelOrientation = stackPanel.Orientation;
+            stackPanel.Orientation = Orientation.Horizontal;
+        }
+    }
+
+    private static void OnFormDisabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var form = (ElForm)d;
+        foreach (var item in form.CollectItems())
+        {
+            item.ApplyFormDisabled(form.Disabled);
+        }
+    }
 
     private List<ElFormItem> CollectItems()
     {
@@ -272,15 +464,115 @@ public class ElForm : ContentControl
     private async Task<ElFormValidateResult> ValidateItemsAsync(IReadOnlyList<ElFormItem> items, ElFormTrigger trigger)
     {
         var errors = new Dictionary<string, string>(StringComparer.Ordinal);
+        ElFormItem? firstError = null;
         foreach (var item in items)
         {
             var ok = await item.ValidateAsync(trigger);
             if (!ok)
             {
                 errors[item.FieldKey] = item.Error ?? string.Empty;
+                firstError ??= item;
             }
         }
 
+        if (firstError is not null && ScrollToError)
+        {
+            firstError.BringIntoView();
+        }
+
         return new ElFormValidateResult(errors.Count == 0, errors);
+    }
+
+    /// <summary>
+    /// 表单集中规则字典（键为字段名，值为规则列表）。在 <see cref="Dictionary{TKey, TValue}"/> 基础上，
+    /// 通过索引器赋值、Add、TryAdd、Remove、Clear 修改时会通知所属 <see cref="ElForm"/> 刷新必填状态并触发重校验。
+    /// 注意：直接修改列表内部（如 <c>Rules["Name"].Add(...)</c>）不会触发通知，请整体替换规则列表或使用表单项的 <see cref="ElFormItem.Rules"/>（其支持集合变更通知）。
+    /// </summary>
+    public sealed class FormRules : Dictionary<string, List<ElFormRule>>
+    {
+        private readonly ElForm _form;
+
+        internal FormRules(ElForm form)
+            : base(StringComparer.Ordinal)
+        {
+            _form = form;
+        }
+
+        /// <summary>获取或替换指定字段的规则列表；赋值后会通知表单刷新并重新校验。</summary>
+        /// <param name="key">字段名。</param>
+        public new List<ElFormRule> this[string key]
+        {
+            get => base[key];
+            set
+            {
+                base[key] = value;
+                _form.NotifyFormRulesChanged();
+            }
+        }
+
+        /// <summary>添加指定字段的规则列表并通知表单刷新；键已存在时抛出异常。</summary>
+        /// <param name="key">字段名。</param>
+        /// <param name="value">规则列表。</param>
+        public new void Add(string key, List<ElFormRule> value)
+        {
+            base.Add(key, value);
+            _form.NotifyFormRulesChanged();
+        }
+
+        /// <summary>尝试添加指定字段的规则列表；添加成功时通知表单刷新。</summary>
+        /// <param name="key">字段名。</param>
+        /// <param name="value">规则列表。</param>
+        /// <returns>是否添加成功（键不存在时返回 true）。</returns>
+        public new bool TryAdd(string key, List<ElFormRule> value)
+        {
+            var added = base.TryAdd(key, value);
+            if (added)
+            {
+                _form.NotifyFormRulesChanged();
+            }
+
+            return added;
+        }
+
+        /// <summary>移除指定字段的规则列表；移除成功时通知表单刷新与重校验。</summary>
+        /// <param name="key">字段名。</param>
+        /// <returns>是否移除了规则。</returns>
+        public new bool Remove(string key)
+        {
+            var removed = base.Remove(key);
+            if (removed)
+            {
+                _form.NotifyFormRulesChanged();
+            }
+
+            return removed;
+        }
+
+        /// <summary>移除指定字段的规则列表；移除成功时通知表单刷新与重校验。</summary>
+        /// <param name="key">字段名。</param>
+        /// <param name="value">被移除的规则列表。</param>
+        /// <returns>是否移除了规则。</returns>
+        public new bool Remove(string key, out List<ElFormRule> value)
+        {
+            var removed = base.Remove(key, out value!);
+            if (removed)
+            {
+                _form.NotifyFormRulesChanged();
+            }
+
+            return removed;
+        }
+
+        /// <summary>清空全部规则；存在规则时通知表单刷新与重校验。</summary>
+        public new void Clear()
+        {
+            if (Count == 0)
+            {
+                return;
+            }
+
+            base.Clear();
+            _form.NotifyFormRulesChanged();
+        }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -53,6 +54,20 @@ public class ElSegmented : ListBox
             FrameworkPropertyMetadataOptions.AffectsMeasure,
             OnDirectionChanged));
 
+    /// <summary>选项集合（对应 Element Plus 的 <c>options</c>），默认 null；设置后等价于设置 <see cref="ItemsControl.ItemsSource"/>。</summary>
+    public static readonly DependencyProperty OptionsProperty = DependencyProperty.Register(
+        nameof(Options),
+        typeof(IEnumerable),
+        typeof(ElSegmented),
+        new FrameworkPropertyMetadata(null, OnOptionsChanged));
+
+    /// <summary>选项对象中表示禁用的属性名，默认 null；读取到 true 时禁用对应分段项。</summary>
+    public static readonly DependencyProperty DisabledMemberPathProperty = DependencyProperty.Register(
+        nameof(DisabledMemberPath),
+        typeof(string),
+        typeof(ElSegmented),
+        new FrameworkPropertyMetadata(null, OnDisabledMemberPathChanged));
+
     /// <summary>
     /// 控件尺寸（决定最小高度、字号与子项内边距）；null 表示继承 <see cref="ElSizeScope"/> 作用域，
     /// 最终回退到 <see cref="ElSize.Default"/>。
@@ -77,6 +92,20 @@ public class ElSegmented : ListBox
         set => SetValue(DirectionProperty, value);
     }
 
+    /// <summary>选项集合（对应 Element Plus 的 <c>options</c>），默认 null；设置后同步到 <see cref="ItemsControl.ItemsSource"/>。</summary>
+    public IEnumerable? Options
+    {
+        get => (IEnumerable?)GetValue(OptionsProperty);
+        set => SetValue(OptionsProperty, value);
+    }
+
+    /// <summary>选项对象中表示禁用的属性名，默认 null；读取到 true 时禁用对应分段项。</summary>
+    public string? DisabledMemberPath
+    {
+        get => (string?)GetValue(DisabledMemberPathProperty);
+        set => SetValue(DisabledMemberPathProperty, value);
+    }
+
     /// <inheritdoc />
     protected override DependencyObject GetContainerForItemOverride() => new ElSegmentedItem();
 
@@ -90,6 +119,42 @@ public class ElSegmented : ListBox
         if (element is ElSegmentedItem container)
         {
             container.Direction = Direction;
+            if (item is not ElSegmentedItem)
+            {
+                if (!string.IsNullOrEmpty(DisabledMemberPath))
+                {
+                    var value = item.GetType().GetProperty(DisabledMemberPath!)?.GetValue(item);
+                    container.IsEnabled = value is not true;
+                }
+                else
+                {
+                    container.IsEnabled = true;
+                }
+            }
+        }
+    }
+
+    private static void OnOptionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElSegmented)d).ItemsSource = e.NewValue as IEnumerable;
+
+    private static void OnDisabledMemberPathChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var segmented = (ElSegmented)d;
+        foreach (var item in segmented.Items)
+        {
+            if (segmented.ItemContainerGenerator.ContainerFromItem(item) is ElSegmentedItem container &&
+                item is not ElSegmentedItem)
+            {
+                if (string.IsNullOrEmpty(segmented.DisabledMemberPath))
+                {
+                    container.IsEnabled = true;
+                }
+                else
+                {
+                    var value = item.GetType().GetProperty(segmented.DisabledMemberPath!)?.GetValue(item);
+                    container.IsEnabled = value is not true;
+                }
+            }
         }
     }
 

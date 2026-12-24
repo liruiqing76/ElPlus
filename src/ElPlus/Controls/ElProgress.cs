@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using ElPlus.Icons;
 using Path = System.Windows.Shapes.Path;
 
@@ -52,6 +53,8 @@ public enum ElProgressStatus
 [TemplatePart(Name = PartBar, Type = typeof(Grid))]
 [TemplatePart(Name = PartTrack, Type = typeof(Border))]
 [TemplatePart(Name = PartFill, Type = typeof(Border))]
+[TemplatePart(Name = PartStripes, Type = typeof(Border))]
+[TemplatePart(Name = PartStripeOffset, Type = typeof(TranslateTransform))]
 [TemplatePart(Name = PartInnerText, Type = typeof(TextBlock))]
 [TemplatePart(Name = PartTextReserve, Type = typeof(Border))]
 [TemplatePart(Name = PartText, Type = typeof(Grid))]
@@ -77,6 +80,12 @@ public class ElProgress : ContentControl
 
     /// <summary>直线填充部件名。</summary>
     public const string PartFill = "PART_Fill";
+
+    /// <summary>直线填充上的条纹覆盖层部件名（<see cref="Striped"/> 为 true 时显示）。</summary>
+    public const string PartStripes = "PART_Stripes";
+
+    /// <summary>条纹流动动画的位移变换部件名。</summary>
+    public const string PartStripeOffset = "PART_StripeOffset";
 
     /// <summary>text-inside 模式下显示在填充条内部的百分比文字部件名。</summary>
     public const string PartInnerText = "PART_InnerText";
@@ -153,6 +162,41 @@ public class ElProgress : ContentControl
         typeof(ElProgress),
         new FrameworkPropertyMetadata(true));
 
+    /// <summary>不确定进度（直线填充铺满，配合 <see cref="Striped"/> 显示条纹），默认 false。</summary>
+    public static readonly DependencyProperty IndeterminateProperty = DependencyProperty.Register(
+        nameof(Indeterminate),
+        typeof(bool),
+        typeof(ElProgress),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender, OnLayoutAffectingChanged));
+
+    /// <summary>显示条纹覆盖层（直线模式），默认 false。</summary>
+    public static readonly DependencyProperty StripedProperty = DependencyProperty.Register(
+        nameof(Striped),
+        typeof(bool),
+        typeof(ElProgress),
+        new FrameworkPropertyMetadata(false, OnStripeOptionChanged));
+
+    /// <summary>是否让条纹持续流动（需同时设置 <see cref="Striped"/>），默认 false。</summary>
+    public static readonly DependencyProperty StripedFlowProperty = DependencyProperty.Register(
+        nameof(StripedFlow),
+        typeof(bool),
+        typeof(ElProgress),
+        new FrameworkPropertyMetadata(false, OnStripeOptionChanged));
+
+    /// <summary>条纹流动周期（秒）；小于等于 0 时使用主题令牌 <c>ElProgressStripeDuration</c>，默认 0。</summary>
+    public static readonly DependencyProperty DurationProperty = DependencyProperty.Register(
+        nameof(Duration),
+        typeof(double),
+        typeof(ElProgress),
+        new FrameworkPropertyMetadata(0d, OnStripeOptionChanged, CoerceDuration));
+
+    /// <summary>自定义百分比文字格式化委托（参数为当前百分比），默认 null（使用 <c>{百分比}%</c>）。</summary>
+    public static readonly DependencyProperty FormatProperty = DependencyProperty.Register(
+        nameof(Format),
+        typeof(Func<double, string>),
+        typeof(ElProgress),
+        new FrameworkPropertyMetadata(null, OnFormatChanged));
+
     private static readonly DependencyPropertyKey DisplayTextPropertyKey = DependencyProperty.RegisterReadOnly(
         nameof(DisplayText),
         typeof(string),
@@ -164,6 +208,7 @@ public class ElProgress : ContentControl
 
     private FrameworkElement? _bar;
     private FrameworkElement? _circle;
+    private TranslateTransform? _stripeOffset;
 
     /// <summary>进度百分比（0 ~ 100），默认 0。</summary>
     public double Percentage
@@ -207,6 +252,41 @@ public class ElProgress : ContentControl
         set => SetValue(ShowTextProperty, value);
     }
 
+    /// <summary>不确定进度（直线填充铺满），默认 false。</summary>
+    public bool Indeterminate
+    {
+        get => (bool)GetValue(IndeterminateProperty);
+        set => SetValue(IndeterminateProperty, value);
+    }
+
+    /// <summary>显示条纹覆盖层（直线模式），默认 false。</summary>
+    public bool Striped
+    {
+        get => (bool)GetValue(StripedProperty);
+        set => SetValue(StripedProperty, value);
+    }
+
+    /// <summary>是否让条纹持续流动（需同时设置 <see cref="Striped"/>），默认 false。</summary>
+    public bool StripedFlow
+    {
+        get => (bool)GetValue(StripedFlowProperty);
+        set => SetValue(StripedFlowProperty, value);
+    }
+
+    /// <summary>条纹流动周期（秒）；小于等于 0 时使用主题令牌 <c>ElProgressStripeDuration</c>，默认 0。</summary>
+    public double Duration
+    {
+        get => (double)GetValue(DurationProperty);
+        set => SetValue(DurationProperty, value);
+    }
+
+    /// <summary>自定义百分比文字格式化委托（参数为当前百分比），默认 null。</summary>
+    public Func<double, string>? Format
+    {
+        get => (Func<double, string>?)GetValue(FormatProperty);
+        set => SetValue(FormatProperty, value);
+    }
+
     /// <summary>只读：当前展示的百分比文字（如 <c>60%</c>）。</summary>
     public string DisplayText => (string)GetValue(DisplayTextProperty);
 
@@ -227,6 +307,7 @@ public class ElProgress : ContentControl
 
         _bar = GetTemplateChild(PartBar) as FrameworkElement;
         _circle = GetTemplateChild(PartCircle) as FrameworkElement;
+        _stripeOffset = GetTemplateChild(PartStripeOffset) as TranslateTransform;
         if (_bar is not null)
         {
             _bar.SizeChanged += OnGeometryHostSizeChanged;
@@ -239,9 +320,48 @@ public class ElProgress : ContentControl
 
         UpdateGeometry();
         UpdateTextState();
+        UpdateStripeFlow();
     }
 
     private static object CoercePercentage(DependencyObject d, object value) => CoercePercentage((double)value);
+
+    private static object CoerceDuration(DependencyObject d, object value)
+    {
+        var duration = (double)value;
+        return double.IsNaN(duration) || duration < 0d ? 0d : duration;
+    }
+
+    private static void OnStripeOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElProgress)d).UpdateStripeFlow();
+
+    private void UpdateStripeFlow()
+    {
+        if (_stripeOffset is null)
+        {
+            return;
+        }
+
+        _stripeOffset.BeginAnimation(TranslateTransform.XProperty, null);
+        var animate = Striped && (StripedFlow || Duration > 0d);
+        if (!animate)
+        {
+            _stripeOffset.X = 0d;
+            return;
+        }
+
+        var seconds = Duration > 0d ? Duration : ResolveTokenDouble("ElProgressStripeDuration", 2d);
+        if (seconds <= 0d || double.IsNaN(seconds))
+        {
+            seconds = 2d;
+        }
+
+        var size = ResolveTokenDouble("ElProgressStripeSize", 12d);
+        var animation = new DoubleAnimation(0d, size, new System.Windows.Duration(TimeSpan.FromSeconds(seconds)))
+        {
+            RepeatBehavior = RepeatBehavior.Forever,
+        };
+        _stripeOffset.BeginAnimation(TranslateTransform.XProperty, animation);
+    }
 
     private static object CoerceStrokeWidth(DependencyObject d, object value)
     {
@@ -262,8 +382,17 @@ public class ElProgress : ContentControl
     private static void OnPercentageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var progress = (ElProgress)d;
-        progress.SetValue(DisplayTextPropertyKey, FormatPercentage(progress.Percentage));
+        progress.UpdateDisplayText();
         progress.UpdateGeometry();
+    }
+
+    private static void OnFormatChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElProgress)d).UpdateDisplayText();
+
+    private void UpdateDisplayText()
+    {
+        var text = Format?.Invoke(Percentage);
+        SetValue(DisplayTextPropertyKey, string.IsNullOrEmpty(text) ? FormatPercentage(Percentage) : text);
     }
 
     private static void OnLayoutAffectingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -293,7 +422,9 @@ public class ElProgress : ContentControl
         {
             if (GetTemplateChild(PartBar) is FrameworkElement bar && GetTemplateChild(PartFill) is FrameworkElement fill)
             {
-                fill.Width = Math.Max(0d, bar.ActualWidth * Percentage / 100d);
+                fill.Width = Indeterminate
+                    ? Math.Max(0d, bar.ActualWidth)
+                    : Math.Max(0d, bar.ActualWidth * Percentage / 100d);
             }
 
             return;

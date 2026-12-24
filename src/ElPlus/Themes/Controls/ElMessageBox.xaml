@@ -32,9 +32,10 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <Grid Grid.Row="0">
+                            <Grid x:Name="PART_Header" Grid.Row="0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -64,7 +65,7 @@
                                                         Background="{DynamicResource ElBrushFillLight}"
                                                         Opacity="0"
                                                         CornerRadius="{DynamicResource ElCornerRadiusCircle}" />
-                                                <el:ElIcon Data="{x:Static icons:ElIcons.Close}"
+                                                <el:ElIcon Data="{Binding CloseIcon}"
                                                            IconSize="{TemplateBinding Width}"
                                                            Foreground="{TemplateBinding Foreground}"
                                                            HorizontalAlignment="Center"
@@ -80,7 +81,7 @@
                                 </Button>
                             </Grid>
 
-                            <Grid Grid.Row="1">
+                            <Grid x:Name="PART_Body" Grid.Row="1">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -128,7 +129,16 @@
                                         Text="{Binding InputValue, Mode=OneWay}"
                                         Placeholder="{Binding InputPlaceholder}" />
 
-                            <StackPanel Grid.Row="3"
+                            <TextBlock x:Name="PART_InputError"
+                                       Grid.Row="3"
+                                       Visibility="Collapsed"
+                                       Foreground="{DynamicResource ElBrushDanger}"
+                                       FontSize="{DynamicResource ElMessageBoxFontSize}"
+                                       Margin="{DynamicResource ElMessageBoxInputMargin}"
+                                       TextWrapping="Wrap" />
+
+                            <StackPanel x:Name="PART_Footer"
+                                        Grid.Row="4"
                                         Orientation="Horizontal"
                                         HorizontalAlignment="Right"
                                         Margin="{DynamicResource ElMessageBoxFooterGap}">

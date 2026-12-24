@@ -86,12 +86,36 @@ public class ElButton : Button
         typeof(ElButton),
         new FrameworkPropertyMetadata(null));
 
+    /// <summary>文字按钮（无底色与边框，悬停浅底），默认 false。</summary>
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
+        nameof(Text),
+        typeof(bool),
+        typeof(ElButton),
+        new FrameworkPropertyMetadata(false));
+
+    /// <summary>两个汉字按钮文案自动插入空格，默认 true（与 Element Plus 一致）。</summary>
+    public static readonly DependencyProperty AutoInsertSpaceProperty = DependencyProperty.Register(
+        nameof(AutoInsertSpace),
+        typeof(bool),
+        typeof(ElButton),
+        new FrameworkPropertyMetadata(true, OnDisplayContentChanged));
+
+    private static readonly DependencyPropertyKey DisplayContentPropertyKey = DependencyProperty.RegisterReadOnly(
+        nameof(DisplayContent),
+        typeof(object),
+        typeof(ElButton),
+        new FrameworkPropertyMetadata(null));
+
+    /// <summary>只读：实际展示给 ContentPresenter 的内容（受 <see cref="AutoInsertSpace"/> 影响）。</summary>
+    public static readonly DependencyProperty DisplayContentProperty = DisplayContentPropertyKey.DependencyProperty;
+
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElButton));
 
     static ElButton()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ElButton), new FrameworkPropertyMetadata(typeof(ElButton)));
+        ContentProperty.OverrideMetadata(typeof(ElButton), new FrameworkPropertyMetadata(null, OnContentChanged));
     }
 
     /// <summary>按钮类型，默认 <see cref="ElButtonType.Default"/>。</summary>
@@ -136,6 +160,23 @@ public class ElButton : Button
         set => SetValue(IconProperty, value);
     }
 
+    /// <summary>文字按钮（无底色与边框，悬停浅底），默认 false。</summary>
+    public bool Text
+    {
+        get => (bool)GetValue(TextProperty);
+        set => SetValue(TextProperty, value);
+    }
+
+    /// <summary>两个汉字按钮文案自动插入空格，默认 true。</summary>
+    public bool AutoInsertSpace
+    {
+        get => (bool)GetValue(AutoInsertSpaceProperty);
+        set => SetValue(AutoInsertSpaceProperty, value);
+    }
+
+    /// <summary>只读：实际展示内容（<see cref="AutoInsertSpace"/> 生效后的结果）。</summary>
+    public object? DisplayContent => GetValue(DisplayContentProperty);
+
     /// <summary>
     /// 控件尺寸，对应 Element Plus 的 size；未设置（null）时继承 <see cref="ElSizeScope"/> 作用域，
     /// 最终回退到 <see cref="ElSize.Default"/>（全局默认见 <see cref="ElConfig.DefaultSize"/>）。
@@ -145,6 +186,25 @@ public class ElButton : Button
         get => ElSizeScope.GetSize(this);
         set => ElSizeScope.SetSize(this, value);
     }
+
+    private static void OnContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElButton)d).UpdateDisplayContent();
+
+    private static void OnDisplayContentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElButton)d).UpdateDisplayContent();
+
+    private void UpdateDisplayContent()
+    {
+        var content = Content;
+        if (AutoInsertSpace && content is string s && s.Length == 2 && IsCjk(s[0]) && IsCjk(s[1]))
+        {
+            content = $"{s[0]} {s[1]}";
+        }
+
+        SetValue(DisplayContentPropertyKey, content);
+    }
+
+    private static bool IsCjk(char c) => c >= 0x4E00 && c <= 0x9FFF;
 
     /// <summary>加载中时吞掉点击：不触发 <c>Click</c> 事件，也不执行 <c>Command</c>。</summary>
     protected override void OnClick()

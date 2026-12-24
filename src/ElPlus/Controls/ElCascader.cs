@@ -1,9 +1,12 @@
 using System.Collections;
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace ElPlus;
 
@@ -56,6 +59,7 @@ public class ElCascader : Control, IElFormControl
 
     private readonly List<ElCascaderOption> _expandedPath = new();
     private readonly List<ListBox> _panelLists = new();
+    private readonly HashSet<ObservableCollection<ElCascaderOption>> _observedChildCollections = new();
     private Border? _root;
     private TextBox? _filterBox;
     private Button? _clearButton;
@@ -67,21 +71,25 @@ public class ElCascader : Control, IElFormControl
     private bool _initialCaptured;
     private object? _initialValue;
     private IList? _initialValues;
+    private DispatcherTimer? _filterTimer;
+    private ElCascaderOption? _hoverOption;
 
     static ElCascader()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ElCascader), new FrameworkPropertyMetadata(typeof(ElCascader)));
     }
 
-    /// <summary>初始化级联选择器并监听加载 / 卸载事件。</summary>
+    /// <summary>初始化级联选择器并监听加载 / 卸载事件及选项集合变化。</summary>
     public ElCascader()
     {
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
+        Options.CollectionChanged += OnOptionsCollectionChanged;
+        AttachOptionChildrenObservers();
     }
 
-    /// <summary>级联选项集合；支持多级 <see cref="ElCascaderOption.Children"/>。</summary>
-    public System.Collections.ObjectModel.ObservableCollection<ElCascaderOption> Options { get; } = new();
+    /// <summary>级联选项集合；支持多级 <see cref="ElCascaderOption.Children"/>，运行期增删会刷新显示文本与已打开面板。</summary>
+    public ObservableCollection<ElCascaderOption> Options { get; } = new();
 
     /// <summary>懒加载回调：展开声明为 <see cref="ElCascaderOption.IsLeaf"/> = false 且子节点为空的节点时调用，返回其子选项。</summary>
     public Func<ElCascaderOption, Task<IEnumerable<ElCascaderOption>>>? LazyLoad { get; set; }
@@ -159,13 +167,86 @@ public class ElCascader : Control, IElFormControl
     /// <summary>控件尺寸；null 表示继承 <see cref="ElSizeScope"/> 作用域，默认 null。</summary>
     public static readonly DependencyProperty SizeProperty = ElSizeScope.AddOwner(typeof(ElCascader));
 
+    /// <summary>字段映射（配合 <see cref="ItemsSource"/> 把普通数据对象转换为级联节点），默认 null。</summary>
+    public static readonly DependencyProperty PropsProperty = DependencyProperty.Register(
+        nameof(Props),
+        typeof(ElCascaderProps),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(null, OnItemsSourceChanged));
+
+    /// <summary>数据源集合；设置后按 <see cref="Props"/> 映射重建 <see cref="Options"/>，默认 null。</summary>
+    public static readonly DependencyProperty ItemsSourceProperty = DependencyProperty.Register(
+        nameof(ItemsSource),
+        typeof(IEnumerable),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(null, OnItemsSourceChanged));
+
+    /// <summary>是否允许选中任意层级节点（不限于叶子），默认 false。</summary>
+    public static readonly DependencyProperty CheckStrictlyProperty = DependencyProperty.Register(
+        nameof(CheckStrictly),
+        typeof(bool),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(false, OnVisualOptionChanged));
+
+    /// <summary>单选回显是否展示完整路径，默认 true；false 时只展示最后一级标签。</summary>
+    public static readonly DependencyProperty ShowAllLevelsProperty = DependencyProperty.Register(
+        nameof(ShowAllLevels),
+        typeof(bool),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(true, OnVisualOptionChanged));
+
+    /// <summary>多选标签是否折叠为「首个标签 + 数量」，默认 false。</summary>
+    public static readonly DependencyProperty CollapseTagsProperty = DependencyProperty.Register(
+        nameof(CollapseTags),
+        typeof(bool),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(false, OnVisualOptionChanged));
+
+    /// <summary>搜索过滤前的拦截回调：返回 false 时本次不执行过滤，默认 null。</summary>
+    public static readonly DependencyProperty BeforeFilterProperty = DependencyProperty.Register(
+        nameof(BeforeFilter),
+        typeof(Func<string, bool>),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(null, OnVisualOptionChanged));
+
+    /// <summary>自定义搜索匹配回调（参数为节点与关键字，返回 true 表示匹配），默认 null。</summary>
+    public static readonly DependencyProperty FilterMethodProperty = DependencyProperty.Register(
+        nameof(FilterMethod),
+        typeof(Func<ElCascaderOption, string, bool>),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(null, OnVisualOptionChanged));
+
+    /// <summary>搜索输入防抖延迟（毫秒），默认 0（立即过滤）。</summary>
+    public static readonly DependencyProperty DebounceProperty = DependencyProperty.Register(
+        nameof(Debounce),
+        typeof(int),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(0));
+
+    /// <summary>展开子级的触发方式，默认 <see cref="ElCascaderExpandTrigger.Click"/>。</summary>
+    public static readonly DependencyProperty ExpandTriggerProperty = DependencyProperty.Register(
+        nameof(ExpandTrigger),
+        typeof(ElCascaderExpandTrigger),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(ElCascaderExpandTrigger.Click));
+
+    /// <summary>
+    /// 是否为浮层传送模式；默认 true。WPF 下拉面板统一经 <see cref="OverlayManager"/> 挂载到窗口 AdornerLayer，
+    /// 已等价于 Element Plus 的 teleported（始终浮在页面根层），因此取 false 不改变渲染位置，仅为 API 兼容保留。
+    /// </summary>
+    public static readonly DependencyProperty TeleportedProperty = DependencyProperty.Register(
+        nameof(Teleported),
+        typeof(bool),
+        typeof(ElCascader),
+        new FrameworkPropertyMetadata(true));
+
     /// <summary>单选显示文本（只读），为选中路径的标签以分隔符拼接。</summary>
     public static readonly DependencyProperty DisplayTextProperty = DisplayTextPropertyKey.DependencyProperty;
 
     /// <summary>多选时各选中项的标签（只读，叶子节点标签）。</summary>
     public static readonly DependencyProperty SelectedLabelsProperty = SelectedLabelsPropertyKey.DependencyProperty;
 
-    /// <summary>单选选中路径的值（从根到叶子，只读）。</summary>
+    /// <summary>选中路径的值（只读）：单选时为从根到叶子的完整路径；多选时为第一个选中项从根到叶子的路径。</summary>
     public static readonly DependencyProperty SelectedPathProperty = SelectedPathPropertyKey.DependencyProperty;
 
     /// <summary>当前是否存在选中值（只读）。</summary>
@@ -237,7 +318,7 @@ public class ElCascader : Control, IElFormControl
     /// <summary>无匹配结果时显示的文本，默认“无数据”。</summary>
     public string EmptyText
     {
-        get => (string?)GetValue(EmptyTextProperty) ?? "无数据";
+        get => ElLocale.ReadDefaultText(this, EmptyTextProperty, "el.common.noData");
         set => SetValue(EmptyTextProperty, value);
     }
 
@@ -248,13 +329,83 @@ public class ElCascader : Control, IElFormControl
         set => ElSizeScope.SetSize(this, value);
     }
 
+    /// <summary>字段映射，默认 null。</summary>
+    public ElCascaderProps? Props
+    {
+        get => (ElCascaderProps?)GetValue(PropsProperty);
+        set => SetValue(PropsProperty, value);
+    }
+
+    /// <summary>数据源集合，默认 null。</summary>
+    public IEnumerable? ItemsSource
+    {
+        get => (IEnumerable?)GetValue(ItemsSourceProperty);
+        set => SetValue(ItemsSourceProperty, value);
+    }
+
+    /// <summary>是否允许选中任意层级节点，默认 false。</summary>
+    public bool CheckStrictly
+    {
+        get => (bool)GetValue(CheckStrictlyProperty);
+        set => SetValue(CheckStrictlyProperty, value);
+    }
+
+    /// <summary>单选回显是否展示完整路径，默认 true。</summary>
+    public bool ShowAllLevels
+    {
+        get => (bool)GetValue(ShowAllLevelsProperty);
+        set => SetValue(ShowAllLevelsProperty, value);
+    }
+
+    /// <summary>多选标签是否折叠，默认 false。</summary>
+    public bool CollapseTags
+    {
+        get => (bool)GetValue(CollapseTagsProperty);
+        set => SetValue(CollapseTagsProperty, value);
+    }
+
+    /// <summary>搜索过滤前的拦截回调，默认 null。</summary>
+    public Func<string, bool>? BeforeFilter
+    {
+        get => (Func<string, bool>?)GetValue(BeforeFilterProperty);
+        set => SetValue(BeforeFilterProperty, value);
+    }
+
+    /// <summary>自定义搜索匹配回调，默认 null。</summary>
+    public Func<ElCascaderOption, string, bool>? FilterMethod
+    {
+        get => (Func<ElCascaderOption, string, bool>?)GetValue(FilterMethodProperty);
+        set => SetValue(FilterMethodProperty, value);
+    }
+
+    /// <summary>搜索输入防抖延迟（毫秒），默认 0。</summary>
+    public int Debounce
+    {
+        get => (int)GetValue(DebounceProperty);
+        set => SetValue(DebounceProperty, value);
+    }
+
+    /// <summary>展开子级的触发方式，默认点击。</summary>
+    public ElCascaderExpandTrigger ExpandTrigger
+    {
+        get => (ElCascaderExpandTrigger)GetValue(ExpandTriggerProperty);
+        set => SetValue(ExpandTriggerProperty, value);
+    }
+
+    /// <summary>是否为浮层传送模式，默认 true；WPF 下浮层始终经 <see cref="OverlayManager"/> 挂载到窗口 AdornerLayer，取 false 不改变渲染位置。</summary>
+    public bool Teleported
+    {
+        get => (bool)GetValue(TeleportedProperty);
+        set => SetValue(TeleportedProperty, value);
+    }
+
     /// <summary>单选显示文本（只读）。</summary>
     public string DisplayText => (string?)GetValue(DisplayTextProperty) ?? string.Empty;
 
     /// <summary>多选时各选中项标签（只读）。</summary>
     public IReadOnlyList<string> SelectedLabels => (IReadOnlyList<string>?)GetValue(SelectedLabelsProperty) ?? Array.Empty<string>();
 
-    /// <summary>单选选中路径的值（只读）。</summary>
+    /// <summary>选中路径的值（只读）：单选时为完整路径；多选时为第一个选中项从根到叶子的路径。</summary>
     public IReadOnlyList<object?> SelectedPath => (IReadOnlyList<object?>?)GetValue(SelectedPathProperty) ?? Array.Empty<object?>();
 
     /// <summary>当前是否存在选中值（只读）。</summary>
@@ -262,6 +413,10 @@ public class ElCascader : Control, IElFormControl
 
     /// <summary>选中值发生变化时触发。</summary>
     public event EventHandler? SelectionChanged;
+
+    /// <inheritdoc />
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() =>
+        new ElCascaderAutomationPeer(this);
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -283,6 +438,7 @@ public class ElCascader : Control, IElFormControl
 
         base.OnApplyTemplate();
 
+        ElLocale.ApplyDefaultText(this, EmptyTextProperty, "el.common.noData");
         _root = GetTemplateChild(PartRoot) as Border;
         _filterBox = GetTemplateChild(PartFilter) as TextBox;
         _clearButton = GetTemplateChild(PartClear) as Button;
@@ -410,8 +566,170 @@ public class ElCascader : Control, IElFormControl
         CloseDropDownInternal();
     }
 
-    private static void OnVisualOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((ElCascader)d).UpdateSelectionVisuals();
+    private static void OnVisualOptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var cascader = (ElCascader)d;
+        cascader.UpdateSelectionVisuals();
+        if (cascader._panelHost is not null)
+        {
+            cascader.RebuildPanel();
+        }
+    }
+
+    private static void OnItemsSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        ((ElCascader)d).RebuildOptionsFromItemsSource();
+
+    private void RebuildOptionsFromItemsSource()
+    {
+        var props = Props ?? new ElCascaderProps();
+        Options.Clear();
+        if (ItemsSource is not null)
+        {
+            foreach (var item in ItemsSource)
+            {
+                if (item is ElCascaderOption existing)
+                {
+                    Options.Add(existing);
+                }
+                else if (item is not null)
+                {
+                    Options.Add(ConvertOption(item, props));
+                }
+            }
+        }
+
+        AttachOptionChildrenObservers();
+        UpdateSelectionVisuals();
+        if (_panelHost is not null)
+        {
+            RebuildPanel();
+        }
+    }
+
+    private void OnOptionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        AttachOptionChildrenObservers();
+        RefreshOptionsDependentState();
+    }
+
+    private void OnOptionChildrenCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        AttachOptionChildrenObservers();
+        RefreshOptionsDependentState();
+    }
+
+    private void RefreshOptionsDependentState()
+    {
+        if (_expandedPath.Count > 0)
+        {
+            var valid = new HashSet<ElCascaderOption>();
+            CollectOptions(Options, valid);
+            _expandedPath.RemoveAll(option => !valid.Contains(option));
+        }
+
+        UpdateSelectionVisuals();
+        if (_panelHost is not null)
+        {
+            RebuildPanel();
+        }
+    }
+
+    private static void CollectOptions(IEnumerable<ElCascaderOption> nodes, HashSet<ElCascaderOption> result)
+    {
+        foreach (var node in nodes)
+        {
+            if (!result.Add(node))
+            {
+                continue;
+            }
+
+            CollectOptions(node.Children, result);
+        }
+    }
+
+    private void AttachOptionChildrenObservers()
+    {
+        var seen = new HashSet<ObservableCollection<ElCascaderOption>>();
+        var pending = new Stack<ElCascaderOption>();
+        foreach (var option in Options)
+        {
+            pending.Push(option);
+        }
+
+        while (pending.Count > 0)
+        {
+            var option = pending.Pop();
+            if (!seen.Add(option.Children))
+            {
+                continue;
+            }
+
+            option.Children.CollectionChanged -= OnOptionChildrenCollectionChanged;
+            option.Children.CollectionChanged += OnOptionChildrenCollectionChanged;
+            foreach (var child in option.Children)
+            {
+                pending.Push(child);
+            }
+        }
+
+        foreach (var old in _observedChildCollections.Where(collection => !seen.Contains(collection)).ToList())
+        {
+            old.CollectionChanged -= OnOptionChildrenCollectionChanged;
+        }
+
+        _observedChildCollections.Clear();
+        foreach (var collection in seen)
+        {
+            _observedChildCollections.Add(collection);
+        }
+    }
+
+    private static ElCascaderOption ConvertOption(object item, ElCascaderProps props)
+    {
+        var label = Resolve(item, props.Label)?.ToString() ?? item.ToString() ?? string.Empty;
+        var value = Resolve(item, props.Value);
+        var option = new ElCascaderOption
+        {
+            Label = label,
+            Value = value ?? label,
+            Disabled = Resolve(item, props.Disabled) is true,
+            Data = string.IsNullOrWhiteSpace(props.Data) ? item : Resolve(item, props.Data) ?? item,
+        };
+
+        var leaf = Resolve(item, props.Leaf);
+        if (leaf is bool leafValue)
+        {
+            option.IsLeaf = leafValue;
+        }
+
+        if (Resolve(item, props.Children) is IEnumerable children && children is not string)
+        {
+            foreach (var child in children)
+            {
+                if (child is ElCascaderOption existing)
+                {
+                    option.Children.Add(existing);
+                }
+                else if (child is not null)
+                {
+                    option.Children.Add(ConvertOption(child, props));
+                }
+            }
+        }
+
+        return option;
+    }
+
+    private static object? Resolve(object item, string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        var resolved = ElFormValueHelper.ResolvePath(item, path);
+        return ReferenceEquals(resolved, ElFormValueHelper.NotFound) ? null : resolved;
+    }
 
     private static void OnSelectionPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -437,11 +755,49 @@ public class ElCascader : Control, IElFormControl
         if (cascader.FilterText.Length > 0 && !cascader.IsDropDownOpen && cascader.IsLoaded)
         {
             cascader.IsDropDownOpen = true;
+            return;
         }
-        else if (cascader._panelHost is not null)
+
+        if (cascader._panelHost is null)
+        {
+            return;
+        }
+
+        if (cascader.Debounce <= 0)
         {
             cascader.RebuildPanel();
+            return;
         }
+
+        if (cascader._filterTimer is null)
+        {
+            cascader._filterTimer = new DispatcherTimer();
+            cascader._filterTimer.Tick += cascader.OnFilterDebounceTick;
+        }
+
+        cascader._filterTimer.Stop();
+        cascader._filterTimer.Interval = TimeSpan.FromMilliseconds(cascader.Debounce);
+        cascader._filterTimer.Start();
+    }
+
+    private void OnFilterDebounceTick(object? sender, EventArgs e)
+    {
+        _filterTimer?.Stop();
+        if (_panelHost is not null)
+        {
+            RebuildPanel();
+        }
+    }
+
+    private bool IsFilteringActive()
+    {
+        var keyword = FilterText.Trim();
+        if (!Filterable || keyword.Length == 0)
+        {
+            return false;
+        }
+
+        return BeforeFilter is null || BeforeFilter(keyword);
     }
 
     private static void OnDropDownOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -473,12 +829,22 @@ public class ElCascader : Control, IElFormControl
         {
             if (SelectedValues is not null)
             {
+                var pathCaptured = false;
                 foreach (var value in SelectedValues)
                 {
                     var path = FindPath(Options, value);
                     if (path.Count > 0)
                     {
                         labels.Add(path[^1].Label);
+                        if (!pathCaptured)
+                        {
+                            foreach (var option in path)
+                            {
+                                pathValues.Add(option.EffectiveValue);
+                            }
+
+                            pathCaptured = true;
+                        }
                     }
                     else
                     {
@@ -488,6 +854,10 @@ public class ElCascader : Control, IElFormControl
             }
 
             hasSelection = labels.Count > 0;
+            if (CollapseTags && labels.Count > 1)
+            {
+                labels = new List<string> { labels[0], $"+{labels.Count - 1}" };
+            }
         }
         else
         {
@@ -503,7 +873,9 @@ public class ElCascader : Control, IElFormControl
                         pathValues.Add(option.EffectiveValue);
                     }
 
-                    display = string.Join(Separator, path.Select(o => o.Label));
+                    display = ShowAllLevels
+                        ? string.Join(Separator, path.Select(o => o.Label))
+                        : path[^1].Label;
                 }
                 else
                 {
@@ -778,6 +1150,7 @@ public class ElCascader : Control, IElFormControl
 
     private void CleanupAfterClose()
     {
+        _filterTimer?.Stop();
         DetachPanelLists();
         if (_surface is not null)
         {
@@ -815,9 +1188,11 @@ public class ElCascader : Control, IElFormControl
         {
             listBox.PreviewKeyDown -= OnListPreviewKeyDown;
             listBox.PreviewMouseLeftButtonUp -= OnListMouseLeftButtonUp;
+            listBox.PreviewMouseMove -= OnListPreviewMouseMove;
         }
 
         _panelLists.Clear();
+        _hoverOption = null;
     }
 
     private void RebuildPanel()
@@ -830,7 +1205,7 @@ public class ElCascader : Control, IElFormControl
         DetachPanelLists();
         _panelHost.Children.Clear();
 
-        if (Filterable && FilterText.Trim().Length > 0)
+        if (IsFilteringActive())
         {
             _panelHost.Orientation = Orientation.Vertical;
             _panelHost.Children.Add(BuildSearchPanel());
@@ -892,14 +1267,19 @@ public class ElCascader : Control, IElFormControl
         foreach (var node in nodes)
         {
             ancestors.Add(node.Label);
-            if (node.Children.Count > 0)
+            var hasChildren = node.Children.Count > 0;
+            if (hasChildren)
             {
                 CollectSearchResults(node.Children, ancestors, filter, results);
             }
-            else
+
+            if (!hasChildren || CheckStrictly)
             {
                 var full = string.Join(Separator, ancestors);
-                if (full.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                var matched = FilterMethod is not null
+                    ? FilterMethod(node, filter)
+                    : full.Contains(filter, StringComparison.OrdinalIgnoreCase);
+                if (matched)
                 {
                     results.Add(new ElCascaderOption
                     {
@@ -961,8 +1341,40 @@ public class ElCascader : Control, IElFormControl
 
         listBox.PreviewKeyDown += OnListPreviewKeyDown;
         listBox.PreviewMouseLeftButtonUp += OnListMouseLeftButtonUp;
+        listBox.PreviewMouseMove += OnListPreviewMouseMove;
         _panelLists.Add(listBox);
         return listBox;
+    }
+
+    private void OnListPreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (ExpandTrigger != ElCascaderExpandTrigger.Hover || sender is not ListBox { Tag: int level } listBox)
+        {
+            return;
+        }
+
+        var node = e.OriginalSource as DependencyObject;
+        while (node is not null && node is not ListBoxItem)
+        {
+            node = VisualTreeHelper.GetParent(node);
+        }
+
+        if (node is ListBoxItem { DataContext: ElCascaderOption option } && option.HasChildren && !option.Disabled)
+        {
+            var alreadyAtLevel = level < _expandedPath.Count && ReferenceEquals(_expandedPath[level], option);
+            if (!alreadyAtLevel && !ReferenceEquals(_hoverOption, option))
+            {
+                _hoverOption = option;
+                if (CheckStrictly)
+                {
+                    _ = ExpandHoverOptionAsync(option, level);
+                }
+                else
+                {
+                    _ = ActivateOptionAsync(option, level);
+                }
+            }
+        }
     }
 
     private void OnListMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
@@ -1028,11 +1440,73 @@ public class ElCascader : Control, IElFormControl
         }
     }
 
+    private async Task ExpandHoverOptionAsync(ElCascaderOption option, int level)
+    {
+        if (option.Disabled || !option.HasChildren)
+        {
+            return;
+        }
+
+        while (_expandedPath.Count > level)
+        {
+            _expandedPath.RemoveAt(_expandedPath.Count - 1);
+        }
+
+        option.IsExpanded = true;
+        _expandedPath.Add(option);
+        if (option.Children.Count == 0 && option.IsLeaf == false && LazyLoad is not null && !option.IsLoading)
+        {
+            option.IsLoading = true;
+            try
+            {
+                var children = await LazyLoad(option).ConfigureAwait(true);
+                if (children is not null)
+                {
+                    foreach (var child in children)
+                    {
+                        option.Children.Add(child);
+                    }
+
+                    AttachOptionChildrenObservers();
+                }
+            }
+            catch (Exception)
+            {
+                // 懒加载失败保持原状
+            }
+            finally
+            {
+                option.IsLoading = false;
+            }
+        }
+
+        if (_panelHost is not null)
+        {
+            RebuildPanel();
+        }
+    }
+
     private async Task ActivateOptionAsync(ElCascaderOption option, int level)
     {
         if (option.Disabled)
         {
             return;
+        }
+
+        if (option.HasChildren && CheckStrictly)
+        {
+            var strictLeaf = option.Data as ElCascaderOption ?? option;
+            if (Multiple)
+            {
+                ToggleMultiple(strictLeaf.EffectiveValue);
+            }
+            else
+            {
+                SetCurrentValue(SelectedValueProperty, strictLeaf.EffectiveValue);
+                ElValidate.RaiseValidateRequested(this, ElFormTrigger.Change);
+                IsDropDownOpen = false;
+                return;
+            }
         }
 
         if (option.HasChildren)
@@ -1057,6 +1531,8 @@ public class ElCascader : Control, IElFormControl
                         {
                             option.Children.Add(child);
                         }
+
+                        AttachOptionChildrenObservers();
                     }
                 }
                 catch (Exception)

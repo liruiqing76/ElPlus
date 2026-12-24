@@ -72,6 +72,86 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
+    <DataTemplate x:Key="ElTreeSelectCheckboxNodeTemplate">
+        <Grid Margin="{Binding IndentMargin}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Expander" Grid.Column="0"
+                    Background="{x:Null}"
+                    Margin="{DynamicResource ElTreeSelectExpanderGap}">
+                <Grid>
+                    <Path x:Name="CollapsedIcon"
+                          Data="{x:Static icons:ElIcons.ArrowRight}"
+                          Fill="{DynamicResource ElBrushTextPlaceholder}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElTreeSelectExpanderSize}"
+                          Height="{DynamicResource ElTreeSelectExpanderSize}"
+                          VerticalAlignment="Center" />
+                    <Path x:Name="ExpandedIcon"
+                          Data="{x:Static icons:ElIcons.ArrowDown}"
+                          Fill="{DynamicResource ElBrushTextPlaceholder}"
+                          Stretch="Uniform"
+                          Width="{DynamicResource ElTreeSelectExpanderSize}"
+                          Height="{DynamicResource ElTreeSelectExpanderSize}"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed" />
+                </Grid>
+            </Border>
+            <Border x:Name="Checkbox" Grid.Column="1"
+                    Width="{DynamicResource ElTreeSelectExpanderSize}"
+                    Height="{DynamicResource ElTreeSelectExpanderSize}"
+                    Background="{DynamicResource ElBrushBgBase}"
+                    BorderBrush="{DynamicResource ElBrushBorder}"
+                    BorderThickness="{DynamicResource ElTreeSelectBorderWidth}"
+                    CornerRadius="{DynamicResource ElTreeSelectNodeRadius}"
+                    Margin="{DynamicResource ElTreeSelectExpanderGap}"
+                    VerticalAlignment="Center">
+                <Path x:Name="CheckGlyph"
+                      Data="{x:Static icons:ElIcons.Check}"
+                      Fill="{DynamicResource ElBrushWhite}"
+                      Stretch="Uniform"
+                      Width="{DynamicResource ElTreeSelectIconSize}"
+                      Height="{DynamicResource ElTreeSelectIconSize}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Visibility="Collapsed" />
+            </Border>
+            <TextBlock x:Name="LabelText" Grid.Column="2"
+                       Text="{Binding Label}"
+                       FontSize="{DynamicResource ElTreeSelectNodeFontSize}"
+                       Foreground="{DynamicResource ElBrushTextRegular}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding HasChildren}" Value="False">
+                <Setter TargetName="Expander" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                <Setter TargetName="CollapsedIcon" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="ExpandedIcon" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsChecked}" Value="True">
+                <Setter TargetName="Checkbox" Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="Checkbox" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsIndeterminate}" Value="True">
+                <Setter TargetName="Checkbox" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                <Setter TargetName="Checkbox" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="LabelText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsDisabled}" Value="True">
+                <Setter TargetName="LabelText" Property="Foreground" Value="{DynamicResource ElBrushTextDisabled}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
     <Style x:Key="ElTreeSelectNodeItemStyle" TargetType="{x:Type ListBoxItem}">
         <Setter Property="Height" Value="{DynamicResource ElTreeSelectNodeHeight}" />
         <Setter Property="Padding" Value="{DynamicResource ElTreeSelectNodePadding}" />

@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:el="clr-namespace:ElPlus">
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
 
     <!--
         ElSwitch 的默认样式。
@@ -37,19 +38,91 @@
                                     <Setter Property="Background" Value="{DynamicResource ElBrushBorder}" />
                                 </Style>
                             </Border.Style>
-                            <Border x:Name="PART_Thumb"
-                                    CornerRadius="{DynamicResource ElSwitchRadius}"
-                                    Margin="{DynamicResource ElSwitchThumbMargin}"
-                                    VerticalAlignment="Center">
-                                <Border.Style>
-                                    <Style TargetType="{x:Type Border}">
-                                        <Setter Property="Width" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
-                                        <Setter Property="Height" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
-                                        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
-                                        <Setter Property="HorizontalAlignment" Value="Left" />
-                                    </Style>
-                                </Border.Style>
-                            </Border>
+                            <Grid>
+                                <TextBlock x:Name="PART_InlineActiveText"
+                                           Text="{TemplateBinding ActiveText}"
+                                           Foreground="{DynamicResource ElBrushWhite}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           Margin="{DynamicResource ElSwitchTextGap}"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock x:Name="PART_InlineInactiveText"
+                                           Text="{TemplateBinding InactiveText}"
+                                           Foreground="{DynamicResource ElBrushWhite}"
+                                           FontSize="{TemplateBinding FontSize}"
+                                           Margin="{DynamicResource ElSwitchTextGapLeft}"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Path x:Name="PART_ActiveIcon"
+                                      Data="{TemplateBinding ActiveIcon}"
+                                      Stretch="Uniform"
+                                      Fill="{DynamicResource ElBrushWhite}"
+                                      Margin="{DynamicResource ElSwitchTextGap}"
+                                      HorizontalAlignment="Left"
+                                      VerticalAlignment="Center">
+                                    <Path.Style>
+                                        <Style TargetType="{x:Type Path}">
+                                            <Setter Property="Width" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Height" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path x:Name="PART_InactiveIcon"
+                                      Data="{TemplateBinding InactiveIcon}"
+                                      Stretch="Uniform"
+                                      Fill="{DynamicResource ElBrushWhite}"
+                                      Margin="{DynamicResource ElSwitchTextGapLeft}"
+                                      HorizontalAlignment="Right"
+                                      VerticalAlignment="Center">
+                                    <Path.Style>
+                                        <Style TargetType="{x:Type Path}">
+                                            <Setter Property="Width" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Height" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Path x:Name="PART_Loading"
+                                      Data="{x:Static icons:ElIcons.Loading}"
+                                      Stretch="Uniform"
+                                      Fill="{DynamicResource ElBrushTextRegular}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center">
+                                    <Path.Style>
+                                        <Style TargetType="{x:Type Path}">
+                                            <Setter Property="Width" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Height" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </Style>
+                                    </Path.Style>
+                                </Path>
+                                <Border x:Name="PART_Thumb"
+                                        CornerRadius="{DynamicResource ElSwitchRadius}"
+                                        Margin="{DynamicResource ElSwitchThumbMargin}"
+                                        VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="{x:Type Border}">
+                                            <Setter Property="Width" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Height" Value="{DynamicResource ElSwitchThumbSizeDefault}" />
+                                            <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+                                            <Setter Property="HorizontalAlignment" Value="Left" />
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                            </Grid>
                         </Border>
                         <TextBlock x:Name="PART_ActiveText"
                                    Text="{TemplateBinding ActiveText}"
@@ -70,6 +143,12 @@
                             <Setter TargetName="PART_Thumb" Property="HorizontalAlignment" Value="Right" />
                             <Setter TargetName="PART_ActiveText" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_InactiveText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_ActiveIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="False">
+                            <Setter TargetName="PART_ActiveIcon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Visibility" Value="Visible" />
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
@@ -83,17 +162,57 @@
                             <Setter TargetName="PART_Track" Property="Background" Value="{DynamicResource ElBrushPrimaryLight5}" />
                         </MultiTrigger>
 
+                        <Trigger Property="Loading" Value="True">
+                            <Setter TargetName="PART_Loading" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Thumb" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_ActiveIcon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+
+                        <Trigger Property="InlinePrompt" Value="True">
+                            <Setter TargetName="PART_ActiveText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_InactiveText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="InlinePrompt" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_InlineInactiveText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_InlineActiveText" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="InlinePrompt" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_InlineActiveText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_InlineInactiveText" Property="Visibility" Value="Collapsed" />
+                        </MultiTrigger>
+
                         <Trigger Property="Size" Value="Small">
                             <Setter TargetName="PART_Track" Property="Width" Value="{DynamicResource ElSwitchWidthSmall}" />
                             <Setter TargetName="PART_Track" Property="Height" Value="{DynamicResource ElSwitchHeightSmall}" />
                             <Setter TargetName="PART_Thumb" Property="Width" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
                             <Setter TargetName="PART_Thumb" Property="Height" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
+                            <Setter TargetName="PART_Loading" Property="Width" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
+                            <Setter TargetName="PART_Loading" Property="Height" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
+                            <Setter TargetName="PART_ActiveIcon" Property="Width" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
+                            <Setter TargetName="PART_ActiveIcon" Property="Height" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Width" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Height" Value="{DynamicResource ElSwitchThumbSizeSmall}" />
                         </Trigger>
                         <Trigger Property="Size" Value="Large">
                             <Setter TargetName="PART_Track" Property="Width" Value="{DynamicResource ElSwitchWidthLarge}" />
                             <Setter TargetName="PART_Track" Property="Height" Value="{DynamicResource ElSwitchHeightLarge}" />
                             <Setter TargetName="PART_Thumb" Property="Width" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
                             <Setter TargetName="PART_Thumb" Property="Height" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
+                            <Setter TargetName="PART_Loading" Property="Width" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
+                            <Setter TargetName="PART_Loading" Property="Height" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
+                            <Setter TargetName="PART_ActiveIcon" Property="Width" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
+                            <Setter TargetName="PART_ActiveIcon" Property="Height" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Width" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
+                            <Setter TargetName="PART_InactiveIcon" Property="Height" Value="{DynamicResource ElSwitchThumbSizeLarge}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -110,6 +229,9 @@
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
                 <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+            <Trigger Property="Loading" Value="True">
+                <Setter Property="Cursor" Value="Wait" />
             </Trigger>
         </Style.Triggers>
     </Style>
