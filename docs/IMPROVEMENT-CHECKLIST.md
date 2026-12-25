@@ -189,10 +189,14 @@
 - **任务**：[ ] 建一个引用第三方主题库（如 MahApps）+ ElPlus 的验证工程，跑全控件页并截图
 - **量级**：小-中。
 
-### P3-3 ⬜ 工具链：XamlStyler + CSharpier
+### P3-3 ✅ 工具链：XamlStyler + .editorconfig
 
 - **动机**：WPF-UI 的做法；与本仓库 `.editorconfig` 一脉相承。
-- **任务**：[ ] XAML 统一格式化配置（XamlStyler 配置文件入库） [ ] C# 可选 CSharpier（若与 .editorconfig 冲突则只取其一） [ ] 全库格式化一次 + 守卫
+- **任务**：
+  - [x] 根目录新增 `Settings.XamlStyler`（4 空格缩进、与 `.editorconfig` 对齐的属性排序分组与注释格式化规则），`.editorconfig` 同步补充 `[*.{xaml,axaml}]` 专节
+  - [x] C# 明确只取 `.editorconfig` + .NET SDK 内置 `dotnet format`（不叠 CSharpier，避免两套规则打架与无关文件大重排，符合 `docs/STANDARDS.md §14`）
+  - [x] `StandardsGuardTests.StandardsDocuments_ShouldExist` 纳入 `Settings.XamlStyler` 存在性与 `IndentSize == 4` 守卫校验
+- **验收标准**：配置入库并受守卫测试锁定；未做无关代码重排。✅
 - **量级**：小。
 
 ### P3-4 ⬜ 截图像素基线进 CI（对应 BACKLOG E-04）
@@ -218,4 +222,5 @@
 | 2026-12-26 | P1-4 | `b0ac752` | 三库接入 `PublicApiAnalyzers`（8,842 条基线），`RS0017` 拦截实测通过，双测试全绿（947 + 285） |
 | 2026-12-26 | P2-1 | `9e99d51` | 复测 `tools/parity-audit.ps1 -Detail` 确认 `MISSING_TOTAL=0 CONTROLS=0`，同步刷新 `PARITY-AUDIT.md` |
 | 2026-12-26 | P2-2 | `6ca5145` | `ElPlus.Core` / `ElPlus.WinForms` 启用 `IsAotCompatible=true` 0 警告；`win-x64` NativeAOT 单文件 22 MB 跑通 22 页截图，表格裁剪缺陷已修并视觉核验；归档 `docs/AOT.md` |
-| 2026-12-26 | P3-1 | 见本行下方 commit | `docs/PERFORMANCE.md` 补齐 7 项基准实测数字、动效开销说明、WinForms/AOT 渲染要点与性能 FAQ |
+| 2026-12-26 | P3-1 | `19b92e1` | `docs/PERFORMANCE.md` 补齐 7 项基准实测数字、动效开销说明、WinForms/AOT 渲染要点与性能 FAQ |
+| 2026-12-26 | P3-3 | 见本行下方 commit | 入库 `Settings.XamlStyler` + `.editorconfig` XAML 节；C# 统一走 `.editorconfig`（不叠 CSharpier）；`StandardsGuardTests` 加守卫 |

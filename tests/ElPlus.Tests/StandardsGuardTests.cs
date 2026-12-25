@@ -493,10 +493,13 @@ public class StandardsGuardTests
     [Fact]
     public void StandardsDocuments_ShouldExist()
     {
-        foreach (var relative in new[] { "AGENTS.md", "docs/STANDARDS.md", "docs/ROADMAP.md", ".editorconfig" })
+        foreach (var relative in new[] { "AGENTS.md", "docs/STANDARDS.md", "docs/ROADMAP.md", ".editorconfig", "Settings.XamlStyler" })
         {
             Assert.True(File.Exists(Path.Combine(Root, relative)), $"缺少规范文件 {relative}（三处约束必须同步存在）");
         }
+
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "Settings.XamlStyler")));
+        Assert.Equal(4, doc.RootElement.GetProperty("IndentSize").GetInt32());
     }
 
     [Fact]

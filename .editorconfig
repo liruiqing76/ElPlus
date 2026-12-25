@@ -12,6 +12,12 @@ trim_trailing_whitespace = true
 [*.{cs,csx,xaml,axaml,csproj,props,targets,xml}]
 indent_size = 4
 
+[*.{xaml,axaml}]
+# 与根目录 Settings.XamlStyler 对齐（XAML Styler 扩展 / CLI 自动识别）
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
 [*.{json,yml,yaml}]
 indent_size = 2
 
