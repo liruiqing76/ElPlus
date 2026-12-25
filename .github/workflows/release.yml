@@ -1,0 +1,49 @@
+name: Release
+
+# 打 v* tag 触发：构建 → 测试 → 按tag号打包 → 推 nuget.org → 建 GitHub Release。
+# 前置条件：仓库 Secrets 里配置 NUGET_API_KEY（nuget.org 的 API Key）。
+# 未配置该 Secret 时，"Push to nuget.org" 步骤会失败（GitHub Release 仍会创建），补上 Secret 后重跑即可。
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Pack & Publish
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build（Release，警告即失败）
+        run: dotnet build ElPlus.sln -c Release --no-restore -warnaserror -p:ContinuousIntegrationBuild=true
+
+      - name: Test WPF（tests/ElPlus.Tests）
+        run: dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build -c Release
+
+      - name: Test WinForms（tests/ElPlus.WinForms.Tests）
+        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Release
+
+      - name: Pack（版本号取自 tag，如 v1.0.1 → 1.0.1）
+        shell: bash
+        run: |
+          dotnet pack src/ElPlus.Core/ElPlus.Core.csproj -c Release --no-build -o artifacts/release-pack -p:ContinuousIntegrationBuild=true -p:Version=${GITHUB_REF_NAME#v}
+          dotnet pack src/ElPlus.Wpf/ElPlus.Wpf.csproj -c Release --no-build -o artifacts/release-pack -p:ContinuousIntegrationBuild=true -p:Version=${GITHUB_REF_NAME#v}
+          dotnet pack src/ElPlus.WinForms/ElPlus.WinForms.csproj -c Release --no-build -o artifacts/release-pack -p:ContinuousIntegrationBuild=true -p:Version=${GITHUB_REF_NAME#v}
+
+      - name: Push to nuget.org（需要 Secret：NUGET_API_KEY）
+        run: dotnet nuget push "artifacts/release-pack/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/release-pack/*
+          generate_release_notes: true
