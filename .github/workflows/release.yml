@@ -58,7 +58,18 @@ jobs:
           user: ${{ secrets.NUGET_USER }}
 
       - name: Push to nuget.org
-        run: dotnet nuget push "artifacts/release-pack/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          for pkg in \
+            "artifacts/release-pack/ElPlus.Core."*.nupkg \
+            "artifacts/release-pack/ElPlus.Wpf."*.nupkg \
+            "artifacts/release-pack/ElPlus.WinForms."*.nupkg; do
+            case "$pkg" in *.snupkg) continue ;; esac
+            echo "Pushing $pkg"
+            dotnet nuget push "$pkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
