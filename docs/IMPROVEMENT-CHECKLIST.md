@@ -27,15 +27,15 @@
 
 ## P0 · 分发与生态（先做，一周量级，纯工程活）
 
-### P0-1 🔄 GitHub Actions CI（build + test）
+### P0-1 ✅ GitHub Actions CI（build + test）
 
 - **动机**：五家对标项目全有 CI；本仓库 1228 条测试 + 截图基线目前只能本地跑。
 - **任务**：
   - [x] `.github/workflows/ci.yml`：Windows runner，`dotnet build ElPlus.sln`（0 error / 0 warning，`-warnaserror`）+ 两个测试工程（`ElPlus.Tests`、`ElPlus.WinForms.Tests`）
   - [x] NuGet 包缓存；PR 与 push 均触发
   - [ ] CI badge 加到 README（随 P0-5 一并做）
-- **验收标准**：任一 PR 提交后 < 10 分钟给出构建 + 测试结论；测试挂了 CI 必须红。
-- **当前状态**：已提交（`61d86ed`）；**待推送成功后以首个 Actions 运行为准**（2026-12-25 本机直连 github.com 被间歇阻断，推送重试中）。
+- **验收标准**：任一 PR 提交后 < 10 分钟给出构建 + 测试结论；测试挂了 CI 必须红。✅ 首跑实测：push `bdd43e5` 触发，Actions 运行 **success**（restore + build 0/0 + ElPlus.Tests 947 + WinForms.Tests 285）。
+- **完成记录**：`61d86ed`；首跑验证于 2026-12-25。
 - **量级**：小（半天）。
 
 ### P0-2 🔄 NuGet 发布流水线
@@ -183,7 +183,7 @@
 | 日期 | 项 | commit / PR | 备注 |
 |---|---|---|---|
 | 2026-12-25 | — | — | 清单建立（基于 commit `a2adeaf`） |
-| 2026-12-25 | P0-1 | `61d86ed` | ci.yml 就绪；待推送成功后以首个 Actions 运行为准 |
+| 2026-12-25 | P0-1 | `61d86ed` | 首跑 Actions success（push `bdd43e5` 触发，构建 0/0 + 947 + 285 全绿） |
 | 2026-12-25 | P0-3 | `00b6e21` | SourceLink/snupkg 本地 pack 验证通过 |
 | 2026-12-25 | P0-2 | `43a5f1f` | release.yml 就绪；待配置 NUGET_API_KEY + 首个 tag 实测 |
 | 2026-12-25 | P0-6 | `27b6d20` | CONTRIBUTING / SECURITY / 模板四件 |
