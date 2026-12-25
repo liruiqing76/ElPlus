@@ -33,6 +33,7 @@
 - **截图像素基线进 CI（P3-4 / BACKLOG E-04）**：新增 `tools/visual_diff.py`（优先 Pillow、缺 Pillow 自动退化纯标准库 PNG 解析/输出），并在 `.github/workflows/ci.yml` 新增 `visual-regression` 作业（自动实拍 WPF + WinForms 全量截图并与基线对比，超阈值即红并上传 diff 产物）。
 - **WinForms NativeAOT 兼容验证（P2-2）**：`ElPlus.Core` 与 `ElPlus.WinForms` 启用 `<IsAotCompatible>true</IsAotCompatible>` 并保持 0 警告；新增内部 `ElMemberPathResolver` 收口 `ElTable` / `ElFormItem` / `ElTransfer` / `ElAutoComplete` / `ElCascader` / `ElSegmented` 6 个控件的成员路径读取（内置 7 个模型 + `IDictionary` + `DataRowView` 走零反射快路径）；`DataPage.cs` 改为零反射 `TextSelector` / `SortSelector`；实测 `win-x64` NativeAOT 单文件发布（22 MB，免 .NET 运行时）跑通全部 22 张截图并视觉核验表格 6 列完整显示；新增 4 条 `ElAotCompatibilityTests` 与 `docs/AOT.md` 指南。
 - **主题共存验证（P3-2）**：新增 `ThemeCoexistenceTests`（WPF 6 条）与 `ElWinThemeCoexistenceTests`（WinForms 2 条）——静态守卫 `Themes/**` 无针对原生 WPF 控件的顶级隐式样式且全部顶级资源键带 `El` 前缀；模拟第三方主题字典（MahApps 风格键 + 原生 `Button` 隐式样式）在 `ElTheme.Apply` / 切模式 / 换主色 / 切主题族后完整保留且同名键互不覆盖；同可视树中原生 / 第三方样式控件与 `ElButton` / `ElInput` 并存互不影响；`ElConfigScope` 局部主题不串扰兄弟节点与宿主自定义资源；WinForms 侧全局 / 局部主题切换不改写原生与第三方控件外观属性。
+- **首个正式发布 `v1.0.1`（P0-2）**：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 1.0.1 三包经 release 流水线（nuget.org Trusted Publishing / OIDC，无静态长期密钥）发布上架 nuget.org，GitHub Release 附全部 nupkg / snupkg；干净工程 `dotnet add package ElPlus.Core --version 1.0.1` 安装与 API 运行实测通过。
 
 ### 修复
 

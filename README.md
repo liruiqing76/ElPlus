@@ -32,7 +32,7 @@ Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依
 
 ## 三步接入（WPF）
 
-> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布（首次发布待 GitHub Secret `NUGET_USER` 与 nuget.org 策略就绪后打 `v1.0.1` 即发）；此前可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 获取或源码引用。
+> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.0.1` 及后续版本可直接 `dotnet add package` 安装；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
 
 ```powershell
 dotnet add package ElPlus.Wpf

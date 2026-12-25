@@ -38,15 +38,15 @@
 - **完成记录**：`61d86ed`；首跑验证于 2026-12-25。
 - **量级**：小（半天）。
 
-### P0-2 🔄 NuGet 发布流水线
+### P0-2 ✅ NuGet 发布流水线
 
 - **动机**：BACKLOG E-02；对标项目全部「一行安装」。
 - **任务**：
   - [x] `.github/workflows/release.yml`（`43a5f1f`，后升级为 nuget.org Trusted Publishing OIDC + 补 `dotnet restore`）：tag `v*` 触发 → Release 构建（警告即失败）+ 双测试 → 按 tag 号打包三库 → `NuGet/login@v1` 换临时 Key 推 nuget.org → GitHub Release 附 nupkg/snupkg
-  - [ ] 配置 Trusted Publishing（**用户动作**）：① nuget.org → Trusted Publishing 填 `liruiqing76` / `ElPlus` / Workflow File=`release.yml` / Environment 留空；② GitHub 仓库 Secrets 添加 `NUGET_USER`（nuget.org 用户名，非邮箱）
-  - [ ] 打首个测试 tag 实测发布，并验证「干净工程 `dotnet add package` 可装」
-  - [x] README 补安装命令与最小接入示例（已在 `2265389` 完成）
-- **验收标准**：打一个测试 tag 后，能在干净工程里 `dotnet add package ElPlus.Wpf --source <源>` 装上并用起来。
+  - [x] 配置 Trusted Publishing：nuget.org 策略 `leslie-ElPlus`（Glob `ElPlus.*` / Repository `ElPlus` / Workflow `release.yml`，已 Active）；GitHub Secret `NUGET_USER=liruiqing`
+  - [x] 打 tag 实测发布：`v1.0.1`（首次 Run 因 Windows PowerShell 不展开 `*.nupkg` 通配符失败，`e20e653` 改 bash 逐包展开修复后重发成功）
+- **验收标准**：打一个测试 tag 后，能在干净工程里 `dotnet add package` 装上并用起来。✅ **2026-12-26 实测**：Release run 全绿；`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 1.0.1 三包上架 nuget.org（search API 确认），GitHub Release 附 6 个资产（nupkg + snupkg）；干净工程 `dotnet add package ElPlus.Core --version 1.0.1` 安装成功且 API 运行输出正确（`ElBuiltInThemes.Dark` / `ElTokenSnapshot.Color("Primary")` = #409EFF / 控件高度 32）。
+- **完成记录**：`43a5f1f` → `51f2ccd` → `e20e653`（通配符修复）；`v1.0.1` 二次发布于 2026-12-26 验证通过。
 - **量级**：小。
 
 ### P0-3 ✅ SourceLink + 确定性构建
@@ -232,3 +232,4 @@
 | 2026-12-26 | P3-3 | 见本行下方 commit | 入库 `Settings.XamlStyler` + `.editorconfig` XAML 节；C# 统一走 `.editorconfig`（不叠 CSharpier）；`StandardsGuardTests` 加守卫 |
 | 2026-12-26 | P3-4 | 见本行下方 commit | 新增 `tools/visual_diff.py` + `ci.yml` `visual-regression` 作业（WPF + WinForms 双套截图对比，主色变更负向实测拦截 exit 1） |
 | 2026-12-26 | P3-2 | 见本行下方 commit | 新增 WPF（6 条）+ WinForms（2 条）主题共存测试；顺带修复 `ElConfigScope` 局部主题继承传播崩溃；双测试工程 953 + 291 全绿 |
+| 2026-12-26 | P0-2 | `43a5f1f`→`51f2ccd`→`e20e653` | `v1.0.1` 经 Trusted Publishing 发布成功：三包上架 nuget.org（search API 确认），GitHub Release 附 6 资产；干净工程安装 + API 运行实测通过 |

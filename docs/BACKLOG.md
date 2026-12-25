@@ -86,7 +86,7 @@
 | 编号 | 缺口 | 说明 | 状态 |
 |---|---|---|---|
 | E-01 | Demo 文档站能力 | 新增「文档 · API 与 Vue 对照」页（API 表、可复制代码块、Vue → ElPlus 映射表），并纳入 109 / 110 深色浅色截图 | ✅ |
-| E-02 | NuGet 发布 | 包元数据、README、LICENSE、`.snupkg` 已就绪；未发布到外部源；`SourceLink` 需真实 Git 远端后启用（外部环境依赖） | 🟡 |
+| E-02 | NuGet 发布 | `v1.0.1` 经 release 流水线（nuget.org Trusted Publishing / OIDC）发布成功：三库上架 nuget.org，GitHub Release 附 nupkg / snupkg，SourceLink / 符号包已生效 | ✅ |
 | E-03 | 性能基准覆盖 | 新增窗口启动、表格连续滚动帧、控件创建托管内存基准，并更新 `docs/PERFORMANCE.md`（Release 对比仍可后续补充） | ✅ |
 | E-04 | 截图基线覆盖 | 已增至 116 张（含 Mention / Splitter、文档页与 WPF 原生页深浅主题）；全状态矩阵为持续补充项 | 🟡 |
 | E-05 | API 冻结审计 | 已新增公共控件中文 XML 文档守卫测试并完成全量公共 API 命名 / 文档核对；`docs/MIGRATION.md` 同步 | ✅ |
