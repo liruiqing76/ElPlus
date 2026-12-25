@@ -6,7 +6,8 @@
     <RootNamespace>ElPlus</RootNamespace>
     <AssemblyName>ElPlus.Wpf</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- RS0041：WPF PresentationCore 的 Geometry 为可空盲区类型，仅影响 ElIcons.g.cs 的 293 个只读字段 -->
+    <NoWarn>$(NoWarn);CS1591;RS0041</NoWarn>
     <Description>Element Plus 风格 WPF 组件库：设计令牌、主题、浮层系统、90 个控件类、i18n 与可访问性</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Version>1.0.0</Version>
@@ -18,6 +19,12 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="ElPlus.Tests" />

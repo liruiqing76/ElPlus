@@ -116,22 +116,26 @@
 - **任务**：[ ] 每控件三段式（何时使用 / API 表 / 可交互示例），对照 Element Plus 官方文档结构 [ ] API 表从 XML 文档生成（已有 GenerateDocumentationFile 基础）
 - **量级**：中-大（可按里程碑滚动）。
 
-### P1-4 ⬜ PublicApiAnalyzer 锁定公共 API
+### P1-4 ✅ PublicApiAnalyzer 锁定公共 API
 
-- **动机**：MaterialDesign 用显式机制划定 API 稳定性边界；本仓库破坏性变更目前靠人工登记 STANDARDS 变更记录。
-- **任务**：[ ] 三个库工程启用 `Microsoft.CodeAnalysis.PublicApiAnalyzers`，生成 `PublicAPI.txt` 基线 [ ] 新增/删除公共 API 必须同步基线文件，CI 拦截
-- **验收标准**：删一个公共属性而不改基线时编译失败。
+- **动机**：MaterialDesign 用显式机制划定 API 稳定性边界；本仓库破坏性变更此前靠人工登记 STANDARDS 变更记录。
+- **任务**：
+  - [x] 三个库工程（`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms`）启用 `Microsoft.CodeAnalysis.PublicApiAnalyzers`（`4.14.0`，`PrivateAssets="all"`，0 运行时依赖）
+  - [x] 生成 `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` 基线（共 8,842 条：Core 239 / Wpf 5,289 / WinForms 3,314）
+  - [x] `ElPlus.Wpf.csproj` 对 WPF `PresentationCore` `Geometry` 可空盲区引起的 `RS0041` 豁免；`ElTheme.Apply` / `OverlayManager.Show` 两处既有 v1.0 双入口重载局部 `#pragma` 豁免 `RS0026`
+  - [x] CI `-warnaserror` 自动拦截未登记的新增/删改公共 API（`RS0016` / `RS0017`）
+- **验收标准**：删一个公共属性而不改基线时编译失败。✅ 实测：向 `PublicAPI.Unshipped.txt` 注入缺失符号触发 `error RS0017`、`-warnaserror` 退出码 1；Debug/Release 全量 0/0；双测试工程全绿（947 + 285）；三库 nuspec 核实 0 第三方运行时依赖。
 - **量级**：小-中。
 
 ---
 
 ## P2 · WinForms 侧广度（主战场）
 
-### P2-1 ⬜ Parity 缺口攻坚（口径见 PARITY-AUDIT，基线 460 / 58）
+### P2-1 ✅ Parity 缺口攻坚（口径见 PARITY-AUDIT，已清零至 0 / 0）
 
-- **任务（按缺口集中度排）**：[ ] ElTable（56） [ ] ElTree（44） [ ] ElUpload（33） [ ] ElTreeSelect（26） [ ] ElCascader（20） [ ] ElDatePicker（19） [ ] 其余滚动
-- **验收标准**：每控件按 PARITY-AUDIT 原则——只补 Element Plus 真实语义，每项带测试 + Demo + 截图。
-- **量级**：大（滚动进行，独立于本清单节奏）。
+- **任务（按缺口集中度排）**：[x] ElTable / ElTree / ElUpload / ElTreeSelect / ElCascader / ElDatePicker 及全部控件语义缺口已在 commit `9e99d51` 清零
+- **验收标准**：每控件按 PARITY-AUDIT 原则——只补 Element Plus 真实语义，每项带测试 + Demo + 截图。✅ 2026-12-26 实跑 `tools/parity-audit.ps1 -Detail` 确认 **`MISSING_TOTAL=0 CONTROLS=0`**（`docs/PARITY-AUDIT.md` 已同步更新）。
+- **量级**：大（已完成）。
 
 ### P2-2 ⬜ AOT 兼容验证
 
@@ -191,4 +195,7 @@
 | 2026-12-25 | P0-2 | `43a5f1f` | release.yml 就绪；待配置 NUGET_API_KEY + 首个 tag 实测 |
 | 2026-12-25 | P0-6 | `27b6d20` | CONTRIBUTING / SECURITY / 模板四件 |
 | 2026-12-25 | P0-4 | `bdd43e5` | XmlnsDefinition + Demo 全量切换 + 守卫测试，本地全绿 |
-| 2026-12-26 | P0-5 | 见本行上方 commit | 徽章 + 4 张实拍截图 + WinForms 快速开始 + 稳定命名空间示例；英文版后置 |
+| 2026-12-26 | P0-5 | `2265389` | 徽章 + 4 张实拍截图 + WinForms 快速开始 + 稳定命名空间示例；英文版后置 |
+| 2026-12-26 | P0-2 | `51f2ccd` | `release.yml` 升级为 nuget.org Trusted Publishing（`NuGet/login@v1` + `NUGET_USER`）并补 `dotnet restore`；nuget.org 策略 `leslie-ElPlus` 已 Active，待 GitHub 配好 `NUGET_USER` 后打 `v1.0.1` 实测 |
+| 2026-12-26 | P1-4 | 见本行下方 commit | 三库接入 `PublicApiAnalyzers`（8,842 条基线），`RS0017` 拦截实测通过，双测试全绿（947 + 285） |
+| 2026-12-26 | P2-1 | `9e99d51` | 复测 `tools/parity-audit.ps1 -Detail` 确认 `MISSING_TOTAL=0 CONTROLS=0`，同步刷新 `PARITY-AUDIT.md` |

@@ -27,6 +27,7 @@
 - **文档**：新增 `docs/IMPROVEMENT-CHECKLIST.md`，把开源对标（HandyControl / WPF-UI / MaterialDesign / AntdUI / SunnyUI）得出的改进项固化为带验收标准的可勾选清单（P0 分发生态 / P1 开发者体验 / P2 WinForms 广度 / P3 工程性能）。
 - **工程基建（P0 批次）**：新增 GitHub Actions CI（`ci.yml`：构建 `-warnaserror` 0/0 门禁 + 双测试工程 + NuGet 缓存，首跑已绿）与 tag 触发的发布流水线（`release.yml`：采用 nuget.org Trusted Publishing / `NuGet/login@v1` OIDC 免长期密钥发布，需 GitHub Secret `NUGET_USER`，按 tag 号打包三库 → nuget.org → GitHub Release）；启用 SourceLink / snupkg（三库 pack 已验证 nuspec repository commit 元数据）；注册稳定 XML 命名空间 `https://elplus.dev/wpf`（`XmlnsDefinition` + `XmlnsPrefix(el)`，Demo 31 个 XAML 已切换，旧 `clr-namespace` 写法兼容不变，新增 `XamlNamespaceGuardTests` 两条守卫）；补齐 CONTRIBUTING / SECURITY / Issue 与 PR 模板；两个 Demo 工程标记 `IsPackable=false`。
 - **README 产品化（P0-5）**：首屏加 CI / .NET / License 徽章与 WPF、WinForms 深浅主题 4 张实拍截图；安装命令补发布状态说明；WPF 接入示例改用稳定 XML 命名空间；新增 WinForms 快速开始小节；文档表补 PARITY-AUDIT 与 IMPROVEMENT-CHECKLIST。
+- **公共 API 锁定与包元数据完善（P1-4）**：三个库工程（`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms`）启用 `Microsoft.CodeAnalysis.PublicApiAnalyzers`（`4.14.0`，`PrivateAssets="all"`，0 运行时依赖），生成 `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` 基线共 8,842 条（Core 239 / Wpf 5,289 / WinForms 3,314），CI `-warnaserror` 自动拦截破坏性删改（`RS0017`）与未登记新增（`RS0016`）；同步为 `ElPlus.Core` / `ElPlus.WinForms` 补齐 `Authors` / `PackageTags` / `PackageReadmeFile`（打包 `README.md` 与 `LICENSE`）；刷新 `docs/PARITY-AUDIT.md` 基线为 `MISSING_TOTAL=0 CONTROLS=0`。
 
 ### 修复
 

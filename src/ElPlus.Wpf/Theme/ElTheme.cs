@@ -50,6 +50,7 @@ public static class ElTheme
     /// <param name="application">目标应用；缺省取 <see cref="Application.Current"/>。</param>
     /// <param name="mode">初始主题模式，默认浅色。</param>
     /// <param name="primaryColor">初始主色，缺省 #409EFF。</param>
+#pragma warning disable RS0026 // v1.0 既有双入口重载，保留以兼容启动时简写与主题对象直传两种调用方式
     public static void Apply(Application? application = null, ElThemeMode mode = ElThemeMode.Light, Color? primaryColor = null)
     {
         var app = ResolveApplication(application);
@@ -86,6 +87,7 @@ public static class ElTheme
         ArgumentNullException.ThrowIfNull(theme);
         ApplyCore(ResolveApplication(application), theme);
     }
+#pragma warning restore RS0026
 
     /// <summary>按名称应用已注册主题（内置主题：Light / Dark / Compact / Rounded / HighContrast，或 <see cref="ElThemes.Register"/> 注册的自定义主题）。</summary>
     public static void ApplyTheme(string name, Application? application = null) =>

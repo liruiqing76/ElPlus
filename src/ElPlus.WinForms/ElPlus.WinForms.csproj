@@ -8,9 +8,23 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>ElPlus WinForms 原生组件库：GDI+ 自绘控件、共享 ElPlus.Core 令牌与主题</Description>
+    <Authors>ElPlus contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>winforms;element-plus;ui;controls;theme;net9</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>1.0.0</Version>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="4.14.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\ElPlus.Core\ElPlus.Core.csproj" />

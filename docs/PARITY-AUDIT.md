@@ -35,11 +35,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 
 ## 当前基线
 
-- `MISSING_TOTAL=460 CONTROLS=58`（2026-12-25，Round 19，修正统计口径后）
-- 修正前 535 / 65 含嵌套辅助类与继承事件造成的假缺口。
-- 缺口最集中：`ElTable` 56、`ElTree` 44、`ElUpload` 33、`ElTreeSelect` 26、`ElCascader` 20、`ElDatePicker` 19、`ElTimePicker` 15、`ElAutoComplete` 14、`ElTransfer` 13、`ElSlider` 13、`ElMessageBox` 13、`ElMenu` 12、`ElLoading` 12。
+- **`MISSING_TOTAL=0 CONTROLS=0`**（2026-12-26 复测 `tools/parity-audit.ps1 -Detail`；在提交 `9e99d51` 交付 WinForms 原生组件库并清零全部剩余 Element Plus 语义缺口后达成）。
+- 历史基线：Round 19 修正统计口径后为 `MISSING_TOTAL=460 CONTROLS=58`（修正前 535 / 65 含嵌套辅助类与继承事件造成的假缺口；当时缺口最集中为 `ElTable` 56、`ElTree` 44、`ElUpload` 33、`ElTreeSelect` 26、`ElCascader` 20、`ElDatePicker` 19 等）。
 
-## 已清零（Round 19）
+## 已清零（Round 19 → 9e99d51 全量清零）
 
 `ElMessage`、`ElRichText`、`ElSteps`、`ElRadioGroup`。
 

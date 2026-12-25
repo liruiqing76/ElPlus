@@ -121,7 +121,7 @@ ElThemes.Register(ElThemeSerializer.Deserialize(json));
 | [docs/MIGRATION.md](docs/MIGRATION.md) | 0.x → 1.0 迁移与 API 冻结说明 |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | 性能基准与预算（主题切换、虚拟化表格 / 树） |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | 未交付清单（未实现组件、能力缺口、i18n / 可访问性 / 工程待办） |
-| [docs/PARITY-AUDIT.md](docs/PARITY-AUDIT.md) | WinForms ↔ WPF 对齐缺口统计（可执行脚本口径，基线 460 / 58） |
+| [docs/PARITY-AUDIT.md](docs/PARITY-AUDIT.md) | WinForms ↔ WPF 对齐缺口统计（可执行脚本口径，已清零至 0 / 0） |
 | [docs/IMPROVEMENT-CHECKLIST.md](docs/IMPROVEMENT-CHECKLIST.md) | 开源对标改进清单（CI / 分发 / 开发者体验，逐项验收打勾） |
 | [docs/STANDARDS.md](docs/STANDARDS.md) | 开发规范（令牌、控件、测试、依赖、变更记录） |
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Element Plus ↔ ElPlus 对照表 |

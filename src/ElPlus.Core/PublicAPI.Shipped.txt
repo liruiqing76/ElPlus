@@ -1,0 +1,240 @@
+#nullable enable
+ElPlus.ElBuiltInThemes
+ElPlus.ElClock
+ElPlus.ElColor
+ElPlus.ElColor.A.get -> byte
+ElPlus.ElColor.A.init -> void
+ElPlus.ElColor.B.get -> byte
+ElPlus.ElColor.B.init -> void
+ElPlus.ElColor.Deconstruct(out byte A, out byte R, out byte G, out byte B) -> void
+ElPlus.ElColor.ElColor() -> void
+ElPlus.ElColor.ElColor(byte A, byte R, byte G, byte B) -> void
+ElPlus.ElColor.Equals(ElPlus.ElColor other) -> bool
+ElPlus.ElColor.G.get -> byte
+ElPlus.ElColor.G.init -> void
+ElPlus.ElColor.R.get -> byte
+ElPlus.ElColor.R.init -> void
+ElPlus.ElColor.ToArgb() -> uint
+ElPlus.ElColor.ToHex() -> string!
+ElPlus.ElColor.WithAlpha(byte alpha) -> ElPlus.ElColor
+ElPlus.ElDateCell
+ElPlus.ElDateCell.ClassName.get -> string!
+ElPlus.ElDateCell.ClassName.init -> void
+ElPlus.ElDateCell.Date.get -> System.DateTime
+ElPlus.ElDateCell.Date.init -> void
+ElPlus.ElDateCell.ElDateCell() -> void
+ElPlus.ElDateCell.IsCurrent.get -> bool
+ElPlus.ElDateCell.IsCurrent.init -> void
+ElPlus.ElDateCell.IsDisabled.get -> bool
+ElPlus.ElDateCell.IsDisabled.init -> void
+ElPlus.ElDateCell.IsInRange.get -> bool
+ElPlus.ElDateCell.IsInRange.init -> void
+ElPlus.ElDateCell.IsRangeEnd.get -> bool
+ElPlus.ElDateCell.IsRangeEnd.init -> void
+ElPlus.ElDateCell.IsRangeStart.get -> bool
+ElPlus.ElDateCell.IsRangeStart.init -> void
+ElPlus.ElDateCell.IsSelected.get -> bool
+ElPlus.ElDateCell.IsSelected.init -> void
+ElPlus.ElDateCell.IsToday.get -> bool
+ElPlus.ElDateCell.IsToday.init -> void
+ElPlus.ElDateCell.Label.get -> string!
+ElPlus.ElDateCell.Label.init -> void
+ElPlus.ElDateCell.View.get -> ElPlus.ElDatePanelView
+ElPlus.ElDateCell.View.init -> void
+ElPlus.ElDateEngine
+ElPlus.ElDatePanelView
+ElPlus.ElDatePanelView.Date = 0 -> ElPlus.ElDatePanelView
+ElPlus.ElDatePanelView.Month = 1 -> ElPlus.ElDatePanelView
+ElPlus.ElDatePanelView.Year = 2 -> ElPlus.ElDatePanelView
+ElPlus.ElDatePickerType
+ElPlus.ElDatePickerType.Date = 0 -> ElPlus.ElDatePickerType
+ElPlus.ElDatePickerType.DateRange = 2 -> ElPlus.ElDatePickerType
+ElPlus.ElDatePickerType.DateTime = 1 -> ElPlus.ElDatePickerType
+ElPlus.ElDatePickerType.DateTimeRange = 3 -> ElPlus.ElDatePickerType
+ElPlus.ElDatePickerType.Month = 4 -> ElPlus.ElDatePickerType
+ElPlus.ElDatePickerType.Year = 5 -> ElPlus.ElDatePickerType
+ElPlus.ElSize
+ElPlus.ElSize.Default = 1 -> ElPlus.ElSize
+ElPlus.ElSize.Large = 0 -> ElPlus.ElSize
+ElPlus.ElSize.Small = 2 -> ElPlus.ElSize
+ElPlus.ElThemeMode
+ElPlus.ElThemeMode.Dark = 1 -> ElPlus.ElThemeMode
+ElPlus.ElThemeMode.Light = 0 -> ElPlus.ElThemeMode
+ElPlus.ElThemeSpec
+ElPlus.ElThemeSpec.Clone(ElPlus.ElThemeMode? mode = null, ElPlus.ElColor? primary = null) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.ColorOverrides.get -> System.Collections.Generic.Dictionary<string!, ElPlus.ElColor>!
+ElPlus.ElThemeSpec.Danger.get -> ElPlus.ElColor?
+ElPlus.ElThemeSpec.Description.get -> string!
+ElPlus.ElThemeSpec.FontFamily.get -> string?
+ElPlus.ElThemeSpec.Info.get -> ElPlus.ElColor?
+ElPlus.ElThemeSpec.Mode.get -> ElPlus.ElThemeMode
+ElPlus.ElThemeSpec.ModeColorOverrides.get -> System.Collections.Generic.Dictionary<ElPlus.ElThemeMode, System.Collections.Generic.Dictionary<string!, ElPlus.ElColor>!>!
+ElPlus.ElThemeSpec.Name.get -> string!
+ElPlus.ElThemeSpec.Primary.get -> ElPlus.ElColor?
+ElPlus.ElThemeSpec.ScalarOverrides.get -> System.Collections.Generic.Dictionary<string!, double>!
+ElPlus.ElThemeSpec.Success.get -> ElPlus.ElColor?
+ElPlus.ElThemeSpec.ThicknessOverrides.get -> System.Collections.Generic.Dictionary<string!, ElPlus.ElThickness>!
+ElPlus.ElThemeSpec.Warning.get -> ElPlus.ElColor?
+ElPlus.ElThemeSpec.WithColor(string! token, ElPlus.ElColor color, ElPlus.ElThemeMode? mode = null) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.WithDescription(string! description) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.WithFontFamily(string! fontFamily) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.WithPadding(string! key, ElPlus.ElThickness value) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.WithPrimary(ElPlus.ElColor primary) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.WithSemanticColors(ElPlus.ElColor? success = null, ElPlus.ElColor? warning = null, ElPlus.ElColor? danger = null, ElPlus.ElColor? info = null) -> ElPlus.ElThemeSpec!
+ElPlus.ElThemeSpec.WithToken(string! key, double value) -> ElPlus.ElThemeSpec!
+ElPlus.ElThickness
+ElPlus.ElThickness.Bottom.get -> double
+ElPlus.ElThickness.Bottom.init -> void
+ElPlus.ElThickness.Deconstruct(out double Left, out double Top, out double Right, out double Bottom) -> void
+ElPlus.ElThickness.ElThickness() -> void
+ElPlus.ElThickness.ElThickness(double Left, double Top, double Right, double Bottom) -> void
+ElPlus.ElThickness.ElThickness(double horizontal, double vertical) -> void
+ElPlus.ElThickness.ElThickness(double uniform) -> void
+ElPlus.ElThickness.Equals(ElPlus.ElThickness other) -> bool
+ElPlus.ElThickness.Horizontal.get -> double
+ElPlus.ElThickness.Left.get -> double
+ElPlus.ElThickness.Left.init -> void
+ElPlus.ElThickness.Right.get -> double
+ElPlus.ElThickness.Right.init -> void
+ElPlus.ElThickness.Top.get -> double
+ElPlus.ElThickness.Top.init -> void
+ElPlus.ElThickness.Vertical.get -> double
+ElPlus.ElTimeEngine
+ElPlus.ElTokenKeys
+ElPlus.ElTokenPalette
+ElPlus.ElTokenPalette.Colors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, ElPlus.ElColor>!
+ElPlus.ElTokenPalette.Danger.get -> ElPlus.ElColor
+ElPlus.ElTokenPalette.Info.get -> ElPlus.ElColor
+ElPlus.ElTokenPalette.Mode.get -> ElPlus.ElThemeMode
+ElPlus.ElTokenPalette.Primary.get -> ElPlus.ElColor
+ElPlus.ElTokenPalette.Success.get -> ElPlus.ElColor
+ElPlus.ElTokenPalette.Warning.get -> ElPlus.ElColor
+ElPlus.ElTokenPalette.this[string! token].get -> ElPlus.ElColor
+ElPlus.ElTokenSnapshot
+ElPlus.ElTokenSnapshot.ButtonPadding(ElPlus.ElSize size) -> ElPlus.ElThickness
+ElPlus.ElTokenSnapshot.Color(string! token) -> ElPlus.ElColor
+ElPlus.ElTokenSnapshot.Colors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, ElPlus.ElColor>!
+ElPlus.ElTokenSnapshot.ControlHeight(ElPlus.ElSize size) -> double
+ElPlus.ElTokenSnapshot.DefaultFontFamily.get -> string!
+ElPlus.ElTokenSnapshot.ElTokenSnapshot(ElPlus.ElThemeSpec! spec) -> void
+ElPlus.ElTokenSnapshot.InputPadding(ElPlus.ElSize size) -> ElPlus.ElThickness
+ElPlus.ElTokenSnapshot.MonoFontFamily.get -> string!
+ElPlus.ElTokenSnapshot.Palette.get -> ElPlus.ElTokenPalette!
+ElPlus.ElTokenSnapshot.Scalar(string! key, double fallback = 0) -> double
+ElPlus.ElTokenSnapshot.Spec.get -> ElPlus.ElThemeSpec!
+ElPlus.ElTokenSnapshot.Thickness(string! key, ElPlus.ElThickness? fallback = null) -> ElPlus.ElThickness
+ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.Bottom = 7 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.BottomEnd = 8 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.BottomStart = 6 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.Left = 10 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.LeftEnd = 11 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.LeftStart = 9 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.Right = 4 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.RightEnd = 5 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.RightStart = 3 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.Top = 1 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.TopEnd = 2 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.TopStart = 0 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportBottom = 16 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportBottomEdge = 22 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportBottomEnd = 18 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportBottomStart = 17 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportCenter = 12 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportLeftEdge = 19 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportRightEdge = 20 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportTop = 13 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportTopEdge = 21 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportTopEnd = 15 -> ElPlus.OverlayPlacement
+ElPlus.OverlayPlacement.ViewportTopStart = 14 -> ElPlus.OverlayPlacement
+const ElPlus.ElDateEngine.DateFormat = "yyyy-MM-dd" -> string!
+const ElPlus.ElDateEngine.DateTimeFormat = "yyyy-MM-dd HH:mm:ss" -> string!
+const ElPlus.ElDateEngine.MonthFormat = "yyyy-MM" -> string!
+const ElPlus.ElDateEngine.RangeSeparator = " - " -> string!
+const ElPlus.ElDateEngine.TimeFormat = "HH:mm:ss" -> string!
+const ElPlus.ElDateEngine.YearFormat = "yyyy" -> string!
+const ElPlus.ElTimeEngine.DefaultFormat = "HH:mm:ss" -> string!
+const ElPlus.ElTokenKeys.ButtonPaddingDefault = "ElButtonPaddingDefault" -> string!
+const ElPlus.ElTokenKeys.ButtonPaddingLarge = "ElButtonPaddingLarge" -> string!
+const ElPlus.ElTokenKeys.ButtonPaddingSmall = "ElButtonPaddingSmall" -> string!
+const ElPlus.ElTokenKeys.CardPadding = "ElCardPadding" -> string!
+const ElPlus.ElTokenKeys.ControlHeightDefault = "ElControlHeightDefault" -> string!
+const ElPlus.ElTokenKeys.ControlHeightLarge = "ElControlHeightLarge" -> string!
+const ElPlus.ElTokenKeys.ControlHeightSmall = "ElControlHeightSmall" -> string!
+const ElPlus.ElTokenKeys.CornerRadiusBase = "ElCornerRadiusBase" -> string!
+const ElPlus.ElTokenKeys.CornerRadiusLarge = "ElCornerRadiusLarge" -> string!
+const ElPlus.ElTokenKeys.CornerRadiusRound = "ElCornerRadiusRound" -> string!
+const ElPlus.ElTokenKeys.CornerRadiusSmall = "ElCornerRadiusSmall" -> string!
+const ElPlus.ElTokenKeys.FontFamily = "ElFontFamily" -> string!
+const ElPlus.ElTokenKeys.FontFamilyMono = "ElFontFamilyMono" -> string!
+const ElPlus.ElTokenKeys.FontSizeBase = "ElFontSizeBase" -> string!
+const ElPlus.ElTokenKeys.FontSizeExtraLarge = "ElFontSizeExtraLarge" -> string!
+const ElPlus.ElTokenKeys.FontSizeExtraSmall = "ElFontSizeExtraSmall" -> string!
+const ElPlus.ElTokenKeys.FontSizeLarge = "ElFontSizeLarge" -> string!
+const ElPlus.ElTokenKeys.FontSizeMedium = "ElFontSizeMedium" -> string!
+const ElPlus.ElTokenKeys.FontSizeSmall = "ElFontSizeSmall" -> string!
+const ElPlus.ElTokenKeys.InputPaddingDefault = "ElInputPaddingDefault" -> string!
+const ElPlus.ElTokenKeys.InputPaddingLarge = "ElInputPaddingLarge" -> string!
+const ElPlus.ElTokenKeys.InputPaddingSmall = "ElInputPaddingSmall" -> string!
+const ElPlus.ElTokenKeys.PopupPadding = "ElPopupPadding" -> string!
+const ElPlus.ElTokenKeys.SpacingLg = "ElSpacingLg" -> string!
+const ElPlus.ElTokenKeys.SpacingMd = "ElSpacingMd" -> string!
+const ElPlus.ElTokenKeys.SpacingSm = "ElSpacingSm" -> string!
+const ElPlus.ElTokenKeys.SpacingXl = "ElSpacingXl" -> string!
+const ElPlus.ElTokenKeys.SpacingXs = "ElSpacingXs" -> string!
+const ElPlus.ElTokenKeys.SpacingXxl = "ElSpacingXxl" -> string!
+override ElPlus.ElColor.GetHashCode() -> int
+override ElPlus.ElThickness.GetHashCode() -> int
+static ElPlus.ElBuiltInThemes.All.get -> System.Collections.Generic.IReadOnlyList<ElPlus.ElThemeSpec!>!
+static ElPlus.ElBuiltInThemes.BuiltIn.get -> System.Collections.Generic.IReadOnlyList<ElPlus.ElThemeSpec!>!
+static ElPlus.ElBuiltInThemes.Compact.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Dark.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Find(string! name) -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Fluent.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.HighContrast.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Light.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Ocean.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Register(ElPlus.ElThemeSpec! theme) -> void
+static ElPlus.ElBuiltInThemes.Rounded.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.TryFind(string! name, out ElPlus.ElThemeSpec! theme) -> bool
+static ElPlus.ElBuiltInThemes.Violet.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElClock.Now.get -> System.DateTime
+static ElPlus.ElClock.SetProvider(System.Func<System.DateTime>? provider) -> void
+static ElPlus.ElClock.Today.get -> System.DateTime
+static ElPlus.ElColor.FromHex(string! hex) -> ElPlus.ElColor
+static ElPlus.ElColor.Mix(ElPlus.ElColor a, ElPlus.ElColor b, double weightOfA) -> ElPlus.ElColor
+static ElPlus.ElColor.operator !=(ElPlus.ElColor left, ElPlus.ElColor right) -> bool
+static ElPlus.ElColor.operator ==(ElPlus.ElColor left, ElPlus.ElColor right) -> bool
+static ElPlus.ElDateEngine.BuildDateCells(System.DateTime viewMonth, System.DayOfWeek firstDayOfWeek, System.DateTime? selectedStart, System.DateTime? selectedEnd, System.Func<System.DateTime, bool>? disabledDate, System.DateTime today) -> System.Collections.Generic.IReadOnlyList<ElPlus.ElDateCell!>!
+static ElPlus.ElDateEngine.BuildMonthCells(int year, System.DateTime? selected, System.Func<System.DateTime, bool>? disabledDate, System.DateTime today) -> System.Collections.Generic.IReadOnlyList<ElPlus.ElDateCell!>!
+static ElPlus.ElDateEngine.BuildYearCells(int decadeStart, System.DateTime? selected, System.Func<System.DateTime, bool>? disabledDate, System.DateTime today) -> System.Collections.Generic.IReadOnlyList<ElPlus.ElDateCell!>!
+static ElPlus.ElDateEngine.Format(System.DateTime value, ElPlus.ElDatePickerType type, string? format = null) -> string!
+static ElPlus.ElDateEngine.FormatRange(System.DateTime start, System.DateTime? end, ElPlus.ElDatePickerType type, string? format = null) -> string!
+static ElPlus.ElDateEngine.GetDefaultFormat(ElPlus.ElDatePickerType type) -> string!
+static ElPlus.ElDateEngine.HasTime(ElPlus.ElDatePickerType type) -> bool
+static ElPlus.ElDateEngine.IsDisabled(System.DateTime date, System.Func<System.DateTime, bool>? disabledDate) -> bool
+static ElPlus.ElDateEngine.IsRange(ElPlus.ElDatePickerType type) -> bool
+static ElPlus.ElDateEngine.NormalizeRange(System.DateTime start, System.DateTime end) -> (System.DateTime Start, System.DateTime End)
+static ElPlus.ElDateEngine.StartOfDecade(int year) -> int
+static ElPlus.ElDateEngine.StartOfMonth(System.DateTime value) -> System.DateTime
+static ElPlus.ElDateEngine.StartOfYear(System.DateTime value) -> System.DateTime
+static ElPlus.ElDateEngine.TryParse(string? text, ElPlus.ElDatePickerType type, string? format, out System.DateTime value) -> bool
+static ElPlus.ElDateEngine.TryParseRange(string? text, ElPlus.ElDatePickerType type, string? format, out System.DateTime start, out System.DateTime end) -> bool
+static ElPlus.ElThemeSpec.Create(string! name, ElPlus.ElThemeMode mode, ElPlus.ElColor? primary = null) -> ElPlus.ElThemeSpec!
+static ElPlus.ElThickness.operator !=(ElPlus.ElThickness left, ElPlus.ElThickness right) -> bool
+static ElPlus.ElThickness.operator ==(ElPlus.ElThickness left, ElPlus.ElThickness right) -> bool
+static ElPlus.ElTimeEngine.Format(System.TimeSpan value, string? format) -> string!
+static ElPlus.ElTimeEngine.TryParse(string? text, out System.TimeSpan value) -> bool
+static ElPlus.ElTokenPalette.Create(ElPlus.ElColor primary, ElPlus.ElColor success, ElPlus.ElColor warning, ElPlus.ElColor danger, ElPlus.ElColor info, ElPlus.ElThemeMode mode) -> ElPlus.ElTokenPalette!
+static ElPlus.ElTokenPalette.Create(ElPlus.ElColor primary, ElPlus.ElThemeMode mode) -> ElPlus.ElTokenPalette!
+static ElPlus.ElTokenPalette.Create(ElPlus.ElThemeSpec! theme) -> ElPlus.ElTokenPalette!
+static readonly ElPlus.ElTokenPalette.DarkMixBase -> ElPlus.ElColor
+static readonly ElPlus.ElTokenPalette.DefaultDanger -> ElPlus.ElColor
+static readonly ElPlus.ElTokenPalette.DefaultInfo -> ElPlus.ElColor
+static readonly ElPlus.ElTokenPalette.DefaultPrimary -> ElPlus.ElColor
+static readonly ElPlus.ElTokenPalette.DefaultSuccess -> ElPlus.ElColor
+static readonly ElPlus.ElTokenPalette.DefaultWarning -> ElPlus.ElColor
+~override ElPlus.ElColor.Equals(object obj) -> bool
+~override ElPlus.ElColor.ToString() -> string
+~override ElPlus.ElThickness.Equals(object obj) -> bool
+~override ElPlus.ElThickness.ToString() -> string

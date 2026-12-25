@@ -54,6 +54,7 @@ public static class OverlayManager
     /// <param name="target">锚点元素，必须已经位于某个已加载的窗口可视树中。</param>
     /// <param name="content">浮层内容；每次显示请传新实例（已属于其他父级会抛异常），也可用工厂重载。</param>
     /// <param name="options">行为配置；null 使用默认值（bottom、间距 10、可翻转、点外关闭、Esc 关闭）。</param>
+#pragma warning disable RS0026 // v1.0 既有内容对象与内容工厂双入口重载，保留以兼容两种浮层调用方式
     public static OverlayHandle Show(FrameworkElement target, object content, OverlayOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -70,6 +71,7 @@ public static class OverlayManager
         var element = contentFactory() ?? throw new InvalidOperationException("contentFactory 返回了 null。");
         return ShowCore(target, element, options);
     }
+#pragma warning restore RS0026
 
     /// <summary>关闭指定窗口上全部已打开的浮层。</summary>
     public static void CloseAll(Window window)
