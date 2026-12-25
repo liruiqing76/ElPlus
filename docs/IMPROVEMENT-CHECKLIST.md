@@ -152,9 +152,18 @@
 ### P2-3 🟡 决策项：是否增加 net472/net48 多目标
 
 - **动机**：AntdUI（4.0+）/ SunnyUI（4.0+）靠向下兼容吃到存量企业用户——这类用户正是 WinForms 组件库主力受众。
-- **代价**：`net9.0-windows` 独有 API（如部分 Overlay/文本渲染改进）需要 #if 分叉；测试矩阵翻倍。
-- **任务**：[ ] 先做评估：统计库内仅 net9 可用的 API 面 → 出一份「多目标成本报告」再决策，不直接动手
-- **量级**：评估小；实施大。
+- **代价**：测试矩阵翻倍（CI 同时跑 `net48` + `net9`），需维护 `#if NETFRAMEWORK` 兼容层；且与现行 `docs/STANDARDS.md §2`（「不保留多目标」）冲突，若实施须先登记规范变更。
+- **2026-12-26 实测成本评估（基于全库 API 扫描）**：
+  - **`ElPlus.Core`（极低，约 0.5 天）**：仅 2 处 `ArgumentNullException.ThrowIfNull`、1 处 `Math.Clamp`、1 处 `TrimEntries`、2 处 `Range`（`^`/`..`）与 2 处 `record`，均可用零依赖 `#if NETFRAMEWORK` 内部 polyfill 搞定。
+  - **`ElPlus.WinForms`（中、可控，约 2–4 天）**：
+    - **唯一真正缺平台 API 的功能点**：`TextBox.PlaceholderText`（7 处 / 4 文件：`ElInput` / `ElInputTag` / `ElInputNumber` / `ElMessageBox`）——`net48` 原生 `TextBox` 无此属性，需改用外层自绘占位符或 Win32 `EM_SETCUEBANNER`；
+    - **可机械兼容的 BCL 差异**：`ArgumentNullException.ThrowIfNull`（82 处）、`Math.Clamp`（69 处）、`String.Contains(..., StringComparison)`（10 处）、`TrimEntries`（3 处）、`String.Replace(..., StringComparison)`（2 处）——集中写 1 个内部 `NetFrameworkPolyfills.cs` + 少量 `#if` 即可，**0 运行时依赖**；
+    - **`Control.DeviceDpi`（60 处）**：`net472`/`net48` 原生已存在，无需改造。
+  - **`ElPlus.Wpf`**：建议保持纯 `net9.0-windows`（若要多目标可只给 `ElPlus.WinForms` 加 `net48`）。
+- **决策选项**：
+  - 选项 A（保简洁）：维持 `docs/STANDARDS.md §2` 单目标 `net9.0-windows`，专注 .NET 9/10 + NativeAOT，将本项标 ➖；
+  - 选项 B（吃企业存量）：给 `ElPlus.WinForms`（含 `Core`）单边增加 `net48` 目标（预估总工期 3–5 天，测试矩阵翻倍）。
+- **量级**：评估已完成；若选 B 实施约 3–5 天。
 
 ### P2-4 ➖ 范围纪律（保持，不新增）
 
