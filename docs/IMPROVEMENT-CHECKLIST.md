@@ -137,11 +137,16 @@
 - **验收标准**：每控件按 PARITY-AUDIT 原则——只补 Element Plus 真实语义，每项带测试 + Demo + 截图。✅ 2026-12-26 实跑 `tools/parity-audit.ps1 -Detail` 确认 **`MISSING_TOTAL=0 CONTROLS=0`**（`docs/PARITY-AUDIT.md` 已同步更新）。
 - **量级**：大（已完成）。
 
-### P2-2 ⬜ AOT 兼容验证
+### P2-2 ✅ AOT 兼容验证
 
 - **动机**：AntdUI 主打「完全支持 AOT」；.NET 生态趋势。
-- **任务**：[ ] WinForms Demo 以 `PublishAot=true` 发布并修复反射点（Serializer / 图标生成 / Activation 等）
-- **验收标准**：AOT 发布的 Demo 全控件页面可跑；不兼容项列表归档。
+- **任务**：
+  - [x] `ElPlus.Core` 与 `ElPlus.WinForms` 均开启 `<IsAotCompatible>true</IsAotCompatible>`，纳入 CI `-warnaserror` 门禁（0 条 `IL2xxx` / `IL3xxx` 警告）
+  - [x] 新增内部 `ElMemberPathResolver` 收口 6 个控件（`ElTable` / `ElFormItem` / `ElTransfer` / `ElAutoComplete` / `ElCascader` / `ElSegmented`）的成员路径读取，内置 7 个 ElPlus 模型 + `IDictionary` + `DataRowView` 走零反射快路径
+  - [x] `DataPage.cs` 表格列改为强类型 `TextSelector` + `SortSelector`，并修复 `ElTable.SortList` 在使用 `SortSelector` 时查不到列导致排序不触发的隐藏 Bug
+  - [x] 新增 4 条回归测试（`ElAotCompatibilityTests`）并实测 `win-x64` NativeAOT 单文件发布（22 MB，免 .NET 运行时），运行 `--screenshot` 跑通全部 22 张图且肉眼核验 `wf-11-data-light.png` 表格 6 列完整渲染
+  - [x] 兼容矩阵、发布命令、消费者零反射绑定指南与 .NET 9 WinForms 平台侧限制归档至 `docs/AOT.md`
+- **验收标准**：AOT 发布的 Demo 全控件页面可跑；不兼容项列表归档。✅（实测通过）
 - **量级**：中。
 
 ### P2-3 🟡 决策项：是否增加 net472/net48 多目标
@@ -197,5 +202,6 @@
 | 2026-12-25 | P0-4 | `bdd43e5` | XmlnsDefinition + Demo 全量切换 + 守卫测试，本地全绿 |
 | 2026-12-26 | P0-5 | `2265389` | 徽章 + 4 张实拍截图 + WinForms 快速开始 + 稳定命名空间示例；英文版后置 |
 | 2026-12-26 | P0-2 | `51f2ccd` | `release.yml` 升级为 nuget.org Trusted Publishing（`NuGet/login@v1` + `NUGET_USER`）并补 `dotnet restore`；nuget.org 策略 `leslie-ElPlus` 已 Active，待 GitHub 配好 `NUGET_USER` 后打 `v1.0.1` 实测 |
-| 2026-12-26 | P1-4 | 见本行下方 commit | 三库接入 `PublicApiAnalyzers`（8,842 条基线），`RS0017` 拦截实测通过，双测试全绿（947 + 285） |
+| 2026-12-26 | P1-4 | `b0ac752` | 三库接入 `PublicApiAnalyzers`（8,842 条基线），`RS0017` 拦截实测通过，双测试全绿（947 + 285） |
 | 2026-12-26 | P2-1 | `9e99d51` | 复测 `tools/parity-audit.ps1 -Detail` 确认 `MISSING_TOTAL=0 CONTROLS=0`，同步刷新 `PARITY-AUDIT.md` |
+| 2026-12-26 | P2-2 | 见本行下方 commit | `ElPlus.Core` / `ElPlus.WinForms` 启用 `IsAotCompatible=true` 0 警告；`win-x64` NativeAOT 单文件 22 MB 跑通 22 页截图，表格裁剪缺陷已修并视觉核验；归档 `docs/AOT.md` |

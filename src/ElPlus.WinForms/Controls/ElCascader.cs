@@ -881,16 +881,8 @@ public class ElCascader : ElControlBase, IElWinFormControl
 
     private static string? ReadString(object item, string? member) => ReadMember(item, member)?.ToString();
 
-    private static object? ReadMember(object item, string? member)
-    {
-        if (string.IsNullOrWhiteSpace(member))
-        {
-            return null;
-        }
-
-        var property = item.GetType().GetProperty(member, BindingFlags.Public | BindingFlags.Instance);
-        return property?.GetValue(item);
-    }
+    private static object? ReadMember(object item, string? member) =>
+        ElMemberPathResolver.ResolvePath(item, member, ignoreCase: false, allowFields: false);
 
     private static char KeyToChar(Keys key, bool shift)
     {

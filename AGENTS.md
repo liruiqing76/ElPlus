@@ -86,6 +86,7 @@ Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
 - **`docs/PARITY.md`**：逐组件对齐缺口清单（按 M0–M5 排序的补充开发执行表）
 - **`docs/BACKLOG.md`**：未交付清单（未实现组件、能力缺口、i18n / 可访问性 / 工程待办、已实现防误判清单）
 - **`docs/IMPROVEMENT-CHECKLIST.md`**：开源对标改进检查清单（CI / NuGet / 命名空间 / 开发者体验 / WinForms 广度等，逐项验收打勾）
+- **`docs/AOT.md`**：NativeAOT 兼容验证报告与 WinForms 零反射绑定指南（`ElPlus.Core` / `ElPlus.WinForms` 均启用 `IsAotCompatible=true`）
 - **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
 - **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）
 - `.editorconfig`：格式化与风格规则

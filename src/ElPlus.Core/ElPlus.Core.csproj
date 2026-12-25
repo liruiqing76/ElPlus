@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
     <RootNamespace>ElPlus</RootNamespace>
     <AssemblyName>ElPlus.Core</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

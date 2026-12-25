@@ -895,9 +895,9 @@ public sealed class ElTable : ElControlBase
 
         if (_treeProps is null)
         {
-            if (_sortOrder != ElTableSortOrder.None && _autoSort && !string.IsNullOrEmpty(_sortPropertyName))
+            if (_sortOrder != ElTableSortOrder.None && _autoSort && (_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)))
             {
-                SortList(source, _sortPropertyName!, _sortOrder);
+                SortList(source, _sortPropertyName ?? string.Empty, _sortOrder);
             }
             _view.AddRange(source);
         }
@@ -912,9 +912,9 @@ public sealed class ElTable : ElControlBase
                 }
             }
             var roots = source.Where(item => !childSet.Contains(item!)).ToList();
-            if (_sortOrder != ElTableSortOrder.None && _autoSort && !string.IsNullOrEmpty(_sortPropertyName))
+            if (_sortOrder != ElTableSortOrder.None && _autoSort && (_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)))
             {
-                SortList(roots, _sortPropertyName!, _sortOrder);
+                SortList(roots, _sortPropertyName ?? string.Empty, _sortOrder);
             }
             foreach (var root in roots) AppendTreeRow(root!, 0);
         }
@@ -941,9 +941,9 @@ public sealed class ElTable : ElControlBase
         var children = GetChildren(item);
         _treeHasChildren[item] = children.Count > 0 || IsLazyHasChildren(item);
         if (!_expandedKeys.Contains(ItemKey(item)) || children.Count == 0) return;
-        if (_sortOrder != ElTableSortOrder.None && _autoSort && !string.IsNullOrEmpty(_sortPropertyName))
+        if (_sortOrder != ElTableSortOrder.None && _autoSort && (_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)))
         {
-            SortList(children, _sortPropertyName!, _sortOrder);
+            SortList(children, _sortPropertyName ?? string.Empty, _sortOrder);
         }
         foreach (var child in children)
         {
@@ -953,7 +953,9 @@ public sealed class ElTable : ElControlBase
 
     private void SortList(List<object?> list, string property, ElTableSortOrder order)
     {
-        var column = Columns.FirstOrDefault(c => string.Equals(c.PropertyName, property, StringComparison.Ordinal));
+        var column = _sortColumnIndex >= 0 && _sortColumnIndex < Columns.Count
+            ? Columns[_sortColumnIndex]
+            : Columns.FirstOrDefault(c => string.Equals(c.PropertyName, property, StringComparison.Ordinal));
         list.Sort((a, b) =>
         {
             var va = column?.SortSelector is not null ? column.SortSelector(a!) : ResolvePath(a, property);
@@ -990,22 +992,8 @@ public sealed class ElTable : ElControlBase
         return true;
     }
 
-    internal static object? ResolvePath(object? item, string? path)
-    {
-        if (item is null || string.IsNullOrEmpty(path)) return item;
-        object? current = item;
-        foreach (var segment in path.Split('.'))
-        {
-            if (current is null) return null;
-            current = current.GetType()
-                .GetProperty(segment, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                ?.GetValue(current)
-                ?? current.GetType()
-                    .GetField(segment, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                    ?.GetValue(current);
-        }
-        return current;
-    }
+    internal static object? ResolvePath(object? item, string? path) =>
+        ElMemberPathResolver.ResolvePath(item, path, ignoreCase: true, allowFields: true);
 
     private string? GetCellValue(object? item, ElTableColumn column)
     {

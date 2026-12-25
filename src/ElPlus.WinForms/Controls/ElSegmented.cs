@@ -163,19 +163,15 @@ public class ElSegmented : ElControlBase
             return new ElOption(text, text);
         }
 
-        var type = entry.GetType();
-        var labelProperty = type.GetProperty("Label") ?? type.GetProperty("Text") ?? type.GetProperty("Name");
-        var valueProperty = type.GetProperty("Value");
-        var label = labelProperty?.GetValue(entry)?.ToString() ?? entry.ToString() ?? string.Empty;
-        var value = valueProperty?.GetValue(entry) ?? label;
-        var disabled = false;
-        if (!string.IsNullOrEmpty(_disabledMemberPath))
-        {
-            var disabledProperty = type.GetProperty(_disabledMemberPath);
-            disabled = disabledProperty?.GetValue(entry) is true;
-        }
+        var label = ElMemberPathResolver.ResolvePath(entry, "Label", ignoreCase: false, allowFields: false)
+            ?? ElMemberPathResolver.ResolvePath(entry, "Text", ignoreCase: false, allowFields: false)
+            ?? ElMemberPathResolver.ResolvePath(entry, "Name", ignoreCase: false, allowFields: false);
+        var labelText = label?.ToString() ?? entry.ToString() ?? string.Empty;
+        var value = ElMemberPathResolver.ResolvePath(entry, "Value", ignoreCase: false, allowFields: false) ?? labelText;
+        var disabled = !string.IsNullOrEmpty(_disabledMemberPath)
+            && ElMemberPathResolver.ResolvePath(entry, _disabledMemberPath, ignoreCase: false, allowFields: false) is true;
 
-        return new ElOption(label, value) { Disabled = disabled };
+        return new ElOption(labelText, value) { Disabled = disabled };
     }
 
     protected override void OnHandleCreated(EventArgs e)

@@ -570,35 +570,13 @@ public class ElFormItem : Panel
                 return false;
             }
 
-            if (current is System.Collections.IDictionary dictionary)
+            if (!ElMemberPathResolver.TryResolvePath(current, segment, out var next, ignoreCase: true, allowFields: true))
             {
-                if (!dictionary.Contains(segment))
-                {
-                    result = null;
-                    return false;
-                }
-
-                current = dictionary[segment];
-                continue;
+                result = null;
+                return false;
             }
 
-            var type = current.GetType();
-            var property = type.GetProperty(segment, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-            if (property is not null)
-            {
-                current = property.GetValue(current);
-                continue;
-            }
-
-            var field = type.GetField(segment, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-            if (field is not null)
-            {
-                current = field.GetValue(current);
-                continue;
-            }
-
-            result = null;
-            return false;
+            current = next;
         }
 
         result = current;

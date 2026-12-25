@@ -569,24 +569,12 @@ public class ElAutoComplete : ElInput
                 return PathNotFound;
             }
 
-            if (current is IDictionary dictionary)
-            {
-                if (!dictionary.Contains(part))
-                {
-                    return PathNotFound;
-                }
-
-                current = dictionary[part];
-                continue;
-            }
-
-            var property = current?.GetType().GetProperty(part, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-            if (property is null || !property.CanRead)
+            if (!ElMemberPathResolver.TryResolvePath(current, part, out var next, ignoreCase: true, allowFields: false))
             {
                 return PathNotFound;
             }
 
-            current = property.GetValue(current);
+            current = next;
         }
 
         return current;

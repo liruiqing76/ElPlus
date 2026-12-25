@@ -29,16 +29,38 @@ internal sealed class DataPage : PageBase
             Border = true,
             Margin = new Padding(0, 0, 0, 10),
         };
-        table.Columns.Add(new ElTableColumn("姓名", "Name", 110) { Sortable = true });
-        table.Columns.Add(new ElTableColumn("部门", "Department", 0));
-        table.Columns.Add(new ElTableColumn("年龄", "Age", 90) { Align = ElTableColumnAlign.Center, Sortable = true });
-        table.Columns.Add(new ElTableColumn("城市", "City", 110));
+        // NativeAOT 下用 TextSelector / SortSelector 直读强类型属性，避免 ILC 裁剪仅经字符串反射读取的 POCO getter
+        table.Columns.Add(new ElTableColumn("姓名", "Name", 110)
+        {
+            Sortable = true,
+            TextSelector = x => ((DemoEmployee)x).Name,
+            SortSelector = x => ((DemoEmployee)x).Name,
+        });
+        table.Columns.Add(new ElTableColumn("部门", "Department", 0)
+        {
+            TextSelector = x => ((DemoEmployee)x).Department,
+        });
+        table.Columns.Add(new ElTableColumn("年龄", "Age", 90)
+        {
+            Align = ElTableColumnAlign.Center,
+            Sortable = true,
+            TextSelector = x => ((DemoEmployee)x).Age.ToString(),
+            SortSelector = x => ((DemoEmployee)x).Age,
+        });
+        table.Columns.Add(new ElTableColumn("城市", "City", 110)
+        {
+            TextSelector = x => ((DemoEmployee)x).City,
+        });
         table.Columns.Add(new ElTableColumn("状态", "IsActive", 96)
         {
             Align = ElTableColumnAlign.Center,
-            Formatter = raw => raw == "True" ? "在职" : "离职",
+            TextSelector = x => ((DemoEmployee)x).IsActive ? "在职" : "离职",
+            SortSelector = x => ((DemoEmployee)x).IsActive,
         });
-        table.Columns.Add(new ElTableColumn("邮箱", "Email", 0));
+        table.Columns.Add(new ElTableColumn("邮箱", "Email", 0)
+        {
+            TextSelector = x => ((DemoEmployee)x).Email,
+        });
 
         table.Items.Add(new DemoEmployee("林晓", "产品设计", 29, "上海", true, "lin@example.com"));
         table.Items.Add(new DemoEmployee("陈默", "前端研发", 26, "杭州", true, "chen@example.com"));
