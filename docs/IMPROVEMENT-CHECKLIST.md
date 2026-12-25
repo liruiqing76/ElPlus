@@ -164,10 +164,14 @@
 
 ## P3 · 工程与性能
 
-### P3-1 ⬜ 渲染性能专题文档
+### P3-1 ✅ 渲染性能专题文档
 
-- **动机**：MaterialDesign 有公开渲染性能 FAQ；M6 基准数据已有，缺对外表达。
-- **任务**：[ ] Table 虚拟滚动基准数字（行数 × 滚动帧率） [ ] 大列表内存画像 [ ] 动效开销说明，沉淀成 `docs/PERF.md` 或文档站专页
+- **动机**：MaterialDesign 有公开渲染性能 FAQ；M6 已有 `docs/PERFORMANCE.md` 骨架，此前启动 / 滚动帧率 / 内存三项缺少实测数据，且缺动效开销与 WinForms/AOT 渲染说明。
+- **任务**：
+  - [x] 实跑 `PerformanceTests` 7/7 全绿，补齐全部 7 项实测数字（2,000 行表格连续滚动 **10.49 ms/帧 ≈ 95 FPS**、2,000 控件托管内存增量 **0.04 MB**、常用控件窗口启动 **243.0 ms**、主题切换 **3.55 ms/次**）
+  - [x] 新增「动效开销说明」（`ElIcon.Spin` 不可见自动停表、`ElSkeleton` 透明度合成、`Overlay` 默认 0 ms 按需开启）
+  - [x] 新增「WinForms（GDI+）与 NativeAOT 渲染要点」与「性能 FAQ」
+- **验收标准**：文档全部数字来自真实基准测试输出且可一键复现。✅
 - **量级**：中。
 
 ### P3-2 ⬜ 主题共存验证 Demo
@@ -204,4 +208,5 @@
 | 2026-12-26 | P0-2 | `51f2ccd` | `release.yml` 升级为 nuget.org Trusted Publishing（`NuGet/login@v1` + `NUGET_USER`）并补 `dotnet restore`；nuget.org 策略 `leslie-ElPlus` 已 Active，待 GitHub 配好 `NUGET_USER` 后打 `v1.0.1` 实测 |
 | 2026-12-26 | P1-4 | `b0ac752` | 三库接入 `PublicApiAnalyzers`（8,842 条基线），`RS0017` 拦截实测通过，双测试全绿（947 + 285） |
 | 2026-12-26 | P2-1 | `9e99d51` | 复测 `tools/parity-audit.ps1 -Detail` 确认 `MISSING_TOTAL=0 CONTROLS=0`，同步刷新 `PARITY-AUDIT.md` |
-| 2026-12-26 | P2-2 | 见本行下方 commit | `ElPlus.Core` / `ElPlus.WinForms` 启用 `IsAotCompatible=true` 0 警告；`win-x64` NativeAOT 单文件 22 MB 跑通 22 页截图，表格裁剪缺陷已修并视觉核验；归档 `docs/AOT.md` |
+| 2026-12-26 | P2-2 | `6ca5145` | `ElPlus.Core` / `ElPlus.WinForms` 启用 `IsAotCompatible=true` 0 警告；`win-x64` NativeAOT 单文件 22 MB 跑通 22 页截图，表格裁剪缺陷已修并视觉核验；归档 `docs/AOT.md` |
+| 2026-12-26 | P3-1 | 见本行下方 commit | `docs/PERFORMANCE.md` 补齐 7 项基准实测数字、动效开销说明、WinForms/AOT 渲染要点与性能 FAQ |
