@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf">
+                    xmlns:el="https://elplus.dev/wpf">
 
     <!-- Demo 自身的样式：全部消费 ElPlus 的令牌（颜色与尺寸均 DynamicResource），用于演示「换主题即换皮」 -->
 
