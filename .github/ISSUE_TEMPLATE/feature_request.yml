@@ -1,0 +1,36 @@
+name: 功能建议
+description: 建议新增对齐 Element Plus 的 API / 控件，或改进工程与开发体验
+labels: [ enhancement ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先确认：
+        - 组件类需求请对照 [docs/BACKLOG.md](../blob/main/docs/BACKLOG.md)（含「明确不做」清单）；
+        - 对齐缺口请对照 [docs/PARITY-AUDIT.md](../blob/main/docs/PARITY-AUDIT.md) 的统计口径；
+        - 工程改进请对照 [docs/IMPROVEMENT-CHECKLIST.md](../blob/main/docs/IMPROVEMENT-CHECKLIST.md)。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 使用场景与现状痛点
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 期望的 API 形态 / 行为；对齐 Element Plus 的请附官方文档链接
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 建议范围
+      options:
+        - ElPlus.Wpf
+        - ElPlus.WinForms
+        - 两者都要
+        - 工程改进（构建 / CI / 文档 / 分发）
+    validations:
+      required: true

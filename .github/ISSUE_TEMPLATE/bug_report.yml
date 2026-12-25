@@ -1,0 +1,58 @@
+name: Bug 报告
+description: 报告 ElPlus 的缺陷（崩溃、渲染错误、API 行为与 Element Plus 不一致等）
+labels: [ bug ]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢反馈！请先搜索是否有重复 Issue，并尽量提供可复现的最小示例。
+  - type: dropdown
+    id: lib
+    attributes:
+      label: 涉及的库
+      options:
+        - ElPlus.Wpf
+        - ElPlus.WinForms
+        - ElPlus.Core
+        - Demo / 文档
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / commit
+      description: 例如 v1.0.0 或 commit hash
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从空工程开始的完整步骤，含代码 / XAML 片段
+      placeholder: |
+        1. 创建 WPF 工程，安装 ElPlus.Wpf
+        2. 在窗口放入 <el:ElXxx .../>
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为（对照 Element Plus）
+      description: 如果与 Element Plus 对齐有关，请附官方文档链接或行为描述
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 崩溃请附完整异常堆栈与截图
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      placeholder: Windows 11 24H2 + .NET 9.0.x + DPI 150%
+    validations:
+      required: true
