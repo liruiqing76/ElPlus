@@ -248,12 +248,13 @@ def main() -> int:
         for item in failures:
             print(f"  - {item}", file=sys.stderr)
         if args.github_annotate:
-            # GitHub Actions runner 会把 stdout 中的 ::error:: 记为 annotation（公开 API 可读）
+            # GitHub Actions runner 对 stdout/stderr 中的 ::error:: 均会记为 annotation（公开 API 可读）；
+            # CI 里 stdout 常被重定向进报告文件，故走 stderr 保证必达
             limit = 50
             for item in failures[:limit]:
-                print(f"::error::视觉基线漂移超阈值 {item}")
+                print(f"::error::视觉基线漂移超阈值 {item}", file=sys.stderr)
             if len(failures) > limit:
-                print(f"::error::视觉基线漂移超阈值（其余 {len(failures) - limit} 项从略）")
+                print(f"::error::视觉基线漂移超阈值（其余 {len(failures) - limit} 项从略）", file=sys.stderr)
         return 1
 
     print(f"\n视觉基线对比全部通过（{len(base_files)} 项，阈值 {args.max_diff_ratio * 100:.2f}%，容差 {args.pixel_tolerance}）。")
