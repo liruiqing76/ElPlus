@@ -198,6 +198,11 @@ def main() -> int:
     parser.add_argument("--max-diff-ratio", type=float, default=0.01, help="允许的最大变化像素比例（默认 0.01 即 1%%）")
     parser.add_argument("--pixel-tolerance", type=int, default=16, help="单通道容差（0-255，默认 16）")
     parser.add_argument("--ignore", action="append", default=[], help="忽略的文件名（可多次传入）")
+    parser.add_argument(
+        "--github-annotate",
+        action="store_true",
+        help="CI 用：对每个超阈值项输出一条 ::error:: workflow command，GitHub 会显示为 annotation",
+    )
     args = parser.parse_args()
 
     base_dir = pathlib.Path(args.baseline_dir)
@@ -242,6 +247,13 @@ def main() -> int:
         print(f"\n视觉基线对比失败：{len(failures)} / {len(base_files)} 项超阈值。", file=sys.stderr)
         for item in failures:
             print(f"  - {item}", file=sys.stderr)
+        if args.github_annotate:
+            # GitHub Actions runner 会把 stdout 中的 ::error:: 记为 annotation（公开 API 可读）
+            limit = 50
+            for item in failures[:limit]:
+                print(f"::error::视觉基线漂移超阈值 {item}")
+            if len(failures) > limit:
+                print(f"::error::视觉基线漂移超阈值（其余 {len(failures) - limit} 项从略）")
         return 1
 
     print(f"\n视觉基线对比全部通过（{len(base_files)} 项，阈值 {args.max_diff_ratio * 100:.2f}%，容差 {args.pixel_tolerance}）。")

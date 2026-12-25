@@ -80,11 +80,11 @@ jobs:
             echo ""
             echo "## WPF（artifacts/shots）"
             echo ""
-            python -I tools/visual_diff.py artifacts/shots artifacts/ci-shots/wpf --diff-dir artifacts/ci-visual-diff/wpf --pixel-tolerance 24 --max-diff-ratio 0.02 || rc=1
+            python -I tools/visual_diff.py artifacts/shots artifacts/ci-shots/wpf --diff-dir artifacts/ci-visual-diff/wpf --pixel-tolerance 24 --max-diff-ratio 0.02 --github-annotate || rc=1
             echo ""
             echo "## WinForms（artifacts/winforms-shots）"
             echo ""
-            python -I tools/visual_diff.py artifacts/winforms-shots artifacts/ci-shots/winforms --diff-dir artifacts/ci-visual-diff/winforms --pixel-tolerance 24 --max-diff-ratio 0.02 || rc=1
+            python -I tools/visual_diff.py artifacts/winforms-shots artifacts/ci-shots/winforms --diff-dir artifacts/ci-visual-diff/winforms --pixel-tolerance 24 --max-diff-ratio 0.02 --github-annotate || rc=1
           } > "$report"
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
           cat "$report"
