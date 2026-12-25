@@ -1,6 +1,20 @@
 # ElPlus
 
-Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依赖。仓库拆成三个可独立引用的工程：
+![CI](https://github.com/liruiqing76/ElPlus/actions/workflows/ci.yml/badge.svg)
+![.NET](https://img.shields.io/badge/.NET-9.0--windows-512BD4)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依赖。**行为 / API 对齐 Element Plus，底层用 WPF / WinForms 各自的原生机制重新实现。**
+
+| WPF · Light | WPF · Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/shots/01-overview-light.png" width="420" alt="WPF 浅色主题"/> | <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/shots/02-overview-dark.png" width="420" alt="WPF 深色主题"/> |
+
+| WinForms · Light | WinForms · Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/winforms-shots/wf-01-overview-light.png" width="420" alt="WinForms 浅色主题"/> | <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/winforms-shots/wf-02-overview-dark.png" width="420" alt="WinForms 深色主题"/> |
+
+仓库拆成三个可独立引用的工程：
 
 | 工程 | 用途 | 引用方式 |
 |---|---|---|
@@ -9,14 +23,16 @@ Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
 
 - WPF 侧：90 个 Element Plus 对齐控件类（按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示）
-- WinForms 侧：73 个 GDI+ 自绘控件（基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航），共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–6
+- WinForms 侧：73 个 GDI+ 自绘控件（基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航），共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
 - 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
 - i18n（`ElLocale`：8 套内置语言包 `zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`，可自定义）与 `ElConfigScope` 局部配置作用域
 - UI 自动化（AutomationPeer）覆盖输入、选择、日期、菜单、对话框、表格、标签页、树、分页等主要控件
 
-## 三步接入
+## 三步接入（WPF）
+
+> NuGet 包由 release 流水线按 tag 自动发布（首次发布待 nuget.org API Key 配置后打 `v1.0.1` 即发）；此前可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 获取或源码引用。
 
 ```powershell
 dotnet add package ElPlus.Wpf
@@ -33,14 +49,40 @@ protected override void OnStartup(StartupEventArgs e)
 ```
 
 ```xml
-<!-- 2. 任意 Window / UserControl 中直接使用 -->
-<Window xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf">
+<!-- 2. 任意 Window / UserControl 中直接使用
+     （https://elplus.dev/wpf 是稳定 XML 命名空间，升级不改 XAML；
+       旧写法 xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf" 仍有效） -->
+<Window xmlns:el="https://elplus.dev/wpf">
     <StackPanel Margin="24">
         <el:ElButton Type="Primary" Content="保存" />
         <el:ElInput Text="{Binding Name}" Placeholder="请输入名称" />
     </StackPanel>
 </Window>
 ```
+
+## WinForms 快速开始
+
+```csharp
+using ElPlus.WinForms;   // 控件、主题、浮层都在这一个命名空间
+
+public partial class MainForm : Form
+{
+    public MainForm()
+    {
+        Text = "我的应用";
+        Size = new Size(800, 600);
+        ElWinThemeManager.Apply("Dark");   // 内置 8 套主题，运行时随时切换
+
+        var input = new ElInput { Placeholder = "请输入名称", Left = 24, Top = 24, Width = 220 };
+        var button = new ElButton { Text = "保存", Left = 258, Top = 22 };
+        button.Click += (_, _) => MessageBox.Show($"你好，{input.Text}");
+        Controls.Add(input);
+        Controls.Add(button);
+    }
+}
+```
+
+控件自动跟随主题切换（自绘 + 自动重绘）；浮层（Tooltip / Popover / Dialog / Drawer / Message 等）统一由 `ElWinOverlayManager` 托管，不创建独立窗体。
 
 ## 主题与语言
 
@@ -79,6 +121,8 @@ ElThemes.Register(ElThemeSerializer.Deserialize(json));
 | [docs/MIGRATION.md](docs/MIGRATION.md) | 0.x → 1.0 迁移与 API 冻结说明 |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | 性能基准与预算（主题切换、虚拟化表格 / 树） |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | 未交付清单（未实现组件、能力缺口、i18n / 可访问性 / 工程待办） |
+| [docs/PARITY-AUDIT.md](docs/PARITY-AUDIT.md) | WinForms ↔ WPF 对齐缺口统计（可执行脚本口径，基线 460 / 58） |
+| [docs/IMPROVEMENT-CHECKLIST.md](docs/IMPROVEMENT-CHECKLIST.md) | 开源对标改进清单（CI / 分发 / 开发者体验，逐项验收打勾） |
 | [docs/STANDARDS.md](docs/STANDARDS.md) | 开发规范（令牌、控件、测试、依赖、变更记录） |
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Element Plus ↔ ElPlus 对照表 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图与里程碑 |

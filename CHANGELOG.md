@@ -25,7 +25,8 @@
 - **测试**：新增 `ElStepsRichTextParityTests`（10 条）。
 - **文档**：新增 `docs/PARITY-AUDIT.md`，把缺口统计口径固化为可执行脚本。
 - **文档**：新增 `docs/IMPROVEMENT-CHECKLIST.md`，把开源对标（HandyControl / WPF-UI / MaterialDesign / AntdUI / SunnyUI）得出的改进项固化为带验收标准的可勾选清单（P0 分发生态 / P1 开发者体验 / P2 WinForms 广度 / P3 工程性能）。
-- **工程基建（P0 批次）**：新增 GitHub Actions CI（`ci.yml`：构建 `-warnaserror` 0/0 门禁 + 双测试工程 + NuGet 缓存）与 tag 触发的发布流水线（`release.yml`：按 tag 号打包三库 → nuget.org → GitHub Release，需 Secret `NUGET_API_KEY`）；启用 SourceLink / snupkg（三库 pack 已验证 nuspec repository commit 元数据）；注册稳定 XML 命名空间 `https://elplus.dev/wpf`（`XmlnsDefinition` + `XmlnsPrefix(el)`，Demo 31 个 XAML 已切换，旧 `clr-namespace` 写法兼容不变，新增 `XamlNamespaceGuardTests` 两条守卫）；补齐 CONTRIBUTING / SECURITY / Issue 与 PR 模板；两个 Demo 工程标记 `IsPackable=false`。
+- **工程基建（P0 批次）**：新增 GitHub Actions CI（`ci.yml`：构建 `-warnaserror` 0/0 门禁 + 双测试工程 + NuGet 缓存，首跑已绿）与 tag 触发的发布流水线（`release.yml`：按 tag 号打包三库 → nuget.org → GitHub Release，需 Secret `NUGET_API_KEY`）；启用 SourceLink / snupkg（三库 pack 已验证 nuspec repository commit 元数据）；注册稳定 XML 命名空间 `https://elplus.dev/wpf`（`XmlnsDefinition` + `XmlnsPrefix(el)`，Demo 31 个 XAML 已切换，旧 `clr-namespace` 写法兼容不变，新增 `XamlNamespaceGuardTests` 两条守卫）；补齐 CONTRIBUTING / SECURITY / Issue 与 PR 模板；两个 Demo 工程标记 `IsPackable=false`。
+- **README 产品化（P0-5）**：首屏加 CI / .NET / License 徽章与 WPF、WinForms 深浅主题 4 张实拍截图；安装命令补发布状态说明；WPF 接入示例改用稳定 XML 命名空间；新增 WinForms 快速开始小节；文档表补 PARITY-AUDIT 与 IMPROVEMENT-CHECKLIST。
 
 ### 修复
 

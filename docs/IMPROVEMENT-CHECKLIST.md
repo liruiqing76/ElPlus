@@ -71,14 +71,17 @@
 - **完成记录**：`bdd43e5`。
 - **量级**：小-中（半天）。
 
-### P0-5 ⬜ README 产品化（README 即产品页）
+### P0-5 ✅ README 产品化（README 即产品页）
 
 - **动机**：MaterialDesign / HandyControl / SunnyUI 的 README 全是控件截图目录 + 安装四步走；这是上手转化率的第一屏。
 - **任务**：
-  - [ ] 首屏：一句话定位 + 截图（复用 `artifacts/m1-contact-sheet.png` 重制）+ 安装命令 + 4 步接入
-  - [ ] 控件清单表格：名称 + 截图/动图 + 文档链接（可先用现有 116 张基线图）
-  - [ ] 英文版 README.en.md（可后置）
-- **验收标准**：新用户不读 docs/ 就能从 README 走通「安装 → 第一个窗口 → 换主题」。
+  - [x] 首屏：CI / .NET / License 徽章 + WPF 与 WinForms 深浅主题共 4 张实拍截图（绝对 raw URL，兼容 NuGet 包内渲染）+ 一句话定位
+  - [x] 安装命令 + 发布状态说明（release 流水线就绪、首个包待发时的替代获取方式）
+  - [x] WPF 三步接入改用稳定 XML 命名空间 `https://elplus.dev/wpf`（旧写法注明兼容）
+  - [x] 新增 WinForms 快速开始（真实 API：`ElWinThemeManager.Apply` / `ElInput.Placeholder` / `ElButton.Text`）
+  - [x] 文档表补 PARITY-AUDIT 与 IMPROVEMENT-CHECKLIST 两行
+  - [ ] 英文版 README.en.md（后置，随首个正式发布一起做）
+- **验收标准**：新用户不读 docs/ 就能从 README 走通「安装 → 第一个窗口 → 换主题」。✅（WPF 与 WinForms 两条路径都有可复制的最小代码）
 - **量级**：中（1 天）。
 
 ### P0-6 ✅ 社区规范文件补齐
@@ -188,3 +191,4 @@
 | 2026-12-25 | P0-2 | `43a5f1f` | release.yml 就绪；待配置 NUGET_API_KEY + 首个 tag 实测 |
 | 2026-12-25 | P0-6 | `27b6d20` | CONTRIBUTING / SECURITY / 模板四件 |
 | 2026-12-25 | P0-4 | `bdd43e5` | XmlnsDefinition + Demo 全量切换 + 守卫测试，本地全绿 |
+| 2026-12-26 | P0-5 | 见本行上方 commit | 徽章 + 4 张实拍截图 + WinForms 快速开始 + 稳定命名空间示例；英文版后置 |
