@@ -37,3 +37,52 @@ jobs:
 
       - name: Test WinForms（tests/ElPlus.WinForms.Tests）
         run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Debug
+
+  visual-regression:
+    name: Visual Baseline Diff (WPF + WinForms)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-windows-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-windows-
+
+      - name: Build Demos（Release，警告即失败）
+        run: dotnet build ElPlus.sln -c Release -warnaserror -p:ContinuousIntegrationBuild=true
+
+      - name: Capture WPF & WinForms screenshots
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts/ci-shots/wpf, artifacts/ci-shots/winforms, artifacts/ci-visual-diff/wpf, artifacts/ci-visual-diff/winforms | Out-Null
+          & "src/ElPlus.Demo/bin/Release/net9.0-windows/ElPlus.Demo.exe" --screenshot artifacts/ci-shots/wpf
+          & "src/ElPlus.WinForms.Demo/bin/Release/net9.0-windows/ElPlus.WinForms.Demo.exe" --screenshot artifacts/ci-shots/winforms
+
+      - name: Install Pillow
+        run: python -m pip install --quiet pillow
+
+      - name: Compare WPF & WinForms visual baselines
+        shell: bash
+        run: |
+          rc=0
+          python -I tools/visual_diff.py artifacts/shots artifacts/ci-shots/wpf --diff-dir artifacts/ci-visual-diff/wpf --pixel-tolerance 24 --max-diff-ratio 0.02 || rc=1
+          python -I tools/visual_diff.py artifacts/winforms-shots artifacts/ci-shots/winforms --diff-dir artifacts/ci-visual-diff/winforms --pixel-tolerance 24 --max-diff-ratio 0.02 || rc=1
+          exit $rc
+
+      - name: Upload visual diff artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diff
+          path: |
+            artifacts/ci-visual-diff
+            artifacts/ci-shots

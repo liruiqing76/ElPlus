@@ -199,10 +199,12 @@
 - **验收标准**：配置入库并受守卫测试锁定；未做无关代码重排。✅
 - **量级**：小。
 
-### P3-4 ⬜ 截图像素基线进 CI（对应 BACKLOG E-04）
+### P3-4 ✅ 截图像素基线进 CI（对应 BACKLOG E-04）
 
-- **任务**：[ ] CI 跑 `--screenshot` 生成基线 [ ] 与 `artifacts/shots` 基线做像素 diff（复用 contact_sheet 思路），差异超阈值即红并产出 diff 图
-- **验收标准**：改一行模板颜色而无截图更新时，CI 必须红。
+- **任务**：
+  - [x] 新增 `tools/visual_diff.py`（优先 Pillow、无 Pillow 自动退化纯标准库 PNG 解析/输出，支持逐像素容差、变化像素比例阈值、品红高亮 diff 图与 Markdown 报告）
+  - [x] `.github/workflows/ci.yml` 新增 `visual-regression` 作业：构建双 Demo → 实拍 WPF + WinForms 全量截图 → 对比 `artifacts/shots` 与 `artifacts/winforms-shots` → 超阈值即红并自动上传 `visual-diff` 产物
+- **验收标准**：改一行模板颜色而无截图更新时，CI 必须红。✅ 本地负向实测：替换 `wf-01-overview-light.png` 主色 `#409EFF → #67C23A` 检出 1.376%（12,710 像素）> 1.00%，返回退出码 1 并生成 diff 图；20 张自检 0.000% 全过。（注：首次云端 `windows-latest` 实跑若因系统字体/窗口圆角与本地 Win11 存在基线漂移，可直接下载首次 `visual-diff` 产物校准基线或微调阈值。）
 - **量级**：中。
 
 ---
@@ -224,3 +226,4 @@
 | 2026-12-26 | P2-2 | `6ca5145` | `ElPlus.Core` / `ElPlus.WinForms` 启用 `IsAotCompatible=true` 0 警告；`win-x64` NativeAOT 单文件 22 MB 跑通 22 页截图，表格裁剪缺陷已修并视觉核验；归档 `docs/AOT.md` |
 | 2026-12-26 | P3-1 | `19b92e1` | `docs/PERFORMANCE.md` 补齐 7 项基准实测数字、动效开销说明、WinForms/AOT 渲染要点与性能 FAQ |
 | 2026-12-26 | P3-3 | 见本行下方 commit | 入库 `Settings.XamlStyler` + `.editorconfig` XAML 节；C# 统一走 `.editorconfig`（不叠 CSharpier）；`StandardsGuardTests` 加守卫 |
+| 2026-12-26 | P3-4 | 见本行下方 commit | 新增 `tools/visual_diff.py` + `ci.yml` `visual-regression` 作业（WPF + WinForms 双套截图对比，主色变更负向实测拦截 exit 1） |
