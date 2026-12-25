@@ -1,0 +1,180 @@
+# 开源对标优化改进检查清单（IMPROVEMENT-CHECKLIST）
+
+> 生成于 2026-12-25（基于 commit `a2adeaf` 时的代码现状 + 五家开源项目对标）。
+> 对标项目：**WPF 侧** HandyControl（7.3k★）/ WPF-UI（9.8k★）/ MaterialDesignInXamlToolkit（16.3k★）；**WinForms 侧** AntdUI（1.2k★，纯 GDI+ 自绘）/ SunnyUI（2.6k★）。
+> 用途：改进项逐条落地的**核对文档**。每项必须满足「验收标准」全部子项后才允许把状态改 ✅，并在文末「完成记录」登记 commit。
+> 与其他文档的关系：E-02 / E-04（`docs/BACKLOG.md` 挂账项）在本文件展开为可执行步骤；完成时**两处同步勾掉**。组件级缺口（WinForms parity）仍以 `docs/PARITY-AUDIT.md` 为唯一口径，本文件只管工程与生态。
+
+## 状态图例
+
+⬜ 未开始 · 🔄 进行中 · ✅ 已完成 · 🟡 待决策 · ➖ 明确不做
+
+## 现状核实基线（2026-12-25，逐项验证过）
+
+| 事实 | 现状 |
+|---|---|
+| CI 工作流 | `.github/workflows` 不存在 |
+| NuGet 发布 | 从未实际发布（BACKLOG E-02 挂账）；`artifacts/nuget/` 有手打的 1.0.0 包 |
+| SourceLink / snupkg 源映射 | 未启用 |
+| XAML 命名空间 | 无 `XmlnsDefinition`，用户只能写 `clr-namespace` 全路径 |
+| 目标框架 | `ElPlus.Wpf` / `ElPlus.WinForms` 均仅 `net9.0-windows` |
+| 设计时支持 | 未验证 VS 设计器兼容性，无 VSIX / 模板 |
+| 文档站 | M6 已建，缺控件级 API 表 |
+| 性能基准 | M6 已做，缺公开的渲染性能专题文档 |
+| 截图基线 | WPF 116 张 + WinForms 22 张，靠本地 `--screenshot` + contact_sheet，未进 CI |
+
+---
+
+## P0 · 分发与生态（先做，一周量级，纯工程活）
+
+### P0-1 ⬜ GitHub Actions CI（build + test）
+
+- **动机**：五家对标项目全有 CI；本仓库 1228 条测试 + 截图基线目前只能本地跑。
+- **任务**：
+  - [ ] `.github/workflows/ci.yml`：Windows runner，`dotnet build ElPlus.sln`（0 error / 0 warning 即失败即退）+ 两个测试工程（`ElPlus.Tests`、`ElPlus.WinForms.Tests`）
+  - [ ] NuGet 包缓存
+  - [ ] PR 与 push 均触发；badge 加到 README
+- **验收标准**：任一 PR 提交后 < 10 分钟给出构建 + 测试结论；测试挂了 CI 必须红。
+- **量级**：小（半天）。
+
+### P0-2 ⬜ NuGet 发布流水线
+
+- **动机**：BACKLOG E-02；对标项目全部「一行安装」。
+- **任务**：
+  - [ ] `.github/workflows/release.yml`：tag `v*` 触发 → build + test → `dotnet pack`（版本号取自 tag）→ GitHub Release 附 nupkg/snupkg → push nuget.org（secret 管理 API key）
+  - [ ] 先发 GitHub Packages 试运行一次，再发 nuget.org
+  - [ ] README 补安装命令与最小接入示例（见 P0-5）
+- **验收标准**：打一个测试 tag 后，能在干净工程里 `dotnet add package ElPlus.Wpf --source <源>` 装上并用起来。
+- **量级**：小。
+
+### P0-3 ⬜ SourceLink + 确定性构建
+
+- **动机**：MaterialDesign/WPF-UI 标配；发布后用户可调试进库源码。
+- **任务**：
+  - [ ] `Directory.Build.props` 加 `PublishRepositoryUrl` / `EmbedUntrackedSources` / `IncludeSymbols=true`（snupkg）
+  - [ ] 验证 pdb 内嵌源映射指向 GitHub commit
+- **验收标准**：发布包的 snupkg 在 GitHub 能被符号服务解析；本地调试可单步进库源码。
+- **量级**：小（2 小时）。
+
+### P0-4 ⬜ 注册稳定 XML 命名空间（XmlnsDefinition）
+
+- **动机**：HandyControl 用 `https://handyorg.github.io/handycontrol`、WPF-UI 用自有 URI，**升级不改用户 XAML**；ElPlus 目前用户只能写 `clr-namespace` 全路径，包名/程序集一变就是破坏性。
+- **任务**：
+  - [ ] `ElPlus.Wpf` 加 `[assembly: XmlnsDefinition("https://elplus.dev/wpf", "ElPlus.Wpf")]`（含 Controls/Theme/Overlay 等全部公开命名空间）
+  - [ ] `ElPlus.Core` 若有 XAML 可见类型同样登记
+  - [ ] Demo 全量替换为新 URI，`clr-namespace` 保留兼容
+  - [ ] StandardsGuardTests 增加守卫：新公开命名空间必须登记 XmlnsDefinition
+- **验收标准**：新 URI 在空工程可用；旧写法不回归；守卫测试进 CI。
+- **量级**：小-中（半天）。
+
+### P0-5 ⬜ README 产品化（README 即产品页）
+
+- **动机**：MaterialDesign / HandyControl / SunnyUI 的 README 全是控件截图目录 + 安装四步走；这是上手转化率的第一屏。
+- **任务**：
+  - [ ] 首屏：一句话定位 + 截图（复用 `artifacts/m1-contact-sheet.png` 重制）+ 安装命令 + 4 步接入
+  - [ ] 控件清单表格：名称 + 截图/动图 + 文档链接（可先用现有 116 张基线图）
+  - [ ] 英文版 README.en.md（可后置）
+- **验收标准**：新用户不读 docs/ 就能从 README 走通「安装 → 第一个窗口 → 换主题」。
+- **量级**：中（1 天）。
+
+### P0-6 ⬜ 社区规范文件补齐
+
+- **任务**：[ ] CONTRIBUTING.md（引用 AGENTS.md 铁律 + 合并门槛） [ ] SECURITY.md [ ] Issue 模板（bug：版本/框架/复现步骤 + 截图） [ ] PR 模板（合并门槛 checklist）
+- **验收标准**：四份文件在仓库根/`.github` 就位，PR 模板内嵌 Definition of Done。
+- **量级**：小（2 小时）。
+
+---
+
+## P1 · 开发者体验
+
+### P1-1 ⬜ 设计时支持：VS 设计器验证 → VSIX 项目模板
+
+- **动机**：HandyControl 有 Marketplace 上架的 VSIX；WPF-UI 有 VS2022 扩展一键建模板项目。
+- **任务**：
+  - [ ] 建一个空白 .NET 9 WPF 项目，引用库后逐页在设计器打开，记录不兼容项（隐式样式 / DynamicResource / 生成图标在设计器的行为）并修复
+  - [ ] VSIX：项目模板（WPF App 预装 ElPlus + 主题引导）+ 工具箱分组
+  - [ ] WinForms 侧同样验证设计器（自绘控件在设计器的显示）
+- **验收标准**：模板项目创建即编译运行；主要控件在设计器可见可选中。
+- **量级**：中（2-3 天）。
+
+### P1-2 ⬜ Gallery / winget 分发
+
+- **动机**：WPF-UI Gallery 免费上架 Microsoft Store + winget 安装，等于免费分发一个活文档。
+- **任务**：[ ] `ElPlus.Demo` 打包 MSIX 上架商店（或先 winget manifest） [ ] README 放安装入口
+- **量级**：中。
+
+### P1-3 ⬜ 文档站控件级 API 表
+
+- **任务**：[ ] 每控件三段式（何时使用 / API 表 / 可交互示例），对照 Element Plus 官方文档结构 [ ] API 表从 XML 文档生成（已有 GenerateDocumentationFile 基础）
+- **量级**：中-大（可按里程碑滚动）。
+
+### P1-4 ⬜ PublicApiAnalyzer 锁定公共 API
+
+- **动机**：MaterialDesign 用显式机制划定 API 稳定性边界；本仓库破坏性变更目前靠人工登记 STANDARDS 变更记录。
+- **任务**：[ ] 三个库工程启用 `Microsoft.CodeAnalysis.PublicApiAnalyzers`，生成 `PublicAPI.txt` 基线 [ ] 新增/删除公共 API 必须同步基线文件，CI 拦截
+- **验收标准**：删一个公共属性而不改基线时编译失败。
+- **量级**：小-中。
+
+---
+
+## P2 · WinForms 侧广度（主战场）
+
+### P2-1 ⬜ Parity 缺口攻坚（口径见 PARITY-AUDIT，基线 460 / 58）
+
+- **任务（按缺口集中度排）**：[ ] ElTable（56） [ ] ElTree（44） [ ] ElUpload（33） [ ] ElTreeSelect（26） [ ] ElCascader（20） [ ] ElDatePicker（19） [ ] 其余滚动
+- **验收标准**：每控件按 PARITY-AUDIT 原则——只补 Element Plus 真实语义，每项带测试 + Demo + 截图。
+- **量级**：大（滚动进行，独立于本清单节奏）。
+
+### P2-2 ⬜ AOT 兼容验证
+
+- **动机**：AntdUI 主打「完全支持 AOT」；.NET 生态趋势。
+- **任务**：[ ] WinForms Demo 以 `PublishAot=true` 发布并修复反射点（Serializer / 图标生成 / Activation 等）
+- **验收标准**：AOT 发布的 Demo 全控件页面可跑；不兼容项列表归档。
+- **量级**：中。
+
+### P2-3 🟡 决策项：是否增加 net472/net48 多目标
+
+- **动机**：AntdUI（4.0+）/ SunnyUI（4.0+）靠向下兼容吃到存量企业用户——这类用户正是 WinForms 组件库主力受众。
+- **代价**：`net9.0-windows` 独有 API（如部分 Overlay/文本渲染改进）需要 #if 分叉；测试矩阵翻倍。
+- **任务**：[ ] 先做评估：统计库内仅 net9 可用的 API 面 → 出一份「多目标成本报告」再决策，不直接动手
+- **量级**：评估小；实施大。
+
+### P2-4 ➖ 范围纪律（保持，不新增）
+
+- AntdUI 的 Chart / 聊天组件（MsgList / ChatList）、SunnyUI 的工控仪表、HandyControl 的 FlipClock / ConfettiCannon 等**超出 Element Plus 语义的能力不跟进**，理由同 BACKLOG §8「明确不做」。本清单与 BACKLOG 都不得新增此类项；确有需求走 STANDARDS 变更记录流程。
+
+---
+
+## P3 · 工程与性能
+
+### P3-1 ⬜ 渲染性能专题文档
+
+- **动机**：MaterialDesign 有公开渲染性能 FAQ；M6 基准数据已有，缺对外表达。
+- **任务**：[ ] Table 虚拟滚动基准数字（行数 × 滚动帧率） [ ] 大列表内存画像 [ ] 动效开销说明，沉淀成 `docs/PERF.md` 或文档站专页
+- **量级**：中。
+
+### P3-2 ⬜ 主题共存验证 Demo
+
+- **动机**：MaterialDesign 专门用 Demo 验证与 MahApps/Dragablz 共存，样式冲突在仓库内暴露而不是用户侧。
+- **任务**：[ ] 建一个引用第三方主题库（如 MahApps）+ ElPlus 的验证工程，跑全控件页并截图
+- **量级**：小-中。
+
+### P3-3 ⬜ 工具链：XamlStyler + CSharpier
+
+- **动机**：WPF-UI 的做法；与本仓库 `.editorconfig` 一脉相承。
+- **任务**：[ ] XAML 统一格式化配置（XamlStyler 配置文件入库） [ ] C# 可选 CSharpier（若与 .editorconfig 冲突则只取其一） [ ] 全库格式化一次 + 守卫
+- **量级**：小。
+
+### P3-4 ⬜ 截图像素基线进 CI（对应 BACKLOG E-04）
+
+- **任务**：[ ] CI 跑 `--screenshot` 生成基线 [ ] 与 `artifacts/shots` 基线做像素 diff（复用 contact_sheet 思路），差异超阈值即红并产出 diff 图
+- **验收标准**：改一行模板颜色而无截图更新时，CI 必须红。
+- **量级**：中。
+
+---
+
+## 完成记录
+
+| 日期 | 项 | commit / PR | 备注 |
+|---|---|---|---|
+| 2026-12-25 | — | — | 清单建立（基于 commit `a2adeaf`） |

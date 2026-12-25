@@ -24,6 +24,7 @@
 - **Demo**：新增「对齐 · 步骤 / 富文本」页面（`Phase9StepsRichTextPage`），WinForms 截图基线扩到 22 张（`wf-01..22-*.png`）。
 - **测试**：新增 `ElStepsRichTextParityTests`（10 条）。
 - **文档**：新增 `docs/PARITY-AUDIT.md`，把缺口统计口径固化为可执行脚本。
+- **文档**：新增 `docs/IMPROVEMENT-CHECKLIST.md`，把开源对标（HandyControl / WPF-UI / MaterialDesign / AntdUI / SunnyUI）得出的改进项固化为带验收标准的可勾选清单（P0 分发生态 / P1 开发者体验 / P2 WinForms 广度 / P3 工程性能）。
 
 ### 修复
 
