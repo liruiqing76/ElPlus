@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElCol 默认样式：栅格列容器，尺寸与间距由 ElRow 按 Span / Offset 排布，外观沿用 Border 原生属性与令牌 -->
+    <Style TargetType="{x:Type el:ElCol}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+</ResourceDictionary>

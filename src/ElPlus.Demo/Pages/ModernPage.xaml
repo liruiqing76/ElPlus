@@ -1,0 +1,146 @@
+<UserControl x:Class="ElPlus.Demo.Pages.ModernPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf">
+
+    <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="布局容器 · Container / Header / Aside / Main / Footer" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                               Text="对应 Element Plus 布局容器：含头部 / 尾部自动纵向，含侧栏横向；尺寸与内边距走布局令牌。" />
+                    <Border BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="1">
+                        <el:ElContainer Height="190">
+                            <el:ElHeader>
+                                <TextBlock Text="Header · 头部" VerticalAlignment="Center" />
+                            </el:ElHeader>
+                            <el:ElContainer>
+                                <el:ElAside Width="130">
+                                    <TextBlock Text="Aside · 侧栏" VerticalAlignment="Center" />
+                                </el:ElAside>
+                                <el:ElMain>
+                                    <TextBlock Text="Main · 主体内容区（自动填充剩余空间）" TextWrapping="Wrap" />
+                                </el:ElMain>
+                            </el:ElContainer>
+                            <el:ElFooter>
+                                <TextBlock Text="Footer · 尾部" VerticalAlignment="Center" />
+                            </el:ElFooter>
+                        </el:ElContainer>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Margin="0,20,0,0" Text="24 栅格 · ElRow / ElCol" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,10"
+                               Text="Span 1~24 自动换行，Offset 左侧偏移，Gutter 列间距。" />
+                    <el:ElRow Gutter="8">
+                        <el:ElCol Span="8">
+                            <Border Background="{DynamicResource ElBrushFillLight}" Padding="10" CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                <TextBlock Text="Span 8" />
+                            </Border>
+                        </el:ElCol>
+                        <el:ElCol Span="8">
+                            <Border Background="{DynamicResource ElBrushFillLight}" Padding="10" CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                <TextBlock Text="Span 8" />
+                            </Border>
+                        </el:ElCol>
+                        <el:ElCol Span="8">
+                            <Border Background="{DynamicResource ElBrushFillLight}" Padding="10" CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                <TextBlock Text="Span 8" />
+                            </Border>
+                        </el:ElCol>
+                        <el:ElCol Span="12" Offset="6">
+                            <Border Background="{DynamicResource ElBrushFillLight}" Padding="10" CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                <TextBlock Text="Span 12 Offset 6（自动换行）" />
+                            </Border>
+                        </el:ElCol>
+                    </el:ElRow>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElScrollbar · 滚动条容器" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,10"
+                               Text="封装原生 ScrollViewer，提供偏移只读属性与程序化滚动方法；下方内容可滚动。" />
+                    <el:ElScrollbar x:Name="ScrollbarDemo" Height="130"
+                                    BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="1">
+                        <StackPanel x:Name="ScrollbarContent" Margin="12" />
+                    </el:ElScrollbar>
+                    <TextBlock x:Name="ScrollStatus" Margin="0,8,0,0"
+                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                               Text="垂直偏移：0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="V2 入口 · TableV2 / TreeV2 / SelectV2" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                               Text="复用现有虚拟化引擎，提供 Data 属性别名与 V2 控件名。" />
+                    <el:ElTableV2 x:Name="TableV2Demo" Height="150">
+                        <el:ElTableV2.Columns>
+                            <el:ElTableColumn Header="姓名" BindingPath="Name" Width="160" />
+                            <el:ElTableColumn Header="城市" BindingPath="City" Width="160" />
+                            <el:ElTableColumn Header="分数" BindingPath="Score" Width="120" />
+                        </el:ElTableV2.Columns>
+                    </el:ElTableV2>
+                    <el:ElTreeV2 x:Name="TreeV2Demo" Height="140" Margin="0,12,0,0"
+                                 BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="1" />
+                    <el:ElSelectV2 x:Name="SelectV2Demo" Width="240" Margin="0,12,0,0"
+                                   DisplayMemberPath="Label" ValueMemberPath="Value" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElAffix 底部固钉 / ElRate 自定义色 / ElSegmented 按下态" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                               Text="Affix 支持 Top / Bottom 方位；Rate 支持 Colors / VoidColor；Segmented 支持按下视觉反馈。" />
+                    <ScrollViewer Height="130" VerticalScrollBarVisibility="Auto"
+                                  BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Margin="12" Text="滚动容器内容 1" />
+                            <TextBlock Margin="12" Text="滚动容器内容 2" />
+                            <TextBlock Margin="12" Text="滚动容器内容 3" />
+                            <TextBlock Margin="12" Text="滚动容器内容 4" />
+                            <el:ElAffix Placement="Bottom" Offset="8">
+                                <Border Background="{DynamicResource ElBrushPrimary}" CornerRadius="{DynamicResource ElCornerRadiusBase}" Padding="10,4">
+                                    <TextBlock Foreground="{DynamicResource ElBrushWhite}" Text="底部固钉" />
+                                </Border>
+                            </el:ElAffix>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <el:ElSpace Direction="Horizontal" Alignment="Center" Margin="0,14,0,0">
+                        <el:ElRate x:Name="RateDemo" Max="5" Value="3" />
+                        <el:ElSegmented x:Name="SegmentedDemo" Width="220">
+                            <el:ElSegmentedItem Content="日" />
+                            <el:ElSegmentedItem Content="周" />
+                            <el:ElSegmentedItem Content="月" />
+                        </el:ElSegmented>
+                    </el:ElSpace>
+
+                    <el:ElSpace Direction="Horizontal" Alignment="Center" Margin="0,12,0,0">
+                        <el:ElButton Content="应用 Fluent 主题" Click="OnFluentClick" />
+                        <el:ElButton Content="切到日文" Click="OnJapaneseClick" />
+                        <TextBlock x:Name="LocaleStatus" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}"
+                                   Text="当前语言：zh-CN" />
+                    </el:ElSpace>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="富文本与 Markdown · ElRichText / ElMarkdown" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
+                               Text="ElRichText 基于原生 RichTextBox，工具栏支持粗体 / 斜体 / 下划线 / 删除线 / 列表 / 对齐 / 撤销重做 / 清除格式；ElMarkdown 渲染标题、粗体、斜体、代码、链接与列表。" />
+                    <el:ElRichText x:Name="RichTextDemo" Height="190" />
+                    <el:ElMarkdown x:Name="MarkdownDemo" Height="190" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

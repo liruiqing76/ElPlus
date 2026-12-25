@@ -16,7 +16,7 @@
 | M3 | v0.4 | 浮层与全局反馈 | 3 周 | 2027-02-23 ~ 2027-03-15 | ✅ 完成（9 个控件 / 服务类 + OverlayManager 专项升级 + Demo 反馈页 + 测试 459，截图 80） |
 | M4 | v0.5 | 复杂录入（日期 / 级联 / 上传…） | 5 周 | 2027-03-16 ~ 2027-04-19 | ✅ 完成（10 个控件类 + 日期面板 / 时间 / 树数据基础设施 + 可注入时钟 + 虚拟化下拉 + Demo 2 页 + 测试 604，截图 94） |
 | M5 | v0.6 / v0.7 | 数据展示与导航 | 6 周 | 2027-04-20 ~ 2027-05-31 | ✅ 完成（表格引擎 + 16 个控件类 + 树 / 导航 + Demo 3 页 + 测试 706，截图 102） |
-| M6 | v1.0 | 交付：文档站、i18n、NuGet、稳定化 | 4 周 | 2027-06-01 ~ 2027-06-28 | ✅ 完成（配置作用域 / i18n / 主题序列化 / NuGet / AutomationPeer / 性能基准 / AdminPage；测试 896，截图 106；未完成项见 `docs/BACKLOG.md`） |
+| M6 | v1.0 | 交付：文档站、i18n、NuGet、稳定化 | 4 周 | 2027-06-01 ~ 2027-06-28 | ✅ 完成（配置作用域 / i18n / 主题序列化 / NuGet / AutomationPeer / 性能基准 / AdminPage；测试 943，截图 116；未完成项见 `docs/BACKLOG.md`） |
 | **合计** | | | **27 周 ≈ 6.5 个月** | 至 2027-06 底 v1.0 | |
 
 - 排期按**每周约 30 小时有效开发 + AI 辅助**估算，未含返工大改；业余时间按比例拉长，里程碑顺序与出口标准不变。
@@ -44,13 +44,13 @@
 
 **交付控件（按批次）**
 1. Button（type / plain / round / circle / disabled / loading / icon / size）、Link ✅
-2. Typography（Text / Title / Paragraph，省略与可复制）✅（Task 点击复制未做，保留原生 Text 能力）
+2. Typography（Text / Title / Paragraph，省略与可复制）✅（`Copyable` 点击复制已在 BACKLOG 全量收尾中补齐）
 3. Space、Divider、Tag、Badge、Avatar ✅
 4. Card、Alert、Result、Empty ✅
 5. Progress、Skeleton、Segmented ✅（Progress 已补齐 Indeterminate / Striped / StripedFlow；Segmented 按下态未复刻，登记于 `docs/BACKLOG.md` F-09）
 6. Icon 增强（`Size` 三档继承 + `IconSize` 显式像素 + 颜色令牌化 + `Spin` 不可见停表）✅
 
-**明确取舍**：`Container / Header / Aside / Row / Col` 这类布局容器**不逐个复刻**——WPF 的 `Grid` / `StackPanel` / `DockPanel` 已是更好的答案；在 Demo 文档给出「Element Plus 布局 → WPF 布局」对照表即可（布局响应式断点属于不做项）。
+**明确取舍**：`Container / Header / Aside / Row / Col` 这类布局容器**不逐个复刻**——WPF 的 `Grid` / `StackPanel` / `DockPanel` 已是更好的答案；在 Demo 文档给出「Element Plus 布局 → WPF 布局」对照表即可（布局响应式断点属于不做项）。*（后续二次收尾已补齐 7 件套布局容器，见下方变更记录。）*
 
 **出口条件**
 - 12–15 个控件全部通过 DoD：三件套 + 模板装载测试 + 行为测试 + Demo 示例 + 明/暗截图
@@ -174,7 +174,7 @@
 
 ### M6 · v1.0 交付与稳定化（约 4 周）
 
-**状态：已完成（2026-12-24）** —— 配置作用域 / i18n / 主题序列化与示例主题 / NuGet 包 / 文档（THEMING、MIGRATION、PERFORMANCE）/ 可访问性对等体 / 性能基准 / 截图基线 106 张 / 后台管理样例 `AdminPage` 已交付；构建 0 错 0 警告，896 条测试全绿。剩余未交付项统一见 [`docs/BACKLOG.md`](BACKLOG.md)。
+**状态：已完成（2026-12-24）** —— 配置作用域 / i18n（8 套内置语言包）/ 主题序列化与示例主题 / NuGet 包 / 文档（THEMING、MIGRATION、PERFORMANCE）/ 可访问性对等体 / 性能基准 / 截图基线 116 张 / 后台管理样例 `AdminPage` 已交付；构建 0 错 0 警告，943 条测试全绿。BACKLOG 已全量收尾（含 Mention / Splitter、Scrollbar、TableV2 / TreeV2 / SelectV2、布局容器 7 件套、Fluent 主题与主题商店、RichText / Markdown、文档站、自动化与审计、性能补充），并新增独立的 WPF 原生能力模块（`ElWindow` / `ElSystemMessage` / `ElSystemNotification`），详见 [`docs/BACKLOG.md`](BACKLOG.md)。
 
 **目标**：让外部使用者「不看源码也能用起来，并且敢长期用」。
 
@@ -195,7 +195,7 @@
 - 测试 ≥ 400 个，每个控件至少 5 个（含模板装载）；守卫测试 ≥ 15 条
 - `dotnet build` 0 错 0 警告；运行时第三方依赖 0
 - 每控件至少 2 张基线截图，已知问题清单清零或登记为已知限制（文档可见）
-- `dotnet add package ElPlus` → `ElTheme.Apply()` → 放一个 `ElButton` 能跑：三步验证通过
+- `dotnet add package ElPlus.Wpf` → `ElTheme.Apply()` → 放一个 `ElButton` 能跑：三步验证通过
 
 ---
 
@@ -204,8 +204,8 @@
 | 级别 | 含义 | 内容 |
 |---|---|---|
 | **A · 1.0 必须** | 不做就不算「能用」 | M1–M6 已列的核心控件；按钮/输入/选择/表单/日期/弹窗/提示/消息/表格/树/分页/标签页/菜单/面包屑/步骤；主题与 i18n；NuGet；文档站 |
-| **B · 1.0 后（v1.1+）** | 价值明确但可等 | 未实现组件：Popconfirm、ButtonGroup、Anchor、Tour、Watermark、InfiniteScroll、InputTag、Mention、Splitter、Scrollbar、TableV2 / TreeV2 / SelectV2；能力补齐：DatePicker Week / Quarter / MonthRange、Table 树形懒加载、Carousel 过渡动画、Dialog/Drawer 进入动画、Typography copyable；i18n 剩余硬编码收口与可访问性全量审计；主题商店、Fluent/Segoe 字体适配（完整清单见 `docs/BACKLOG.md`） |
-| **C · 明确不做** | 路线不属于 WPF | HTML/CSS 层复刻、响应式栅格断点、SSR、Vue 模板语法兼容、浏览器专属动画/过渡语义、移动端手势体系、富文本编辑器与 Markdown 组件 |
+| **B · 1.0 后（v1.1+）** | 价值明确但可等 | 已于 2026-12-24 全量处置：Mention / Splitter / Scrollbar / TableV2 / TreeV2 / SelectV2 / 布局容器 / Fluent 主题与主题商店等交付；DatePicker Week / MonthRange、Table 树懒加载、Carousel 过渡、Dialog/Drawer 进入动画、Typography copyable、Affix 底部固钉、Rate 自定义色、Segmented 按下态、8 套语言包等补齐（完整清单见 `docs/BACKLOG.md`；NuGet 实际发布与全状态截图矩阵为持续 / 外部依赖项） |
+| **C · 不属于 WPF / 本库范围** | Web 运行时语义 | HTML/CSS 层复刻、响应式栅格断点、SSR、Vue 模板语法兼容、浏览器专属动画/过渡语义、移动端手势体系 |
 
 ---
 
@@ -251,7 +251,7 @@
 | 日期 | 决策 | 理由 |
 |---|---|---|
 | 2026-12-22 | 路线 C：令牌 / 核心控件自研，参考现有库思路不复制代码 | 视觉与 API 可控；避免被第三方设计语言绑架 |
-| 2026-12-22 | 布局容器（Container / Row / Col）不复刻，用 WPF 布局 + 对照表 | WPF 布局能力已足够，复刻会变成「四不像」 |
+| 2026-12-22 | 布局容器（Container / Row / Col）不复刻，用 WPF 布局 + 对照表（2026-12-24 二次收尾已改为实现 7 件套轻量布局容器，此处保留历史决策记录） | WPF 布局能力已足够，复刻会变成「四不像」 |
 | 2026-12-22 | 日期面板基于 `DateTime` 自研，不用 WPF `Calendar` | 原生控件能力弱、样式与交互难以对齐 Element Plus |
 | 2026-12-22 | 表格先自研只读列引擎（固定列 + 虚拟化），进阶功能后置 | 复用 `DataGrid` 无法满足固定列/模板/虚拟化组合需求 |
 | 2026-12-22 | 验收按里程碑而非日期 | 单人 + 业余时间不确定性；保证质量不缩水 |
@@ -268,3 +268,14 @@
 | 2026-12-23 | M2 收尾并关闭：校验引擎 + 14 个表单控件类交付；`ElSelect` 下拉走 `OverlayManager` 并支持 500 项虚拟化；新增 Form / Input / Choice / Select / SliderRate 五个 Demo 页与完整登录/注册示例；修复 `MatchTargetWidth` 测量约束导致的布局死循环、`ElInput` / `ElSelect` 占位符与内联 `ElIcon.Style` 丢失模板等缺陷；测试 294 条（M1 基线 211 → 净增 83），截图 65 张 |
 | 2026-12-23 | M3 收尾并关闭：`OverlayManager` 升级（视口定位 / 贴边拉伸 / 箭头随翻转更新 / 焦点陷阱与回还 / BeforeClose / 关闭动画回调 / CoverTarget）+ `ElTooltip`、`ElPopover`、`ElDropdown`、`ElDialog`、`ElDrawer`、`ElMessageBox`、`ElMessage`、`ElNotification`、`ElLoading` 全部交付；Demo 新增 FeedbackPage（80 张截图基线）；修复全屏浮层测量约束 NaN 比较导致的布局死循环；测试 459 条（M2 基线 294 → 净增 165） |
 | 2026-12-23 | M4 收尾并关闭：`ElClock` 可注入时钟 + 日期面板 / 时间 / 树数据基础设施 + `ElDatePicker`、`ElTimePicker`、`ElTimeSelect`、`ElCalendar`、`ElCascader`、`ElTreeSelect`、`ElAutoComplete`、`ElUpload`（`IUploadTransport`）、`ElTransfer`、`ElColorPicker` 全部交付；Demo 新增 DateTimePage / AdvancedPage（94 张截图基线）；测试 604 条（M3 基线 459 → 净增 145）；新增日期时钟与下拉浮层守卫 |
+| 2026-12-24 | BACKLOG 全量收尾：新增 Mention / Splitter、Demo 文档站、性能基准补充、Table 网格 / 选择自动化与 Menu / Tree 子对等体、Typography 复制、Carousel 淡入、Dialog 拖拽钳制与浮层进入淡入、Tree AddRange；控件类 77、测试 915、截图 110 |
+| 2026-12-24 | 二次收尾：原「明确不做」中 WPF 可实现项全部实现——Scrollbar、TableV2 / TreeV2 / SelectV2、布局容器 7 件套、Fluent 主题与主题商店、Affix 底部固钉、Rate 自定义色、Segmented 按下态、8 套语言包；新增 ModernPage 与 111 / 112 截图；控件类 88、测试 923、截图 112 |
+| 2026-12-24 | 三次收尾：新增 ElRichText 富文本编辑器与 ElMarkdown 渲染组件，新增 113 / 114 截图；控件类 90、测试 926、截图 114 |
+| 2026-12-24 | 四次收尾：ElRichText 增强标题 / 链接 / 图片 / Xaml / 选中态同步；ElMarkdown 增强预览 / 编辑 / 分屏、工具栏与表格 / 任务列表 / 删除线等渲染；测试 929 |
+| 2026-12-24 | WPF 原生能力：新增 `Native/` 独立模块（`ElWindow / ElWindowService`、`ElSystemMessage`、`ElSystemNotification`）；不经过 `OverlayManager`、不监听系统事件；Demo 新增「原生 · 窗口 / 系统消息」页与 115 / 116 截图；测试 943、截图 116 |
+| 2026-12-24 | WinForms 原生重写启动：Phase 0 完成 `ElPlus.Core` 首批公共抽取与跨 UI 令牌基础；Phase 1 完成 `ElPlus.WinForms` 骨架、主题/作用域、`ElWinOverlayManager`、Button / Tag / Input / Tooltip / Dialog、WinForms Demo 4 张截图与 20 条测试；后续按控件分批推进（表 / 树 / 日期 / 编辑器 / V2 等） |
+| 2026-12-24 | WinForms Phase 2：17 个基础展示控件 + 11 组表单输入控件与 `ElForm` 校验闭环；新增 `DropdownForm` 下拉浮层与 `ElWinOverlayManager.ShowDropdown`；Demo 新增展示页 / 表单页，截图扩到 8 张（浅色 / 深色），WinForms 测试 34 条（WPF 943 条保持全绿） |
+| 2026-12-24 | WinForms Phase 3：浮层与容器批次——`ElMessage` / `ElNotification` / `ElPopover` / `ElPopconfirm` / `ElDropdown` / `ElCollapse`（含 Item）/ `ElTabs`（含 Pane）；新增 `MessageForm` / `NotificationForm` / `PopoverForm` 与统一外部点击过滤；Demo 新增浮层容器页，截图扩到 10 张，WinForms 测试 41 条 |
+| 2026-12-24 | WinForms Phase 4：数据展示批次——`ElTable` / `ElPagination` / `ElTree` / `ElSteps` / `ElTimeline` / `ElDescriptions`；Demo 新增数据页，截图扩到 12 张，WinForms 测试 47 条 |
+| 2026-12-24 | WinForms Phase 5：高级输入批次——`ElDatePicker` / `ElDateTimePicker` / `ElTimePicker` / `ElColorPicker` / `ElCascader` / `ElUpload` / `ElTransfer`；Demo 新增高级页，截图扩到 14 张，WinForms 测试 54 条 |
+| 2026-12-24 | WinForms Phase 6：导航与补充批次——`ElMenu` / `ElBreadcrumb` / `ElStatistic` / `ElCalendar` / `ElTimeSelect` / `ElAutoComplete`；Demo 新增导航页，截图扩到 16 张，WinForms 测试 60 条 |

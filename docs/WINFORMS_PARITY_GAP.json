@@ -1,0 +1,327 @@
+﻿[
+    {
+        "Control":  "ElTable",
+        "Missing":  44,
+        "Apis":  "AppendContent, AutoSort, CellClassName, CellContextMenu, CellDoubleClick, ColumnDragEnabled, CurrentChanged, CurrentRow, CurrentRowKey, DefaultExpandAll, DefaultSort, EmptyContent, ExpandChanged, ExpandRowKeys, FilterChanged, HeaderCellStyle, HeaderClick, HeaderContextMenu, HighlightCurrentRow, IsLoading, ItemsSource, Lazy, Load, ReserveSelection, RowClassName, RowContextMenu, RowCount, RowDoubleClick, RowDragEnabled, RowDrop, RowKey, RowStyle, Select, Selectable, SelectAllChanged, SelectedItems, SelectionChanged, ShowOverflowTooltip, ShowSelection, ShowSummary, SortOrder, SpanMethod, SummaryMethod, TreeProps"
+    },
+    {
+        "Control":  "ElTree",
+        "Missing":  32,
+        "Apis":  "Accordion, AllowDrag, AllowNodeDrop, Checkable, CheckedChanged, CheckedValues, CheckOnClickNode, CheckStrictly, CurrentNodeKey, DefaultCheckedKeys, DefaultExpandAll, DefaultExpandedKeys, Draggable, ExpandOnClickNode, Filterable, FilterNodeMethod, FilterText, HighlightCurrent, LoadChildren, NodeDragEnd, NodeDragEnter, NodeDragLeave, NodeDragOver, NodeDragStart, NodeDrop, NodeHeight, NodeKey, NodeToggled, Props, SelectedValue, SelectionChanged, VisibleNodes"
+    },
+    {
+        "Control":  "ElUpload",
+        "Missing":  25,
+        "Apis":  "AutoUpload, BeforeRemove, BeforeUpload, Change, Data, Drag, Exceed, FileList, FileRejected, HasFiles, Headers, IsDragOver, Limit, ListType, MaxSize, Multiple, Preview, PreviewText, ProgressChanged, Remove, ShowFileList, Transport, UploadError, UploadSuccess, WithCredentials"
+    },
+    {
+        "Control":  "ElTreeSelect",
+        "Missing":  24,
+        "Apis":  "Accordion, AllowCreate, CheckStrictly, Clearable, CollapseTags, DefaultExpandAll, DisplayText, EmptyText, ExpandOnClickNode, Filterable, FilterNodeMethod, FilterText, HasSelection, ItemsSource, LoadChildren, Multiple, MultipleLimit, Props, RemoteDebounce, RemoteMethod, SelectedLabels, SelectedValues, SelectionChanged, ShowCheckbox"
+    },
+    {
+        "Control":  "ElDatePicker",
+        "Missing":  20,
+        "Apis":  "CellClassName, DefaultTime, Editable, EffectivePlaceholder, EndDefaultTime, EndPlaceholder, EndValue, HasSelection, IsDropDownOpen, IsRange, Mode, PopperClass, RangeSeparator, SelectedDates, Shortcuts, StartPlaceholder, Type, UnlinkPanels, ValueFormat, ValueText"
+    },
+    {
+        "Control":  "ElCascader",
+        "Missing":  20,
+        "Apis":  "BeforeFilter, CheckStrictly, CollapseTags, Debounce, EmptyText, ExpandTrigger, Filterable, FilterMethod, FilterText, HasSelection, IsDropDownOpen, ItemsSource, LazyLoad, Multiple, Props, SelectedLabels, SelectedValue, SelectionChanged, ShowAllLevels, Teleported"
+    },
+    {
+        "Control":  "ElCarousel",
+        "Missing":  19,
+        "Apis":  "ActiveIndex, Arrow, CardScale, Change, Direction, ElCarouselArrow, ElCarouselDirection, ElCarouselIndicatorPosition, ElCarouselTrigger, ElCarouselType, IndicatorPosition, IndicatorTemplate, InitialIndex, Loop, NextTemplate, PauseOnHover, PrevTemplate, Trigger, Type"
+    },
+    {
+        "Control":  "ElTransfer",
+        "Missing":  18,
+        "Apis":  "ButtonTexts, Change, DisabledMemberPath, DisplayMemberPath, Filterable, FilterMethod, FilterPlaceholder, Format, ItemsSource, LeftCountText, LeftItems, LeftTitle, RightCountText, RightItems, RightTitle, TargetOrder, TargetValues, ValueMemberPath"
+    },
+    {
+        "Control":  "ElRate",
+        "Missing":  17,
+        "Apis":  "ActiveBrush, ActiveIcon, Colors, CurrentText, DisabledVoidColor, FillWidth, HasCustomActive, HasCustomVoid, PropertyChanged, ScoreTemplate, ScoreText, ShowText, StarSize, Texts, VoidBrush, VoidColor, VoidIcon"
+    },
+    {
+        "Control":  "ElImage",
+        "Missing":  17,
+        "Apis":  "Alt, ElImageFit, ErrorTemplate, ErrorText, HasError, HideOnClickModal, Infinite, InitialIndex, Lazy, MaxScale, MinScale, PlaceholderTemplate, Previewable, PreviewSource, PreviewSourceList, Source, ZoomRate"
+    },
+    {
+        "Control":  "ElSelect",
+        "Missing":  16,
+        "Apis":  "Clear, ClearIcon, CollapsedTagsVisibility, HasSelection, IsDropDownOpen, ItemsSource, Label, Options, RemoveTag, ReserveKeyword, SelectedLabels, Teleported, Value, ValueKey, VisibleChange, VisibleLabels"
+    },
+    {
+        "Control":  "ElTooltip",
+        "Missing":  15,
+        "Apis":  "Closed, Disabled, ElPopupEffect, Enterable, IsOpen, Offset, Opened, Persistent, PopperClass, RawContent, ShowArrow, Teleported, Tip, Trigger, TriggerKeys"
+    },
+    {
+        "Control":  "ElTimePicker",
+        "Missing":  15,
+        "Apis":  "ArrowControl, DisabledHours, DisabledMinutes, DisabledSeconds, DisabledTime, Editable, EndPlaceholder, EndValue, FormattedValue, HasSelection, IsDropDownOpen, IsRange, PopperClass, StartPlaceholder, ValueFormat"
+    },
+    {
+        "Control":  "ElTabs",
+        "Missing":  14,
+        "Apis":  "Addable, BeforeLeave, CanAdd, CanClose, Editable, ItemHeight, ItemPadding, LabelTemplate, Lazy, SelectionChanged, Stretch, TabAdd, TabClick, TabPosition"
+    },
+    {
+        "Control":  "ElAutoComplete",
+        "Missing":  14,
+        "Apis":  "Clearable, Debounce, DisplayMemberPath, FetchSuggestions, FitInputWidth, HasText, HighlightFirstItem, IsDropDownOpen, Placeholder, Placement, SelectWhenUnmatched, SuggestionTemplate, ValueChanged, ValueKey"
+    },
+    {
+        "Control":  "ElSlider",
+        "Missing":  13,
+        "Apis":  "EndValue, FormatTooltip, Label, Left, Marks, Range, ShowInput, ShowStops, ShowTooltip, StepStrictly, TooltipText, Top, Vertical"
+    },
+    {
+        "Control":  "ElPagination",
+        "Missing":  12,
+        "Apis":  "ButtonHeight, Disabled, HasNextText, HasPrevText, HideOnSinglePage, Layout, NextText, PagerItems, PageSizes, PopperClass, PrevText, Teleported"
+    },
+    {
+        "Control":  "ElDescriptions",
+        "Missing":  11,
+        "Apis":  "Align, ClassName, Colon, ContentClassName, Direction, Extra, HasHeader, LabelAlign, LabelClassName, LabelTemplate, Title"
+    },
+    {
+        "Control":  "ElDropdown",
+        "Missing":  11,
+        "Apis":  "HideOnClick, HideTimeout, IsOpen, ItemsSource, MainButtonClick, MaxHeight, PopperClass, PopperOffset, ShowTimeout, SplitButton, Type"
+    },
+    {
+        "Control":  "ElSteps",
+        "Missing":  11,
+        "Apis":  "AlignCenter, Direction, ErrorIconTemplate, FinishIconTemplate, FinishStatus, ProcessIconTemplate, ProcessStatus, Simple, Space, StepSpacing, WaitIconTemplate"
+    },
+    {
+        "Control":  "ElInputNumber",
+        "Missing":  10,
+        "Apis":  "ControlsPosition, DecreaseIcon, ElInputNumberControlsPosition, Formatter, HasText, IncreaseIcon, Parser, Readonly, StepStrictly, ValueOnClear"
+    },
+    {
+        "Control":  "ElPopover",
+        "Missing":  10,
+        "Apis":  "Body, Enterable, HideAfter, IsOpen, Offset, Persistent, PopperClass, ShowAfter, ShowArrow, Teleported"
+    },
+    {
+        "Control":  "ElColorPicker",
+        "Missing":  10,
+        "Apis":  "ColorFormat, HasSelection, IsDropDownOpen, PopperClass, Predefine, PresetOptions, ShowAlpha, ShowEyedropper, SwatchBrush, Teleported"
+    },
+    {
+        "Control":  "ElProgress",
+        "Missing":  9,
+        "Apis":  "DisplayText, Duration, ElProgressStatus, ElProgressType, Format, Indeterminate, Striped, StripedFlow, TextInside"
+    },
+    {
+        "Control":  "ElMenu",
+        "Missing":  9,
+        "Apis":  "CloseOnClickOutside, Collapse, CollapseTransition, Ellipsis, ItemHeight, ItemPadding, PopperOffset, RouteSelected, SubMenu"
+    },
+    {
+        "Control":  "ElFormItem",
+        "Missing":  9,
+        "Apis":  "EffectiveHideRequiredAsterisk, EffectiveInline, EffectiveLabelPosition, EffectiveLabelSuffix, EffectiveRequireAsteriskPosition, EffectiveStatusIcon, InlineMessage, LabelPosition, ShowError"
+    },
+    {
+        "Control":  "ElTimeSelect",
+        "Missing":  8,
+        "Apis":  "Editable, FormattedValue, HasSelection, IsDropDownOpen, MaxTime, MinTime, PopperClass, ValueFormat"
+    },
+    {
+        "Control":  "ElSwitch",
+        "Missing":  8,
+        "Apis":  "ActiveIcon, ActiveValue, BeforeChange, InactiveIcon, InactiveValue, InlinePrompt, Loading, Value"
+    },
+    {
+        "Control":  "ElButton",
+        "Missing":  8,
+        "Apis":  "AutoInsertSpace, Circle, DisplayContent, ElButtonType, Icon, Loading, Plain, Round"
+    },
+    {
+        "Control":  "ElPopconfirm",
+        "Missing":  8,
+        "Apis":  "CancelButtonText, CancelButtonType, CancelCommand, CanExecuteChanged, ConfirmButtonText, ConfirmButtonType, ConfirmCommand, ShowCancelButton"
+    },
+    {
+        "Control":  "ElTour",
+        "Missing":  8,
+        "Apis":  "CanExecuteChanged, Changed, IsLastStep, NextCommand, PrevCommand, PrevText, SkipCommand, SkipText"
+    },
+    {
+        "Control":  "ElForm",
+        "Missing":  8,
+        "Apis":  "ElFormLabelPosition, ElFormRequireAsteriskPosition, HideRequiredAsterisk, LabelSuffix, RequireAsteriskPosition, ScrollToError, StatusIcon, ValidateOnRuleChange"
+    },
+    {
+        "Control":  "ElStatistic",
+        "Missing":  7,
+        "Apis":  "HasPrefix, HasPrefixTemplate, HasSuffix, HasSuffixTemplate, PrefixTemplate, SuffixTemplate, ValueStyle"
+    },
+    {
+        "Control":  "ElMention",
+        "Missing":  7,
+        "Apis":  "Closed, IsDropDownOpen, MaxSuggestions, Opened, Placeholder, Select, Separator"
+    },
+    {
+        "Control":  "ElInput",
+        "Missing":  6,
+        "Apis":  "Clear, ElInputResize, ElInputType, Resize, TextAlignment, Type"
+    },
+    {
+        "Control":  "ElText",
+        "Missing":  6,
+        "Apis":  "Bold, Copied, Copyable, ElTextType, Italic, Underline"
+    },
+    {
+        "Control":  "ElAlert",
+        "Missing":  5,
+        "Apis":  "Center, CloseText, ElAlertEffect, ElAlertType, Icon"
+    },
+    {
+        "Control":  "ElSegmented",
+        "Missing":  5,
+        "Apis":  "Block, Direction, DisabledMemberPath, ElSegmentedDirection, Options"
+    },
+    {
+        "Control":  "ElCalendar",
+        "Missing":  5,
+        "Apis":  "CellClassName, DateCellTemplate, EndValue, Range, View"
+    },
+    {
+        "Control":  "ElBacktop",
+        "Missing":  5,
+        "Apis":  "Bottom, Click, IconTemplate, Right, VisibilityHeight"
+    },
+    {
+        "Control":  "ElAvatar",
+        "Missing":  5,
+        "Apis":  "Alt, ElAvatarShape, Fit, Icon, Source"
+    },
+    {
+        "Control":  "ElTag",
+        "Missing":  5,
+        "Apis":  "Click, ElTagEffect, ElTagType, Hit, Round"
+    },
+    {
+        "Control":  "ElBadge",
+        "Missing":  5,
+        "Apis":  "DisplayValue, ElBadgeType, IsBadgeVisible, Offset, ShowZero"
+    },
+    {
+        "Control":  "ElCheckbox",
+        "Missing":  5,
+        "Apis":  "Border, CheckedValue, FalseValue, IsIndeterminate, TrueValue"
+    },
+    {
+        "Control":  "ElLink",
+        "Missing":  5,
+        "Apis":  "ElLinkType, ElLinkUnderline, Icon, RequestNavigate, Target"
+    },
+    {
+        "Control":  "ElInputTag",
+        "Missing":  5,
+        "Apis":  "Closable, Delimiter, MaxCount, TagAdded, TagRemoved"
+    },
+    {
+        "Control":  "ElRichText",
+        "Missing":  4,
+        "Apis":  "IsReadOnly, Placeholder, SelectionChanged, TextChanged"
+    },
+    {
+        "Control":  "ElCheckboxGroup",
+        "Missing":  4,
+        "Apis":  "Direction, Max, Min, SelectionChanged"
+    },
+    {
+        "Control":  "ElCollapse",
+        "Missing":  4,
+        "Apis":  "BeforeCollapse, ExpandIconPosition, HasIconTemplate, IconTemplate"
+    },
+    {
+        "Control":  "ElMarkdown",
+        "Missing":  4,
+        "Apis":  "EditText, IsReadOnly, PreviewText, SplitText"
+    },
+    {
+        "Control":  "ElDivider",
+        "Missing":  4,
+        "Apis":  "BorderStyle, ElDividerBorderStyle, ElDividerContentPosition, ElDividerDirection"
+    },
+    {
+        "Control":  "ElParagraph",
+        "Missing":  3,
+        "Apis":  "Copied, Copyable, Truncated"
+    },
+    {
+        "Control":  "ElTimeline",
+        "Missing":  3,
+        "Apis":  "Center, HideTimestamp, Reverse"
+    },
+    {
+        "Control":  "ElTitle",
+        "Missing":  3,
+        "Apis":  "Copied, Copyable, ElTitleLevel"
+    },
+    {
+        "Control":  "ElSpace",
+        "Missing":  3,
+        "Apis":  "Alignment, ElSpaceAlignment, ElSpaceDirection"
+    },
+    {
+        "Control":  "ElResult",
+        "Missing":  3,
+        "Apis":  "CustomIcon, ElResultIcon, Icon"
+    },
+    {
+        "Control":  "ElSkeleton",
+        "Missing":  3,
+        "Apis":  "Animated, Count, SkeletonContent"
+    },
+    {
+        "Control":  "ElEmpty",
+        "Missing":  2,
+        "Apis":  "Image, ImageStretch"
+    },
+    {
+        "Control":  "ElRadioGroup",
+        "Missing":  2,
+        "Apis":  "Direction, ElGroupDirection"
+    },
+    {
+        "Control":  "ElBreadcrumb",
+        "Missing":  2,
+        "Apis":  "SeparatorIcon, SeparatorTemplate"
+    },
+    {
+        "Control":  "ElAffix",
+        "Missing":  1,
+        "Apis":  "ZIndex"
+    },
+    {
+        "Control":  "ElAnchor",
+        "Missing":  1,
+        "Apis":  "Offset"
+    },
+    {
+        "Control":  "ElRadio",
+        "Missing":  1,
+        "Apis":  "Border"
+    },
+    {
+        "Control":  "ElCard",
+        "Missing":  1,
+        "Apis":  "ElCardShadow"
+    },
+    {
+        "Control":  "ElButtonGroup",
+        "Missing":  1,
+        "Apis":  "Direction"
+    }
+]

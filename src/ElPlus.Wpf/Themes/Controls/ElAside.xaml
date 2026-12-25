@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElAside 默认样式：侧边栏宽度与内边距走布局令牌 -->
+    <Style TargetType="{x:Type el:ElAside}">
+        <Setter Property="Width" Value="{DynamicResource ElLayoutAsideWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElLayoutAsidePadding}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+</ResourceDictionary>

@@ -75,15 +75,15 @@ public static class ElScaffold
         }
 
         var root = ResolveRoot(request.Root);
-        var controlsDir = Path.Combine(root, "src", "ElPlus", "Controls");
-        var stylesDir = Path.Combine(root, "src", "ElPlus", "Themes", "Controls");
+        var controlsDir = Path.Combine(root, "src", "ElPlus.Wpf", "Controls");
+        var stylesDir = Path.Combine(root, "src", "ElPlus.Wpf", "Themes", "Controls");
         var testsDir = Path.Combine(root, "tests", "ElPlus.Tests");
-        var foundationPath = Path.Combine(root, "src", "ElPlus", "Themes", "Foundation.xaml");
+        var foundationPath = Path.Combine(root, "src", "ElPlus.Wpf", "Themes", "Foundation.xaml");
 
         if (!Directory.Exists(controlsDir) || !Directory.Exists(stylesDir) || !Directory.Exists(testsDir) || !File.Exists(foundationPath))
         {
             throw new InvalidOperationException(
-                $"根目录 '{root}' 看起来不是 ElPlus 仓库（缺少 src/ElPlus/Controls、Themes/Controls、tests/ElPlus.Tests 或 Themes/Foundation.xaml）。");
+                $"根目录 '{root}' 看起来不是 ElPlus 仓库（缺少 src/ElPlus.Wpf/Controls、Themes/Controls、tests/ElPlus.Tests 或 Themes/Foundation.xaml）。");
         }
 
         var controlPath = Path.Combine(controlsDir, name + ".cs");
@@ -354,7 +354,7 @@ public static class ElScaffold
 
         var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
         var lineStart = text.LastIndexOf('\n', closingIndex) + 1;
-        var entry = $"        <ResourceDictionary Source=\"/ElPlus;component/{marker}\" />{newline}";
+        var entry = $"        <ResourceDictionary Source=\"/ElPlus.Wpf;component/{marker}\" />{newline}";
         text = text.Insert(lineStart, entry);
         File.WriteAllText(foundationPath, text, Utf8NoBom);
         return true;

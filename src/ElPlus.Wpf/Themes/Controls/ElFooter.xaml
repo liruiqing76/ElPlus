@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElFooter 默认样式：尾部高度与内边距走布局令牌 -->
+    <Style TargetType="{x:Type el:ElFooter}">
+        <Setter Property="Height" Value="{DynamicResource ElLayoutFooterHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ElLayoutFooterPadding}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+</ResourceDictionary>

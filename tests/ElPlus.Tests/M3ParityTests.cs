@@ -579,8 +579,8 @@ public class M3ParityTests
         {
             var (dialog, host) = CreateDialog(d =>
             {
-                d.OpenDelay = 60;
-                d.CloseDelay = 60;
+                d.OpenDelay = 300;
+                d.CloseDelay = 300;
             });
             using (host)
             {
@@ -777,8 +777,8 @@ public class M3ParityTests
         {
             var (drawer, host) = CreateDrawer(d =>
             {
-                d.OpenDelay = 60;
-                d.CloseDelay = 60;
+                d.OpenDelay = 300;
+                d.CloseDelay = 300;
             });
             using (host)
             {

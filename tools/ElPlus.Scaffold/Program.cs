@@ -86,5 +86,5 @@ static void PrintUsage()
 {
     Console.WriteLine("用法: ElPlus.Scaffold <El控件名> [--base Control|ContentControl|Button|ToggleButton|ItemsControl] [--root <仓库根目录>] [--force]");
     Console.WriteLine("示例: dotnet run --project tools/ElPlus.Scaffold -- ElTag --base ContentControl");
-    Console.WriteLine("会在 src/ElPlus/Controls、src/ElPlus/Themes/Controls、tests/ElPlus.Tests 生成三件套，并把样式字典合并进 Foundation.xaml。");
+    Console.WriteLine("会在 src/ElPlus.Wpf/Controls、src/ElPlus.Wpf/Themes/Controls、tests/ElPlus.Tests 生成三件套，并把样式字典合并进 Foundation.xaml。");
 }

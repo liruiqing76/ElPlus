@@ -1,18 +1,25 @@
 # ElPlus
 
-Element Plus 风格的 WPF 组件库：**行为 / API 对齐 Element Plus，底层用 WPF 原生机制重新实现**（不照搬 CSS/DOM）。
-面向 .NET 9 / WPF，零第三方运行时依赖。
+Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依赖。仓库拆成三个可独立引用的工程：
 
-- 65+ 控件：按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示
-- 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet，支持 JSON 导入导出）
+| 工程 | 用途 | 引用方式 |
+|---|---|---|
+| `ElPlus.Wpf` | WPF 组件库（现有完整实现） | `dotnet add package ElPlus.Wpf` |
+| `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–6 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
+| `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
+
+- WPF 侧：90 个 Element Plus 对齐控件类（按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示）
+- WinForms 侧：73 个 GDI+ 自绘控件（基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航），共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–6
+- WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
+- 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
-- i18n（`ElLocale`：`zh-CN` / `en-US`，可自定义）与 `ElConfigScope` 局部配置作用域
+- i18n（`ElLocale`：8 套内置语言包 `zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`，可自定义）与 `ElConfigScope` 局部配置作用域
 - UI 自动化（AutomationPeer）覆盖输入、选择、日期、菜单、对话框、表格、标签页、树、分页等主要控件
 
 ## 三步接入
 
 ```powershell
-dotnet add package ElPlus
+dotnet add package ElPlus.Wpf
 ```
 
 ```csharp
@@ -27,7 +34,7 @@ protected override void OnStartup(StartupEventArgs e)
 
 ```xml
 <!-- 2. 任意 Window / UserControl 中直接使用 -->
-<Window xmlns:el="clr-namespace:ElPlus;assembly=ElPlus">
+<Window xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf">
     <StackPanel Margin="24">
         <el:ElButton Type="Primary" Content="保存" />
         <el:ElInput Text="{Binding Name}" Placeholder="请输入名称" />
@@ -81,10 +88,12 @@ ElThemes.Register(ElThemeSerializer.Deserialize(json));
 
 ```powershell
 dotnet build ElPlus.sln                                   # 0 错误 0 警告
-dotnet test tests\ElPlus.Tests\ElPlus.Tests.csproj        # 全部测试（含规范守卫与性能基准）
-dotnet pack src\ElPlus\ElPlus.csproj -c Release           # 生成 NuGet 包（lib + XML 文档 + README + LICENSE）
-dotnet run --project src\ElPlus.Demo                      # 运行文档站 / 示例应用
+dotnet test ElPlus.sln                                    # WPF + WinForms 全量测试（含规范守卫与性能基准）
+dotnet pack src\ElPlus.Wpf\ElPlus.Wpf.csproj -c Release           # 生成 NuGet 包（lib + XML 文档 + README + LICENSE）
+dotnet run --project src\ElPlus.Demo                      # 运行 WPF 文档站 / 示例应用
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
+dotnet run --project src\ElPlus.WinForms.Demo             # 运行 WinForms 原型 Demo
+src\ElPlus.WinForms.Demo\bin\Debug\net9.0-windows\ElPlus.WinForms.Demo.exe --screenshot artifacts\winforms-shots
 ```
 
 ## 许可

@@ -1,0 +1,108 @@
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace ElPlus.WinForms.Tests;
+
+public class ThemeAndScopeTests
+{
+    [Fact]
+    public void BuiltInThemes_ShouldExposeAllEightThemes()
+    {
+        Assert.Equal(
+            new[] { "Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent" },
+            ElBuiltInThemes.BuiltIn.Select(t => t.Name).ToArray());
+    }
+
+    [Fact]
+    public void ApplyThemes_ShouldResolveCoreColors()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Apply("Light");
+                Assert.Equal(Color.FromArgb(255, 0x40, 0x9E, 0xFF), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(Color.FromArgb(255, 0xF2, 0xF3, 0xF5), ElWinThemeManager.Current.Color("BgPage"));
+
+                ElWinThemeManager.SetMode(ElThemeMode.Dark);
+                Assert.Equal(ElThemeMode.Dark, ElWinThemeManager.Current.Mode);
+                Assert.Equal(Color.FromArgb(255, 0x0A, 0x0A, 0x0A), ElWinThemeManager.Current.Color("BgPage"));
+
+                ElWinThemeManager.Apply("Ocean");
+                Assert.Equal(Color.FromArgb(255, 0x0E, 0x7C, 0x86), ElWinThemeManager.Current.Color("Primary"));
+
+                ElWinThemeManager.Apply("Fluent");
+                Assert.Equal(Color.FromArgb(255, 0x00, 0x67, 0xC0), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(32d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
+                Assert.Equal("Segoe UI Variable Text, Segoe UI", ElWinThemeManager.Current.DefaultFontFamily);
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    [Fact]
+    public void ThemeChanged_ShouldBeRaisedOnApplyAndModeChange()
+    {
+        var count = 0;
+        void Handler(object? sender, EventArgs e) => count++;
+        WinFormsTestHost.Run(() =>
+        {
+            ElWinThemeManager.ThemeChanged += Handler;
+            try
+            {
+                ElWinThemeManager.Apply("Compact");
+                ElWinThemeManager.ToggleMode();
+                ElWinThemeManager.Reset();
+                Assert.Equal(3, count);
+            }
+            finally
+            {
+                ElWinThemeManager.ThemeChanged -= Handler;
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    [Fact]
+    public void SizeScope_ShouldInheritFromParentAndAllowOverride()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            using var host = new Panel();
+            var button = new ElButton();
+            host.Controls.Add(button);
+
+            ElWinSizeScope.SetSize(host, ElSize.Small);
+            Assert.Equal(ElSize.Small, button.EffectiveSize);
+
+            button.ControlSize = ElSize.Large;
+            Assert.Equal(ElSize.Large, button.EffectiveSize);
+
+            button.ControlSize = null;
+            Assert.Equal(ElSize.Small, button.EffectiveSize);
+
+            ElWinSizeScope.SetSize(host, null);
+            Assert.Equal(ElSize.Default, button.EffectiveSize);
+        });
+    }
+
+    [Fact]
+    public void LocalThemeScope_ShouldApplyToSubtree()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            ElWinThemeManager.Reset();
+            using var host = new Panel();
+            var button = new ElButton();
+            host.Controls.Add(button);
+
+            ElWinConfigScope.SetTheme(host, ElBuiltInThemes.Dark);
+            var resolved = ElWinThemeManager.ResolveFor(button);
+            Assert.Equal("Dark", resolved.Name);
+            Assert.Equal(Color.FromArgb(255, 0x0A, 0x0A, 0x0A), resolved.Color("BgPage"));
+        });
+    }
+}

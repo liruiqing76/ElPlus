@@ -1,0 +1,157 @@
+<UserControl x:Class="ElPlus.Demo.Pages.ExtrasPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="补齐组件 · Popconfirm / ButtonGroup / InputTag" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="气泡确认框复用 ElPopover 的浮层与 OverlayManager；按钮组按方向紧密排布；标签输入框支持回车 / 逗号生成标签、退格删除与最大数量限制。" />
+
+                    <el:ElSpace Direction="Horizontal" Alignment="Center" Wrap="True">
+                        <el:ElPopconfirm Title="确定删除这条记录吗？" Confirm="OnPopconfirmConfirm" Cancel="OnPopconfirmCancel">
+                            <el:ElButton Type="Danger" Plain="True" Content="删除（Popconfirm）" />
+                        </el:ElPopconfirm>
+                        <el:ElButtonGroup>
+                            <el:ElButton Content="上一步" />
+                            <el:ElButton Content="下一步" />
+                            <el:ElButton Type="Primary" Content="保存" />
+                        </el:ElButtonGroup>
+                        <TextBlock x:Name="PopconfirmResult" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}"
+                                   Text="等待确认结果" />
+                    </el:ElSpace>
+
+                    <el:ElInputTag x:Name="TagInput" MaxCount="5" Margin="0,16,0,0" />
+                    <TextBlock x:Name="TagSummary" Margin="0,8,0,0"
+                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                               Text="标签数量：0" />
+
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Margin="0,20,0,0" Text="Mention · 提及输入" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,10"
+                               Text="键入 @ 后按后续文本过滤候选，经 OverlayManager 显示下拉；支持上下键选择、回车 / 点击插入。" />
+                    <el:ElMention x:Name="MentionDemo" Placeholder="输入 @ 提及成员" Select="OnMentionSelect" />
+                    <TextBlock x:Name="MentionStatus" Margin="0,8,0,0"
+                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                               Text="未选择提及" />
+
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Margin="0,20,0,0" Text="Splitter · 可拖拽分栏" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,10"
+                               Text="拖动中间分隔条实时调整两栏占比，Ratio 双向绑定；支持左右 / 上下分栏与最小尺寸限制。" />
+                    <el:ElSplitter x:Name="SplitterDemo" Height="140" MinFirst="80" MinSecond="80">
+                        <el:ElSplitter.First>
+                            <Border Background="{DynamicResource ElBrushFillLight}" CornerRadius="{DynamicResource ElCornerRadiusBase}" Padding="12">
+                                <TextBlock Text="第一栏" Foreground="{DynamicResource ElBrushTextPrimary}" />
+                            </Border>
+                        </el:ElSplitter.First>
+                        <el:ElSplitter.Second>
+                            <Border Background="{DynamicResource ElBrushFillLight}" CornerRadius="{DynamicResource ElCornerRadiusBase}" Padding="12">
+                                <TextBlock Text="第二栏（可拖拽左侧分隔条）" Foreground="{DynamicResource ElBrushTextPrimary}" />
+                            </Border>
+                        </el:ElSplitter.Second>
+                    </el:ElSplitter>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Anchor · 锚点导航" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="点击左侧条目滚动右侧容器到同名目标元素；SelectedKey 双向同步当前选中项。" />
+                    <Grid Height="220">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <el:ElAnchor x:Name="AnchorDemo" Grid.Column="0" />
+                        <ScrollViewer x:Name="AnchorScroller" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border x:Name="AnchorSec1" Height="180" Padding="12"
+                                        Background="{DynamicResource ElBrushFillLight}"
+                                        CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                    <TextBlock Text="第一节 · 概述" Foreground="{DynamicResource ElBrushTextPrimary}" />
+                                </Border>
+                                <Border x:Name="AnchorSec2" Height="180" Margin="0,12,0,0" Padding="12"
+                                        Background="{DynamicResource ElBrushFillLight}"
+                                        CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                    <TextBlock Text="第二节 · 配置" Foreground="{DynamicResource ElBrushTextPrimary}" />
+                                </Border>
+                                <Border x:Name="AnchorSec3" Height="180" Margin="0,12,0,0" Padding="12"
+                                        Background="{DynamicResource ElBrushFillLight}"
+                                        CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                                    <TextBlock Text="第三节 · 附录" Foreground="{DynamicResource ElBrushTextPrimary}" />
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Watermark · 水印" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="在任意内容上叠加不可命中测试的重复文字层，文字为空时自动隐藏。" />
+                    <el:ElWatermark Text="ElPlus · 示例水印">
+                        <Border Height="140" Padding="16"
+                                Background="{DynamicResource ElBrushFillLight}"
+                                CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                            <TextBlock Text="被水印覆盖的业务内容区域"
+                                       Foreground="{DynamicResource ElBrushTextPrimary}" />
+                        </Border>
+                    </el:ElWatermark>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Tour · 漫游式引导" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="打开后经 OverlayManager 在目标元素旁显示步骤卡片；支持上一步 / 下一步 / 跳过与完成回调。" />
+                    <el:ElSpace Direction="Horizontal" Alignment="Center">
+                        <el:ElButton x:Name="TourTarget1" Type="Primary" Content="开始引导" Click="OnStartTour" />
+                        <el:ElButton x:Name="TourTarget2" Content="第二个目标" />
+                        <TextBlock x:Name="TourStatus" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}"
+                                   Text="未开始" />
+                    </el:ElSpace>
+                    <el:ElTour x:Name="TourDemo" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="InfiniteScroll · 触底加载" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="滚动到距底部 40 DIP 以内时执行一次命令，加载中可通过 IsLoading 暂停触发。" />
+                    <ScrollViewer x:Name="InfiniteScroller" Height="140" VerticalScrollBarVisibility="Auto"
+                                  el:ElInfiniteScroll.IsEnabled="True" el:ElInfiniteScroll.Distance="40">
+                        <StackPanel>
+                            <Border Height="120" Background="{DynamicResource ElBrushFillLight}" Margin="0,0,0,8">
+                                <TextBlock Text="列表项 1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}" />
+                            </Border>
+                            <Border Height="120" Background="{DynamicResource ElBrushFillLight}" Margin="0,0,0,8">
+                                <TextBlock Text="列表项 2" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}" />
+                            </Border>
+                            <Border Height="120" Background="{DynamicResource ElBrushFillLight}">
+                                <TextBlock Text="列表项 3" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}" />
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <TextBlock x:Name="InfiniteStatus" Margin="0,8,0,0"
+                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                               Text="触底次数：0" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

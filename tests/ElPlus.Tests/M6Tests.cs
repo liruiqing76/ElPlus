@@ -19,8 +19,10 @@ public class M6Tests
         Assert.Equal("共 12 条", ElLocale.ZhCN.PaginationTotal(12));
         Assert.Equal(7, ElLocale.EnUS.WeekDayNames.Length);
         Assert.Same(ElLocale.EnUS, ElLocale.FromName("en-GB"));
-        Assert.Same(ElLocale.ZhCN, ElLocale.FromName("zh-TW"));
-        Assert.Null(ElLocale.FromName("fr-FR"));
+        Assert.Same(ElLocale.ZhCN, ElLocale.FromName("zh-CN"));
+        Assert.Same(ElLocale.ZhTW, ElLocale.FromName("zh-TW"));
+        Assert.Same(ElLocale.FrFR, ElLocale.FromName("fr-FR"));
+        Assert.Null(ElLocale.FromName("xx-XX"));
 
         var custom = ElLocale.EnUS.With(("el.common.empty", "Nothing here"));
         Assert.Equal("Nothing here", custom.EmptyText);

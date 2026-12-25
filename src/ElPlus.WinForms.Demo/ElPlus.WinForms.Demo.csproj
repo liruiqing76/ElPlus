@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>ElPlus.WinForms.Demo</RootNamespace>
+    <AssemblyName>ElPlus.WinForms.Demo</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ElPlus.WinForms\ElPlus.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>

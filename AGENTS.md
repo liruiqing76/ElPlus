@@ -5,7 +5,7 @@
 
 ## 项目一句话
 
-ElPlus = Element Plus 风格的 WPF 组件库。**行为 / API 对齐 Element Plus，底层用 WPF 原生机制重新实现**（不是照搬 CSS/DOM）。
+ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的工程：`ElPlus.Core`（纯公共核心）、`ElPlus.Wpf`（WPF 完整实现）、`ElPlus.WinForms`（WinForms 原生自绘，进行中）。**行为 / API 对齐 Element Plus，底层用各自 UI 框架的原生机制重新实现**（不是照搬 CSS/DOM）。
 仓库根：`D:\code\ElPlus`（唯一开发目录，不要再往别处复制代码）。
 
 ## 铁律（违反即返工）
@@ -19,17 +19,17 @@ ElPlus = Element Plus 风格的 WPF 组件库。**行为 / API 对齐 Element Pl
 3. **三级令牌方向不可逆：** 组件令牌默认值优先写 `ElTokenRef.To("...")` 别名指向全局令牌；不得让全局令牌反向依赖组件令牌。
 4. **主题是数据，不是代码。** 新主题 / 换肤 = 写一个 `ElThemeDefinition`（`.WithToken` / `.WithColor` / `.WithPrimary` / `.WithStyles`），并 `ElThemes.Register`。禁止为某个主题改控件模板或加 `if (主题 == ...)`。
 5. **状态×类型的颜色映射不能写死在 C# 里。** 应通过 XAML 模板触发器 / VisualState / 额外样式字典完成；C# 只负责状态、属性、命令、事件。
-6. **浮层只有一个出口：`OverlayManager`。** 控件内禁止 `new Window`、`Popup`、`MessageBox.Show`、`ToolTip` 独立窗口等；Tooltip / Popover / Dropdown / Select / Dialog / Drawer / Message 全部挂在 `OverlayManager`（基于窗口 `AdornerLayer`）。
+6. **Element Plus 对齐层的浮层只有一个出口：`OverlayManager`。** 对齐层控件内禁止 `new Window`、`Popup`、`MessageBox.Show`、`ToolTip` 独立窗口等；Tooltip / Popover / Dropdown / Select / Dialog / Drawer / Message 全部挂在 `OverlayManager`（基于窗口 `AdornerLayer`）。**WPF / Windows 原生能力单独放在 `src/ElPlus.Wpf/Native/`**（`ElWindow` / `ElWindowService`、`ElSystemMessage`、`ElSystemNotification`），可使用原生窗口、`MessageBoxW` 与系统通知，不经过 `OverlayManager`，不监听系统事件；对齐层控件不得反向依赖 `Native/`。**WinForms 侧对应约束**：`ElPlus.WinForms` 的浮层只能通过 `ElWinOverlayManager` 创建（`ElDialog` 也只是它的门面），`Controls/` 内禁止 `new Form` / `MessageBox.Show`；`ElPlus.Core` 不得引用 WPF / WinForms，`ElPlus.WinForms` 不得引用 WPF。
 7. **每个控件必须成套交付（缺一不可）：**
-   - `src/ElPlus/Controls/ElXxx.cs`（行为 + 依赖属性）
-   - `src/ElPlus/Themes/Controls/ElXxx.xaml`（隐式默认样式：`Style TargetType="{x:Type el:ElXxx}"`，**不带 x:Key**）
-   - `src/ElPlus/Themes/Foundation.xaml` 的 `MergedDictionaries` 里注册该样式字典
+   - `src/ElPlus.Wpf/Controls/ElXxx.cs`（行为 + 依赖属性）
+   - `src/ElPlus.Wpf/Themes/Controls/ElXxx.xaml`（隐式默认样式：`Style TargetType="{x:Type el:ElXxx}"`，**不带 x:Key**）
+   - `src/ElPlus.Wpf/Themes/Foundation.xaml` 的 `MergedDictionaries` 里注册该样式字典
    - `src/ElPlus.Demo` 对应页面/区块（可交互示例 + XAML 片段）
    - `tests/ElPlus.Tests/ElXxxTests.cs`（模板装载 + 行为）
    - `ScreenshotRunner` 截图步骤（视觉类改动）
 8. **模板部件用 `PART_` 常量。** `[TemplatePart(Name = PartXxx, Type = ...)]` 列出所有部件，`OnApplyTemplate` 里 `GetTemplateChild`；模板换载时必须先退订旧部件事件再绑定新部件。
 9. **图标只能来自 `assets/icons`。** 通过 `tools/ElPlus.IconGen` 生成 `ElIcons.g.cs`（不要手改生成物）；新增图标就放 SVG 再重新生成。
-10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
+10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.Wpf.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
 11. **UI 线程假设。** 所有控件、主题、浮层 API 只在 UI 线程调用，不做跨线程同步；后台线程先 `Dispatcher.Invoke`。
 12. **失败必须原子。** 任何主题 / 令牌 / 样式应用先完成全部校验（未知令牌、类型不符、别名环）再写入；抛异常时不得留下半应用状态。
 13. **公共 API 必须有中文 XML 文档**（`GenerateDocumentationFile=true`，无参数名缩写、写清默认值和异常）；标识符英文、注释中文。
@@ -40,7 +40,7 @@ ElPlus = Element Plus 风格的 WPF 组件库。**行为 / API 对齐 Element Pl
 ```powershell
 dotnet build ElPlus.sln                                   # 必须 0 错误 0 警告
 dotnet test tests\ElPlus.Tests\ElPlus.Tests.csproj        # 全绿，含 StandardsGuardTests
-dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus\Icons\ElIcons.g.cs
+dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus.Wpf\Icons\ElIcons.g.cs
 dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # 生成控件三件套并注册 Foundation
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 ```
@@ -59,18 +59,23 @@ Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
 
 | 路径 | 职责（一句话） |
 |---|---|
-| `src/ElPlus/Controls/` | 控件行为：依赖属性、状态、命令、事件（**不放视觉**） |
-| `src/ElPlus/Themes/Controls/` | 每个控件的默认样式与模板（**唯一放控件视觉的地方**） |
-| `src/ElPlus/Themes/Primitives.xaml` | 第一级令牌：字号、圆角、间距、控件高度、动效、阴影、字体 |
-| `src/ElPlus/Themes/Foundation.xaml` | 合并所有控件样式 + 通用样式（如 `ElPopupSurface`） |
-| `src/ElPlus/Theme/` | 调色板推导、主题定义、主题引擎、内置主题、`ElTheme` 入口 |
-| `src/ElPlus/Base/` | 跨控件能力：`ElSizeScope`、`ElValidate`、`ElConfig` |
-| `src/ElPlus/Overlay/` | 浮层系统：定位算法、Adorner 宿主、层级与关闭策略 |
-| `src/ElPlus/Icons/` | `ElIcons.g.cs`（生成物）+ `ElIcons.cs`（门面） |
+| `src/ElPlus.Wpf/Controls/` | 控件行为：依赖属性、状态、命令、事件（**不放视觉**） |
+| `src/ElPlus.Wpf/Themes/Controls/` | 每个控件的默认样式与模板（**唯一放控件视觉的地方**） |
+| `src/ElPlus.Wpf/Themes/Primitives.xaml` | 第一级令牌：字号、圆角、间距、控件高度、动效、阴影、字体 |
+| `src/ElPlus.Wpf/Themes/Foundation.xaml` | 合并所有控件样式 + 通用样式（如 `ElPopupSurface`） |
+| `src/ElPlus.Wpf/Theme/` | 调色板推导、主题定义、主题引擎、内置主题、`ElTheme` 入口 |
+| `src/ElPlus.Wpf/Base/` | 跨控件能力：`ElSizeScope`、`ElValidate`、`ElConfig` |
+| `src/ElPlus.Wpf/Overlay/` | 浮层系统：定位算法、Adorner 宿主、层级与关闭策略 |
+| `src/ElPlus.Wpf/Native/` | WPF / Windows 原生能力：独立窗口、系统消息框、系统通知（独立于 OverlayManager） |
+| `src/ElPlus.Wpf/Icons/` | `ElIcons.g.cs`（生成物）+ `ElIcons.cs`（门面） |
+| `src/ElPlus.Core/` | 与 UI 无关的公共核心：令牌 / 调色板 / 主题规格、日期时间引擎、尺寸与浮层定位基础（WPF 与 WinForms 共享） |
+| `src/ElPlus.WinForms/` | WinForms 原生重写：GDI+ 自绘控件、主题服务、`ElWinOverlayManager` 浮层、原生 Dialog（已完成 Phase 0–6：基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航与补充，持续补齐） |
+| `src/ElPlus.WinForms.Demo/` | WinForms Demo 与 `--screenshot artifacts\winforms-shots` 截图验证 |
+| `tests/ElPlus.WinForms.Tests/` | WinForms STA 测试 + Core / WinForms 规范守卫 |
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
 | `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
-| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 106 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
+| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 116 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
 | `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
 
 ## 延伸阅读

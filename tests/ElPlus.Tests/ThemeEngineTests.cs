@@ -281,7 +281,7 @@ public class ThemeEngineTests
         Wpf.Run(() =>
         {
             var app = Application.Current!;
-            var uri = new Uri("pack://application:,,,/ElPlus;component/Themes/Controls/ElIcon.xaml");
+            var uri = new Uri("pack://application:,,,/ElPlus.Wpf;component/Themes/Controls/ElIcon.xaml");
             try
             {
                 ElTheme.Apply(ElThemes.Light.WithStyle(uri));

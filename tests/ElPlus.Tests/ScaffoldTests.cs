@@ -123,17 +123,17 @@ public class ScaffoldTests
     private static string CreateTempRepo()
     {
         var root = Path.Combine(Path.GetTempPath(), "ElPlusScaffoldTests", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(Path.Combine(root, "src", "ElPlus", "Controls"));
-        Directory.CreateDirectory(Path.Combine(root, "src", "ElPlus", "Themes", "Controls"));
+        Directory.CreateDirectory(Path.Combine(root, "src", "ElPlus.Wpf", "Controls"));
+        Directory.CreateDirectory(Path.Combine(root, "src", "ElPlus.Wpf", "Themes", "Controls"));
         Directory.CreateDirectory(Path.Combine(root, "tests", "ElPlus.Tests"));
         File.WriteAllText(Path.Combine(root, "ElPlus.sln"), "");
         File.WriteAllText(
-            Path.Combine(root, "src", "ElPlus", "Themes", "Foundation.xaml"),
+            Path.Combine(root, "src", "ElPlus.Wpf", "Themes", "Foundation.xaml"),
             """
             <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
                 <ResourceDictionary.MergedDictionaries>
-                    <ResourceDictionary Source="/ElPlus;component/Themes/Primitives.xaml" />
+                    <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Primitives.xaml" />
                 </ResourceDictionary.MergedDictionaries>
             </ResourceDictionary>
             """);

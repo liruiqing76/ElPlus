@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElTreeV2：隐式默认样式与 ElTree 共用同一字典中的 ElTreeBaseStyle（见 ElTree.xaml），此处保留控件样式声明占位 -->
+    <Style x:Key="ElTreeV2DefaultStyle" TargetType="{x:Type el:ElTreeV2}" />
+
+</ResourceDictionary>

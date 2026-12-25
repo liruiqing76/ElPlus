@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElTour：引导卡片模板（DataContext 为 ElTour）+ 自身最小化占位样式 -->
+
+    <DataTemplate x:Key="ElTourCardTemplate">
+        <Border Background="{DynamicResource ElBrushBgOverlay}"
+                BorderBrush="{DynamicResource ElBrushBorderLight}"
+                BorderThickness="{DynamicResource ElPopupBorderWidth}"
+                CornerRadius="{DynamicResource ElTourRadius}"
+                Padding="{DynamicResource ElTourPadding}"
+                Effect="{DynamicResource ElPopupShadow}"
+                Width="{DynamicResource ElTourCardWidth}"
+                TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
+                TextElement.FontFamily="{DynamicResource ElFontFamily}"
+                SnapsToDevicePixels="True">
+            <StackPanel>
+                <TextBlock Text="{Binding CurrentStep.Title}"
+                           Foreground="{DynamicResource ElBrushTextPrimary}"
+                           FontSize="{DynamicResource ElTourTitleFontSize}"
+                           FontWeight="{DynamicResource ElPopoverTitleFontWeight}"
+                           TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CurrentStep.Description}"
+                           Foreground="{DynamicResource ElBrushTextRegular}"
+                           FontSize="{DynamicResource ElTourBodyFontSize}"
+                           TextWrapping="Wrap"
+                           Margin="{DynamicResource ElTourGap}" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <el:ElButton Content="{Binding SkipText}"
+                                 Command="{Binding SkipCommand}"
+                                 Type="Default"
+                                 Size="Small"
+                                 Margin="{DynamicResource ElTourButtonGap}" />
+                    <el:ElButton Content="{Binding PrevText}"
+                                 Command="{Binding PrevCommand}"
+                                 Type="Default"
+                                 Size="Small"
+                                 Margin="{DynamicResource ElTourButtonGap}" />
+                    <el:ElButton Content="{Binding NextText}"
+                                 Command="{Binding NextCommand}"
+                                 Type="Primary"
+                                 Size="Small" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type el:ElTour}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElTour}">
+                    <Border />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

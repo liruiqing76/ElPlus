@@ -1,8 +1,8 @@
 <UserControl x:Class="ElPlus.Demo.Pages.AdminPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:el="clr-namespace:ElPlus;assembly=ElPlus"
-             xmlns:icons="clr-namespace:ElPlus.Icons;assembly=ElPlus">
+             xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf"
+             xmlns:icons="clr-namespace:ElPlus.Icons;assembly=ElPlus.Wpf">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">

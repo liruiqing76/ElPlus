@@ -3,6 +3,312 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · WinForms Element Plus 语义对齐 Round 19（2026-12-25）
+
+### 新增
+
+- **ElSteps 语义补齐**：
+  - `Direction`：新增 `ElStepsDirection` 枚举（`Horizontal` / `Vertical`），垂直布局单独自绘（圆圈在左、标题与描述在右）。
+  - `FinishStatus` / `ProcessStatus`：覆盖默认状态推导；条目自身 `ElStep.Status` 仍然优先。
+  - `Simple`：简化模式只画标题与箭头，高度收窄到 32 DIP。
+  - `AlignCenter`：水平模式下标题与描述围绕圆圈居中。
+  - `Space`：相邻步骤的额外间距（DIP），`NaN` 表示紧凑布局。
+- **ElRichText 语义补齐**：
+  - `IsReadOnly`：与既有 `ReadOnly` 等价，用于与 WPF 侧命名对齐。
+  - `Placeholder`：内容为空时在编辑器左上角显示占位标签，点击后焦点落回编辑器。
+  - `SelectionChanged`：转发 `RichTextBox.SelectionChanged`。
+  - `SelectionStart` / `SelectionLength`：读写当前选区。
+  - `InsertLink(text, url)`：写入主色下划线链接。
+  - `InsertImage(url, alt)`：写入斜体占位标记（WinForms 无内嵌图片文档模型）。
+  - `GetXaml` / `SetXaml`：复用 RTF 序列化，保持与 WPF 侧接口一致。
+- **Demo**：新增「对齐 · 步骤 / 富文本」页面（`Phase9StepsRichTextPage`），WinForms 截图基线扩到 22 张（`wf-01..22-*.png`）。
+- **测试**：新增 `ElStepsRichTextParityTests`（10 条）。
+- **文档**：新增 `docs/PARITY-AUDIT.md`，把缺口统计口径固化为可执行脚本。
+
+### 修复
+
+- **缺口统计脚本口径**：`tools/parity-audit.ps1` 原先把嵌套私有辅助类（`MessageHost`、`AttachedLoading`、`ElTableRowsPanel` 等）的公共成员也计为缺口，并漏排 `System.Windows.Forms.Control` 继承来的事件（`TextChanged` 等），导致数字虚高。改为只统计文件主类型的成员并补充继承事件排除项，基线由 535 / 65 修正为 460 / 58。
+
+### 已知取舍
+
+- `GetXaml` / `SetXaml` 在 WinForms 侧实际读写 RTF：WinForms 没有 XAML 文档模型，`RichTextBox` 只提供 RTF 序列化。语义等价于「文档往返」，不是真正的 XAML。
+- `InsertImage` 不插入真实图片，只写入带样式的占位文本：`RichTextBox` 无法表达内嵌图片与图文混排的布局。
+
+## [未发布] · WinForms 原生重写 Phase 8（2026-12-24）
+
+### 新增
+
+- **浮层与辅助**：
+  - `ElDrawer` + `ElDrawerOptions` + `ElDrawerDirection`：经 `ElWinOverlayManager.ShowDrawer` 展示左 / 右 / 上 / 下四向模态抽屉，支持标题、关闭按钮、Esc 关闭与内容工厂。
+  - `ElMessageBox`：`Alert` / `Confirm` / `Prompt` 三种消息框，复用 `ElDialog` 浮层宿主；`ElDialogOptions` 新增 `ShowCancelButton` 支持仅确认按钮。
+  - `ElLoading` + `ElLoadingHandle`：在 Form / UserControl / Panel 上覆盖自绘旋转加载遮罩，支持 `Show` / `Hide` / `IsLoading` 与句柄关闭。
+  - `ElTour` + `ElTourStep`：自绘分步引导卡片，支持上一步 / 下一步 / 完成 / 关闭、键盘左右与 Esc、目标控件贴近定位及 `StepChanged` / `Finished` / `Closed`。
+  - `ElAffix` + `ElAffixPlacement`：监听滚动容器，支持顶部 / 底部固钉、`Offset`、`IsPinned`、`PinnedChanged` 与 `UpdatePosition`。
+- **Demo**：新增「浮层 · 抽屉 / 引导」页面（`Phase8Page`），WinForms 截图基线扩到 20 张（`wf-01..20-*.png`）。
+- **测试**：新增 `Phase8ControlTests`（6 条），WinForms 测试 79 条；守卫补充 Phase 8 交付文件清单。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test`：WPF 943 条 + WinForms 79 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..20-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 7（2026-12-24）
+
+### 新增
+
+- **交互与容器**：
+  - `ElButtonGroup`：横向 / 纵向紧密排列子控件，支持 `Vertical`、`Spacing` 与自动排布。
+  - `ElAnchor` / `ElAnchorItem`：纵向锚点导航，支持选中同步、点击通知、键盘上下 / 回车。
+  - `ElBacktop`：圆形回到顶部按钮，点击滚动 `Target` 并触发 `Click`，支持键盘空格 / 回车。
+  - `ElCarousel`：条目轮播、指示器点击、左右按钮、键盘左右键、自动播放与 `IndexChanged`。
+  - `ElSplitter`：左右 / 上下分栏，拖拽分隔条实时更新 `Ratio` 并支持最小尺寸与 `RatioChanged`。
+- **编辑器与输入**：
+  - `ElMention`：继承 `ElInput`，输入 `@` 后经 `ElWinOverlayManager` 展示候选，支持键盘上下 / 回车 / Esc 与选中回填。
+  - `ElTreeSelect`：自绘选择框 + 树形下拉浮层，支持叶子选中、`SelectedNode` / `SelectedValue` / `SelectedNodeChanged`。
+  - `ElRichText`：自绘工具栏 + 原生 `RichTextBox`，支持 H1 / H2 / 正文、粗体 / 斜体 / 下划线 / 删除线、列表、对齐、撤销重做、清除格式与 RTF 往返。
+  - `ElMarkdown`：预览 / 编辑 / 分屏三模式、编辑工具栏、实时渲染（标题、粗体、斜体、删除线、行内代码、链接、任务列表、引用、代码块、表格、分隔线）。
+- **Demo**：新增「补充 · 编辑器 / 交互」页面（`Phase7Page`），截图基线扩到 18 张（`wf-01..18-*.png`）。
+- **测试**：新增 `Phase7ControlTests`（13 条），WinForms 测试 73 条；守卫补充 Phase 7 交付文件清单。
+- **修复**：`ElRichText` / `ElMarkdown` 绘制字体改用缓存字体并在 `Dispose` 释放，修复 `using` 提前释放缓存字体导致 `TextRenderer` 抛出 `ArgumentException` 的问题。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test`：WPF 943 条 + WinForms 73 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..18-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 6（2026-12-24）
+
+### 新增
+
+- **导航与菜单**：
+  - `ElMenu` / `ElMenuItem` / `ElMenuMode`：垂直模式内联展开子菜单、水平模式以经 `ElWinOverlayManager` 创建的浮层展示子项（`MenuPopupPanel`）；支持 `SelectedName` / `SelectedItem` / `SelectItem`、`ToggleSubMenu`、`DefaultOpeneds`、`UniqueOpened`、禁用项、选中高亮与底部指示条、键盘上下 / 左右 / 回车 / Esc 导航、`SelectionChanged`。
+  - `ElBreadcrumb` / `ElBreadcrumbItem`：条目与分隔符绘制、末项加粗、悬停与禁用样式、`ItemClick` 事件、可配置 `Separator`。
+- **补充展示**：
+  - `ElStatistic`：标题、前后缀、小数位、千分位、日期格式与自定义 `Formatter`，提供静态 `FormatValue` 格式化实现。
+  - `ElCalendar`：整月日历（复用 Core `ElDateEngine` / `ElClock`）、翻月、回到今天、禁用日期、悬停 / 当天 / 选中样式、点击选择、键盘方向键与 PageUp / PageDown 切换、`ValueChanged` / `DateSelected`。
+  - `ElTimeSelect`：按 `Start` / `End` / `Step` 生成候选时间（`BuildOptions`），浮层 `TimeSelectPanel` 支持滚轮滚动与点击选择、清空、`TrySetText` / `ValueChanged`。
+  - `ElAutoComplete`：继承 `ElInput` 复用原生编辑与清除；按 `Suggestions` 做包含过滤（可关闭 `FilterSuggestions`、支持 `TriggerOnFocus`），同宽下拉 `AutoCompleteList` 经 `ElWinOverlayManager` 展示，支持鼠标点击、方向键上下循环、回车确认、Esc 关闭与 `SelectedItem` / `SuggestionSelected` / `ValueChanged`。
+- **Demo**：新增「导航 · 菜单 / 日历」页面（垂直 / 水平菜单、面包屑、三项统计数值、日历、固定步长时间、自动补全），截图基线扩到 16 张（`wf-01..16-*.png`）。
+- **测试**：新增 `Phase6ControlTests`（6 条：菜单选中 / 展开 / 禁用 / 键盘 / 水平浮层、面包屑点击命中、统计数值格式化与渲染、日历翻月 / 点击 / 禁用日 / 键盘、时间步长选项与浮层选择、自动补全过滤 / 选择 / 键盘 / 清空 / 展示全部候选），WinForms 测试 60 条；守卫补充 Phase 6 交付文件清单。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 60 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..16-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 5（2026-12-24）
+
+### 新增
+
+- **日期时间控件（3 组）**：
+  - `ElDatePicker`：日 / 月 / 年三种 `PickerType`，复用 Core `ElDateEngine` 与 `ElClock`；日历浮层经 `ElWinOverlayManager.ShowPopover` 创建，支持月 / 年翻页、视图下钻、今天 / 清空、禁用日期（`DisabledDate`）、自定义格式、`TrySetText` 与 `ValueChanged`。
+  - `ElDateTimePicker`：左侧日历 + 右侧时 / 分 / 秒滚动列 +「此刻 / 确定」，`Value` / `Format` / `TrySetText` / `ValueChanged`。
+  - `ElTimePicker`：时 / 分 / 秒滚动列（`ShowSeconds` 随格式自动判断）、滚轮滚动、`此刻 / 确定`、`Value` 钳制到 00:00:00–23:59:59、`TrySetText` / `ValueChanged`。
+- **颜色与级联**：
+  - `ElColorPicker`：预置 50 色色板浮层（10×5 网格 + 清空）、当前色块与十六进制显示、`TrySetHex` / `Clear` / `ValueChanged`。
+  - `ElCascader` / `ElCascaderOption`：多级列浮层，悬停展开下一列、点击叶子提交路径、禁用节点、`SelectPath` / `Clear` / `SelectedPath` / `SelectedValues` / `ValueChanged`，浮层随列数动态调整大小。
+- **上传与穿梭**：
+  - `ElUpload` / `ElUploadFile` / `ElUploadStatus`：系统文件选择框（`OpenFileDialog`）、多选与过滤器、`MaxSizeMb` 大小限制、文件列表（名称 / 大小 / 状态 / 移除）、自动高度与 `FilesChanged`；提供 `AddFile(string)` 与 `AddFile(fileName, size)` 便于程序化添加与测试。
+  - `ElTransfer`：左右双栏、行勾选、箭头按钮双向移动、禁用项、`TargetKeys`（`ObservableCollection`）、`MoveToRight` / `MoveToLeft` / `ClearSelection`、`TargetKeysChanged` / `SelectionChanged`。
+- **Demo**：新增「高级 · 日期 / 上传」页面（7 个日期时间示例、色板、级联、上传、穿梭框），截图基线扩到 14 张（`wf-01..14-*.png`）。
+- **测试**：新增 `Phase5ControlTests`（7 条：日期选择翻页 / 下钻 / 禁用 / 清空、日期时间组合、时间格式 / 钳制 / 确认、颜色解析 / 选色 / 清空、级联路径校验 / 展开提交、上传增删 / 限流 / 自适应高度、穿梭框勾选与双向移动），WinForms 测试 54 条；守卫补充 Phase 5 交付文件清单。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 54 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..14-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 4（2026-12-24）
+
+### 新增
+
+- **数据展示控件（6 组）**：
+  - `ElPagination`：总数 / 每页条数 / 当前页、页码与省略号（首尾 + 精确翻页算法）、上一页 / 下一页、`CurrentChanged` / `PageSizeChanged`、`GoTo` / `Next` / `Previous` 与键盘导航。
+  - `ElTimeline` / `ElTimelineItem`：节点类型（Primary / Success / Warning / Danger / Info）、空心圆点、内容自动换行与时间戳、自动高度测量。
+  - `ElSteps` / `ElStep`：激活索引、状态自动推导（Wait / Process / Finish）与显式覆盖（Error / Success）、标题与描述、`SetActive` / `GetStatus` / `ActiveChanged`。
+  - `ElDescriptions` / `ElDescriptionsItem`：列数、跨列（Span）、带边框表格风格（标签底色 + 网格线）、`LabelWidth` 与自动高度。
+  - `ElTable` / `ElTableColumn`：`Items` + `Columns`、自适应列宽与固定宽度、`TextSelector` / `Formatter` / `SortSelector`、斑马纹、边框、空态、行悬停与单选、`SelectedIndex` / `SelectedItem`、`RowClick` / `CellClick` / `SelectedIndexChanged`、点击表头排序（升序 ↔ 降序）/ `SortBy` / `ClearSort` / `SortChanged`、滚轮滚动与滚动条绘制、键盘行导航（上下 / Home / End / PageUp / PageDown）。
+  - `ElTree` / `ElTreeNode`：节点展开 / 收起、点击选中、禁用节点、`ShowLine` 层级连接线、`Indent`、滚轮滚动与滚动条、键盘导航（上下 / 左右 / Home / End）、`ExpandNode` / `CollapseNode` / `ToggleNode` / `ExpandAll` / `CollapseAll` / `RefreshView`、`NodeSelected` / `NodeExpanded` / `NodeCollapsed`、空态提示。
+- **Demo**：新增「数据 · 表格 / 树 / 步骤」页面（可交互表格 + 分页、树展开收起、步骤条切换、时间线、描述列表），截图基线扩到 12 张（`wf-01..12-*.png`）。
+- **测试**：新增 `Phase4ControlTests`（分页钳制与翻页命中、时间线高度自测、步骤状态推导、描述列表跨列换行、表格选中 / 排序 / 滚动 / 事件、树展开 / 键盘导航 / 禁用 / 空态），WinForms 测试 47 条（新增 6 条）；守卫补充 Phase 4 交付文件清单。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 47 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..12-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 3（2026-12-24）
+
+### 新增
+
+- **浮层反馈与弹出组件（5 组）**：
+  - `ElMessage`（静态服务）：宿主窗口顶部居中堆叠、语义类型、自动关闭 / 手动关闭、`ElMessageHandle`、`onClose` 回调与 `CloseAll(owner)`。
+  - `ElNotification`（静态服务）：宿主窗口右上角堆叠、标题 + 正文、自动关闭 / 手动关闭、`ElNotificationHandle` 与 `CloseAll(owner)`。
+  - `ElPopover` 组件：`Target` / `Title` / `Content` / `Trigger`（Click / Hover / ContextMenu / Focus）/ `Placement` / `Disabled` / `Visible`，内容控件复用时开关后自动归还，支持点击外部与 Esc 关闭。
+  - `ElPopconfirm` 组件：`Title` / `ConfirmText` / `CancelText` / `Placement` / `Confirm` / `Cancel` 事件。
+  - `ElDropdown` 组件：菜单项（禁用、分割线）、`Command` 事件、点击 / 悬停 / 右键触发、键盘上下 / Enter / Esc 导航，菜单内容为 `DropdownMenuControl`。
+- **浮层宿主与统一管理**：新增 `Overlay/MessageForm.cs`、`Overlay/NotificationForm.cs`、`Overlay/PopoverForm.cs`；`ElWinOverlayManager` 新增 `ShowMessage` / `CloseMessages`、`ShowNotification` / `CloseNotifications`、`ShowPopover` / `HidePopover`、可见数量统计与统一外部点击消息过滤（下拉 / Popover 共用），`CloseAll()` 一并清理全部消息 / 通知 / Popover；宿主窗口移动或失去激活时自动关闭。
+- **折叠与标签页容器（2 组）**：`ElCollapse` / `ElCollapseItem`（多开 / 手风琴、`Expand` / `Collapse` / `Toggle` / `CollapseAll`、`ExpandedChanged`、内容放入 `item.Content.Controls`、`ContentHeight` 可选固定高度、矢量箭头绘制）；`ElTabs` / `ElTabPane`（`ObservableCollection<ElTabPane> Items`、`SelectedPane` / `SelectedName`、`Select`、`AddPane`、`ClosePane`、默认 / 卡片风格、禁用项、`Closable` + `TabRemove`（可取消）、`TabChange`、键盘左右切换）。
+- **Demo**：新增「反馈 · 浮层 / 容器」页面（Message / Notification 按钮、Popover / Popconfirm / Dropdown、Collapse 手风琴切换、默认 / 卡片 Tabs），截图基线扩到 10 张（`wf-01..10-*.png`）。
+- **测试**：新增 `Phase3ControlTests`（消息堆叠与关闭、通知、Popover 开关与内容归还、Popconfirm 确认 / 取消、Dropdown 键盘命令、Collapse 测量与手风琴、Tabs 切换 / 关闭 / 禁用 / 两种风格绘制），WinForms 测试 41 条（新增 7 条）；守卫补充 Phase 3 交付文件清单。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 41 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..10-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 2（2026-12-24）
+
+### 新增
+
+- **基础展示控件（17 个）**：`ElLink`、`ElText`、`ElTitle`、`ElParagraph`、`ElDivider`、`ElSpace`、`ElBadge`、`ElAvatar`、`ElCard`、`ElAlert`、`ElEmpty`、`ElResult`、`ElProgress`（线形 / 环形 / 仪表盘）、`ElSkeleton`、`ElSegmented`、`ElWatermark`、`ElImage`（本地文件与填充模式）。
+- **表单输入控件与校验（11 组）**：`ElSwitch`、`ElCheckbox` / `ElCheckboxButton`、`ElCheckboxGroup`、`ElRadio` / `ElRadioButton`、`ElRadioGroup`、`ElSlider`、`ElRate`、`ElInputNumber`、`ElInputTag`、`ElSelect`、`ElForm` / `ElFormItem`。
+  - 表单校验：`ElFormRule`（必填 / 长度 / 正则 / 数值范围 / 自定义）、`ElFormValidateResult`、`ElFormSubmitEventArgs`、`IElWinFormControl`；支持 `Validate` / `ValidateField` / `Submit` / `ResetFields` / `ClearValidate`、模型路径取值与 `Disabled` 联动。
+  - 下拉浮层：新增 `Overlay/DropdownForm.cs` 与 `ElWinOverlayManager.ShowDropdown / HideDropdown`（同宽对齐、空间不足自动上翻、点击外部 / 滚动所在窗口 / Esc 关闭、不抢激活），`ElSelect` 等控件不得自行 `new Form()`。
+- **Demo**：新增「展示 · 文本 / 容器」与「表单 · 输入控件」两页，截图基线扩到 8 张（`wf-01..08-*.png`，浅色 / 深色各 4 张）。
+- **测试**：新增 `Phase2ControlTests`（展示 / 表单 / 下拉浮层 / 校验闭环），WinForms 测试 34 条（新增 14 条）；测试程序集改为串行执行，避免共享 STA 与全局主题 / 浮层互相干扰；守卫补充 Phase 2 交付文件清单。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 34 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..08-*.png`。
+
+## [未发布] · WinForms 原生重写 Phase 0 / 1（2026-12-24）
+
+### 新增
+
+- **三个可独立引用的工程**：`ElPlus.Core`（公共核心）、`ElPlus.Wpf`（原 WPF 工程，`AssemblyName` / `PackageId` 已从 `ElPlus` 更名为 `ElPlus.Wpf`，所有 pack URI 与 Demo XAML 的 `assembly=` 同步）、`ElPlus.WinForms`（WinForms 原生实现）。WPF 用户只引用 `ElPlus.Wpf`，WinForms 用户只引用 `ElPlus.WinForms`，Core 作为传递依赖自动带入。
+- **`ElPlus.Core`**：与 UI 无关的公共核心项目（`net9.0`，不引用 WPF / WinForms）。
+  - 迁移纯逻辑：`ElClock`、`ElDateEngine`、`ElDateCell`、`ElTimeEngine`、`ElSize`、`ElThemeMode`、`OverlayPlacement`（命名空间保持 `ElPlus`，WPF 公共 API 不变）。
+  - 新增跨 UI 令牌基础：`ElColor`、`ElThickness`、`ElTokenPalette`、`ElThemeSpec`、`ElBuiltInThemes`（8 套内置主题）、`ElTokenKeys`、`ElTokenSnapshot`。
+- **`ElPlus.WinForms`**：WinForms 原生重写骨架（`net9.0-windows`，不引用 WPF）。
+  - 基础：`ElControlBase`（双缓冲、状态、主题订阅、DPI 缩放）、`ElPainter`（圆角 / 描边 / 文本 / 焦点环）、`ElWinTheme` / `ElWinThemeManager`、`ElWinConfigScope` / `ElWinSizeScope`。
+  - 首批控件：`ElButton`、`ElTag`、`ElInput`（自绘外框 + 原生 `TextBox`）、`ElTooltip`、`ElDialog`。
+  - 浮层：`ElWinOverlayManager` 统一出口 + 无边框不抢激活的 `TooltipForm` 与模态 `DialogForm`。
+- **`ElPlus.WinForms.Demo`**：概览页与控件页，支持 `--screenshot artifacts\winforms-shots`，输出 4 张浅色 / 深色基线截图。
+- **`ElPlus.WinForms.Tests`**：20 条测试（主题与作用域、控件绘制与交互、Tooltip / Dialog 浮层、Core / WinForms 依赖与硬编码守卫）。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告。
+- `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 20 条全部通过。
+- 截图：`artifacts/winforms-shots/wf-01..04-*.png`。
+
+## [未发布] · WPF 原生能力：独立窗口 / 系统消息 / 系统通知（2026-12-24）
+
+### 新增
+
+- **`ElWindow` / `ElWindowService`**：独立的 WPF 顶层窗口模块（与 `OverlayManager` 浮层分开）；`ElWindowOptions` 支持标题、宽高 / 最小尺寸、Owner、任务栏显示、缩放模式、启动位置、置顶与局部主题 / 语言 / 尺寸档位；`Create` / `Show` / `ShowDialog` 分别用于创建、非模态显示与模态显示。默认外观由 `Themes/Controls/ElWindow.xaml` 隐式样式提供（背景、前景、字体、字号全部走令牌），不覆盖 Window 系统模板。
+- **`ElSystemMessage`**：Windows 原生系统消息框（Win32 `MessageBoxW`），支持信息 / 警告 / 错误 / 问号图标、Ok / OkCancel / YesNo / YesNoCancel / RetryCancel 按钮组合、默认按钮、置顶与 Owner；与应用内 `ElMessageBox` 分开，不参与 ElPlus 主题。
+- **`ElSystemNotification`**：Windows 系统通知（任务栏托盘气泡，Windows 10 / 11 由系统显示为通知），支持标题 / 正文 / 图标 / 显示时长、`Clicked` / `Closed` 事件与 `Dismiss`；通过 `FrameworkReference` 使用运行时自带的 WinForms `NotifyIcon`，不新增 NuGet 依赖，不监听系统事件。
+- **Demo**：新增「原生 · 窗口 / 系统消息」页面（Nav 新增「WPF 原生」分组）与 `115-native-light.png` / `116-native-dark.png` 截图基线。
+- **测试**：新增 `ElWindowTests`、`NativeCapabilityTests` 与 `NativeCapabilities_ShouldBeSeparateFromOverlay` 守卫。
+
+### 规范与文档
+
+- `AGENTS.md` / `docs/STANDARDS.md` 明确：Element Plus 对齐层浮层仍统一走 `OverlayManager`；WPF / Windows 原生能力单独放 `src/ElPlus.Wpf/Native/`，不经过 `OverlayManager`、不监听系统事件，对齐层控件不得反向依赖 `Native/`。
+- 依赖登记表新增 `Microsoft.WindowsDesktop.App.WindowsForms`（`FrameworkReference`，非 NuGet）；同步 README、COMPARISON、BACKLOG、ROADMAP。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：943 条全部通过；Demo 截图基线 116 张生成成功。
+
+## [未发布] · 富文本与 Markdown 补齐（2026-12-24）
+
+### 新增
+
+- **ElRichText**：基于原生 `RichTextBox` / `FlowDocument` 的富文本编辑器；`Text`（纯文本双向）/ `IsReadOnly` / `ShowToolbar` / `Placeholder`；工具栏提供粗体 / 斜体 / 下划线 / 删除线 / 项目符号 / 编号 / 对齐 / 撤销 / 重做 / 清除格式；`ClearFormatting()`、`ToggleStrikethrough()`、`GetRtf()` / `SetRtf()`、`TextChanged`；占位文案接入语言包 `el.richText.placeholder`。
+- **ElMarkdown**：基于 `FlowDocument` 的只读 Markdown 渲染组件；`Source` 支持标题（# ~ ######）、段落、粗体、斜体、行内代码、链接、无序 / 有序列表、引用与围栏代码块。
+- **语言包**：8 套内置语言包新增 `el.richText.placeholder` 文案。
+- **Demo**：ModernPage 新增富文本与 Markdown 区块，新增 `113-modern-editors-light.png` / `114-modern-editors-dark.png` 截图。
+
+### 增强（同日补充）
+
+- **ElRichText**：工具栏新增 H1 / H2 / H3 / 正文标题级别；粗体 / 斜体 / 下划线 / 删除线按钮改为选中态同步的切换按钮；新增 `SetHeading(int)`、`InsertLink(text, url)`、`InsertImage(url, alt)`、`GetXaml()` / `SetXaml(string)` 与 `SelectionChanged` 事件。
+- **ElMarkdown**：新增 `Mode`（`Preview` / `Edit` / `Split`）与 `IsReadOnly`，分屏模式左侧源码编辑、右侧实时预览；编辑工具栏支持插入标题 / 粗体 / 斜体 / 行内代码 / 引用 / 列表 / 链接；模式按钮文案接入 8 套语言包；渲染新增删除线、图片链接、任务列表、分隔线与表格；`Source` 默认双向绑定。
+- **Demo**：ModernPage 的 Markdown 示例切换为分屏模式并展示表格、任务列表与删除线。
+
+### 修复
+
+- `ElMention` / `ElRichText` 占位文案默认值改为空字符串，修复未显式设置 `Placeholder` 时无法回落到语言包文案的问题。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：929 条全部通过；Demo 截图基线 114 张生成成功。
+
+## [未发布] · 原「明确不做」项全量补齐（2026-12-24）
+
+### 新增组件
+
+- **ElScrollbar**：封装原生 `ScrollViewer`，支持 `Content` / 水平垂直滚动策略 / `CanContentScroll`、只读偏移与可滚动范围、`ScrollToTop / Bottom / Left / Right`、`LineUp / Down`、`PageUp / Down` 与 `ScrollChanged`。
+- **ElTableV2 / ElTreeV2 / ElSelectV2**：复用 V1 虚拟化引擎与令牌化模板，提供 `Data` 属性别名与 V2 入口；`ElTreeV2` 通过 `AddRange` 批量设置节点。
+- **布局容器 7 件套**：`ElRow`（`Gutter` / 24 栅格自动换行）、`ElCol`（`Span` / `Offset`）、`ElContainer`（`Direction`，含头部 / 尾部自动纵向）、`ElHeader / ElAside / ElMain / ElFooter`（尺寸与内边距走布局令牌）。
+- **Fluent 主题与主题商店**：内置 `ElThemes.Fluent`（#0067C0、Segoe UI Variable 字体族、4px 圆角）与 `ElThemeStore`（`Themes / Find / TryFind / Apply / Register`）。
+
+### 能力补齐
+
+- **ElAffix**：新增 `Placement="Top / Bottom"`（`ElAffixPlacement`），底部固钉按视口底部钳制平移。
+- **ElRate**：新增 `Colors`（`IList<Brush>`）/ `VoidColor` / `DisabledVoidColor`，未设置时继续走令牌。
+- **ElSegmented**：`ElSegmentedItem` 新增只读 `IsPressed` 与按下触发器（`ElSegmentedPressedOpacity` 令牌）。
+- **内置语言包**：新增 `zh-TW / ja-JP / ko-KR / fr-FR / de-DE / es-ES`，共 8 套；`ElLocale.FromName` 支持前缀匹配（zh-TW / zh-HK / zh-Hant → 繁体）。
+- **Demo**：新增 `ModernPage`（「现代 · 布局 / 滚动条 / V2」）与 `111 / 112` 深浅截图。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：923 条全部通过；Demo 截图基线 112 张生成成功。
+
+## [未发布] · BACKLOG 全量收尾（2026-12-24）
+
+### 新增
+
+- **ElMention**：提及输入框，`Options` / `Prefix` / `Separator` / `Text` / `Placeholder` / `MaxSuggestions` / `Size`、只读 `IsDropDownOpen`、`Select / Opened / Closed` 事件；候选列表经 `OverlayManager` 展示，支持上下键 / 回车 / 点击插入与 Esc / 外部点击关闭；占位文案接入语言包 `el.mention.placeholder`。
+- **ElSplitter**：可拖拽分栏面板，`First / Second`、`Orientation`（Horizontal / Vertical）、`Ratio`（双向绑定）、`MinFirst / MinSecond`，中间分隔条拖拽实时调整两栏占比。
+- **Typography 复制**：`ElText / ElTitle / ElParagraph` 新增 `Copyable`、`Copy()` 与 `Copied` 事件。
+- **浮层进入动画**：`OverlayOptions.OpeningDuration` + `ElOverlayEnterDuration` 令牌，Dialog / Drawer 打开淡入；`ElCarousel` 切换淡入过渡（`ElCarouselTransitionDuration` 令牌）。
+- **Demo 文档站**：新增 `DocsPage`（「文档 · API 与 Vue 对照」），包含 API 表、可复制代码块与 Vue → ElPlus 映射表；新增 `109-docs-light.png` / `110-docs-dark.png`。
+- **自动化与审计**：`ElTableAutomationPeer` 实现 `IGridProvider` / `ISelectionProvider`；`ElMenu` 菜单项 / 子菜单与 `ElTree` 节点细化子对等体（`IExpandCollapseProvider` / `ISelectionItemProvider`）；新增公共控件中文 XML 文档审计测试。
+- **性能基准**：新增窗口启动、表格连续滚动帧、控件创建托管内存基准，并更新 `docs/PERFORMANCE.md`。
+
+### 修复 / 改进
+
+- **ElDialog 拖拽边界钳制**：标题栏拖拽限制在宿主窗口内容范围内；`ElDrawer.WithHeader` 已支持隐藏头部。
+- **ElTree.AddRange**：批量追加根节点，期间抑制逐条刷新、结束后只重建一次可见列表，避免 O(n²) 刷新。
+- **ElTransfer.ItemTemplate**：已支持自定义条目模板（对应 `render-content`）。
+- **组件令牌**：新增 `ElMention*`、`ElSplitter*`、`ElOverlayEnterDuration`、`ElCarouselTransitionDuration`。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：915 条全部通过；Demo 截图基线 110 张生成成功。
+
+## [未发布] · BACKLOG 第一批补齐（2026-12-24）
+
+### 新增
+
+- **ElPopconfirm**：继承 `ElPopover` 的气泡确认框，`ConfirmButtonText / CancelButtonText / ConfirmButtonType / CancelButtonType / ShowCancelButton`、`ConfirmCommand / CancelCommand` 与 `Confirm / Cancel` 事件；确认 / 取消后自动关闭。
+- **ElButtonGroup**：`Panel` 派生按钮组，`Direction`（Horizontal / Vertical）紧密排布，支持继承尺寸。
+- **ElInfiniteScroll**：触底加载附加行为，`IsEnabled / Distance / Command / CommandParameter / IsLoading`，距底部阈值内执行一次命令，滚离后可再次触发。
+- **ElInputTag**：标签输入框，`Tags`、`Text`、`Placeholder`、`Closable`、`MaxCount`、`Delimiter`、`TagAdded / TagRemoved` 与 `AddTag / RemoveTag / RemoveAt`。
+- **ElAnchor**：锚点导航，`Items`（`ElAnchorItem`）、`SelectedKey` 双向同步、`Offset`、`NavigateTo(key)`，点击滚动到窗口内同名目标元素。
+- **ElWatermark**：水印容器，`Text` 叠加重复文字层（`Content` 承载业务内容），`Text` 为空时自动隐藏。
+- **ElTour**：漫游式引导，`Steps`（`ElTourStep`）、`IsOpen / CurrentIndex / CurrentStep`、`Open / Close / Next / Prev / Skip`、`Finished / Changed / Closed` 事件与命令；卡片经 `OverlayManager` 显示。
+- **Demo 与截图**：新增 `ExtrasPage`（补齐组件示例页）并注册导航；截图基线新增 `107-extras-light.png`、`108-extras-dark.png`（共 108 张）。
+
+### 修复 / 改进
+
+- **i18n 收口**：`ElFormItem` 默认校验文案、`ElImage` 错误与预览按钮、`ElTransfer` 默认标题与搜索占位、`ElUpload` 大小超限 / 类型不符 / 上传失败 / BeforeUpload 取消提示全部接入 `ElLocale`；`ElDialog / ElDrawer / ElMessageBox / ElAlert / ElTag` 的关闭 / 移除按钮无障碍名称按控件作用域语言包本地化，`ElMessage / ElNotification` 取全局 `ElLocale.Current`。
+- **组件令牌**：新增 `ElPopconfirm*`、`ElInputTag*`、`ElAnchor*`、`ElWatermark*`、`ElTour*` 组件令牌。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：904 条全部通过；Demo 截图基线 108 张生成成功。
+
 ## [v1.0] · M6 交付与稳定化（2026-12-24）
 
 ### 新增
@@ -16,7 +322,7 @@
 - **主题交付**：`ElThemeSerializer`（`Serialize / Deserialize / Save / Load`，JSON 支持颜色 / 分模式颜色 / 标量与组件令牌 /
   `Thickness` / `CornerRadius` / `FontFamily` / `Color` / `DropShadowEffect` / 样式字典，非法输入抛 `FormatException`）；
   新增内置示例主题 `Ocean`、`Violet`（内置共 7 套）；新增 `docs/THEMING.md`。
-- **NuGet 交付**：`ElPlus.csproj` 增加 `Version=1.0.0`、包元数据、README / LICENSE 打包、符号包 `.snupkg`；
+- **NuGet 交付**：`ElPlus.Wpf.csproj` 增加 `Version=1.0.0`、包元数据、README / LICENSE 打包、符号包 `.snupkg`；
   根目录新增 `README.md`、`LICENSE`（MIT）。
 - **可访问性**：新增 `ElSelectAutomationPeer`、`ElDatePickerAutomationPeer`、`ElTreeSelectAutomationPeer`、
   `ElCascaderAutomationPeer`、`ElMenuAutomationPeer`、`ElDialogAutomationPeer`（`IWindowProvider`）、
@@ -49,7 +355,7 @@
 
 ### 已知取舍
 
-- `ElCarousel` 过渡动画与 `ElAffix` 非顶部固定仍按原取舍保留。
+- `ElAffix` 非顶部固定仍按原取舍保留；`ElCarousel` 过渡动画已在 BACKLOG 全量收尾中补齐为令牌化淡入。
 - 上述对齐修复已并入 v1.0 交付；M6 的 i18n、主题序列化、NuGet、文档与可访问性见 v1.0 一节。
 
 ## [v0.7] · M5 导航与其它（2026-12-23）
@@ -138,7 +444,7 @@
 - `ElTimePicker` / `ElTimeSelect` 的 `Value` 使用 `TimeSpan?` 而非 `DateTime`，避免无关日期部分干扰。
 - `ElCascader` / `ElTreeSelect` 的搜索为本地过滤（`ElCascader` 按全路径匹配），未提供远程搜索；`ElTreeSelect` 不含复选框级联勾选。
 - `ElUpload` 仅定义 `IUploadTransport` 抽象，库内不包含 HTTP 实现；`Accept` 用于文件对话框过滤，拖拽不做扩展名硬校验；无 `before-upload` 钩子。
-- `ElTransfer` 以 `ElTransferItem` 驱动左右列表，禁用项不可勾选与移动，未提供自定义渲染模板。
+- `ElTransfer` 以 `ElTransferItem` 驱动左右列表，禁用项不可勾选与移动；自定义条目模板已在 BACKLOG 全量收尾中通过 `ItemTemplate` 补齐。
 - `ElColorPicker` 提供预设色板 + HEX 输入 + 可选透明度，不包含 HSV 拾色面板、渐变与吸管。
 
 ## [v0.4] · M3 浮层与全局反馈（2026-12-23）
@@ -174,7 +480,7 @@
 
 - `ElTooltip` 的提示内容属性命名为 `Tip`、`ElPopover` 的正文属性命名为 `Body`（对应 Element Plus `content`），因为 WPF `ContentControl.Content` 已表示触发元素（默认插槽）；`ElDialog` 宽度命名为 `DialogWidth`（避免隐藏 `FrameworkElement.Width`）。
 - `ElTooltip` 仅提供默认深色气泡（通过主题令牌随明暗主题自适应），未提供 `effect="light"` 与虚拟触发 / 手动 `trigger` 之外的定位策略；`ElDropdown` 采用 `ItemsSource` 数据驱动而非子项控件集合，未提供 `split-button`。
-- `ElDialog` 拖拽通过标题栏 `RenderTransform` 实现（不改写浮层定位槽），未提供边界钳制与双击最大化；`ElMessageBox` 未提供自定义按钮列表 / 关闭前拦截回调，`AlertAsync` / `ConfirmAsync` / `PromptAsync` 返回 `Task` 而非 Promise。
+- `ElDialog` 拖拽通过标题栏 `RenderTransform` 实现（不改写浮层定位槽），已在 BACKLOG 全量收尾中补齐窗口边界钳制；仍不提供双击最大化；`ElMessageBox` 未提供自定义按钮列表 / 关闭前拦截回调，`AlertAsync` / `ConfirmAsync` / `PromptAsync` 返回 `Task` 而非 Promise。
 - `ElLoading` 同一窗口同时只保留一个服务式遮罩（重复 `Show` 返回现有句柄）；附加属性模式仅支持单个元素的布尔加载态。
 - 浮层开关动画仅实现关闭淡出（`ClosingDuration` 默认 0，控件默认不启用）；进入动画留待后续统一动效规范。
 

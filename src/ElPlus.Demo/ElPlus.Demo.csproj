@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ElPlus\ElPlus.csproj" />
+    <ProjectReference Include="..\ElPlus.Wpf\ElPlus.Wpf.csproj" />
   </ItemGroup>
 
 </Project>

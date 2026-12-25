@@ -131,6 +131,107 @@ public class PerformanceTests
     }
 
     [Fact]
+    public void WindowStartup_WithCommonControls_RecordsTiming()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var panel = new StackPanel();
+            for (var i = 0; i < 20; i++)
+            {
+                panel.Children.Add(new ElButton { Content = $"按钮 {i}" });
+            }
+
+            panel.Children.Add(new ElInput { Text = "启动" });
+            panel.Children.Add(new ElMention { Width = 240 });
+            panel.Children.Add(new ElSplitter { Height = 120, First = new Border(), Second = new Border() });
+
+            var watch = Stopwatch.StartNew();
+            var window = Wpf.ShowOffscreen(panel, 800, 600);
+            try
+            {
+                Wpf.DoEvents();
+                watch.Stop();
+                _output.WriteLine($"Window startup (common controls): {watch.Elapsed.TotalMilliseconds:F1} ms");
+                Assert.True(watch.Elapsed.TotalMilliseconds < 5000, $"启动耗时 {watch.Elapsed.TotalMilliseconds:F1} ms 超过 5000 ms 预算。");
+            }
+            finally
+            {
+                window.Close();
+                Wpf.DoEvents();
+            }
+        });
+    }
+
+    [Fact]
+    public void Table_ScrollFrames_RecordsTiming()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var rows = Enumerable.Range(0, 2000)
+                .Select(i => new { Id = i, Name = $"行 {i}", Value = i * 2 })
+                .ToList();
+            var table = new ElTable { ItemsSource = rows };
+            foreach (var path in new[] { "Id", "Name", "Value" })
+            {
+                table.Columns.Add(new ElTableColumn { Header = path, BindingPath = path, Width = 120 });
+            }
+
+            var window = Wpf.ShowOffscreen(table, 600, 320);
+            try
+            {
+                Wpf.DoEvents();
+                var viewer = table.Template!.FindName("PART_ScrollViewer", table) as ScrollViewer;
+                Assert.NotNull(viewer);
+                const int frames = 30;
+                var watch = Stopwatch.StartNew();
+                for (var i = 0; i < frames; i++)
+                {
+                    viewer!.ScrollToVerticalOffset(i * 60);
+                    Wpf.DoEvents();
+                }
+
+                watch.Stop();
+                var average = watch.Elapsed.TotalMilliseconds / frames;
+                _output.WriteLine($"Table scroll avg frame: {average:F2} ms ({frames} frames)");
+                Assert.True(average < 100, $"滚动平均帧耗时 {average:F2} ms 超过 100 ms 预算。");
+            }
+            finally
+            {
+                window.Close();
+                Wpf.DoEvents();
+            }
+        });
+    }
+
+    [Fact]
+    public void Memory_CreateAndReleaseControls_RecordsWorkingSet()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            var before = GC.GetTotalMemory(true);
+            for (var i = 0; i < 1000; i++)
+            {
+                _ = new ElButton { Content = i };
+                _ = new ElInput();
+            }
+
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            var after = GC.GetTotalMemory(true);
+            var deltaMb = (after - before) / 1024d / 1024d;
+            _output.WriteLine($"Managed memory delta (2000 controls): {deltaMb:F2} MB");
+            Assert.True(deltaMb < 50, $"创建 2000 个控件后托管内存增量 {deltaMb:F2} MB 超过 50 MB 预算。");
+        });
+    }
+
+    [Fact]
     public void Tree_5kNodes_Virtualizes()
     {
         Wpf.EnsureTheme();
@@ -138,10 +239,7 @@ public class PerformanceTests
         {
             var tree = new ElTree();
             var addWatch = Stopwatch.StartNew();
-            for (var i = 0; i < 5000; i++)
-            {
-                tree.Nodes.Add(new ElTreeNode { Label = $"节点 {i}", Value = i });
-            }
+            tree.AddRange(Enumerable.Range(0, 5000).Select(i => new ElTreeNode { Label = $"节点 {i}", Value = i }));
 
             addWatch.Stop();
             var watch = Stopwatch.StartNew();

@@ -1,0 +1,224 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:doc="clr-namespace:System.Windows.Documents;assembly=PresentationFramework"
+                    xmlns:inp="clr-namespace:System.Windows.Input;assembly=PresentationCore"
+                    xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
+
+    <!--
+        ElRichText 默认样式：工具栏（内置编辑命令）+ 原生 RichTextBox。
+        所有颜色 / 尺寸 / 间距 / 圆角引用令牌；工具栏按钮通过命令目标指向内部 RichTextBox。
+    -->
+
+    <Style x:Key="ElRichTextToolbarButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Width" Value="{DynamicResource ElRichTextToolbarButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource ElRichTextToolbarButtonSize}" />
+        <Setter Property="Margin" Value="{DynamicResource ElRichTextToolbarButtonMargin}" />
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ElFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElFontSizeSmall}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElRichTextToolbarButtonRadius}"
+                            Padding="0">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          TextElement.FontSize="{TemplateBinding FontSize}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFill}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillDark}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ElRichTextToggleButtonStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Width" Value="{DynamicResource ElRichTextToolbarButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource ElRichTextToolbarButtonSize}" />
+        <Setter Property="Margin" Value="{DynamicResource ElRichTextToolbarButtonMargin}" />
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ElFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElFontSizeSmall}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElRichTextToolbarButtonRadius}"
+                            Padding="0">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"
+                                          TextElement.FontSize="{TemplateBinding FontSize}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFill}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushFillDark}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElRichText}">
+        <Setter Property="MinHeight" Value="{DynamicResource ElRichTextMinHeight}" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElRichTextBorderWidth}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElRichText}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElCornerRadiusBase}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border x:Name="PART_Toolbar"
+                                    Grid.Row="0"
+                                    Background="{DynamicResource ElBrushFillLight}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                                    BorderThickness="{DynamicResource ElRichTextToolbarBorderThickness}"
+                                    Padding="{DynamicResource ElRichTextToolbarPadding}">
+                                <WrapPanel>
+                                    <Button x:Name="PART_H1"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="H1" />
+                                    <Button x:Name="PART_H2"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="H2" />
+                                    <Button x:Name="PART_H3"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="H3" />
+                                    <Button x:Name="PART_P"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="P" />
+                                    <ToggleButton x:Name="PART_Bold"
+                                                  Style="{StaticResource ElRichTextToggleButtonStyle}"
+                                                  Content="B"
+                                                  Command="{x:Static doc:EditingCommands.ToggleBold}" />
+                                    <ToggleButton x:Name="PART_Italic"
+                                                  Style="{StaticResource ElRichTextToggleButtonStyle}"
+                                                  Content="I"
+                                                  Command="{x:Static doc:EditingCommands.ToggleItalic}" />
+                                    <ToggleButton x:Name="PART_Underline"
+                                                  Style="{StaticResource ElRichTextToggleButtonStyle}"
+                                                  Content="U"
+                                                  Command="{x:Static doc:EditingCommands.ToggleUnderline}" />
+                                    <ToggleButton x:Name="PART_Strike"
+                                                  Style="{StaticResource ElRichTextToggleButtonStyle}"
+                                                  Content="S" />
+                                    <Button x:Name="PART_Bullets"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="•"
+                                            Command="{x:Static doc:EditingCommands.ToggleBullets}" />
+                                    <Button x:Name="PART_Numbering"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="1."
+                                            Command="{x:Static doc:EditingCommands.ToggleNumbering}" />
+                                    <Button x:Name="PART_AlignLeft"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="L"
+                                            Command="{x:Static doc:EditingCommands.AlignLeft}" />
+                                    <Button x:Name="PART_AlignCenter"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="C"
+                                            Command="{x:Static doc:EditingCommands.AlignCenter}" />
+                                    <Button x:Name="PART_AlignRight"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="R"
+                                            Command="{x:Static doc:EditingCommands.AlignRight}" />
+                                    <Button x:Name="PART_Undo"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="↶"
+                                            Command="{x:Static inp:ApplicationCommands.Undo}" />
+                                    <Button x:Name="PART_Redo"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="↷"
+                                            Command="{x:Static inp:ApplicationCommands.Redo}" />
+                                    <Button x:Name="PART_Clear"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="⌫" />
+                                </WrapPanel>
+                            </Border>
+
+                            <RichTextBox x:Name="PART_Editor"
+                                         Grid.Row="1"
+                                         Background="{DynamicResource ElBrushBgBase}"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         BorderThickness="0"
+                                         Padding="{DynamicResource ElRichTextContentPadding}"
+                                         FontFamily="{DynamicResource ElFontFamily}"
+                                         FontSize="{DynamicResource ElRichTextContentFontSize}"
+                                         AcceptsTab="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Auto"
+                                         IsReadOnly="{TemplateBinding IsReadOnly}"
+                                         FocusVisualStyle="{x:Null}" />
+
+                            <TextBlock x:Name="PART_Placeholder"
+                                       Grid.Row="1"
+                                       Margin="{DynamicResource ElRichTextContentPadding}"
+                                       Text="{Binding Placeholder, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                       FontFamily="{DynamicResource ElFontFamily}"
+                                       FontSize="{DynamicResource ElRichTextPlaceholderFontSize}"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <Trigger Property="ShowToolbar" Value="False">
+                            <Setter TargetName="PART_Toolbar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

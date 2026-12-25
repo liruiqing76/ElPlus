@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!-- ElSelectV2：隐式默认样式与 ElSelect 共用同一字典中的 ElSelectBaseStyle（见 ElSelect.xaml），此处保留控件样式声明占位 -->
+    <Style x:Key="ElSelectV2DefaultStyle" TargetType="{x:Type el:ElSelectV2}" />
+
+</ResourceDictionary>

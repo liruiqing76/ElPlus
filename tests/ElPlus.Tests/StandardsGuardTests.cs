@@ -110,12 +110,12 @@ public class StandardsGuardTests
     [Fact]
     public void EveryControlStyle_ShouldBeMergedInFoundation_AndViceVersa()
     {
-        var foundation = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Foundation.xaml")));
-        var merged = Regex.Matches(foundation, "Source=\"/ElPlus;component/Themes/Controls/([^\"]+)\"")
+        var foundation = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Foundation.xaml")));
+        var merged = Regex.Matches(foundation, "Source=\"/ElPlus.Wpf;component/Themes/Controls/([^\"]+)\"")
             .Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var files = Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Themes/Controls"), "*.xaml")
+        var files = Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls"), "*.xaml")
             .Select(f => Path.GetFileName(f)!)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -137,10 +137,16 @@ public class StandardsGuardTests
             // 单选框组 / 复选框组（Panel 派生）：横向排布子项并同步选中值，没有模板与样式
             "ElRadioGroup",
             "ElCheckboxGroup",
+            // 按钮组（Panel 派生）：按方向紧密排布子按钮，没有模板与样式
+            "ElButtonGroup",
+            // 24 栅格行容器（Panel 派生）：按列跨度排布子 ElCol，没有模板与样式
+            "ElRow",
+            // 布局容器（Panel 派生）：按方向排布头部 / 侧栏 / 主体 / 尾部，没有模板与样式
+            "ElContainer",
         };
 
         var violations = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Controls"), "*.cs"))
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Controls"), "*.cs"))
         {
             var text = StripCSharpNoise(File.ReadAllText(file));
             foreach (Match match in Regex.Matches(text, @"public\s+(?<mods>(?:(?:sealed|partial|abstract)\s+)*)class\s+(?<name>El\w+)"))
@@ -152,7 +158,7 @@ public class StandardsGuardTests
                     continue;
                 }
 
-                var stylePath = Path.Combine(Root, "src/ElPlus/Themes/Controls", name + ".xaml");
+                var stylePath = Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls", name + ".xaml");
                 if (!File.Exists(stylePath))
                 {
                     violations.Add($"{name} 缺少 Themes/Controls/{name}.xaml（或其应登记到 noTemplateControls 白名单并注明理由）");
@@ -174,8 +180,8 @@ public class StandardsGuardTests
     public void LibraryCode_ShouldNotCallForbiddenUiApis()
     {
         var violations = new List<string>();
-        var controlsDir = Path.Combine(Root, "src/ElPlus/Controls");
-        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus"), "*.cs", SearchOption.AllDirectories))
+        var controlsDir = Path.Combine(Root, "src/ElPlus.Wpf/Controls");
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf"), "*.cs", SearchOption.AllDirectories))
         {
             if (IsGenerated(file))
             {
@@ -204,7 +210,7 @@ public class StandardsGuardTests
     public void ComponentTokens_ShouldBePrefixed_AndNotShadowPrimitives()
     {
         var primitiveKeys = Regex.Matches(
-                StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Primitives.xaml"))),
+                StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Primitives.xaml"))),
                 "x:Key=\"([^\"]+)\"")
             .Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
@@ -222,7 +228,7 @@ public class StandardsGuardTests
     public void PrimitiveTokens_ShouldAllStartWithEl()
     {
         var primitiveKeys = Regex.Matches(
-                StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Primitives.xaml"))),
+                StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Primitives.xaml"))),
                 "x:Key=\"([^\"]+)\"")
             .Select(m => m.Groups[1].Value)
             .ToArray();
@@ -266,7 +272,7 @@ public class StandardsGuardTests
     {
         var componentTokens = ElComponentTokens.Defaults.Keys.ToHashSet(StringComparer.Ordinal);
         var violations = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Themes/Controls"), "*.xaml"))
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls"), "*.xaml"))
         {
             var text = StripXamlComments(File.ReadAllText(file));
             foreach (Match trigger in SizeTriggerBlock.Matches(text))
@@ -310,7 +316,7 @@ public class StandardsGuardTests
     public void Controls_ShouldNotResolveValidationColorsInCSharp()
     {
         var violations = new List<string>();
-        var controlsDir = Path.Combine(Root, "src/ElPlus/Controls");
+        var controlsDir = Path.Combine(Root, "src/ElPlus.Wpf/Controls");
         foreach (var file in Directory.GetFiles(controlsDir, "*.cs"))
         {
             var text = StripCSharpNoise(File.ReadAllText(file));
@@ -326,7 +332,7 @@ public class StandardsGuardTests
     [Fact]
     public void ElSelect_ShouldUseOverlayManagerForDropDown()
     {
-        var file = Path.Combine(Root, "src/ElPlus/Controls/ElSelect.cs");
+        var file = Path.Combine(Root, "src/ElPlus.Wpf/Controls/ElSelect.cs");
         var text = StripCSharpNoise(File.ReadAllText(file));
         Assert.Contains("OverlayManager.Show", text, StringComparison.Ordinal);
         Assert.DoesNotContain("new Window", text, StringComparison.Ordinal);
@@ -346,7 +352,7 @@ public class StandardsGuardTests
         var violations = new List<string>();
         foreach (var name in names)
         {
-            var file = Path.Combine(Root, "src/ElPlus/Controls", name + ".cs");
+            var file = Path.Combine(Root, "src/ElPlus.Wpf/Controls", name + ".cs");
             if (!File.Exists(file))
             {
                 violations.Add($"缺少 {name}.cs");
@@ -374,10 +380,10 @@ public class StandardsGuardTests
     [Fact]
     public void DateControls_ShouldNotReadSystemClockDirectly()
     {
-        var clockFile = Path.Combine(Root, "src/ElPlus/Base/ElClock.cs");
+        var clockFile = Path.Combine(Root, "src/ElPlus.Wpf/Base/ElClock.cs");
         var directClock = new Regex(@"DateTime\s*\.\s*(?:Now|Today|UtcNow)|DateTimeOffset\s*\.\s*(?:Now|UtcNow)", RegexOptions.Compiled);
         var violations = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus"), "*.cs", SearchOption.AllDirectories))
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf"), "*.cs", SearchOption.AllDirectories))
         {
             if (IsGenerated(file) || string.Equals(Path.GetFullPath(file), Path.GetFullPath(clockFile), StringComparison.OrdinalIgnoreCase))
             {
@@ -406,7 +412,7 @@ public class StandardsGuardTests
         var violations = new List<string>();
         foreach (var name in names)
         {
-            var file = Path.Combine(Root, "src/ElPlus/Controls", name + ".cs");
+            var file = Path.Combine(Root, "src/ElPlus.Wpf/Controls", name + ".cs");
             if (!File.Exists(file))
             {
                 violations.Add($"缺少 {name}.cs");
@@ -441,7 +447,7 @@ public class StandardsGuardTests
                      "ElCascader", "ElTreeSelect", "ElAutoComplete", "ElColorPicker",
                  })
         {
-            var file = Path.Combine(Root, "src/ElPlus/Themes/Controls", name + ".xaml");
+            var file = Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls", name + ".xaml");
             var text = StripXamlComments(File.ReadAllText(file));
             Assert.Contains("el:ElValidate.State", text, StringComparison.Ordinal);
         }
@@ -455,7 +461,7 @@ public class StandardsGuardTests
             "SolidColorBrush", "Brushes.", "Color.From", "BrushConverter", "GradientBrush", "new Color",
         };
         var violations = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Controls"), "*.cs", SearchOption.AllDirectories))
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Controls"), "*.cs", SearchOption.AllDirectories))
         {
             var code = StripCSharpNoise(File.ReadAllText(file));
             foreach (var token in forbidden)
@@ -473,11 +479,11 @@ public class StandardsGuardTests
     [Fact]
     public void TableAndTreeStyles_ShouldKeepVirtualizationEnabled()
     {
-        var table = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Controls/ElTable.xaml")));
+        var table = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls/ElTable.xaml")));
         Assert.Contains("CanContentScroll=\"True\"", table, StringComparison.Ordinal);
         Assert.DoesNotContain("IsVirtualizing=\"False\"", table, StringComparison.Ordinal);
 
-        var tree = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Controls/ElTree.xaml")));
+        var tree = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls/ElTree.xaml")));
         Assert.Contains("CanContentScroll=\"True\"", tree, StringComparison.Ordinal);
         Assert.Contains("VirtualizingPanel.IsVirtualizing=\"True\"", tree, StringComparison.Ordinal);
         Assert.Contains("VirtualizingPanel.VirtualizationMode=\"Recycling\"", tree, StringComparison.Ordinal);
@@ -491,6 +497,121 @@ public class StandardsGuardTests
         {
             Assert.True(File.Exists(Path.Combine(Root, relative)), $"缺少规范文件 {relative}（三处约束必须同步存在）");
         }
+    }
+
+    [Fact]
+    public void NativeCapabilities_ShouldBeSeparateFromOverlay()
+    {
+        var required = new[]
+        {
+            "src/ElPlus.Wpf/Native/ElWindow.cs",
+            "src/ElPlus.Wpf/Native/ElWindowService.cs",
+            "src/ElPlus.Wpf/Native/ElSystemMessage.cs",
+            "src/ElPlus.Wpf/Native/ElSystemNotification.cs",
+            "src/ElPlus.Wpf/Themes/Controls/ElWindow.xaml",
+        };
+        foreach (var relative in required)
+        {
+            Assert.True(File.Exists(Path.Combine(Root, relative)), $"缺少 WPF 原生能力文件 {relative}");
+        }
+
+        var window = StripCSharpNoise(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Native/ElWindow.cs")));
+        Assert.Contains(": Window", window, StringComparison.Ordinal);
+
+        var message = StripCSharpNoise(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Native/ElSystemMessage.cs")));
+        Assert.Contains("MessageBoxW", message, StringComparison.Ordinal);
+        Assert.DoesNotContain("OverlayManager.", message, StringComparison.Ordinal);
+
+        var notification = StripCSharpNoise(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Native/ElSystemNotification.cs")));
+        Assert.Contains("NotifyIcon", notification, StringComparison.Ordinal);
+        Assert.DoesNotContain("OverlayManager.", notification, StringComparison.Ordinal);
+
+        var project = File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/ElPlus.Wpf.csproj"));
+        Assert.Contains("Microsoft.WindowsDesktop.App.WindowsForms", project, StringComparison.Ordinal);
+    }
+
+    // ── 令牌解析完整性 / 模板部件契约 ─────────────────────────────────────────
+
+    [Fact]
+    public void ThemeXaml_DynamicResourceKeys_ShouldAllBeDefined()
+    {
+        var defined = AllDefinedResourceKeys();
+        var violations = new List<string>();
+        foreach (var file in ThemeXamlFiles())
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match match in DynamicResourceKey.Matches(text))
+            {
+                var key = match.Groups[1].Value;
+                if (!defined.Contains(key))
+                {
+                    violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 引用未定义的令牌/资源 {key}（DynamicResource 解析失败会静默取 null，外观静默失效）");
+                }
+            }
+        }
+
+        Assert.True(
+            violations.Count == 0,
+            "Themes 中 DynamicResource 引用的键必须已定义（Primitives.xaml / ElComponentTokens / ElPalette 推导 / Foundation 样式键 / 同文件资源）：\n" +
+            string.Join("\n", violations));
+    }
+
+    // 铁律 8 的「用常量」方向：C# 读取模板部件时只能引用 PART_ 常量，不得写 "PART_Xxx" 字面量。
+    // 反方向（XAML 里每个 PART_ 都要有 C# 常量）不成立：大量部件只由模板触发器 TargetName 驱动，C# 无需感知。
+    [Fact]
+    public void Controls_ShouldReferenceTemplatePartsByConstant()
+    {
+        var violations = new List<string>();
+        var constantDeclaration = new Regex(@"const\s+string\s+Part[A-Za-z0-9_]*\s*=\s*""PART_[A-Za-z0-9_]+""", RegexOptions.Compiled);
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Controls"), "*.cs", SearchOption.AllDirectories)
+                     .Concat(Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Overlay"), "*.cs", SearchOption.AllDirectories))
+                     .Concat(Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Native"), "*.cs", SearchOption.AllDirectories)))
+        {
+            if (IsGenerated(file))
+            {
+                continue;
+            }
+
+            var text = StripXamlComments(File.ReadAllText(file));
+            // 先移除常量声明行，剩下的 "PART_*" 字面量都是绕过常量的用法。
+            var withoutConstants = constantDeclaration.Replace(text, string.Empty);
+            foreach (Match match in Regex.Matches(withoutConstants, "\"(PART_[A-Za-z0-9_]+)\""))
+            {
+                violations.Add($"{Relative(file)}:{LineOf(withoutConstants, match.Index)} 直接使用字面量 {match.Groups[1].Value}，应改为引用 PART_ 常量");
+            }
+        }
+
+        Assert.True(
+            violations.Count == 0,
+            "读取模板部件必须通过 PART_ 常量，不得内联字符串字面量（AGENTS.md 铁律 8）：\n" + string.Join("\n", violations));
+    }
+
+    // 已定义的资源键全集：Primitives.xaml + ElComponentTokens + ElPalette 推导的语义色 + Foundation/控件字典内同文件定义的样式键。
+    private static HashSet<string> AllDefinedResourceKeys()
+    {
+        var keys = TokenKeys();
+
+        // ElPalette 的 ToResourceDictionary 对每个语义色 token 产出 ElColor* 与 ElBrush*，必须按真实推导结果纳入。
+        foreach (var theme in ElThemes.BuiltIn)
+        {
+            foreach (var token in ElPalette.Create(theme).Colors.Keys)
+            {
+                keys.Add("ElColor" + token);
+                keys.Add("ElBrush" + token);
+            }
+        }
+
+        // Foundation 与各控件样式字典里以 x:Key 直接定义的资源（如 ElFocusVisual、ElPopupSurface、ElProgressStripedBrush）。
+        foreach (var file in ThemeXamlFiles())
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            foreach (Match match in Regex.Matches(text, "x:Key=\"([^\"]+)\""))
+            {
+                keys.Add(match.Groups[1].Value);
+            }
+        }
+
+        return keys;
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────
@@ -512,7 +633,7 @@ public class StandardsGuardTests
     }
 
     private static IEnumerable<string> ThemeXamlFiles() =>
-        Directory.GetFiles(Path.Combine(Root, "src/ElPlus/Themes"), "*.xaml", SearchOption.AllDirectories);
+        Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Themes"), "*.xaml", SearchOption.AllDirectories);
 
     private static bool IsPrimitives(string file) =>
         string.Equals(Path.GetFileName(file), "Primitives.xaml", StringComparison.OrdinalIgnoreCase);
@@ -534,7 +655,7 @@ public class StandardsGuardTests
 
     private static HashSet<string> TokenKeys()
     {
-        var text = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus/Themes/Primitives.xaml")));
+        var text = StripXamlComments(File.ReadAllText(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Primitives.xaml")));
         var keys = Regex.Matches(text, "x:Key=\"([^\"]+)\"")
             .Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);

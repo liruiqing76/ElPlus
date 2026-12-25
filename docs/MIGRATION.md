@@ -15,12 +15,12 @@ protected override void OnStartup(StartupEventArgs e)
 ```
 
 ```xml
-<Window xmlns:el="clr-namespace:ElPlus;assembly=ElPlus">
+<Window xmlns:el="clr-namespace:ElPlus;assembly=ElPlus.Wpf">
     <el:ElButton Type="Primary" Content="确定" />
 </Window>
 ```
 
-- 命名空间统一为 `clr-namespace:ElPlus;assembly=ElPlus`（模型 / 控件 / 主题均在同一命名空间下）；
+- 命名空间统一为 `clr-namespace:ElPlus;assembly=ElPlus.Wpf`（模型 / 控件 / 主题均在同一命名空间下）；
 - 控件默认样式通过 `Themes/Foundation.xaml` 隐式注册（`TargetType` 不带 `x:Key`），不需要手动合并控件样式字典；
 - 运行时零第三方依赖（仅 .NET 9 + WPF）。
 
@@ -35,7 +35,7 @@ protected override void OnStartup(StartupEventArgs e)
 | — | `ElThemeSerializer.Serialize / Deserialize / Save / Load` | 1.0 新增 JSON 导入导出 |
 | — | `ElConfigScope.Theme` | 1.0 新增局部主题作用域 |
 
-新增内置主题：`Ocean`、`Violet`（`ElThemes.BuiltIn` 现为 7 套）。
+新增内置主题：`Ocean`、`Violet`（后续收尾又补齐 `Fluent`，`ElThemes.BuiltIn` 现为 8 套）。
 
 ## 3. 配置、语言与尺寸
 

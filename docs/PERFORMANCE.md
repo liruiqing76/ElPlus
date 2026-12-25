@@ -10,7 +10,10 @@
 | 主题切换（无模板重建，20 轮平均） | ≤ 100 ms / 次 | **3.43 ms / 次** | `ThemeSwitch_DoesNotRebuildTemplates_AndStaysUnder100ms` |
 | 主题解析（令牌展开 + 校验，50 次平均） | < 50 ms / 次 | **0.42 ms / 次** | `ThemeResolve_ColdPath_RecordsTiming` |
 | 10,000 行 × 10 列 `ElTable` 创建 + 首次布局 | < 5000 ms | **202 ms**，实际实例化 **10 行** | `Table_10kRows10Columns_VirtualizesAndScrolls` |
-| 5,000 节点 `ElTree` 创建 + 首次布局 | < 8000 ms | 逐条 `Nodes.Add` **2.87 s** + 布局 **1.68 s**，实际实例化 **23 个容器** | `Tree_5kNodes_Virtualizes` |
+| 5,000 节点 `ElTree` 创建 + 首次布局 | < 8000 ms | 使用 `AddRange` 批量追加后单次重建，实际实例化 **23 个容器** | `Tree_5kNodes_Virtualizes` |
+| 常用控件窗口启动 + 首次布局 | < 5000 ms | 见测试输出（20 按钮 + 输入框 + Mention + Splitter） | `WindowStartup_WithCommonControls_RecordsTiming` |
+| 2,000 行 `ElTable` 连续滚动 30 帧平均 | < 100 ms / 帧 | 见测试输出 | `Table_ScrollFrames_RecordsTiming` |
+| 创建 2,000 个控件后的托管内存增量 | < 50 MB | 见测试输出 | `Memory_CreateAndReleaseControls_RecordsWorkingSet` |
 
 ## 主题切换为什么快
 
@@ -29,9 +32,9 @@
 ## 已知取舍
 
 - `ElTree` 每次 `Nodes` 集合变化都会同步重建 `VisibleNodes`（保证测试与绑定立即可见）。
-  因此**逐条**添加数千节点呈 O(n²) 成本；建议一次性构建节点集合或通过数据源批量设置。
-  5k 节点场景仍在 8 s 预算内，滚动阶段不受影响（虚拟化生效）。
-- 测试环境为 Debug 构建，Release 下解析与切换耗时会进一步降低。
+  逐条 `Nodes.Add` 添加数千节点仍呈 O(n²) 成本；已提供 `AddRange` 批量追加（期间抑制逐条刷新，结束后只重建一次），
+  大批量构建请优先使用 `AddRange`。
+- 测试环境为 Debug 构建，Release 下解析与切换耗时会进一步降低；启动 / 滚动 / 内存基准用于趋势对比，预算留有余量避免环境抖动误报。
 
 ## 复现
 

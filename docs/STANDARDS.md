@@ -36,14 +36,20 @@
 ```
 Controls/ ──▶ Base/ , Overlay/ , Theme/ , Icons/          （控件可依赖全部下层）
 Overlay/  ──▶ Base/ , Theme/                              （浮层可用令牌/尺寸；不依赖具体控件）
-Base/     ──▶ Theme/（只读令牌与配置）                     （不依赖 Controls/Overlay）
+Native/   ──▶ Base/ , Theme/                              （WPF / Windows 原生能力；不依赖 Controls/Overlay）
+Base/     ──▶ Theme/（只读令牌与配置）                     （不依赖 Controls/Overlay/Native）
 Theme/    ──▶ Icons/ 以外的任何层                          （主题体系不认识任何具体控件类型）
 Icons/    ──▶ （零依赖，纯生成数据）
+
+ElPlus.Core（net9.0，纯 .NET，无 WPF / WinForms 依赖）
+   ├── ElPlus（WPF 渲染层，引用 Core）
+   └── ElPlus.WinForms（WinForms GDI+ 渲染层，引用 Core，不引用 WPF）
 ```
 
-- **反向依赖禁止**：`Theme/` 里出现 `ElButton` 之类具体控件名 = 违规；`Base/` 引用 `Overlay/` = 违规。
+- **反向依赖禁止**：`Theme/` 里出现 `ElButton` 之类具体控件名 = 违规；`Base/` 引用 `Overlay/` = 违规；`Controls/` 引用 `Native/` = 违规。
 - **Demo / Tests 只消费 public API**；`InternalsVisibleTo` 只给 `ElPlus.Tests`，Demo 不能使用 internal。
 - 跨控件复用的能力放 `Base/` 或 `Overlay/`，不靠继承某个具体控件来复用。
+- **WPF / Windows 原生能力单独放 `Native/`**：`ElWindow` / `ElWindowService`（独立顶层窗口，支持 Owner / 模态 / 局部主题语言尺寸）、`ElSystemMessage`（Win32 `MessageBoxW`）、`ElSystemNotification`（任务栏托盘气泡系统通知）；它们不经过 `OverlayManager`，也不监听系统事件。
 
 | 目录 | 放什么 | 不放什么 |
 |---|---|---|
@@ -52,6 +58,7 @@ Icons/    ──▶ （零依赖，纯生成数据）
 | `Themes/` | 所有 XAML：令牌、样式、模板 | C# 行为 |
 | `Base/` | `ElSize` / `ElSizeScope` / `ElValidate` / `ElConfig` | 单个控件专用属性 |
 | `Overlay/` | 定位计算、Adorner 宿主、层级/关闭策略 | 具体弹层的业务内容 |
+| `Native/` | WPF / Windows 原生能力：`ElWindow`、`ElSystemMessage`、`ElSystemNotification` | Element Plus 对齐层的控件与浮层 |
 | `Icons/` | `ElIcons.g.cs`（生成物）、`ElIcons.cs`（门面） | 手写 Geometry 数据 |
 
 ---
@@ -156,9 +163,9 @@ Element Plus 的 `size` 是「组件级 prop + 表单/全局继承」两层，�
 每个控件固定 3 个库内文件 + 2 个外部交付物：
 
 ```
-src/ElPlus/Controls/ElXxx.cs
-src/ElPlus/Themes/Controls/ElXxx.xaml     ← 在 Themes/Foundation.xaml 中合并
-src/ElPlus/Themes/Foundation.xaml         ← 注册样式字典
+src/ElPlus.Wpf/Controls/ElXxx.cs
+src/ElPlus.Wpf/Themes/Controls/ElXxx.xaml     ← 在 Themes/Foundation.xaml 中合并
+src/ElPlus.Wpf/Themes/Foundation.xaml         ← 注册样式字典
 src/ElPlus.Demo/Pages/... 或区块           ← Demo 示例
 tests/ElPlus.Tests/ElXxxTests.cs          ← 测试
 ```
@@ -270,10 +277,11 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - 只要涉及"浮在其它内容之上"，统一 `OverlayManager.Show(...)` / 模板/选项：定位（12 方位 + 翻转 + 边界收敛）、点击外部、Esc、焦点保持全由 `OverlayManager` 负责；控件只提供 `OverlayOptions`（`Placement`、`ShowArrow`、`Offset`、`CloseOnOutsideClick`、`CloseOnEscape`、`Modal`、`MatchTargetWidth` 等）与内容。
 - `MatchTargetWidth` 的实现约定：`OverlayLayerPanel.MeasureWidth` 附加属性让面板与 `OverlayLayer.Reposition` 使用同一测量宽度约束；`Reposition` 只在约束变化或 `IsMeasureValid == false` 时调用 `Measure`，禁止在 `LayoutUpdated` 里无条件重测，否则列表类内容会陷入布局死循环（M2 的 `ElSelect` 500 项列表踩过）。
 - 下拉类控件（如 `ElSelect`）的选项列表使用 `ListBox` + `VirtualizingStackPanel` 虚拟化，禁止 `new Window` / `Popup` / `ToolTip` 自建浮层；选项模型（`ElSelectOption`）放在 `Models/`，避免被「public `El*` 控件必须有样式」守卫误判。
-- 禁止 `new Window()`（除模态框未来确有独立 HWND 需求的 Dialog，必须经 `OverlayManager` 的模态遮罩实现，不得自行 `ShowDialog`）、禁止 `Popup`、禁止 `MessageBox.Show`。
+- 禁止 `new Window()`、`Popup`、`MessageBox.Show`（均由 Element Plus 对齐层改为 `OverlayManager` 浮层实现）；需要真正独立 HWND 的窗口或 Windows 系统消息时，改用 `Native/` 的 `ElWindowService` / `ElSystemMessage` / `ElSystemNotification`，不要在对齐层控件中自建窗口。
 - 弹层内容不是控件时，用 `DataTemplate` / `Func<FrameworkElement>` 工厂；每次打开生成新实例或确保内容不重复挂父级（OverlayManager 已对已挂父级抛错）。
 - 目标元素卸载/隐藏时自动关闭；目标滚动或布局变化时跟随（`OverlayManager` 已处理，不要另写 `LayoutUpdated` 定位）。
 - 打开/关闭的顺序：先定位再显示，关闭时先触发关闭中事件再释放。
+- **WPF / Windows 原生能力（`Native/`）**：独立窗口、系统消息框、系统通知与应用内浮层分开实现；`ElWindow` 默认样式放 `Themes/Controls/ElWindow.xaml` 且不覆盖 Window 系统模板；系统通知只使用框架自带的 WinForms `NotifyIcon`，不新增 NuGet 依赖，不监听系统事件。
 
 ### 5.7 一个控件的交付清单（DoD）
 
@@ -323,7 +331,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - 异常：参数/状态非法立即抛；消息用中文、指出错在哪、怎么改；不要吞异常；公共 API 不抛 `NullReferenceException`。
 - 异步：库内部避免 `async void`（仅 UI 事件处理器允许）；需要等待的逻辑返回 `Task` 并接受 `CancellationToken`。
 - 不使用 `dynamic`、`reflection` 做常规路由、不使用 `ServiceLocator`/静态可变全局（除 `ElTheme` / `ElConfig` / `ElThemes` / `OverlayManager` 这类设计上的单例入口）。
-- 调试代码：禁止 `Console.WriteLine` / `Debug.WriteLine` / `MessageBox` 留在库代码里（`Conditional` 调试特性也先别加）。
+- 调试代码：禁止 `Console.WriteLine` / `Debug.WriteLine` / `MessageBox` 留在库代码里（`Conditional` 调试特性也先别加）；系统消息框只能通过 `Native/ElSystemMessage` 提供。
 - 代码注释：解释"为什么"而不是"是什么"；公共成员写 XML `<summary>`，含 `<param>` / `<returns>` / `<exception>`（抛出时）。注释与实现同步，过期注释视为 bug。
 
 ---
@@ -388,7 +396,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 
 ## 12. 依赖与第三方资源
 
-- `ElPlus.csproj` 不新增 `PackageReference`；确需时：
+- `ElPlus.Wpf.csproj` 不新增 `PackageReference`；确需时：
   1. 先确认 WPF 原生没有等价能力；
   2. 只选 MIT / Apache-2.0 / BSD 等宽松许可，且支持 `net9.0-windows`；
   3. 在下方「依赖登记表」登记用途、版本、许可证；
@@ -402,6 +410,8 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 |---|---|---|---|
 | `@element-plus/icons-svg`（SVG 资产） | 2.3.2 | 图标几何数据（经 IconGen 编译） | MIT |
 | `xunit` / `Microsoft.NET.Test.Sdk`（仅测试） | 2.9.2 / 17.12.0 | 单元测试 | Apache-2.0 / MIT |
+| `Microsoft.WindowsDesktop.App.WindowsForms`（`FrameworkReference`，非 NuGet） | .NET 9 | `ElSystemNotification` 使用框架自带的 `NotifyIcon` 发送任务栏系统通知 | .NET 运行时自带（MIT） |
+| `UseWindowsForms`（WinForms 框架，非 NuGet） | .NET 9 | `ElPlus.WinForms` 原生自绘控件与 `ElWinOverlayManager` 浮层宿主 | .NET 运行时自带（MIT）；`ElPlus.Core` 禁止引用 |
 
 ---
 
@@ -446,3 +456,6 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 | 2026-12-23 | M4：新增可注入时钟 `ElClock`（`Now / Today / SetProvider`，仅 `Base/ElClock.cs` 允许访问系统时钟）；新增 `Base/ElDateEngine`、`Base/ElDatePanel`、`Base/ElTimeEngine`、`Base/ElTreeData` 与 `Overlay/ElDropDown` 内部助手；新增 `Models/` 模型 `ElDateCell`、`ElDateShortcut`、`ElTreeNode`、`ElCascaderOption`、`ElUploadFile`、`ElUploadTransport`（`IUploadTransport` / `ElUploadResult` / 事件参数）、`ElTransferItem`、`ElColorUtil`；新增 10 个控件类（`ElDatePicker`、`ElTimePicker`、`ElTimeSelect`、`ElCalendar`、`ElCascader`、`ElTreeSelect`、`ElAutoComplete`、`ElUpload`、`ElTransfer`、`ElColorPicker`）及对应样式字典、令牌与 Demo 两页；新增守卫：日期时间控件不得直接读取 `DateTime.Now / Today / UtcNow`、下拉控件必须走 `OverlayManager`（或内部助手 `ElDropDown.Show`）；`IsSemanticColorTokenKey` 豁免 `ElColorPicker*` 组件令牌 / 样式键的 `ElColor` 前缀误判；表单输入控件模板绑定 `ElValidate.State` 名单扩展 6 个 M4 输入类；测试 604 条，截图 94 张 | M4 复杂录入交付；**破坏性变更**：无（全部为新增控件、模型与令牌；守卫仅放宽 `ElColorPicker` 前缀误判与 `ElDropDown.Show` 间接调用） |
 | 2026-12-23 | M5：新增 `Base/ElTableLayout` 纯函数（列宽 / 固定列偏移 / 取值 / 比较）；新增 `Models/` 模型 `ElTableColumn`、`ElTableRowEventArgs`、`ElPagerItem`、`ElCollapseItem`、`ElDescriptionsItem`、`ElTimelineItem`、`ElNavigationModels`（`ElTabsType` / `ElTabsPosition` / `ElTabPane` / `ElBreadcrumbItem` / `ElStepStatus` / `ElStepsDirection` / `ElStep` / `ElMenuMode` / `ElMenuItem` / `ElSubMenu` / `ElCarouselItem`）；新增 16 个控件类（`ElTable`、`ElTableRow`、`ElPagination`、`ElDescriptions`、`ElTimeline`、`ElStatistic`、`ElCollapse`、`ElImage`、`ElTabs`、`ElBreadcrumb`、`ElSteps`、`ElMenu`、`ElTree`、`ElBacktop`、`ElAffix`、`ElCarousel`）及对应样式字典、令牌与 Demo 三页；`ElTreeData` 增加勾选 / 半选状态机；新增守卫：控件 C# 不得出现颜色构造（`SolidColorBrush` / `Brushes.` / `Color.From` 等），`ElTable.xaml` 与 `ElTree.xaml` 必须保持虚拟化开启（`CanContentScroll=True`、`IsVirtualizing=True`、`VirtualizationMode=Recycling`）；`ElTabs` / `ElCarousel` 增加 `[ContentProperty]` 以支持 XAML 直接子项；测试 706 条，截图 102 张 | M5 数据展示与导航交付；**破坏性变更**：无（全部为新增控件、模型与令牌；守卫仅新增约束） |
 | 2026-12-24 | M6：新增 `Base/ElLocale`（`ZhCN` / `EnUS` / `With`）、`Base/ElConfigScope`（继承式 `Locale` / `Theme` 附加属性）、`Theme/ElThemeSerializer`（JSON 导入导出）、`Automation/` 下 10 个主要控件 `AutomationPeer`、内置示例主题 `Ocean` / `Violet`、`ElConfig.DefaultLocale`、`ElUpload.PreviewText`；控件内置文案改为从语言包读取；新增 `docs/THEMING.md`、`docs/MIGRATION.md`、`docs/PERFORMANCE.md`、`README.md`、`LICENSE`；NuGet 包元数据与符号包；Demo 新增 `AdminPage` 与截图 103–106；测试 896 条 | M6 v1.0 交付；**破坏性变更**：`ElMessageBoxOptions.ConfirmButtonText` / `CancelButtonText` / `InputErrorMessage` 默认值由固定中文改为 `null`（使用当前语言包文案；中文下行为不变，显式赋值仍优先）。迁移：无需改动代码，需固定文案时显式赋值 |
+| 2026-12-24 | WPF 原生能力：新增 `Native/` 模块（`ElWindow` / `ElWindowService`、`ElSystemMessage`、`ElSystemNotification`）与 `Themes/Controls/ElWindow.xaml`；`ElWindowOptions` / `ElSystemMessageOptions` / `ElSystemNotificationOptions` 置于 `Models/`；`ElPlus.Wpf.csproj` 增加 `Microsoft.WindowsDesktop.App.WindowsForms` 框架引用；Demo 新增 `NativePage` 与截图 115 / 116；测试 943 条 | 独立窗口 / 系统消息 / 系统通知属于 WPF / Windows 原生能力，与 Element Plus 对齐层分开：不经过 `OverlayManager`、不监听系统事件；**破坏性变更**：无（新增模块，对齐层浮层约束不变） |
+| 2026-12-24 | WinForms 原生重写 Phase 0 / 1：新增 `ElPlus.Core`（迁移 `ElClock` / `ElDateEngine` / `ElDateCell` / `ElTimeEngine` / `ElSize` / `ElThemeMode` / `OverlayPlacement`，新增 `ElColor` / `ElTokenPalette` / `ElThemeSpec` / `ElBuiltInThemes` / `ElTokenSnapshot`）；新增 `ElPlus.WinForms`（GDI+ 自绘基础、主题服务与作用域、`ElWinOverlayManager`、`ElButton` / `ElTag` / `ElInput` / `ElTooltip` / `ElDialog`）；新增 WinForms Demo（4 张截图 `artifacts/winforms-shots`）与 STA 测试 / 守卫 20 条；WPF 943 条测试保持通过 | **破坏性变更**：`src/ElPlus.Wpf` 内 `ElClock` / `ElDateEngine` / `ElDateCell` / `ElTimeEngine` / `ElSize` / `ElThemeMode` / `OverlayPlacement` 的物理文件迁至 `ElPlus.Core`，命名空间不变（`ElPlus`），WPF 通过 `ProjectReference` 继续暴露且公共 API 不变；WinForms 为独立程序集，不引用 WPF |
+| 2026-12-25 | WinForms 语义对齐 Round 19：`ElTreeNode.IsLeaf` 由 `bool` 改为三态 `bool?`（`null` = 未知、`false` = 有子节点但未加载、`true` = 叶子），对齐 Element Plus 懒加载语义；原「`IsLeaf => Children.Count == 0`」推导语义移入新属性 `HasChildren`；`ElTree` / `ElTreeSelect` 内部判断全部改用 `HasChildren` | 懒加载需要区分「确认无子节点」与「尚未加载」；**破坏性变更**：写 `if (!node.IsLeaf)` 的代码需改为 `if (!node.HasChildren)`。`IsLeaf = true/false` 字面量赋值仍可编译（`bool` 隐式转 `bool?`），仅 `IsLeaf == false` 以外的空值判断语义有变。已检查 `src/ElPlus.WinForms` 与 Demo 全部使用点，无遗留编译问题 |

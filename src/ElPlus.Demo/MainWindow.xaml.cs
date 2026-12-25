@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     private TablePage? _tablePage;
     private TreePage? _treePage;
     private NavigationPage? _navigationPage;
+    private ModernPage? _modernPage;
 
     public MainWindow()
     {
@@ -150,6 +151,22 @@ public partial class MainWindow : Window
                     page = new AdminPage();
                     entry = (page, "样例", "后台管理样例 · 登录表单 / 数据表格 / 筛选 / 分页 / 弹窗 / 主题与语言切换");
                     break;
+                case "extras":
+                    page = new ExtrasPage();
+                    entry = (page, "补齐组件", "ElPopconfirm / ElButtonGroup / ElInputTag / ElMention / ElSplitter / ElAnchor / ElWatermark / ElTour / ElInfiniteScroll");
+                    break;
+                case "docs":
+                    page = new DocsPage();
+                    entry = (page, "文档", "API 表 / 可复制代码 / Vue → ElPlus 对照");
+                    break;
+                case "modern":
+                    page = _modernPage = new ModernPage();
+                    entry = (page, "现代", "布局容器 / 24 栅格 / Scrollbar / TableV2 / TreeV2 / SelectV2 / Affix / Rate / Segmented / RichText / Markdown");
+                    break;
+                case "native":
+                    page = new NativePage();
+                    entry = (page, "WPF 原生", "ElWindow / ElSystemMessage / ElSystemNotification · 独立于 OverlayManager 的 WPF / Windows 原生能力");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");
@@ -204,6 +221,9 @@ public partial class MainWindow : Window
 
     /// <summary>当前缓存的 M5 导航演示页（供截图脚本展开菜单与切换标签）。</summary>
     public NavigationPage? NavigationPage => _navigationPage;
+
+    /// <summary>滚动现代演示页到底部（供截图脚本捕获富文本与 Markdown 区块）。</summary>
+    public void ScrollModernToEnd() => _modernPage?.ScrollToEnd();
 
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
