@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    name: Build & Test (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-windows-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-windows-
+
+      - name: Restore
+        run: dotnet restore ElPlus.sln
+
+      - name: Build（合并门槛：0 error / 0 warning，出现警告即失败）
+        run: dotnet build ElPlus.sln --no-restore -c Debug -warnaserror -p:ContinuousIntegrationBuild=true
+
+      - name: Test WPF（tests/ElPlus.Tests）
+        run: dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build -c Debug
+
+      - name: Test WinForms（tests/ElPlus.WinForms.Tests）
+        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Debug
