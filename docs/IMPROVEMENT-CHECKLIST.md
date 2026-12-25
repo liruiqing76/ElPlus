@@ -27,44 +27,48 @@
 
 ## P0 · 分发与生态（先做，一周量级，纯工程活）
 
-### P0-1 ⬜ GitHub Actions CI（build + test）
+### P0-1 🔄 GitHub Actions CI（build + test）
 
 - **动机**：五家对标项目全有 CI；本仓库 1228 条测试 + 截图基线目前只能本地跑。
 - **任务**：
-  - [ ] `.github/workflows/ci.yml`：Windows runner，`dotnet build ElPlus.sln`（0 error / 0 warning 即失败即退）+ 两个测试工程（`ElPlus.Tests`、`ElPlus.WinForms.Tests`）
-  - [ ] NuGet 包缓存
-  - [ ] PR 与 push 均触发；badge 加到 README
+  - [x] `.github/workflows/ci.yml`：Windows runner，`dotnet build ElPlus.sln`（0 error / 0 warning，`-warnaserror`）+ 两个测试工程（`ElPlus.Tests`、`ElPlus.WinForms.Tests`）
+  - [x] NuGet 包缓存；PR 与 push 均触发
+  - [ ] CI badge 加到 README（随 P0-5 一并做）
 - **验收标准**：任一 PR 提交后 < 10 分钟给出构建 + 测试结论；测试挂了 CI 必须红。
+- **当前状态**：已提交（`61d86ed`）；**待推送成功后以首个 Actions 运行为准**（2026-12-25 本机直连 github.com 被间歇阻断，推送重试中）。
 - **量级**：小（半天）。
 
-### P0-2 ⬜ NuGet 发布流水线
+### P0-2 🔄 NuGet 发布流水线
 
 - **动机**：BACKLOG E-02；对标项目全部「一行安装」。
 - **任务**：
-  - [ ] `.github/workflows/release.yml`：tag `v*` 触发 → build + test → `dotnet pack`（版本号取自 tag）→ GitHub Release 附 nupkg/snupkg → push nuget.org（secret 管理 API key）
-  - [ ] 先发 GitHub Packages 试运行一次，再发 nuget.org
+  - [x] `.github/workflows/release.yml`（`43a5f1f`）：tag `v*` 触发 → Release 构建（警告即失败）+ 双测试 → 按 tag 号打包三库 → 推 nuget.org → GitHub Release 附 nupkg/snupkg
+  - [ ] 仓库 Secrets 配置 `NUGET_API_KEY`（**用户动作**，workflow 无法自配；未配置时仅 nuget.org 推送步骤失败，GitHub Release 照常创建）
+  - [ ] 打首个测试 tag 实测发布，并验证「干净工程 `dotnet add package` 可装」
   - [ ] README 补安装命令与最小接入示例（见 P0-5）
 - **验收标准**：打一个测试 tag 后，能在干净工程里 `dotnet add package ElPlus.Wpf --source <源>` 装上并用起来。
 - **量级**：小。
 
-### P0-3 ⬜ SourceLink + 确定性构建
+### P0-3 ✅ SourceLink + 确定性构建
 
 - **动机**：MaterialDesign/WPF-UI 标配；发布后用户可调试进库源码。
 - **任务**：
-  - [ ] `Directory.Build.props` 加 `PublishRepositoryUrl` / `EmbedUntrackedSources` / `IncludeSymbols=true`（snupkg）
-  - [ ] 验证 pdb 内嵌源映射指向 GitHub commit
-- **验收标准**：发布包的 snupkg 在 GitHub 能被符号服务解析；本地调试可单步进库源码。
+  - [x] `Directory.Build.props` 加 `RepositoryUrl` / `PublishRepositoryUrl` / `EmbedUntrackedSources` / `IncludeSymbols=true`（snupkg；.NET 8+ SDK 内置 GitHub 源映射，无需额外包）
+  - [x] 验证：三库 Release pack 产出 nupkg + snupkg，nuspec 携带 `repository type="git" ... commit=b7868e6`，pdb 进入符号包
+- **验收标准**：发布包的 snupkg 在 GitHub 能被符号服务解析；本地调试可单步进库源码。（符号服务解析待首个实际发布后复核）
+- **完成记录**：`00b6e21`；同时给两个 Demo 工程加 `IsPackable=false` 防误打包。
 - **量级**：小（2 小时）。
 
-### P0-4 ⬜ 注册稳定 XML 命名空间（XmlnsDefinition）
+### P0-4 ✅ 注册稳定 XML 命名空间（XmlnsDefinition）
 
-- **动机**：HandyControl 用 `https://handyorg.github.io/handycontrol`、WPF-UI 用自有 URI，**升级不改用户 XAML**；ElPlus 目前用户只能写 `clr-namespace` 全路径，包名/程序集一变就是破坏性。
-- **任务**：
-  - [ ] `ElPlus.Wpf` 加 `[assembly: XmlnsDefinition("https://elplus.dev/wpf", "ElPlus.Wpf")]`（含 Controls/Theme/Overlay 等全部公开命名空间）
-  - [ ] `ElPlus.Core` 若有 XAML 可见类型同样登记
-  - [ ] Demo 全量替换为新 URI，`clr-namespace` 保留兼容
-  - [ ] StandardsGuardTests 增加守卫：新公开命名空间必须登记 XmlnsDefinition
-- **验收标准**：新 URI 在空工程可用；旧写法不回归；守卫测试进 CI。
+- **动机**：HandyControl 用 `https://handyorg.github.io/handycontrol`、WPF-UI 用自有 URI，**升级不改用户 XAML**；ElPlus 用户原先只能写 `clr-namespace` 全路径，包名/程序集一变就是破坏性。
+- **任务**（实际库内公开命名空间为 `ElPlus` 与 `ElPlus.Icons` 两个）：
+  - [x] `src/ElPlus.Wpf/Properties/AssemblyInfo.cs` 登记 `[assembly: XmlnsDefinition("https://elplus.dev/wpf", "ElPlus")]`、`("https://elplus.dev/wpf", "ElPlus.Icons")` 与 `XmlnsPrefix(el)`
+  - [x] `ElPlus.Core`：无 XAML 可见类型，无需登记（日期/尺寸类型经 TypeConverter 用于属性值，不作为元素）
+  - [x] Demo 31 个 XAML 全量替换为新 URI（编译期解析验证）；旧 `clr-namespace` 写法继续有效（additive 不破坏）
+  - [x] 新增 `tests/ElPlus.Tests/XamlNamespaceGuardTests.cs`：公开命名空间必须登记，缺失即失败
+- **验收标准**：新 URI 在空工程可用；旧写法不回归；守卫测试进 CI。✅ 本地验证：build 0/0、ElPlus.Tests 947/947（含 2 条新守卫）、WinForms.Tests 285/285。
+- **完成记录**：`bdd43e5`。
 - **量级**：小-中（半天）。
 
 ### P0-5 ⬜ README 产品化（README 即产品页）
@@ -77,10 +81,11 @@
 - **验收标准**：新用户不读 docs/ 就能从 README 走通「安装 → 第一个窗口 → 换主题」。
 - **量级**：中（1 天）。
 
-### P0-6 ⬜ 社区规范文件补齐
+### P0-6 ✅ 社区规范文件补齐
 
-- **任务**：[ ] CONTRIBUTING.md（引用 AGENTS.md 铁律 + 合并门槛） [ ] SECURITY.md [ ] Issue 模板（bug：版本/框架/复现步骤 + 截图） [ ] PR 模板（合并门槛 checklist）
-- **验收标准**：四份文件在仓库根/`.github` 就位，PR 模板内嵌 Definition of Done。
+- **任务**：[x] CONTRIBUTING.md（引用 AGENTS.md 铁律 + 合并门槛） [x] SECURITY.md（GitHub 私密漏洞上报） [x] Issue 模板（bug_report.yml / feature_request.yml / config.yml，内置 BACKLOG / PARITY-AUDIT / IMPROVEMENT-CHECKLIST 前置自查） [x] PR 模板（内嵌 Definition of Done checklist）
+- **验收标准**：四份文件在仓库根/`.github` 就位，PR 模板内嵌 Definition of Done。✅
+- **完成记录**：`27b6d20`。
 - **量级**：小（2 小时）。
 
 ---
@@ -178,3 +183,8 @@
 | 日期 | 项 | commit / PR | 备注 |
 |---|---|---|---|
 | 2026-12-25 | — | — | 清单建立（基于 commit `a2adeaf`） |
+| 2026-12-25 | P0-1 | `61d86ed` | ci.yml 就绪；待推送成功后以首个 Actions 运行为准 |
+| 2026-12-25 | P0-3 | `00b6e21` | SourceLink/snupkg 本地 pack 验证通过 |
+| 2026-12-25 | P0-2 | `43a5f1f` | release.yml 就绪；待配置 NUGET_API_KEY + 首个 tag 实测 |
+| 2026-12-25 | P0-6 | `27b6d20` | CONTRIBUTING / SECURITY / 模板四件 |
+| 2026-12-25 | P0-4 | `bdd43e5` | XmlnsDefinition + Demo 全量切换 + 守卫测试，本地全绿 |
