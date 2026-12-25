@@ -27,6 +27,7 @@
 
 ### 修复
 
+- **输入控件切主题后绘制占位符崩溃**：`ElInput` / `ElInputTag` / `ElInputNumber` 在切换主题（或字体族 / 字号 / DPI 变化）后，内部 `TextBox` 绘制占位符时抛 `ArgumentException: Parameter is not valid`（堆栈落在 `Font.get_SizeInPoints` → `TextRenderer` → `TextBox.DrawPlaceholderText`）。根因：WinForms 的 `Control.Font` setter 对「`Equals` 相等」的字体赋值是空操作（不替换引用、不触发 `FontChanged`），原「先赋新字体、再释放旧字体」的写法在参数未变时把仍挂在编辑器上的字体释放了。新增内部跟踪器 `ElTrackedFont`（按字体族 / DIP 字号 / 样式 / DPI 四元组复用字体实例，任一参数变化才重建并释放旧实例），三个控件统一接入，并补 3 条回归测试（`ThemeChanged_Should*KeepEditorFontValid`）。
 - **缺口统计脚本口径**：`tools/parity-audit.ps1` 原先把嵌套私有辅助类（`MessageHost`、`AttachedLoading`、`ElTableRowsPanel` 等）的公共成员也计为缺口，并漏排 `System.Windows.Forms.Control` 继承来的事件（`TextChanged` 等），导致数字虚高。改为只统计文件主类型的成员并补充继承事件排除项，基线由 535 / 65 修正为 460 / 58。
 
 ### 已知取舍

@@ -301,4 +301,38 @@ public class ElInputParityTests
             Assert.Equal(System.Windows.Forms.HorizontalAlignment.Center, input.Editor.TextAlign);
         });
     }
+
+    [Fact]
+    public void ThemeChanged_ShouldReuseEditorFontAndKeepItValid()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var input = new ElInput { Placeholder = "占位文本" };
+                using var form = WinFormsTestHost.ShowOffscreen(input, 320, 120);
+                var editorFont = input.Editor.Font;
+
+                // WinForms 对 Equals 相等的字体赋值是空操作：切主题时若新建同参字体并释放旧字体，
+                // 旧字体仍挂在编辑器上，绘制占位符即抛 ArgumentException（Parameter is not valid）。
+                // 因此字体族 / 字号 / 样式 / DPI 未变化时必须复用同一字体实例。
+                ElWinThemeManager.ToggleMode();
+                Assert.Same(editorFont, input.Editor.Font);
+                _ = input.Editor.Font.SizeInPoints;
+
+                ElWinThemeManager.ToggleMode();
+                Assert.Same(editorFont, input.Editor.Font);
+                _ = input.Editor.Font.SizeInPoints;
+
+                // 参数可能变化的主题（如 Compact）切换后，无论重建与否编辑器字体都必须有效。
+                ElWinThemeManager.Apply("Compact");
+                _ = input.Editor.Font.SizeInPoints;
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
 }

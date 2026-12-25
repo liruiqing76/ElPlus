@@ -12,7 +12,7 @@ namespace ElPlus.WinForms;
 public class ElInputNumber : ElControlBase, IElWinFormControl
 {
     private readonly TextBox _textBox;
-    private Font? _editorFont;
+    private readonly ElTrackedFont _editorFontTracker = new();
     private double? _value;
     private double _min = double.NegativeInfinity;
     private double _max = double.PositiveInfinity;
@@ -696,10 +696,8 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
             Height = height;
         }
 
-        var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = _editorFontTracker.Get(theme, (float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         _textBox.Font = font;
-        _editorFont?.Dispose();
-        _editorFont = font;
         _textBox.PlaceholderText = _placeholder;
         _textBox.ReadOnly = _readonly;
         LayoutEditor();
@@ -735,8 +733,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
     {
         if (disposing)
         {
-            _editorFont?.Dispose();
-            _editorFont = null;
+            _editorFontTracker.Dispose();
         }
 
         base.Dispose(disposing);

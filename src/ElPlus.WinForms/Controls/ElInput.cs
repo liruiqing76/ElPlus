@@ -12,7 +12,7 @@ public class ElInput : ElControlBase, IElWinFormControl
     private readonly TextBox _textBox;
     private bool _initialCaptured;
     private string _initialText = string.Empty;
-    private Font? _editorFont;
+    private readonly ElTrackedFont _editorFontTracker = new();
     private ElInputType _inputType = ElInputType.Text;
     private bool _readonly;
     private bool _isInvalid;
@@ -633,10 +633,8 @@ public class ElInput : ElControlBase, IElWinFormControl
             Height = height;
         }
 
-        var newFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        _textBox.Font = newFont;
-        _editorFont?.Dispose();
-        _editorFont = newFont;
+        var editorFont = _editorFontTracker.Get(theme, (float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        _textBox.Font = editorFont;
         _textBox.MaxLength = _maxLength;
         ApplyInputType();
         LayoutEditor();
@@ -749,8 +747,7 @@ public class ElInput : ElControlBase, IElWinFormControl
     {
         if (disposing)
         {
-            _editorFont?.Dispose();
-            _editorFont = null;
+            _editorFontTracker.Dispose();
         }
 
         base.Dispose(disposing);

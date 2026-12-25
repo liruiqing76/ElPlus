@@ -346,6 +346,54 @@ public class Phase2FormTests
     }
 
     [Fact]
+    public void InputNumber_ThemeChanged_ShouldKeepEditorFontValid()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var input = new ElInputNumber { Placeholder = "数字" };
+                using var form = WinFormsTestHost.ShowOffscreen(input);
+                var editorFont = input.Editor.Font;
+
+                // WinForms 对 Equals 相等的字体赋值是空操作：切主题必须复用同一字体实例，
+                // 否则旧字体仍挂在编辑器上却被释放，绘制占位符即抛 ArgumentException。
+                ElWinThemeManager.ToggleMode();
+                Assert.Same(editorFont, input.Editor.Font);
+                _ = input.Editor.Font.SizeInPoints;
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    [Fact]
+    public void InputTag_ThemeChanged_ShouldKeepEditorFontValid()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var input = new ElInputTag { Placeholder = "标签" };
+                using var form = WinFormsTestHost.ShowOffscreen(input);
+                var editorFont = input.Editor.Font;
+
+                ElWinThemeManager.ToggleMode();
+                Assert.Same(editorFont, input.Editor.Font);
+                _ = input.Editor.Font.SizeInPoints;
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    [Fact]
     public void Select_ShouldOpenDropdownSelectAndCloseByManager()
     {
         WinFormsTestHost.Run(() =>

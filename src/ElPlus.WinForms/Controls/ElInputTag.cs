@@ -11,7 +11,7 @@ public class ElInputTag : ElControlBase, IElWinFormControl
 {
     private readonly List<string> _tags = new();
     private readonly TextBox _textBox;
-    private Font? _editorFont;
+    private readonly ElTrackedFont _editorFontTracker = new();
     private string _placeholder = string.Empty;
     private bool _invalid;
     private readonly List<RectangleF> _tagRects = new();
@@ -381,10 +381,8 @@ public class ElInputTag : ElControlBase, IElWinFormControl
             Height = height;
         }
 
-        var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = _editorFontTracker.Get(theme, (float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         _textBox.Font = font;
-        _editorFont?.Dispose();
-        _editorFont = font;
         _textBox.PlaceholderText = _placeholder;
         LayoutEditor();
     }
@@ -432,8 +430,7 @@ public class ElInputTag : ElControlBase, IElWinFormControl
     {
         if (disposing)
         {
-            _editorFont?.Dispose();
-            _editorFont = null;
+            _editorFontTracker.Dispose();
         }
 
         base.Dispose(disposing);
