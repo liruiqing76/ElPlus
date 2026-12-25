@@ -33,7 +33,7 @@
 - **任务**：
   - [x] `.github/workflows/ci.yml`：Windows runner，`dotnet build ElPlus.sln`（0 error / 0 warning，`-warnaserror`）+ 两个测试工程（`ElPlus.Tests`、`ElPlus.WinForms.Tests`）
   - [x] NuGet 包缓存；PR 与 push 均触发
-  - [ ] CI badge 加到 README（随 P0-5 一并做）
+  - [x] CI badge 加到 README（已在 `2265389` 完成）
 - **验收标准**：任一 PR 提交后 < 10 分钟给出构建 + 测试结论；测试挂了 CI 必须红。✅ 首跑实测：push `bdd43e5` 触发，Actions 运行 **success**（restore + build 0/0 + ElPlus.Tests 947 + WinForms.Tests 285）。
 - **完成记录**：`61d86ed`；首跑验证于 2026-12-25。
 - **量级**：小（半天）。
@@ -42,10 +42,10 @@
 
 - **动机**：BACKLOG E-02；对标项目全部「一行安装」。
 - **任务**：
-  - [x] `.github/workflows/release.yml`（`43a5f1f`）：tag `v*` 触发 → Release 构建（警告即失败）+ 双测试 → 按 tag 号打包三库 → 推 nuget.org → GitHub Release 附 nupkg/snupkg
-  - [ ] 仓库 Secrets 配置 `NUGET_API_KEY`（**用户动作**，workflow 无法自配；未配置时仅 nuget.org 推送步骤失败，GitHub Release 照常创建）
+  - [x] `.github/workflows/release.yml`（`43a5f1f`，后升级为 nuget.org Trusted Publishing OIDC + 补 `dotnet restore`）：tag `v*` 触发 → Release 构建（警告即失败）+ 双测试 → 按 tag 号打包三库 → `NuGet/login@v1` 换临时 Key 推 nuget.org → GitHub Release 附 nupkg/snupkg
+  - [ ] 配置 Trusted Publishing（**用户动作**）：① nuget.org → Trusted Publishing 填 `liruiqing76` / `ElPlus` / Workflow File=`release.yml` / Environment 留空；② GitHub 仓库 Secrets 添加 `NUGET_USER`（nuget.org 用户名，非邮箱）
   - [ ] 打首个测试 tag 实测发布，并验证「干净工程 `dotnet add package` 可装」
-  - [ ] README 补安装命令与最小接入示例（见 P0-5）
+  - [x] README 补安装命令与最小接入示例（已在 `2265389` 完成）
 - **验收标准**：打一个测试 tag 后，能在干净工程里 `dotnet add package ElPlus.Wpf --source <源>` 装上并用起来。
 - **量级**：小。
 
