@@ -183,10 +183,14 @@
 - **验收标准**：文档全部数字来自真实基准测试输出且可一键复现。✅
 - **量级**：中。
 
-### P3-2 ⬜ 主题共存验证 Demo
+### P3-2 ✅ 主题共存验证
 
 - **动机**：MaterialDesign 专门用 Demo 验证与 MahApps/Dragablz 共存，样式冲突在仓库内暴露而不是用户侧。
-- **任务**：[ ] 建一个引用第三方主题库（如 MahApps）+ ElPlus 的验证工程，跑全控件页并截图
+- **实现方式**（不引用 MahApps 实体包，遵守铁律 10「库零第三方运行时依赖」——在测试内构造等价第三方字典覆盖同一冲突面）：
+  - [x] `tests/ElPlus.Tests/ThemeCoexistenceTests.cs`（6 条）：① 静态扫描 `Themes/**`：无针对原生 WPF 控件的顶级隐式样式（不污染宿主 `Button` / `TextBox` / `CheckBox`）；② 全部顶级资源键（159 个）均带 `El` 前缀，与第三方主题键（如 `PrimaryBrush` / `MahApps.Brushes.Accent`）天然隔离；③ 模拟第三方字典 + 原生 `Button` 隐式样式，在 `ElTheme.Apply` / 切模式 / 换主色 / 切内置主题族全流程后完整保留、同名键互不覆盖；④ 同一可视树中第三方样式原生控件与 `ElButton` / `ElInput` 并存，主题切换互不影响；⑤ `ElConfigScope` 局部主题只作用于子树、不串扰兄弟节点与宿主自定义资源，`ClearTheme` 后第三方局部键完整保留；⑥ 把局部主题直接设置在非 `FrameworkElement`（如 `Run`）上仍按文档抛 `InvalidOperationException`
+  - [x] `tests/ElPlus.WinForms.Tests/ElWinThemeCoexistenceTests.cs`（2 条）：全局主题切换（Dark / Ocean / 换主色 / ToggleMode）不改写原生 `Button` / `TextBox` / 第三方 `Panel` 的 `BackColor` / `ForeColor` / `Font`；`ElWinConfigScope` 局部主题不串扰兄弟容器与原生控件
+  - [x] 顺带修复真实缺陷：`ElConfigScope.SetTheme` 对已渲染容器动态设置局部主题时崩溃（详见 CHANGELOG「修复」）
+- **验收标准**：与第三方主题库同宿主共存时，双方样式 / 资源键 / 局部作用域互不覆盖。✅ WPF 953/953（+6）+ WinForms 291/291（+2）全绿；`ElTheme.Mount` 只追加不清空宿主 `MergedDictionaries`、`Rebuild` 只动私有槽位的行为均有断言锁定。
 - **量级**：小-中。
 
 ### P3-3 ✅ 工具链：XamlStyler + .editorconfig
@@ -227,3 +231,4 @@
 | 2026-12-26 | P3-1 | `19b92e1` | `docs/PERFORMANCE.md` 补齐 7 项基准实测数字、动效开销说明、WinForms/AOT 渲染要点与性能 FAQ |
 | 2026-12-26 | P3-3 | 见本行下方 commit | 入库 `Settings.XamlStyler` + `.editorconfig` XAML 节；C# 统一走 `.editorconfig`（不叠 CSharpier）；`StandardsGuardTests` 加守卫 |
 | 2026-12-26 | P3-4 | 见本行下方 commit | 新增 `tools/visual_diff.py` + `ci.yml` `visual-regression` 作业（WPF + WinForms 双套截图对比，主色变更负向实测拦截 exit 1） |
+| 2026-12-26 | P3-2 | 见本行下方 commit | 新增 WPF（6 条）+ WinForms（2 条）主题共存测试；顺带修复 `ElConfigScope` 局部主题继承传播崩溃；双测试工程 953 + 291 全绿 |

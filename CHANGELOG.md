@@ -32,11 +32,13 @@
 - **格式化工具链（P3-3）**：根目录入库 `Settings.XamlStyler`（4 空格缩进、与 `.editorconfig` 对齐的属性排序分组），`.editorconfig` 补 `[*.{xaml,axaml}]` 专节；C# 保持 `.editorconfig` 单一来源（不叠 CSharpier 避免冲突）；`StandardsGuardTests` 纳入存在性与缩进一致性守卫。
 - **截图像素基线进 CI（P3-4 / BACKLOG E-04）**：新增 `tools/visual_diff.py`（优先 Pillow、缺 Pillow 自动退化纯标准库 PNG 解析/输出），并在 `.github/workflows/ci.yml` 新增 `visual-regression` 作业（自动实拍 WPF + WinForms 全量截图并与基线对比，超阈值即红并上传 diff 产物）。
 - **WinForms NativeAOT 兼容验证（P2-2）**：`ElPlus.Core` 与 `ElPlus.WinForms` 启用 `<IsAotCompatible>true</IsAotCompatible>` 并保持 0 警告；新增内部 `ElMemberPathResolver` 收口 `ElTable` / `ElFormItem` / `ElTransfer` / `ElAutoComplete` / `ElCascader` / `ElSegmented` 6 个控件的成员路径读取（内置 7 个模型 + `IDictionary` + `DataRowView` 走零反射快路径）；`DataPage.cs` 改为零反射 `TextSelector` / `SortSelector`；实测 `win-x64` NativeAOT 单文件发布（22 MB，免 .NET 运行时）跑通全部 22 张截图并视觉核验表格 6 列完整显示；新增 4 条 `ElAotCompatibilityTests` 与 `docs/AOT.md` 指南。
+- **主题共存验证（P3-2）**：新增 `ThemeCoexistenceTests`（WPF 6 条）与 `ElWinThemeCoexistenceTests`（WinForms 2 条）——静态守卫 `Themes/**` 无针对原生 WPF 控件的顶级隐式样式且全部顶级资源键带 `El` 前缀；模拟第三方主题字典（MahApps 风格键 + 原生 `Button` 隐式样式）在 `ElTheme.Apply` / 切模式 / 换主色 / 切主题族后完整保留且同名键互不覆盖；同可视树中原生 / 第三方样式控件与 `ElButton` / `ElInput` 并存互不影响；`ElConfigScope` 局部主题不串扰兄弟节点与宿主自定义资源；WinForms 侧全局 / 局部主题切换不改写原生与第三方控件外观属性。
 
 ### 修复
 
 - **ElTable 使用 SortSelector 时不触发排序**：`ElTable.SortBy` 在列设置了 `SortSelector` 时会将 `_sortPropertyName` 置 `null`，导致视图重建门禁与 `SortList` 列查找落空。现改为同时接受 `_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)` 并按 `_sortColumnIndex` 优先定位列。
 - **输入控件切主题后绘制占位符崩溃**：`ElInput` / `ElInputTag` / `ElInputNumber` 在切换主题（或字体族 / 字号 / DPI 变化）后，内部 `TextBox` 绘制占位符时抛 `ArgumentException: Parameter is not valid`（堆栈落在 `Font.get_SizeInPoints` → `TextRenderer` → `TextBox.DrawPlaceholderText`）。根因：WinForms 的 `Control.Font` setter 对「`Equals` 相等」的字体赋值是空操作（不替换引用、不触发 `FontChanged`），原「先赋新字体、再释放旧字体」的写法在参数未变时把仍挂在编辑器上的字体释放了。新增内部跟踪器 `ElTrackedFont`（按字体族 / DIP 字号 / 样式 / DPI 四元组复用字体实例，任一参数变化才重建并释放旧实例），三个控件统一接入，并补 3 条回归测试（`ThemeChanged_Should*KeepEditorFontValid`）。
+- **给已渲染容器动态设置局部主题崩溃（P3-2 测试中发现）**：`ElConfigScope.ThemeProperty` 声明了 `FrameworkPropertyMetadataOptions.Inherits`，继承值向下传播到已展开模板内部的 `FrameworkContentElement`（如 `Run` / `AccessText`）时，`OnThemeChanged` 会对这些非 `FrameworkElement` 节点抛 `InvalidOperationException`（「局部主题只能设置在 FrameworkElement 及其子类上」），导致对任何已渲染容器调用 `SetTheme` 即崩溃。现改为仅在节点**本层直接设置**（`ReadLocalValue(ThemeProperty) != UnsetValue`）时拒绝非法目标，继承传播安全跳过；把局部主题直接设置在非 `FrameworkElement` 上仍按原契约抛异常（有回归测试锁定）。
 - **缺口统计脚本口径**：`tools/parity-audit.ps1` 原先把嵌套私有辅助类（`MessageHost`、`AttachedLoading`、`ElTableRowsPanel` 等）的公共成员也计为缺口，并漏排 `System.Windows.Forms.Control` 继承来的事件（`TextChanged` 等），导致数字虚高。改为只统计文件主类型的成员并补充继承事件排除项，基线由 535 / 65 修正为 460 / 58。
 
 ### 已知取舍

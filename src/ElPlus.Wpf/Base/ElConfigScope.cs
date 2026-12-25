@@ -111,7 +111,9 @@ public static class ElConfigScope
     {
         if (d is not FrameworkElement element)
         {
-            if (e.NewValue is not null)
+            // 仅当调用方直接把局部主题设置在非 FrameworkElement 上时拒绝；
+            // 父容器的局部主题向下继承穿过模板内 FrameworkContentElement（如 Run / AccessText）属于正常属性继承，安全跳过。
+            if (e.NewValue is not null && d.ReadLocalValue(ThemeProperty) != DependencyProperty.UnsetValue)
             {
                 throw new InvalidOperationException("局部主题只能设置在 FrameworkElement 及其子类上。");
             }
