@@ -17,6 +17,8 @@ internal static class ScreenshotRunner
     {
         Directory.CreateDirectory(directory);
         await Task.Delay(700);
+        // CI 虚拟屏上窗口启动初期可能发生 DPI / 布局迁移（实测过渡值 1028×749 持续约 8 秒），等待收敛后再开拍
+        await WaitForStableWindowSizeAsync(window, 15000);
 
         var steps = new (string File, string Page, string Theme, ElThemeMode Mode, Color? Primary, Action<MainWindow>? Action)[]
         {
@@ -155,6 +157,7 @@ internal static class ScreenshotRunner
             await Task.Delay(300);
             step.Action?.Invoke(window);
             await Task.Delay(450);
+            await WaitForStableWindowSizeAsync(window);
 
             Capture(window, Path.Combine(directory, step.File));
 
@@ -170,6 +173,25 @@ internal static class ScreenshotRunner
 
         ElTheme.ApplyTheme("Light");
         window.SetTheme(ElThemeMode.Light);
+    }
+
+    /// <summary>
+    /// 等待窗口尺寸收敛到 XAML 声明的目标值：CI 虚拟屏上窗口启动 / DPI 迁移期间实际尺寸会长时间停留在过渡值
+    /// （实测 1028×749，持续约 8 秒），直接截图会与基线尺寸不符；此处等待实际尺寸达到声明值（允许 1 逻辑像素误差）。
+    /// </summary>
+    private static async Task WaitForStableWindowSizeAsync(Window window, int timeoutMs = 3000)
+    {
+        var targetWidth = double.IsNaN(window.Width) ? 0 : window.Width - 1;
+        var targetHeight = double.IsNaN(window.Height) ? 0 : window.Height - 1;
+        for (var waited = 0; waited < timeoutMs; waited += 100)
+        {
+            if (window.ActualWidth >= targetWidth && window.ActualHeight >= targetHeight)
+            {
+                return;
+            }
+
+            await Task.Delay(100);
+        }
     }
 
     private static void Capture(Window window, string file)
