@@ -8,14 +8,44 @@ internal sealed class ChartPage : PageBase
     public ChartPage()
         : base(
             "图表与工业仪表 · P4 扩围",
-            "ElChart（柱状 / 折线 / 面积 / 散点混排、堆叠）/ ElPieChart（饼 / 环形）/ ElRadarChart（多维雷达）与 ElBattery / ElSignal / ElLedLabel / ElGauge；颜色走主题派生色板，深浅主题即时重绘。")
+            "ElChart（柱状 / 折线 / 面积 / 散点混排、堆叠）/ ElPieChart（饼 / 环形）/ ElRadarChart（多维雷达）/ 聊天（ElChatList / ElMsgList）与 ElBattery / ElSignal / ElLedLabel / ElGauge；颜色走主题派生色板，深浅主题即时重绘。")
     {
         BuildSeriesCard();
         BuildStackedCard();
         BuildAreaScatterCard();
         BuildPieCard();
         BuildRadarCard();
+        BuildChatCard();
         BuildIndustrialCard();
+    }
+
+    private void BuildChatCard()
+    {
+        var content = CreateCard("聊天消息流 / 会话列表", "ElChatList：发送方气泡靠右走主色、接收方靠左；ElMsgList：会话列表支持选中与未读徽标。悬停图表可查看数值提示。");
+
+        var chat = new ElChatList
+        {
+            Size = new Size(420, 300),
+            Margin = new Padding(0, 0, 16, 12),
+        };
+        chat.Items.Add(new ElChatMessage("产品组 · 王工", "新版图表控件的雷达图渲染没问题了，深浅主题都验证过。", false, "14:02"));
+        chat.Items.Add(new ElChatMessage("我", "收到，面积图和散点的悬停提示也加上了。", true, "14:05"));
+        chat.Items.Add(new ElChatMessage("产品组 · 王工", "好，那这批可以直接进 Demo 页截图基线。", false, "14:06"));
+
+        var msgs = new ElMsgList
+        {
+            Size = new Size(300, 300),
+            Margin = new Padding(0, 0, 0, 12),
+        };
+        msgs.Items.Add(new ElMsgEntry("产品组", "好，那这批可以直接进 Demo 页截图基线。", "14:06") { Unread = 3 });
+        msgs.Items.Add(new ElMsgEntry("设计 · 小林", "环形图的内径比例用 0.55 观感最好。", "12:40"));
+        msgs.Items.Add(new ElMsgEntry("运维值班", "CPU 占用已恢复到 62%，持续观察中。", "11:15") { Unread = 1 });
+        msgs.Items.Add(new ElMsgEntry("测试 · 阿真", "297 条用例全绿，回归通过。", "昨天"));
+        msgs.SelectedIndex = 0;
+        content.Controls.Add(chat);
+        content.Controls.Add(msgs);
+        content.SetFlowBreak(msgs, true);
+        Body.Controls.Add(content);
     }
 
     private void BuildSeriesCard()

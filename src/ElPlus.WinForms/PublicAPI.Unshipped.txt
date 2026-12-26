@@ -47,6 +47,30 @@ ElPlus.WinForms.ElChartSeriesKind.Area = 2 -> ElPlus.WinForms.ElChartSeriesKind
 ElPlus.WinForms.ElChartSeriesKind.Bar = 0 -> ElPlus.WinForms.ElChartSeriesKind
 ElPlus.WinForms.ElChartSeriesKind.Line = 1 -> ElPlus.WinForms.ElChartSeriesKind
 ElPlus.WinForms.ElChartSeriesKind.Scatter = 3 -> ElPlus.WinForms.ElChartSeriesKind
+ElPlus.WinForms.ElChatBubble
+ElPlus.WinForms.ElChatBubble.ElChatBubble(ElPlus.WinForms.ElChatMessage! message) -> void
+ElPlus.WinForms.ElChatBubble.Message.get -> ElPlus.WinForms.ElChatMessage!
+ElPlus.WinForms.ElChatBubble.Message.set -> void
+ElPlus.WinForms.ElChatList
+ElPlus.WinForms.ElChatList.Append(ElPlus.WinForms.ElChatMessage! message) -> void
+ElPlus.WinForms.ElChatList.AutoScrollToEnd.get -> bool
+ElPlus.WinForms.ElChatList.AutoScrollToEnd.set -> void
+ElPlus.WinForms.ElChatList.Clear() -> void
+ElPlus.WinForms.ElChatList.ElChatList() -> void
+ElPlus.WinForms.ElChatList.Items.get -> ElPlus.WinForms.ElChatMessageCollection!
+ElPlus.WinForms.ElChatList.Items.set -> void
+ElPlus.WinForms.ElChatMessage
+ElPlus.WinForms.ElChatMessage.ElChatMessage(string! sender, string! text, bool isSelf, string? time = null) -> void
+ElPlus.WinForms.ElChatMessage.IsSelf.get -> bool
+ElPlus.WinForms.ElChatMessage.IsSelf.set -> void
+ElPlus.WinForms.ElChatMessage.Sender.get -> string!
+ElPlus.WinForms.ElChatMessage.Sender.set -> void
+ElPlus.WinForms.ElChatMessage.Text.get -> string!
+ElPlus.WinForms.ElChatMessage.Text.set -> void
+ElPlus.WinForms.ElChatMessage.Time.get -> string?
+ElPlus.WinForms.ElChatMessage.Time.set -> void
+ElPlus.WinForms.ElChatMessageCollection
+ElPlus.WinForms.ElChatMessageCollection.ElChatMessageCollection(ElPlus.WinForms.ElChatList? owner) -> void
 ElPlus.WinForms.ElGauge
 ElPlus.WinForms.ElGauge.ElGauge() -> void
 ElPlus.WinForms.ElGauge.Max.get -> double
@@ -65,6 +89,25 @@ ElPlus.WinForms.ElLedLabel.LedColor.get -> System.Drawing.Color?
 ElPlus.WinForms.ElLedLabel.LedColor.set -> void
 ElPlus.WinForms.ElLedLabel.On.get -> bool
 ElPlus.WinForms.ElLedLabel.On.set -> void
+ElPlus.WinForms.ElMsgEntry
+ElPlus.WinForms.ElMsgEntry.ElMsgEntry(string! name, string! preview, string? time = null) -> void
+ElPlus.WinForms.ElMsgEntry.Name.get -> string!
+ElPlus.WinForms.ElMsgEntry.Name.set -> void
+ElPlus.WinForms.ElMsgEntry.Preview.get -> string!
+ElPlus.WinForms.ElMsgEntry.Preview.set -> void
+ElPlus.WinForms.ElMsgEntry.Time.get -> string?
+ElPlus.WinForms.ElMsgEntry.Time.set -> void
+ElPlus.WinForms.ElMsgEntry.Unread.get -> int
+ElPlus.WinForms.ElMsgEntry.Unread.set -> void
+ElPlus.WinForms.ElMsgEntryCollection
+ElPlus.WinForms.ElMsgEntryCollection.ElMsgEntryCollection(ElPlus.WinForms.ElMsgList? owner) -> void
+ElPlus.WinForms.ElMsgList
+ElPlus.WinForms.ElMsgList.ElMsgList() -> void
+ElPlus.WinForms.ElMsgList.ItemClicked -> System.EventHandler<int>?
+ElPlus.WinForms.ElMsgList.Items.get -> ElPlus.WinForms.ElMsgEntryCollection!
+ElPlus.WinForms.ElMsgList.Items.set -> void
+ElPlus.WinForms.ElMsgList.SelectedIndex.get -> int
+ElPlus.WinForms.ElMsgList.SelectedIndex.set -> void
 ElPlus.WinForms.ElPieChart
 ElPlus.WinForms.ElPieChart.ElPieChart() -> void
 ElPlus.WinForms.ElPieChart.HoverIndex.get -> int
@@ -120,12 +163,30 @@ override ElPlus.WinForms.ElChartSeriesCollection.ClearItems() -> void
 override ElPlus.WinForms.ElChartSeriesCollection.InsertItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
 override ElPlus.WinForms.ElChartSeriesCollection.RemoveItem(int index) -> void
 override ElPlus.WinForms.ElChartSeriesCollection.SetItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
+override ElPlus.WinForms.ElChatBubble.OnThemeChanged() -> void
+override ElPlus.WinForms.ElChatBubble.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElChatList.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatList.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatList.OnThemeChanged() -> void
+override ElPlus.WinForms.ElChatList.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElChatMessageCollection.ClearItems() -> void
+override ElPlus.WinForms.ElChatMessageCollection.InsertItem(int index, ElPlus.WinForms.ElChatMessage! item) -> void
+override ElPlus.WinForms.ElChatMessageCollection.RemoveItem(int index) -> void
+override ElPlus.WinForms.ElChatMessageCollection.SetItem(int index, ElPlus.WinForms.ElChatMessage! item) -> void
 override ElPlus.WinForms.ElGauge.OnThemeChanged() -> void
 override ElPlus.WinForms.ElGauge.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElLedLabel.OnThemeChanged() -> void
 override ElPlus.WinForms.ElLedLabel.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElLedLabel.Text.get -> string!
 override ElPlus.WinForms.ElLedLabel.Text.set -> void
+override ElPlus.WinForms.ElMsgEntryCollection.ClearItems() -> void
+override ElPlus.WinForms.ElMsgEntryCollection.InsertItem(int index, ElPlus.WinForms.ElMsgEntry! item) -> void
+override ElPlus.WinForms.ElMsgEntryCollection.RemoveItem(int index) -> void
+override ElPlus.WinForms.ElMsgEntryCollection.SetItem(int index, ElPlus.WinForms.ElMsgEntry! item) -> void
+override ElPlus.WinForms.ElMsgList.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElMsgList.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElMsgList.OnThemeChanged() -> void
+override ElPlus.WinForms.ElMsgList.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElPieChart.OnMouseLeave(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElPieChart.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
 override ElPlus.WinForms.ElPieChart.OnThemeChanged() -> void

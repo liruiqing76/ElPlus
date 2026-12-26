@@ -223,7 +223,7 @@
 |---|---|---|
 | 图表引擎（最大差距） | `ElChart`（柱状 / 折线 / 面积 / 散点混排、堆叠、图例、平滑、坐标轴 nice ticks）+ `ElPieChart`（饼 / 环形、百分比标注、图例）+ `ElRadarChart`（N 维雷达、多系列填充）；纯 GDI+ 自绘 + 主题主色派生色板（`ChartPalette` HSL 步进），深浅主题即时重绘 | ✅ 已交付 |
 | 工业 / 仪表小件 | `ElBattery`（电量 / 阈值告警色 / 充电闪电）/ `ElSignal`（五档信号条）/ `ElLedLabel`（LED + 光晕 + 文本）/ `ElGauge`（半圆仪表盘 + 指针 + 告警色） | ✅ 首批交付 |
-| 聊天组件 | `ChatList` / `MsgList` 气泡消息流（虚拟化） | ⬜ 后续候选 |
+| 聊天组件 | `ElChatList` 气泡消息流 + `ElMsgList` 会话列表（未读徽标 / 选中态） | ✅ 已交付 |
 | Office 风格布局 | `Docking` / `Ribbon` / `OutlookBar` / 窗体皮肤 | ➖ 不做（偏离 Element Plus 语义最远，与「组件库不做窗体框架」定位冲突） |
 | Ant 独有零星件 | `FloatButton` 悬浮按钮组 / `PageHeader` 页头 / `SelectNumber` / `EditableTable` / `UploadDragger` | ⬜ 后续候选（Element Plus 无对应组件） |
 
