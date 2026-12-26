@@ -4,15 +4,6 @@ namespace ElPlus.Demo.Pages;
 
 public partial class DocsPage : UserControl
 {
-    private sealed class ApiRow
-    {
-        public string Control { get; init; } = string.Empty;
-
-        public string Member { get; init; } = string.Empty;
-
-        public string Description { get; init; } = string.Empty;
-    }
-
     private sealed class MappingRow
     {
         public string Vue { get; init; } = string.Empty;
@@ -24,15 +15,9 @@ public partial class DocsPage : UserControl
     {
         InitializeComponent();
 
-        ApiTable.ItemsSource = new[]
-        {
-            new ApiRow { Control = "ElButton", Member = "Type / Plain / Round / Loading / Size", Description = "类型、朴素按钮、圆角、加载态与三档尺寸" },
-            new ApiRow { Control = "ElButton", Member = "Click / Command", Description = "点击事件与命令透传" },
-            new ApiRow { Control = "ElInput", Member = "Text / Placeholder / Clearable / ShowPassword", Description = "双向文本、占位、可清空与密码显隐" },
-            new ApiRow { Control = "ElInput", Member = "MaxLength / ShowWordLimit / Size", Description = "最大长度、字数统计与三档尺寸" },
-            new ApiRow { Control = "ElDialog", Member = "IsOpen / Title / Draggable / BeforeClose", Description = "受控开关、标题、拖拽（带边界钳制）与异步关闭拦截" },
-            new ApiRow { Control = "ElDialog", Member = "Opened / Closed", Description = "打开与关闭完成事件" },
-        };
+        // 控件 API 目录：数据由 tools/ElPlus.ApiGen 从 XML 文档注释生成（ElApiCatalog.g.cs）
+        ApiControlList.ItemsSource = ElApiCatalog.Controls;
+        ApiControlList.SelectedIndex = 0;
 
         MappingTable.ItemsSource = new[]
         {
@@ -43,6 +28,20 @@ public partial class DocsPage : UserControl
             new MappingRow { Vue = "v-if / v-show", ElPlus = "Visibility 绑定或 BooleanToVisibilityConverter" },
             new MappingRow { Vue = "scoped slot / render-content", ElPlus = "CellTemplate / ItemTemplate / NodeTemplate 等 DataTemplate" },
         };
+    }
+
+    private void OnApiControlSelected(object sender, SelectionChangedEventArgs e)
+    {
+        if (ApiControlList.SelectedItem is not ElApiControl control)
+        {
+            return;
+        }
+
+        ApiControlName.Text = control.Name;
+        ApiControlSummary.Text = string.IsNullOrWhiteSpace(control.Summary)
+            ? "暂无类级说明（XML 文档注释未覆盖）。"
+            : $"何时使用：{control.Summary}";
+        ApiMemberTable.ItemsSource = control.Members;
     }
 
     private void OnCodeCopied(object? sender, EventArgs e) => CopyStatus.Text = "已复制到剪贴板";

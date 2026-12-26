@@ -8,12 +8,48 @@
 
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="文档站 · API 表与 Vue → ElPlus 对照" />
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="文档站 · 控件 API 目录与 Vue → ElPlus 对照" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
-                               Text="页面内汇总常用控件的属性 / 事件、Vue 模板写法到 WPF XAML 的映射，以及可直接点击复制的 XAML 代码片段。" />
+                               Text="API 目录由 XML 文档注释全量生成（tools/ElPlus.ApiGen）；Vue 模板写法到 WPF XAML 的映射与可复制的 XAML 代码片段见下方。" />
 
-                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="可复制代码" />
-                    <Border Margin="0,8,0,16" Padding="12"
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="控件 API 目录（何时使用 / 属性 / 事件）" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{DynamicResource ElBrushFillLight}"
+                                CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                                Padding="6">
+                            <ListBox x:Name="ApiControlList"
+                                     SelectionChanged="OnApiControlSelected"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     MaxHeight="430"
+                                     DisplayMemberPath="Name"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                            <TextBlock x:Name="ApiControlName"
+                                       Style="{StaticResource SectionTitleStyle}"
+                                       Text="ElButton" />
+                            <TextBlock x:Name="ApiControlSummary"
+                                       Margin="0,4,0,10"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}"
+                                       Text="何时使用：控件的一句话定位与典型场景。" />
+                            <el:ElTable x:Name="ApiMemberTable" MaxHeight="330">
+                                <el:ElTable.Columns>
+                                    <el:ElTableColumn Header="成员" BindingPath="Name" Width="180" />
+                                    <el:ElTableColumn Header="种类" BindingPath="Kind" Width="72" />
+                                    <el:ElTableColumn Header="说明" BindingPath="Description" Width="380" />
+                                </el:ElTable.Columns>
+                            </el:ElTable>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Margin="0,16,0,0" Text="可复制代码" />
+                    <Border Margin="0,8,0,0" Padding="12"
                             Background="{DynamicResource ElBrushFillLight}"
                             CornerRadius="{DynamicResource ElCornerRadiusBase}">
                         <StackPanel>
@@ -27,15 +63,6 @@
                                        Text="点击上方代码即可复制" />
                         </StackPanel>
                     </Border>
-
-                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="API 表 · ElButton / ElInput / ElDialog" />
-                    <el:ElTable x:Name="ApiTable" Margin="0,10,0,0" MaxHeight="220">
-                        <el:ElTable.Columns>
-                            <el:ElTableColumn Header="控件" BindingPath="Control" Width="140" />
-                            <el:ElTableColumn Header="属性 / 事件" BindingPath="Member" Width="200" />
-                            <el:ElTableColumn Header="说明" BindingPath="Description" Width="360" />
-                        </el:ElTable.Columns>
-                    </el:ElTable>
                 </StackPanel>
             </Border>
 
