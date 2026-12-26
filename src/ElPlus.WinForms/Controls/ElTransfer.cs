@@ -637,7 +637,7 @@ public class ElTransfer : ElControlBase
 
         return FilterMethod is not null
             ? FilterMethod(option, keyword)
-            : GetDisplayLabel(option).Contains(keyword, StringComparison.OrdinalIgnoreCase);
+            : GetDisplayLabel(option).IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private void RebuildItemsFromSource()

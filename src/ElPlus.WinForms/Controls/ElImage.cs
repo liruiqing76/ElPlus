@@ -267,7 +267,7 @@ public class ElImage : ElControlBase
             return;
         }
 
-        ElWinOverlayManager.ShowImagePreview(this, path, _previewSourceList, _initialIndex, _infinite, _zoomRate, _minScale, _maxScale, _hideOnClickModal);
+        ElWinOverlayManager.ShowImagePreview(this, path!, _previewSourceList, _initialIndex, _infinite, _zoomRate, _minScale, _maxScale, _hideOnClickModal);
     }
 
     protected override void OnMouseUp(MouseEventArgs e)

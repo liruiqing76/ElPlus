@@ -174,7 +174,7 @@ public class ElRadarChart : ElControlBase
             for (var i = 0; i < count; i++)
             {
                 var value = i < series.Values.Count ? series.Values[i] : 0d;
-                var r = radius * (float)(Math.Clamp(value, 0d, _max) / _max);
+                var r = radius * (float)(ElMath.Clamp(value, 0d, _max) / _max);
                 points.Add(VertexPoint(center, r, count, i));
             }
 
@@ -208,8 +208,8 @@ public class ElRadarChart : ElControlBase
     private static PointF VertexPoint(PointF center, float radius, int count, int index)
     {
         // 从正上方开始顺时针分布
-        var angle = -MathF.PI / 2f + 2f * MathF.PI * index / count;
-        return new PointF(center.X + MathF.Cos(angle) * radius, center.Y + MathF.Sin(angle) * radius);
+        var angle = -ElMathF.PI / 2f + 2f * ElMathF.PI * index / count;
+        return new PointF(center.X + ElMathF.Cos(angle) * radius, center.Y + ElMathF.Sin(angle) * radius);
     }
 
     private void DrawLegend(Graphics g, ElWinTheme theme, RectangleF rect)

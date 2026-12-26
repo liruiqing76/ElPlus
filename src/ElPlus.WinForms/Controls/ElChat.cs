@@ -151,7 +151,7 @@ public class ElChatBubble : ElControlBase
             g.FillEllipse(avatarBrush, avatarRect);
         }
 
-        var initial = string.IsNullOrEmpty(_message.Sender) ? "?" : _message.Sender.Substring(0, 1);
+        var initial = string.IsNullOrEmpty(_message.Sender) ? "?" : _message.Sender!.Substring(0, 1);
         ElPainter.DrawText(g, initial, Rectangle.Round(avatarRect), senderFont, theme.Color("White"),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
 
@@ -205,7 +205,7 @@ public class ElChatBubble : ElControlBase
 
         using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var single = TextRenderer.MeasureText(_message.Text, font).Width + ScaleF(BubblePaddingDip * 2f);
-        return Math.Clamp(single, ScaleF(60f), maxBubble);
+        return ElMath.Clamp(single, ScaleF(60f), maxBubble);
     }
 }
 

@@ -23,7 +23,7 @@ public static class ElDrawer
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> 或 <paramref name="options"/> 为 null。</exception>
     public static bool ShowDialog(Form owner, ElDrawerOptions options)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ElGuard.ThrowIfNull(options);
 
         // 把门面级静态事件链到 options 回调上，结束后恢复，避免污染调用方的 options。
         var previousOpened = options.Opened;

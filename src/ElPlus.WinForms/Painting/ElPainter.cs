@@ -71,12 +71,12 @@ public static class ElPainter
 
     /// <summary>为颜色附加透明度（0–255）。</summary>
     public static Color WithAlpha(Color color, int alpha) =>
-        Color.FromArgb(Math.Clamp(alpha, 0, 255), color.R, color.G, color.B);
+        Color.FromArgb(ElMath.Clamp(alpha, 0, 255), color.R, color.G, color.B);
 
     /// <summary>在两个主题颜色之间做线性插值，用于动效（如骨架屏脉动）；<paramref name="t"/> 会钳制到 [0,1]。</summary>
     public static Color Blend(Color from, Color to, float t)
     {
-        var k = Math.Clamp(t, 0f, 1f);
+        var k = ElMath.Clamp(t, 0f, 1f);
         return Color.FromArgb(
             (int)Math.Round(from.A + (to.A - from.A) * k),
             (int)Math.Round(from.R + (to.R - from.R) * k),

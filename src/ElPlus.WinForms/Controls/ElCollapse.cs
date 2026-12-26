@@ -112,7 +112,7 @@ public class ElCollapse : Panel
     /// <exception cref="ArgumentNullException">item 为 null。</exception>
     public void ToggleItem(ElCollapseItem item)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        ElGuard.ThrowIfNull(item);
         if (item.Disabled)
         {
             return;

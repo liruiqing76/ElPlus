@@ -259,7 +259,7 @@ public class ElTabs : ElControlBase
     /// <exception cref="ArgumentNullException">pane 为 null。</exception>
     public void SelectPane(ElTabPane pane)
     {
-        ArgumentNullException.ThrowIfNull(pane);
+        ElGuard.ThrowIfNull(pane);
         if (pane.Disabled || !Items.Contains(pane))
         {
             return;
@@ -323,7 +323,7 @@ public class ElTabs : ElControlBase
     /// <exception cref="ArgumentNullException">pane 为 null。</exception>
     public void ClosePane(ElTabPane pane)
     {
-        ArgumentNullException.ThrowIfNull(pane);
+        ElGuard.ThrowIfNull(pane);
         if (!Items.Contains(pane))
         {
             return;

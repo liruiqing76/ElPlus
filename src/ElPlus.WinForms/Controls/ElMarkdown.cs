@@ -188,8 +188,8 @@ public class ElMarkdown : Control
     public void WrapSelection(string prefix, string suffix, string placeholder)
     {
         var text = _source.Text;
-        var start = Math.Clamp(_source.SelectionStart, 0, text.Length);
-        var length = Math.Clamp(_source.SelectionLength, 0, text.Length - start);
+        var start = ElMath.Clamp(_source.SelectionStart, 0, text.Length);
+        var length = ElMath.Clamp(_source.SelectionLength, 0, text.Length - start);
         var selected = text.Substring(start, length);
         if (selected.Length == 0)
         {
@@ -205,7 +205,7 @@ public class ElMarkdown : Control
     public void PrefixLine(string prefix)
     {
         var text = _source.Text;
-        var caret = Math.Clamp(_source.SelectionStart, 0, text.Length);
+        var caret = ElMath.Clamp(_source.SelectionStart, 0, text.Length);
         var lineStart = text.LastIndexOf('\n', Math.Max(0, caret - 1)) + 1;
         var next = text[..lineStart] + prefix + text[lineStart..];
         ApplySource(next, caret + prefix.Length);
@@ -410,7 +410,7 @@ public class ElMarkdown : Control
         try
         {
             _source.Text = next;
-            _source.SelectionStart = Math.Clamp(caret, 0, next.Length);
+            _source.SelectionStart = ElMath.Clamp(caret, 0, next.Length);
             _source.SelectionLength = 0;
         }
         finally

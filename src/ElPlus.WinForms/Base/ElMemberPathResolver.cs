@@ -28,7 +28,7 @@ internal static class ElMemberPathResolver
         }
 
         object? current = source;
-        foreach (var segment in path.Split('.'))
+        foreach (var segment in path!.Split('.'))
         {
             if (string.IsNullOrWhiteSpace(segment) || current is null)
             {

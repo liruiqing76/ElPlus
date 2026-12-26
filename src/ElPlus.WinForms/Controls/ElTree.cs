@@ -455,7 +455,7 @@ public class ElTree : ElControlBase
     /// <param name="nodes">待追加的节点集合。</param>
     public void AddRange(IEnumerable<ElTreeNode> nodes)
     {
-        ArgumentNullException.ThrowIfNull(nodes);
+        ElGuard.ThrowIfNull(nodes);
         foreach (var node in nodes)
         {
             if (node is not null)
@@ -501,7 +501,7 @@ public class ElTree : ElControlBase
     /// <param name="node">目标节点。</param>
     public void SelectNode(ElTreeNode node)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         SelectedNode = node;
         SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -511,7 +511,7 @@ public class ElTree : ElControlBase
     /// <returns>展开完成的任务。</returns>
     public async Task ExpandNodeAsync(ElTreeNode node)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         if (node.Disabled)
         {
             return;
@@ -554,7 +554,7 @@ public class ElTree : ElControlBase
     /// <param name="isChecked">是否勾选。</param>
     public void SetChecked(ElTreeNode node, bool isChecked)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         if (node.Disabled)
         {
             return;
@@ -580,7 +580,7 @@ public class ElTree : ElControlBase
     /// <param name="keys">要勾选的节点值集合。</param>
     public void SetCheckedKeys(IEnumerable<object?> keys)
     {
-        ArgumentNullException.ThrowIfNull(keys);
+        ElGuard.ThrowIfNull(keys);
         var keySet = keys.Where(k => k is not null).ToList();
         foreach (var node in EnumerateNodes(Nodes))
         {
@@ -610,7 +610,7 @@ public class ElTree : ElControlBase
     /// <param name="node">目标节点。</param>
     public void ToggleCheck(ElTreeNode node)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         SetChecked(node, !node.IsChecked);
     }
 
@@ -634,7 +634,7 @@ public class ElTree : ElControlBase
     /// <param name="expanded">是否展开。</param>
     public void SetExpanded(ElTreeNode node, bool expanded)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         if (node.Disabled || node.IsExpanded == expanded)
         {
             return;
@@ -664,7 +664,7 @@ public class ElTree : ElControlBase
     /// <param name="node">节点。</param>
     public void ExpandNode(ElTreeNode node)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         if (!node.HasChildren || node.IsExpanded)
         {
             return;
@@ -677,7 +677,7 @@ public class ElTree : ElControlBase
     /// <param name="node">节点。</param>
     public void CollapseNode(ElTreeNode node)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         if (!node.IsExpanded)
         {
             return;
@@ -690,7 +690,7 @@ public class ElTree : ElControlBase
     /// <param name="node">节点。</param>
     public void ToggleNode(ElTreeNode node)
     {
-        ArgumentNullException.ThrowIfNull(node);
+        ElGuard.ThrowIfNull(node);
         if (!node.HasChildren)
         {
             return;
@@ -734,8 +734,8 @@ public class ElTree : ElControlBase
     /// <returns>是否移动成功。</returns>
     public bool MoveNode(ElTreeNode source, ElTreeNode target, ElTreeDropType dropType)
     {
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(target);
+        ElGuard.ThrowIfNull(source);
+        ElGuard.ThrowIfNull(target);
         if (!CanDrop(source, target))
         {
             return false;
@@ -1037,7 +1037,7 @@ public class ElTree : ElControlBase
 
         var contentHeight = _visible.Count * rowHeight;
         var maxScroll = Math.Max(0, (int)Math.Ceiling((double)contentHeight - bounds.Height));
-        _scrollOffset = Math.Clamp(_scrollOffset, 0, maxScroll);
+        _scrollOffset = ElMath.Clamp(_scrollOffset, 0, maxScroll);
         var state = g.Save();
         g.SetClip(bounds);
         var padLeft = ScaleF(8f);
@@ -1228,7 +1228,7 @@ public class ElTree : ElControlBase
         var width = ScaleF(8f);
         var track = new RectangleF(bounds.Right - width - ScaleF(2f), bounds.Y + ScaleF(2f), width, bounds.Height - ScaleF(4f));
         ElPainter.FillRounded(g, track, width / 2f, theme.Color("FillLight"));
-        var ratio = Math.Clamp(bounds.Height / contentHeight, 0f, 1f);
+        var ratio = ElMath.Clamp(bounds.Height / contentHeight, 0f, 1f);
         var thumbHeight = Math.Max(ScaleF(24f), track.Height * ratio);
         var maxTop = Math.Max(0, track.Height - thumbHeight);
         var top = track.Y + maxTop * ((float)_scrollOffset / maxScroll);
@@ -1238,7 +1238,7 @@ public class ElTree : ElControlBase
     private void ScrollBy(int rows)
     {
         var maxScroll = Math.Max(0, (int)Math.Ceiling((double)_visible.Count * RowHeight - Height));
-        var next = Math.Clamp(_scrollOffset + rows * RowHeight, 0, maxScroll);
+        var next = ElMath.Clamp(_scrollOffset + rows * RowHeight, 0, maxScroll);
         if (next != _scrollOffset)
         {
             _scrollOffset = next;
@@ -1271,7 +1271,7 @@ public class ElTree : ElControlBase
     private void ClampScroll()
     {
         var maxScroll = Math.Max(0, (int)Math.Ceiling((double)_visible.Count * RowHeight - Height));
-        _scrollOffset = Math.Clamp(_scrollOffset, 0, maxScroll);
+        _scrollOffset = ElMath.Clamp(_scrollOffset, 0, maxScroll);
     }
 
     private int HitTestRow(int y) => (y + _scrollOffset) / RowHeight;
@@ -1419,7 +1419,7 @@ public class ElTree : ElControlBase
             }
 
             var insertIndex = dropType == ElTreeDropType.Before ? targetIndex : targetIndex + 1;
-            siblings.Insert(Math.Clamp(insertIndex, 0, siblings.Count), source);
+            siblings.Insert(ElMath.Clamp(insertIndex, 0, siblings.Count), source);
         }
 
         RecomputeCheckStates(Nodes);
@@ -1627,7 +1627,7 @@ public class ElTree : ElControlBase
             return _filterNodeMethod(filter, node);
         }
 
-        return node.Text.Contains(filter, StringComparison.OrdinalIgnoreCase);
+        return node.Text.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private void RecomputeCheckStates(IEnumerable<ElTreeNode> nodes)

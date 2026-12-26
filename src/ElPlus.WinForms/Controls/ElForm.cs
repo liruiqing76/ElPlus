@@ -247,7 +247,7 @@ public class ElForm : Panel
     /// <param name="prop">字段名。</param>
     public ElFormValidateResult ValidateField(string prop)
     {
-        ArgumentNullException.ThrowIfNull(prop);
+        ElGuard.ThrowIfNull(prop);
         var errors = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in CollectItems().Where(i => string.Equals(i.Prop, prop, StringComparison.Ordinal)))
         {
@@ -385,9 +385,21 @@ public class ElForm : Panel
         /// <param name="key">字段名。</param>
         /// <param name="value">规则列表。</param>
         /// <returns>是否添加成功（键不存在时返回 true）。</returns>
+#if NET9_0_OR_GREATER
         public new bool TryAdd(string key, List<ElFormRule> value)
+#else
+        public bool TryAdd(string key, List<ElFormRule> value)
+#endif
         {
+#if NET9_0_OR_GREATER
             var added = base.TryAdd(key, value);
+#else
+            var added = !ContainsKey(key);
+            if (added)
+            {
+                this[key] = value;
+            }
+#endif
             if (added)
             {
                 _form.NotifyFormRulesChanged();

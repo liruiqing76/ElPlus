@@ -304,7 +304,7 @@ public static class ElDateEngine
         var parts = text!.Split(new[] { RangeSeparator }, StringSplitOptions.None);
         if (parts.Length != 2)
         {
-            parts = text.Split('-', StringSplitOptions.TrimEntries);
+            parts = ElSplit.SplitTrim(text, new[] { '-' });
             if (parts.Length != 2 || !LooksLikeDate(parts[0]))
             {
                 return false;
@@ -317,7 +317,7 @@ public static class ElDateEngine
                 return false;
             }
 
-            parts = new[] { text[..index], text[(index + 3)..] };
+            parts = new[] { text.Substring(0, index), text.Substring(index + 3) };
         }
 
         if (!TryParse(parts[0], type, format, out start) || !TryParse(parts[1], type, format, out end))

@@ -167,7 +167,7 @@ public sealed class ElFormValidateResult
     /// <param name="prop">字段名。</param>
     public string? GetError(string prop)
     {
-        ArgumentNullException.ThrowIfNull(prop);
+        ElGuard.ThrowIfNull(prop);
         return Errors.TryGetValue(prop, out var message) ? message : null;
     }
 }
@@ -179,7 +179,7 @@ public sealed class ElFormSubmitEventArgs : EventArgs
     /// <param name="result">本次提交的校验结果。</param>
     public ElFormSubmitEventArgs(ElFormValidateResult result)
     {
-        ArgumentNullException.ThrowIfNull(result);
+        ElGuard.ThrowIfNull(result);
         Result = result;
     }
 

@@ -10,7 +10,7 @@ public sealed class ElWinTheme
     /// <summary>按主题规格创建 WinForms 主题快照。</summary>
     public ElWinTheme(ElThemeSpec spec)
     {
-        ArgumentNullException.ThrowIfNull(spec);
+        ElGuard.ThrowIfNull(spec);
         Snapshot = new ElTokenSnapshot(spec);
         foreach (var (token, color) in Snapshot.Colors)
         {

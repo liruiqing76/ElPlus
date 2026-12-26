@@ -7,6 +7,7 @@
 
 ### 新增
 
+- **net48 多目标（P2-3 拍板实施）**：`ElPlus.Core` 与 `ElPlus.WinForms` 新增 `net48` 目标（`ElPlus.Wpf` 保持单目标）。兼容层：内部 `ElMath` / `ElMathF` / `ElGuard` / `ElSplit` 双目标统一调用点（187 处机械替换）、`ElTextBoxHelper` 用 Win32 `EM_SETCUEBANNER` 桥接占位文本、PolySharp（`PrivateAssets="all"`，0 运行时依赖）补 `Index` / `Range` / 可空性特性、少量 `#if NETFRAMEWORK` 处理 `KeyValuePair.Deconstruct` / `ISOWeek` / `ReferenceEqualityComparer` 与 `Graphics.FillPie(RectangleF)` 等平台差异；`IsAotCompatible` 仅对 net9 生效。公共 API 不变，nupkg 新增 `lib/net48/`。
 - **WinForms 图表引擎与工业仪表小件（P4 超集扩围第一批，执行计划 `docs/P4-PLAN.md`）**：
   - `ElChart`：直角坐标系图表，柱状 / 折线多系列混排、堆叠（`Stacked`）、图例水平居中、网格开关、坐标轴 nice ticks 与自动 / 手动量程、折线平滑与数据点；系列色走主题主色 HSL 步进派生色板（`ChartPalette`），深浅主题切换即时重绘。
   - `ElPieChart`：饼图 / 环形图（`InnerRatio`）、扇区百分比标注、图例；同一派生色板。

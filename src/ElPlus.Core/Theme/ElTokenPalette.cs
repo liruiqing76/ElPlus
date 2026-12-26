@@ -118,7 +118,7 @@ public sealed class ElTokenPalette
     /// <param name="theme">主题规格。</param>
     public static ElTokenPalette Create(ElThemeSpec theme)
     {
-        ArgumentNullException.ThrowIfNull(theme);
+        ElGuard.ThrowIfNull(theme);
         var palette = Create(
             theme.Primary ?? DefaultPrimary,
             theme.Success ?? DefaultSuccess,
@@ -132,7 +132,11 @@ public sealed class ElTokenPalette
             return palette;
         }
 
-        var colors = new Dictionary<string, ElColor>(palette.Colors, StringComparer.Ordinal);
+        var colors = new Dictionary<string, ElColor>(StringComparer.Ordinal);
+        foreach (var pair in palette.Colors)
+        {
+            colors.Add(pair.Key, pair.Value);
+        }
         ApplyOverrides(colors, theme.ColorOverrides);
         if (theme.ModeColorOverrides.TryGetValue(theme.Mode, out var modeOverrides))
         {

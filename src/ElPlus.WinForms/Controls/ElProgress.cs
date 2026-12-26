@@ -41,7 +41,7 @@ public class ElProgress : ElControlBase
         get => _percentage;
         set
         {
-            _percentage = Math.Clamp(value, 0, 100);
+            _percentage = ElMath.Clamp(value, 0, 100);
             Invalidate();
         }
     }
@@ -90,7 +90,7 @@ public class ElProgress : ElControlBase
         get => _strokeWidth;
         set
         {
-            _strokeWidth = Math.Clamp(value, 2, 40);
+            _strokeWidth = ElMath.Clamp(value, 2, 40);
             Invalidate();
         }
     }

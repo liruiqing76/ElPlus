@@ -26,7 +26,7 @@ public class ElTitle : ElControlBase
         get => _level;
         set
         {
-            _level = Math.Clamp(value, 1, 6);
+            _level = ElMath.Clamp(value, 1, 6);
             UpdatePreferredHeight();
             Invalidate();
         }

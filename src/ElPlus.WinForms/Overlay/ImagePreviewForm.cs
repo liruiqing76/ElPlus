@@ -54,7 +54,7 @@ internal sealed class ImagePreviewForm : Form
             _sources.Add(source);
         }
 
-        _index = Math.Clamp(initialIndex, 0, _sources.Count - 1);
+        _index = ElMath.Clamp(initialIndex, 0, _sources.Count - 1);
 
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -356,7 +356,7 @@ internal sealed class ImagePreviewForm : Form
 
     private void SetZoom(double value)
     {
-        _zoom = Math.Clamp(value, _minScale, _maxScale);
+        _zoom = ElMath.Clamp(value, _minScale, _maxScale);
         if (_zoom <= 1d)
         {
             _offset = PointF.Empty;

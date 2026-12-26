@@ -474,13 +474,13 @@ public class ElSlider : ElControlBase, IElWinFormControl
         {
             var trackTop = bounds.Y + thumbSize / 2f;
             var trackBottom = bounds.Bottom - thumbSize / 2f;
-            var y = trackBottom - Math.Max(0f, trackBottom - trackTop) * Math.Clamp(ratio, 0f, 1f);
+            var y = trackBottom - Math.Max(0f, trackBottom - trackTop) * ElMath.Clamp(ratio, 0f, 1f);
             return new RectangleF(bounds.Right - size - ScaleF(2), y - size / 2f, size, size);
         }
 
         var trackLeft = bounds.X + thumbSize / 2f;
         var trackRight = bounds.Right - thumbSize / 2f;
-        var x = trackLeft + Math.Max(0f, trackRight - trackLeft) * Math.Clamp(ratio, 0f, 1f);
+        var x = trackLeft + Math.Max(0f, trackRight - trackLeft) * ElMath.Clamp(ratio, 0f, 1f);
         return new RectangleF(x - size / 2f, bounds.Y - size - ScaleF(4), size, size);
     }
 
@@ -607,7 +607,7 @@ public class ElSlider : ElControlBase, IElWinFormControl
             : value.ToString("0.##", CultureInfo.InvariantCulture);
 
     private static float RatioOf(double value, double min, double max) =>
-        max > min ? (float)Math.Clamp((value - min) / (max - min), 0d, 1d) : 0f;
+        max > min ? (float)ElMath.Clamp((value - min) / (max - min), 0d, 1d) : 0f;
 
     private bool PickNearestThumb(Point point)
     {
@@ -652,14 +652,14 @@ public class ElSlider : ElControlBase, IElWinFormControl
         {
             var trackTop = bounds.Y + thumbSize / 2f;
             var trackBottom = bounds.Bottom - thumbSize / 2f;
-            var ratio = Math.Clamp((trackBottom - point.Y) / Math.Max(1f, trackBottom - trackTop), 0f, 1f);
+            var ratio = ElMath.Clamp((trackBottom - point.Y) / Math.Max(1f, trackBottom - trackTop), 0f, 1f);
             raw = min + (max - min) * ratio;
         }
         else
         {
             var trackLeft = bounds.X + thumbSize / 2f;
             var trackRight = bounds.Right - thumbSize / 2f;
-            var ratio = Math.Clamp((point.X - trackLeft) / Math.Max(1f, trackRight - trackLeft), 0f, 1f);
+            var ratio = ElMath.Clamp((point.X - trackLeft) / Math.Max(1f, trackRight - trackLeft), 0f, 1f);
             raw = min + (max - min) * ratio;
         }
 
@@ -738,14 +738,14 @@ public class ElSlider : ElControlBase, IElWinFormControl
     {
         var min = Math.Min(Min, Max);
         var max = Math.Max(Min, Max);
-        var clamped = Math.Clamp(raw, min, max);
+        var clamped = ElMath.Clamp(raw, min, max);
         if (_step <= 0 || !strict)
         {
             return clamped;
         }
 
         var steps = Math.Round((clamped - min) / _step, MidpointRounding.AwayFromZero);
-        return Math.Clamp(min + steps * _step, min, max);
+        return ElMath.Clamp(min + steps * _step, min, max);
     }
 
     private void CaptureInitial()

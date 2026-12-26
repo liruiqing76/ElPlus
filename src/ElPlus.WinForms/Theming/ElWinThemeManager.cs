@@ -46,7 +46,7 @@ public static class ElWinThemeManager
     /// <summary>应用主题规格。</summary>
     public static void Apply(ElThemeSpec spec)
     {
-        ArgumentNullException.ThrowIfNull(spec);
+        ElGuard.ThrowIfNull(spec);
         lock (Gate)
         {
             _spec = spec;
@@ -71,7 +71,7 @@ public static class ElWinThemeManager
     /// <summary>解析某个控件实际生效的主题：沿父链查找局部主题作用域，未找到时返回全局主题。</summary>
     public static ElWinTheme ResolveFor(Control control)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         return ElWinConfigScope.ResolveTheme(control);
     }
 
@@ -106,7 +106,7 @@ public static class ElWinConfigScope
     /// <summary>为控件设置局部主题；传 null 清除。作用于该控件及其子树。</summary>
     public static void SetTheme(Control control, ElThemeSpec? theme)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         var box = Scopes.GetOrCreateValue(control);
         box.Theme = theme;
         box.CachedTheme = null;
@@ -116,14 +116,14 @@ public static class ElWinConfigScope
     /// <summary>读取控件自身设置的局部主题（不向父链查找）。</summary>
     public static ElThemeSpec? GetOwnTheme(Control control)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         return Scopes.TryGetValue(control, out var box) ? box.Theme : null;
     }
 
     /// <summary>沿父链解析控件生效的主题。</summary>
     public static ElWinTheme ResolveTheme(Control control)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         for (var current = control; current is not null; current = current.Parent)
         {
             if (Scopes.TryGetValue(current, out var box) && box.Theme is not null)
@@ -154,7 +154,7 @@ public static class ElWinSizeScope
     /// <summary>为控件设置局部尺寸档位；传 null 清除。</summary>
     public static void SetSize(Control control, ElSize? size)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         var box = Scopes.GetOrCreateValue(control);
         box.Size = size;
         ElWinThemeManager.InvalidateSubtree(control);
@@ -163,14 +163,14 @@ public static class ElWinSizeScope
     /// <summary>读取控件自身设置的尺寸档位。</summary>
     public static ElSize? GetOwnSize(Control control)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         return Scopes.TryGetValue(control, out var box) ? box.Size : null;
     }
 
     /// <summary>沿父链解析控件生效的尺寸档位，未设置时返回 <see cref="ElSize.Default"/>。</summary>
     public static ElSize Resolve(Control control)
     {
-        ArgumentNullException.ThrowIfNull(control);
+        ElGuard.ThrowIfNull(control);
         for (var current = control; current is not null; current = current.Parent)
         {
             if (Scopes.TryGetValue(current, out var box) && box.Size is { } size)

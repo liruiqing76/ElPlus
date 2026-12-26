@@ -29,7 +29,7 @@ public class ElBattery : ElControlBase
         get => _level;
         set
         {
-            _level = Math.Clamp(value, 0, 100);
+            _level = ElMath.Clamp(value, 0, 100);
             Invalidate();
         }
     }
@@ -41,7 +41,7 @@ public class ElBattery : ElControlBase
         get => _warnThreshold;
         set
         {
-            _warnThreshold = Math.Clamp(value, 1, 100);
+            _warnThreshold = ElMath.Clamp(value, 1, 100);
             Invalidate();
         }
     }
@@ -130,7 +130,7 @@ public class ElSignal : ElControlBase
         get => _level;
         set
         {
-            _level = Math.Clamp(value, 0, 5);
+            _level = ElMath.Clamp(value, 0, 5);
             Invalidate();
         }
     }
@@ -262,7 +262,7 @@ public class ElGauge : ElControlBase
         get => _value;
         set
         {
-            _value = Math.Clamp(value, 0, _max);
+            _value = ElMath.Clamp(value, 0, _max);
             Invalidate();
         }
     }
@@ -275,7 +275,7 @@ public class ElGauge : ElControlBase
         set
         {
             _max = Math.Max(1d, value);
-            _value = Math.Clamp(_value, 0, _max);
+            _value = ElMath.Clamp(_value, 0, _max);
             Invalidate();
         }
     }
@@ -346,9 +346,9 @@ public class ElGauge : ElControlBase
         // 指针：从圆心指向当前角度
         var cx = rect.X + rect.Width / 2f;
         var cy = rect.Y + rect.Height / 2f;
-        var angle = (startAngle + sweep) * MathF.PI / 180f;
+        var angle = (startAngle + sweep) * ElMathF.PI / 180f;
         var needleLength = rect.Width / 2f - ScaleF(9f);
-        var tip = new PointF(cx + MathF.Cos(angle) * needleLength, cy + MathF.Sin(angle) * needleLength);
+        var tip = new PointF(cx + ElMathF.Cos(angle) * needleLength, cy + ElMathF.Sin(angle) * needleLength);
         using var needlePen = new Pen(arcColor, ScaleF(2f)) { EndCap = LineCap.Round };
         g.DrawLine(needlePen, cx, cy, tip.X, tip.Y);
         using var hubBrush = new SolidBrush(arcColor);

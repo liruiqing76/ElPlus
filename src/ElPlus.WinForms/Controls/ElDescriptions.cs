@@ -266,7 +266,7 @@ public class ElDescriptions : ElControlBase
             var col = 0;
             foreach (var item in rows[rowIndex])
             {
-                var span = Math.Clamp(item.Span, 1, Column - col);
+                var span = ElMath.Clamp(item.Span, 1, Column - col);
                 var rect = new RectangleF(bounds.X + col * cellWidth, top, cellWidth * span, rowHeight);
                 col += span;
                 var label = ResolveLabel(item);
@@ -339,7 +339,7 @@ public class ElDescriptions : ElControlBase
         var used = 0;
         foreach (var item in Items)
         {
-            var span = Math.Clamp(item.Span, 1, Column);
+            var span = ElMath.Clamp(item.Span, 1, Column);
             if (used > 0 && used + span > Column)
             {
                 rows.Add(current);

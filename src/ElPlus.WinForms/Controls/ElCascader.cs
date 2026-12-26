@@ -438,7 +438,7 @@ public class ElCascader : ElControlBase, IElWinFormControl
     /// <returns>找到并选中返回 true；否则保持原值并返回 false。</returns>
     public bool SelectPath(IEnumerable<object?> values)
     {
-        ArgumentNullException.ThrowIfNull(values);
+        ElGuard.ThrowIfNull(values);
         var path = ResolvePath(values.ToList());
         if (path is null)
         {
@@ -739,7 +739,7 @@ public class ElCascader : ElControlBase, IElWinFormControl
     {
         var next = paths.ToList();
         if (_selectedPaths.Count == next.Count
-            && _selectedPaths.Zip(next).All(pair => pair.First.SequenceEqual(pair.Second)))
+            && _selectedPaths.Zip(next, (first, second) => (first, second)).All(pair => pair.first.SequenceEqual(pair.second)))
         {
             return;
         }
@@ -1398,7 +1398,7 @@ internal sealed class CascaderPanel : Control
         trail.Add(option);
         var matched = matcher is not null
             ? matcher(option, _filter)
-            : option.Label.Contains(_filter, StringComparison.OrdinalIgnoreCase);
+            : option.Label.IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0;
         if (matched)
         {
             _filterHits.Add(new FilterHit(trail.ToList()));

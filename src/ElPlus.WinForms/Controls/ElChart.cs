@@ -522,7 +522,7 @@ public class ElChart : ElControlBase
             x = anchorX - ScaleF(10f) - width;
         }
 
-        var y = Math.Clamp((float)_tooltipY, bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
+        var y = ElMath.Clamp((float)_tooltipY, bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
         var rect = new RectangleF(x, y, width, height);
         ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgContainer"));
         ElPainter.DrawRounded(g, rect, ScaleF(4f), theme.Color("Border"), 1f);
@@ -587,7 +587,7 @@ public class ElChart : ElControlBase
         var color = series.Color ?? SeriesColor(theme, _series.IndexOf(series));
         using var brush = new SolidBrush(color);
         var zeroY = plot.Bottom - (float)((0d - axisMin) / (axisMax - axisMin) * plot.Height);
-        zeroY = Math.Clamp(zeroY, plot.Top, plot.Bottom);
+        zeroY = ElMath.Clamp(zeroY, plot.Top, plot.Bottom);
         var count = Math.Max(1, _categories.Count);
 
         if (_stacked)
@@ -630,7 +630,7 @@ public class ElChart : ElControlBase
         {
             var value = i < series.Values.Count ? series.Values[i] : 0d;
             var y = plot.Bottom - (float)((value - axisMin) / (axisMax - axisMin) * plot.Height);
-            y = Math.Clamp(y, plot.Top, plot.Bottom);
+            y = ElMath.Clamp(y, plot.Top, plot.Bottom);
             var x = plot.Left + i * slot + groupOffset + barIndex * (width + ScaleF(2f));
             var top = Math.Min(y, zeroY);
             var rect = new RectangleF(x, top, width, Math.Abs(zeroY - y));
@@ -650,7 +650,7 @@ public class ElChart : ElControlBase
             var value = i < series.Values.Count ? series.Values[i] : 0d;
             var x = plot.Left + slot * (i + 0.5f);
             var y = plot.Bottom - (float)((value - axisMin) / (axisMax - axisMin) * plot.Height);
-            points.Add(new PointF(x, Math.Clamp(y, plot.Top, plot.Bottom)));
+            points.Add(new PointF(x, ElMath.Clamp(y, plot.Top, plot.Bottom)));
         }
 
         return points;

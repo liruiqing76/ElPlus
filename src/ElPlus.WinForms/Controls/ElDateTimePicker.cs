@@ -148,7 +148,7 @@ public class ElDateTimePicker : ElControlBase, IElWinFormControl
             return;
         }
 
-        var panel = new DateTimePanel(Theme, DpiScale, _value, _firstDayOfWeek, _disabledDate, EffectiveFormat.Contains('s', StringComparison.Ordinal) || EffectiveFormat.Contains('S', StringComparison.Ordinal));
+        var panel = new DateTimePanel(Theme, DpiScale, _value, _firstDayOfWeek, _disabledDate, EffectiveFormat.IndexOf("s", StringComparison.Ordinal) >= 0 || EffectiveFormat.IndexOf("S", StringComparison.Ordinal) >= 0);
         panel.DateTimeSelected += OnPanelDateTimeSelected;
         _panel = panel;
         _popupOpen = true;

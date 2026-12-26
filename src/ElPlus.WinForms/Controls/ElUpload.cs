@@ -390,7 +390,7 @@ public class ElUpload : ElControlBase
     /// <param name="files">待添加文件集合。</param>
     public void AddFiles(IEnumerable<ElUploadFile> files)
     {
-        ArgumentNullException.ThrowIfNull(files);
+        ElGuard.ThrowIfNull(files);
         var incoming = files.ToList();
         if (incoming.Count == 0)
         {
@@ -511,7 +511,7 @@ public class ElUpload : ElControlBase
     /// <param name="file">要取消的文件。</param>
     public void Abort(ElUploadFile file)
     {
-        ArgumentNullException.ThrowIfNull(file);
+        ElGuard.ThrowIfNull(file);
         if (_cancellations.TryGetValue(file.Uid, out var cts))
         {
             cts.Cancel();
@@ -527,7 +527,7 @@ public class ElUpload : ElControlBase
     /// <param name="file">要移除的文件。</param>
     public void RemoveFile(ElUploadFile file)
     {
-        ArgumentNullException.ThrowIfNull(file);
+        ElGuard.ThrowIfNull(file);
         if (BeforeRemove is not null && !BeforeRemove(file))
         {
             return;
@@ -589,7 +589,7 @@ public class ElUpload : ElControlBase
         var patternsSource = text.Contains('|')
             ? string.Join(",", text.Split('|').Where((_, i) => i % 2 == 1))
             : text;
-        var patterns = patternsSource.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var patterns = ElSplit.SplitTrim(patternsSource, new[] { ',', ';' });
         foreach (var pattern in patterns)
         {
             if (pattern is "*" or "*.*" or "*/*")
@@ -621,7 +621,7 @@ public class ElUpload : ElControlBase
                 continue;
             }
 
-            var normalized = pattern.StartsWith('.') ? pattern : "." + pattern;
+            var normalized = pattern.StartsWith(".", StringComparison.Ordinal) ? pattern : "." + pattern;
             if (string.Equals(normalized, extension, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
@@ -1052,7 +1052,7 @@ public class ElUpload : ElControlBase
     private static void DrawProgress(Graphics g, ElWinTheme theme, RectangleF rect, double progress)
     {
         ElPainter.FillRounded(g, rect, rect.Height / 2f, theme.Color("Fill"));
-        var width = rect.Width * Math.Clamp(progress / 100d, 0d, 1d);
+        var width = rect.Width * ElMath.Clamp(progress / 100d, 0d, 1d);
         if (width > 0.5f)
         {
             ElPainter.FillRounded(g, new RectangleF(rect.X, rect.Y, (float)width, rect.Height), rect.Height / 2f, theme.Color("Primary"));
@@ -1335,8 +1335,7 @@ public class ElUpload : ElControlBase
     {
         if (accept is null || !accept.Contains('|'))
         {
-            var patterns = (accept ?? string.Empty)
-                .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            var patterns = ElSplit.SplitTrim(accept ?? string.Empty, new[] { ',', ';' })
                 .SelectMany(ExpandAcceptPattern)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
@@ -1380,7 +1379,7 @@ public class ElUpload : ElControlBase
             yield break;
         }
 
-        yield return "*" + (pattern.StartsWith('.') ? pattern : "." + pattern);
+        yield return "*" + (pattern.StartsWith(".", StringComparison.Ordinal) ? pattern : "." + pattern);
     }
 
     private static ElUploadFile CreateFileFromPath(string path)

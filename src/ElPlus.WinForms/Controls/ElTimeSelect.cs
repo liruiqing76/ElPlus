@@ -589,7 +589,7 @@ internal sealed class TimeSelectPanel : Control
     public void ScrollBy(int delta)
     {
         var maxOffset = Math.Max(0, _options.Count - MaxVisibleRows);
-        var next = Math.Clamp(_offset + delta, 0, maxOffset);
+        var next = ElMath.Clamp(_offset + delta, 0, maxOffset);
         if (next != _offset)
         {
             _offset = next;

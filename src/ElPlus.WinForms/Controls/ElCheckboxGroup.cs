@@ -44,7 +44,7 @@ public class ElCheckboxGroup : FlowLayoutPanel, IElWinFormControl
         }
         set
         {
-            ArgumentNullException.ThrowIfNull(value);
+            ElGuard.ThrowIfNull(value);
             _syncing = true;
             try
             {

@@ -451,7 +451,7 @@ public class ElAutoComplete : ElInput
         {
             var label = ResolveLabel(option);
             if (FilterSuggestions && !string.IsNullOrEmpty(query) &&
-                !label.Contains(query, StringComparison.OrdinalIgnoreCase))
+                label.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0)
             {
                 continue;
             }
@@ -522,7 +522,7 @@ public class ElAutoComplete : ElInput
         }
 
         var source = option.Value ?? (object)option;
-        var resolved = ResolvePath(source, DisplayMemberPath);
+        var resolved = ResolvePath(source, DisplayMemberPath ?? string.Empty);
         return ReferenceEquals(resolved, PathNotFound) ? option.Label : resolved?.ToString() ?? option.Label;
     }
 
@@ -538,7 +538,7 @@ public class ElAutoComplete : ElInput
             return item.ToString() ?? string.Empty;
         }
 
-        var resolved = ResolvePath(item, DisplayMemberPath);
+        var resolved = ResolvePath(item, DisplayMemberPath ?? string.Empty);
         return ReferenceEquals(resolved, PathNotFound) ? item.ToString() ?? string.Empty : resolved?.ToString() ?? string.Empty;
     }
 
@@ -550,7 +550,7 @@ public class ElAutoComplete : ElInput
             return source;
         }
 
-        var resolved = ResolvePath(source, ValueKey);
+        var resolved = ResolvePath(source, ValueKey ?? string.Empty);
         return ReferenceEquals(resolved, PathNotFound) ? source : resolved;
     }
 
@@ -598,7 +598,7 @@ public class ElAutoComplete : ElInput
             return text;
         }
 
-        var resolved = ResolvePath(text, ValueKey);
+        var resolved = ResolvePath(text, ValueKey ?? string.Empty);
         return ReferenceEquals(resolved, PathNotFound) ? text : resolved;
     }
 
@@ -810,7 +810,7 @@ internal sealed class AutoCompleteList : Control
     {
         base.OnMouseWheel(e);
         var maxOffset = Math.Max(0, _items.Count - MaxVisibleRows);
-        var next = Math.Clamp(_offset + (e.Delta > 0 ? -1 : 1), 0, maxOffset);
+        var next = ElMath.Clamp(_offset + (e.Delta > 0 ? -1 : 1), 0, maxOffset);
         if (next != _offset)
         {
             _offset = next;

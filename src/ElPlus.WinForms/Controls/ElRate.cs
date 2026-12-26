@@ -43,7 +43,7 @@ public class ElRate : ElControlBase, IElWinFormControl
         get => _value;
         set
         {
-            var normalized = Math.Clamp(value, 0, Max);
+            var normalized = ElMath.Clamp(value, 0, Max);
             if (Math.Abs(normalized - _value) < 1e-9)
             {
                 return;
@@ -353,7 +353,7 @@ public class ElRate : ElControlBase, IElWinFormControl
         for (var i = 0; i < Max; i++)
         {
             var rect = new RectangleF(bounds.X + i * (starSize + gap), baseY, starSize, starSize);
-            var fillRatio = (float)Math.Clamp(displayValue - i, 0, 1);
+            var fillRatio = (float)ElMath.Clamp(displayValue - i, 0, 1);
 
             if (!string.IsNullOrEmpty(_voidIcon))
             {
@@ -391,7 +391,7 @@ public class ElRate : ElControlBase, IElWinFormControl
             // 自定义字形时按填充比例重绘已选部分，保留半星语义。
             for (var i = 0; i < Max; i++)
             {
-                var fillRatio = (float)Math.Clamp(displayValue - i, 0, 1);
+                var fillRatio = (float)ElMath.Clamp(displayValue - i, 0, 1);
                 if (fillRatio <= 0.01f)
                 {
                     continue;
@@ -480,7 +480,7 @@ public class ElRate : ElControlBase, IElWinFormControl
     {
         if (_colors is not null && _colors.Count > 0 && Value > 0)
         {
-            var index = Math.Clamp((int)Math.Ceiling(Value) - 1, 0, _colors.Count - 1);
+            var index = ElMath.Clamp((int)Math.Ceiling(Value) - 1, 0, _colors.Count - 1);
             return _colors[index];
         }
 

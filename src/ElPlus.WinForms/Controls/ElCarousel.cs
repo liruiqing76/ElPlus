@@ -232,7 +232,7 @@ public class ElCarousel : ElControlBase
     {
         if (_items.Count > 0)
         {
-            SelectedIndex = Math.Clamp(index, 0, _items.Count - 1);
+            SelectedIndex = ElMath.Clamp(index, 0, _items.Count - 1);
         }
     }
 

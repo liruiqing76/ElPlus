@@ -286,7 +286,7 @@ public class ElTimePicker : ElControlBase, IElWinFormControl
 
     /// <summary>是否显示秒列（由当前格式是否包含秒占位决定），只读。</summary>
     [Browsable(false)]
-    public bool ShowSeconds => EffectiveFormat.Contains('s', StringComparison.Ordinal) || EffectiveFormat.Contains('S', StringComparison.Ordinal);
+    public bool ShowSeconds => EffectiveFormat.IndexOf("s", StringComparison.Ordinal) >= 0 || EffectiveFormat.IndexOf("S", StringComparison.Ordinal) >= 0;
 
     /// <summary>按当前格式格式化后的时间文本（空值时为空字符串），只读。</summary>
     [Browsable(false)]
@@ -406,7 +406,7 @@ public class ElTimePicker : ElControlBase, IElWinFormControl
                 return false;
             }
 
-            var parts = text.Split(new[] { " - " }, StringSplitOptions.None);
+            var parts = text!.Split(new[] { " - " }, StringSplitOptions.None);
             if (parts.Length != 2
                 || !ElTimeEngine.TryParse(parts[0], out var start)
                 || !ElTimeEngine.TryParse(parts[1], out var end))
@@ -956,7 +956,7 @@ internal sealed class TimePanel : Control
     /// <summary>切换当前编辑的列（供箭头控制使用）。</summary>
     public void SetActiveColumn(int column)
     {
-        _activeColumn = Math.Clamp(column, 0, ActiveSelector.ColumnCount - 1);
+        _activeColumn = ElMath.Clamp(column, 0, ActiveSelector.ColumnCount - 1);
         Invalidate();
     }
 
@@ -1054,7 +1054,7 @@ internal sealed class TimePanel : Control
         {
             _editingEnd = true;
             var area = EndArea();
-            _activeColumn = Math.Clamp((int)((e.Location.X - area.X) / (area.Width / _endSelector.ColumnCount)), 0, _endSelector.ColumnCount - 1);
+            _activeColumn = ElMath.Clamp((int)((e.Location.X - area.X) / (area.Width / _endSelector.ColumnCount)), 0, _endSelector.ColumnCount - 1);
             Invalidate();
         }
     }

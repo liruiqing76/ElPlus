@@ -174,7 +174,7 @@ public class ElStatistic : ElControlBase
         string formatted;
         if (precision is { } digits)
         {
-            var clamped = Math.Clamp(digits, 0, 20);
+            var clamped = ElMath.Clamp(digits, 0, 20);
             number = Math.Round(number, clamped, MidpointRounding.AwayFromZero);
             formatted = number.ToString("N" + clamped.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
         }
@@ -184,8 +184,8 @@ public class ElStatistic : ElControlBase
         }
 
         return string.IsNullOrEmpty(groupSeparator)
-            ? formatted.Replace(",", string.Empty, StringComparison.Ordinal)
-            : formatted.Replace(",", groupSeparator, StringComparison.Ordinal);
+            ? formatted.Replace(",", string.Empty)
+            : formatted.Replace(",", groupSeparator);
     }
 
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)

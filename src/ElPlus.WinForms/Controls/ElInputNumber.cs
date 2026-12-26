@@ -161,7 +161,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
         get => _precision;
         set
         {
-            _precision = Math.Clamp(value, -1, 10);
+            _precision = ElMath.Clamp(value, -1, 10);
             UpdateEditorText();
             Invalidate();
         }
@@ -294,7 +294,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
         set
         {
             _placeholder = value ?? string.Empty;
-            _textBox.PlaceholderText = _placeholder;
+            ElTextBoxHelper.SetPlaceholder(_textBox, _placeholder);
         }
     }
 
@@ -593,7 +593,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
     {
         parsed = 0;
         var trimmed = text.Trim();
-        if (trimmed.EndsWith('。'))
+        if (trimmed.EndsWith("。", StringComparison.Ordinal))
         {
             trimmed = trimmed[..^1];
         }
@@ -621,7 +621,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
             v = origin + Math.Round((v - origin) / _step, MidpointRounding.AwayFromZero) * _step;
         }
 
-        v = Math.Clamp(v, _min, _max);
+        v = ElMath.Clamp(v, _min, _max);
         if (_precision >= 0)
         {
             v = Math.Round(v, _precision, MidpointRounding.AwayFromZero);
@@ -698,7 +698,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
 
         var font = _editorFontTracker.Get(theme, (float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         _textBox.Font = font;
-        _textBox.PlaceholderText = _placeholder;
+        ElTextBoxHelper.SetPlaceholder(_textBox, _placeholder);
         _textBox.ReadOnly = _readonly;
         LayoutEditor();
     }

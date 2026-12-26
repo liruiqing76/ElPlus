@@ -25,7 +25,7 @@ internal sealed class ElTrackedFont : IDisposable
     /// <exception cref="ArgumentNullException"><paramref name="theme"/> 为 null。</exception>
     public Font Get(ElWinTheme theme, float dipSize, FontStyle style, float dpiScale)
     {
-        ArgumentNullException.ThrowIfNull(theme);
+        ElGuard.ThrowIfNull(theme);
         var key = (theme.DefaultFontFamily, dipSize, style, dpiScale);
         if (_font is not null && _key == key)
         {

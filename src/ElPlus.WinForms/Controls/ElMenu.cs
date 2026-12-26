@@ -227,7 +227,7 @@ public class ElMenu : ElControlBase
     /// <returns>生效的菜单项高度（DIP）。</returns>
     public static double GetMenuItemHeight(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         for (Control? current = element; current is not null; current = current.Parent)
         {
             if (MetricOverrides.TryGetValue(current, out var metrics) && metrics.Height is { } own)
@@ -252,7 +252,7 @@ public class ElMenu : ElControlBase
     /// <param name="value">高度（DIP）；NaN 表示清除。</param>
     public static void SetMenuItemHeight(Control element, double value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var metrics = MetricOverrides.GetOrCreateValue(element);
         metrics.Height = double.IsNaN(value) || value <= 0 ? null : value;
         (element as ElMenu)?.Invalidate();
@@ -266,7 +266,7 @@ public class ElMenu : ElControlBase
     /// <returns>生效的菜单项内边距（DIP）。</returns>
     public static Padding GetMenuItemPadding(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         for (Control? current = element; current is not null; current = current.Parent)
         {
             if (MetricOverrides.TryGetValue(current, out var metrics) && metrics.Padding is { } own)
@@ -291,7 +291,7 @@ public class ElMenu : ElControlBase
     /// <param name="value">内边距（DIP）；空内边距表示清除。</param>
     public static void SetMenuItemPadding(Control element, Padding value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var metrics = MetricOverrides.GetOrCreateValue(element);
         metrics.Padding = value == Padding.Empty ? null : value;
         (element as ElMenu)?.Invalidate();
@@ -309,7 +309,7 @@ public class ElMenu : ElControlBase
             return false;
         }
 
-        var item = FindItemByRoute(_items, route);
+        var item = FindItemByRoute(_items, route ?? string.Empty);
         if (item is null)
         {
             return false;
@@ -347,14 +347,14 @@ public class ElMenu : ElControlBase
             return null;
         }
 
-        return FindItem(_items, name);
+        return FindItem(_items, name ?? string.Empty);
     }
 
     /// <summary>选中一个叶子菜单项；禁用项或含子项的菜单项会被忽略。</summary>
     /// <param name="item">待选中的菜单项。</param>
     public void SelectItem(ElMenuItem item)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        ElGuard.ThrowIfNull(item);
         if (item.Disabled || item.HasChildren)
         {
             return;
@@ -375,7 +375,7 @@ public class ElMenu : ElControlBase
     /// <param name="subMenu">含子项的菜单项。</param>
     public void ToggleSubMenu(ElMenuItem subMenu)
     {
-        ArgumentNullException.ThrowIfNull(subMenu);
+        ElGuard.ThrowIfNull(subMenu);
         if (subMenu.Disabled || !subMenu.HasChildren || !Enabled || !IsHandleCreated)
         {
             return;

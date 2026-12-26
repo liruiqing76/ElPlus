@@ -397,8 +397,8 @@ public class ElDropdown : Component
         }
 
         var screen = Screen.FromControl(_target).WorkingArea;
-        x = Math.Clamp(x, screen.Left, Math.Max(screen.Left, screen.Right - form.Width));
-        y = Math.Clamp(y, screen.Top, Math.Max(screen.Top, screen.Bottom - form.Height));
+        x = ElMath.Clamp(x, screen.Left, Math.Max(screen.Left, screen.Right - form.Width));
+        y = ElMath.Clamp(y, screen.Top, Math.Max(screen.Top, screen.Bottom - form.Height));
         form.Location = new Point(x, y);
         menu.Invalidate();
     }
@@ -758,7 +758,7 @@ internal sealed class DropdownMenuControl : Control
 
         var step = _rowHeight;
         var next = _scrollY - Math.Sign(e.Delta) * step;
-        var clamped = Math.Clamp(next, 0, MaxScroll);
+        var clamped = ElMath.Clamp(next, 0, MaxScroll);
         if (clamped != _scrollY)
         {
             _scrollY = clamped;
@@ -846,7 +846,7 @@ internal sealed class DropdownMenuControl : Control
 
     private void ClampScroll()
     {
-        var clamped = Math.Clamp(_scrollY, 0, MaxScroll);
+        var clamped = ElMath.Clamp(_scrollY, 0, MaxScroll);
         if (clamped != _scrollY)
         {
             _scrollY = clamped;
@@ -882,7 +882,7 @@ internal sealed class DropdownMenuControl : Control
             next = bottom - Height;
         }
 
-        _scrollY = Math.Clamp(next, 0, MaxScroll);
+        _scrollY = ElMath.Clamp(next, 0, MaxScroll);
     }
 
     private int HitTest(int y)

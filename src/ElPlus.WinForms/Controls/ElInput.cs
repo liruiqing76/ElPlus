@@ -10,6 +10,7 @@ namespace ElPlus.WinForms;
 public class ElInput : ElControlBase, IElWinFormControl
 {
     private readonly TextBox _textBox;
+    private string _placeholder = string.Empty;
     private bool _initialCaptured;
     private string _initialText = string.Empty;
     private readonly ElTrackedFont _editorFontTracker = new();
@@ -78,8 +79,12 @@ public class ElInput : ElControlBase, IElWinFormControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Placeholder
     {
-        get => _textBox.PlaceholderText;
-        set => _textBox.PlaceholderText = value ?? string.Empty;
+        get => _placeholder;
+        set
+        {
+            _placeholder = value ?? string.Empty;
+            ElTextBoxHelper.SetPlaceholder(_textBox, _placeholder);
+        }
     }
 
     /// <summary>输入框类型，默认 <see cref="ElInputType.Text"/>。</summary>

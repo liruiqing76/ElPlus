@@ -37,7 +37,7 @@ public static class ElMessageBox
         string title = DefaultAlertTitle,
         string confirmText = DefaultConfirmText)
     {
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(message);
         var options = new ElMessageBoxOptions
         {
             ConfirmButtonText = confirmText,
@@ -60,7 +60,7 @@ public static class ElMessageBox
         string confirmText = DefaultConfirmText,
         string cancelText = DefaultCancelText)
     {
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(message);
         var options = new ElMessageBoxOptions
         {
             ConfirmButtonText = confirmText,
@@ -85,7 +85,7 @@ public static class ElMessageBox
         string confirmText = DefaultConfirmText,
         string cancelText = DefaultCancelText)
     {
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(message);
         var options = new ElMessageBoxOptions
         {
             ConfirmButtonText = confirmText,
@@ -112,8 +112,8 @@ public static class ElMessageBox
         string? title = null,
         ElMessageBoxOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(message);
         var effective = Clone(options);
         effective.ShowCancelButton = false;
         return Invoke(owner, () => Run(owner, message, title ?? DefaultAlertTitle, effective) == ElMessageBoxResult.Confirm);
@@ -135,8 +135,8 @@ public static class ElMessageBox
         string? title = null,
         ElMessageBoxOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(message);
         var effective = Clone(options);
         return Invoke(owner, () => Run(owner, message, title ?? DefaultConfirmTitle, effective) == ElMessageBoxResult.Confirm);
     }
@@ -157,8 +157,8 @@ public static class ElMessageBox
         string? title = null,
         ElMessageBoxOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(message);
         var effective = Clone(options);
         return Invoke(owner, () =>
         {
@@ -183,8 +183,8 @@ public static class ElMessageBox
         string? title = null,
         ElMessageBoxOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(message);
         var effective = Clone(options);
         return Invoke(owner, () => Run(owner, message, title ?? DefaultConfirmTitle, effective));
     }
@@ -205,8 +205,8 @@ public static class ElMessageBox
         string? title = null,
         ElMessageBoxOptions? options = null)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(message);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(message);
         var effective = Clone(options);
         return Invoke(owner, () => RunPrompt(owner, message, title ?? DefaultPromptTitle, effective));
     }
@@ -219,7 +219,11 @@ public static class ElMessageBox
         // 在后台线程时切回 owner 所在线程，避免跨线程创建窗体。
         if (owner.IsHandleCreated && owner.InvokeRequired)
         {
+            #if NETFRAMEWORK
+            return Task.FromResult((T)owner.Invoke(factory));
+#else
             return Task.FromResult(owner.Invoke(factory));
+#endif
         }
 
         return Task.FromResult(factory());
@@ -231,7 +235,7 @@ public static class ElMessageBox
         string title,
         ElMessageBoxOptions options)
     {
-        ArgumentNullException.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(owner);
         var dialog = new ElDialogOptions
         {
             Title = title,
@@ -262,7 +266,7 @@ public static class ElMessageBox
         string title,
         ElMessageBoxOptions options)
     {
-        ArgumentNullException.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(owner);
         var input = new TextBox
         {
             Text = options.InputValue ?? string.Empty,
@@ -275,7 +279,7 @@ public static class ElMessageBox
 
         if (options.InputPlaceholder is not null)
         {
-            input.PlaceholderText = options.InputPlaceholder;
+            ElTextBoxHelper.SetPlaceholder(input, options.InputPlaceholder);
         }
 
         var current = input.Text;

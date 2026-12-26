@@ -129,7 +129,7 @@ public class ElRichText : Control
     public int SelectionStart
     {
         get => _editor.SelectionStart;
-        set => _editor.SelectionStart = Math.Clamp(value, 0, _editor.TextLength);
+        set => _editor.SelectionStart = ElMath.Clamp(value, 0, _editor.TextLength);
     }
 
     /// <summary>当前选区字符数，默认 0。</summary>
@@ -138,7 +138,7 @@ public class ElRichText : Control
     public int SelectionLength
     {
         get => _editor.SelectionLength;
-        set => _editor.SelectionLength = Math.Clamp(value, 0, _editor.TextLength);
+        set => _editor.SelectionLength = ElMath.Clamp(value, 0, _editor.TextLength);
     }
 
     /// <summary>获取当前文档 RTF 文本。</summary>
@@ -173,7 +173,7 @@ public class ElRichText : Control
         _editor.SelectionAlignment = HorizontalAlignment.Left;
         _editor.SelectionBullet = false;
         _editor.SelectionIndent = 0;
-        _editor.Select(Math.Clamp(start, 0, _editor.TextLength), Math.Clamp(length, 0, _editor.TextLength - Math.Clamp(start, 0, _editor.TextLength)));
+        _editor.Select(ElMath.Clamp(start, 0, _editor.TextLength), ElMath.Clamp(length, 0, _editor.TextLength - ElMath.Clamp(start, 0, _editor.TextLength)));
     }
 
     /// <summary>切换当前选区删除线。</summary>
@@ -236,7 +236,7 @@ public class ElRichText : Control
     /// <param name="level">标题级别（0~3）。</param>
     public void SetHeading(int level)
     {
-        var sizeToken = Math.Clamp(level, 0, 3) switch
+        var sizeToken = ElMath.Clamp(level, 0, 3) switch
         {
             1 => ElTokenKeys.FontSizeExtraLarge,
             2 => ElTokenKeys.FontSizeLarge,

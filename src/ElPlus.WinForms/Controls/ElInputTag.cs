@@ -68,7 +68,7 @@ public class ElInputTag : ElControlBase, IElWinFormControl
         set
         {
             _placeholder = value ?? string.Empty;
-            _textBox.PlaceholderText = _placeholder;
+            ElTextBoxHelper.SetPlaceholder(_textBox, _placeholder);
         }
     }
 
@@ -383,7 +383,7 @@ public class ElInputTag : ElControlBase, IElWinFormControl
 
         var font = _editorFontTracker.Get(theme, (float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         _textBox.Font = font;
-        _textBox.PlaceholderText = _placeholder;
+        ElTextBoxHelper.SetPlaceholder(_textBox, _placeholder);
         LayoutEditor();
     }
 

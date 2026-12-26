@@ -157,7 +157,7 @@
 - **验收标准**：AOT 发布的 Demo 全控件页面可跑；不兼容项列表归档。✅（实测通过）
 - **量级**：中。
 
-### P2-3 🟡 决策项：是否增加 net472/net48 多目标
+### P2-3 ✅ net48 多目标（2026-12-26 拍板选项 B 并实施）
 
 - **动机**：AntdUI（4.0+）/ SunnyUI（4.0+）靠向下兼容吃到存量企业用户——这类用户正是 WinForms 组件库主力受众。
 - **代价**：测试矩阵翻倍（CI 同时跑 `net48` + `net9`），需维护 `#if NETFRAMEWORK` 兼容层；且与现行 `docs/STANDARDS.md §2`（「不保留多目标」）冲突，若实施须先登记规范变更。
@@ -172,10 +172,11 @@
   - 选项 A（保简洁）：维持 `docs/STANDARDS.md §2` 单目标 `net9.0-windows`，专注 .NET 9/10 + NativeAOT，将本项标 ➖；
   - 选项 B（吃企业存量）：给 `ElPlus.WinForms`（含 `Core`）单边增加 `net48` 目标（预估总工期 3–5 天，测试矩阵翻倍）。
 - **量级**：评估已完成；若选 B 实施约 3–5 天。
+- **✅ 实施结果（2026-12-26，实际约 1 天）**：`ElPlus.Core` 与 `ElPlus.WinForms` 切为 `net9.0;net48` / `net9.0-windows;net48` 双目标。兼容成本实测：统一调用点替换 187 处（`ElMath.Clamp` 86 / `ElMathF` 17 / `ElGuard.ThrowIfNull` 84）、`ElSplit.SplitTrim` 收口 `TrimEntries` 4 处、`ElTextBoxHelper`（net48 走 `EM_SETCUEBANNER`）收口 `PlaceholderText` 7 处、string 新重载改写 14 处、`KeyValuePair.Deconstruct` / `ISOWeek` / `ReferenceEqualityComparer` / `AllowNull` / `UnconditionalSuppressMessage` 桥接 + PolySharp（`PrivateAssets="all"`）补 `Index` / `Range` / `IsExternalInit`；`IsAotCompatible` 仅对 net9 生效。验收：双 TFM 干净构建 0/0、301 测试全绿（net9）、24 张基线逐像素不变、nupkg 确认含 `lib/net48/` 与 `lib/net9.0/`；STANDARDS §2 已登记变更。
 
 ### P2-4 ➖ 范围纪律（保持，不新增）
 
-- AntdUI 的 Chart / 聊天组件（MsgList / ChatList）、SunnyUI 的工控仪表、HandyControl 的 FlipClock / ConfettiCannon 等**超出 Element Plus 语义的能力不跟进**，理由同 BACKLOG §8「明确不做」。本清单与 BACKLOG 都不得新增此类项；确有需求走 STANDARDS 变更记录流程。
+- AntdUI 的 Chart / 聊天组件（MsgList / ChatList）、SunnyUI 的工控仪表、HandyControl 的 FlipClock / ConfettiCannon 等**超出 Element Plus 语义的能力不跟进**——其中 Chart / 工业仪表 / 聊天已由 **P4（2026-12-26 用户拍板）批准实施**，见本清单 P4 小节与 `docs/P4-PLAN.md`；其余仍维持不做。确有需求走 STANDARDS 变更记录流程。
 
 ---
 

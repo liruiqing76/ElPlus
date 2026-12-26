@@ -252,7 +252,7 @@ internal sealed class TimeSelector
 
         var step = delta > 0 ? -1 : 1;
         var maxOffset = Math.Max(0, TotalValues(col) - VisibleRows);
-        var next = Math.Clamp(_offsets[col] + step, 0, maxOffset);
+        var next = ElMath.Clamp(_offsets[col] + step, 0, maxOffset);
         if (next == _offsets[col])
         {
             return false;
@@ -268,13 +268,13 @@ internal sealed class TimeSelector
         switch (column)
         {
             case 0:
-                _hour = Math.Clamp(value, 0, 23);
+                _hour = ElMath.Clamp(value, 0, 23);
                 break;
             case 1:
-                _minute = Math.Clamp(value, 0, 59);
+                _minute = ElMath.Clamp(value, 0, 59);
                 break;
             case 2:
-                _second = Math.Clamp(value, 0, 59);
+                _second = ElMath.Clamp(value, 0, 59);
                 break;
             default:
                 return;
@@ -316,7 +316,7 @@ internal sealed class TimeSelector
             offset = selected - VisibleRows + 1;
         }
 
-        _offsets[column] = Math.Clamp(offset, 0, maxOffset);
+        _offsets[column] = ElMath.Clamp(offset, 0, maxOffset);
     }
 
     private int Px(float dip) => Math.Max(1, (int)Math.Round(dip * _scale));

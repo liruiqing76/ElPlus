@@ -299,8 +299,8 @@ public static class ElWinOverlayManager
     /// <param name="effect">浮层外观主题，默认 <see cref="ElPopupEffect.Light"/>。</param>
     public static void ShowPopover(Control target, Control content, string? title = null, OverlayPlacement placement = OverlayPlacement.Bottom, Action? closed = null, bool closeOnOutsideClick = true, ElPopupEffect effect = ElPopupEffect.Light)
     {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(content);
+        ElGuard.ThrowIfNull(target);
+        ElGuard.ThrowIfNull(content);
         HidePopover();
 
         var owner = target.FindForm();
@@ -380,8 +380,8 @@ public static class ElWinOverlayManager
     /// <param name="closed">浮层关闭（含点击外部 / Esc / 选中 / 程序关闭）时的回调。</param>
     public static void ShowDropdown(Control target, Control content, int width = 0, Action? closed = null)
     {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(content);
+        ElGuard.ThrowIfNull(target);
+        ElGuard.ThrowIfNull(content);
         HideDropdown();
 
         var owner = target.FindForm();
@@ -392,7 +392,7 @@ public static class ElWinOverlayManager
 
         var theme = ElWinThemeManager.ResolveFor(target);
         var actualWidth = width > 0 ? width : target.Width;
-        var height = Math.Clamp(content.PreferredSize.Height, 1, 320);
+        var height = ElMath.Clamp(content.PreferredSize.Height, 1, 320);
         var form = new DropdownForm(theme)
         {
             Size = new Size(Math.Max(1, actualWidth), height),
@@ -514,7 +514,7 @@ public static class ElWinOverlayManager
     /// <param name="effect">浮层外观主题，默认 <see cref="ElPopupEffect.Dark"/>。</param>
     public static void ShowTooltip(Control target, string text, OverlayPlacement placement = OverlayPlacement.Top, ElPopupEffect effect = ElPopupEffect.Dark)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ElGuard.ThrowIfNull(target);
         if (string.IsNullOrWhiteSpace(text))
         {
             HideTooltip();
@@ -558,8 +558,8 @@ public static class ElWinOverlayManager
     /// <returns>点击确定返回 true，取消 / 关闭 / Esc 返回 false。</returns>
     public static bool ShowDialog(Form owner, ElDialogOptions options)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(options);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(options);
 
         var form = new DialogForm(options) { IsModal = true };
         Dialogs.Add(form);
@@ -581,8 +581,8 @@ public static class ElWinOverlayManager
     /// <returns>确认返回 true，关闭 / Esc / 取消返回 false。</returns>
     public static bool ShowDrawer(Form owner, ElDrawerOptions options)
     {
-        ArgumentNullException.ThrowIfNull(owner);
-        ArgumentNullException.ThrowIfNull(options);
+        ElGuard.ThrowIfNull(owner);
+        ElGuard.ThrowIfNull(options);
 
         var form = new DrawerForm(options) { IsModal = true };
         Drawers.Add(form);
@@ -807,8 +807,8 @@ public static class ElWinOverlayManager
             y = targetScreen.Top - size.Height - gap;
         }
 
-        x = Math.Clamp(x, screen.Left, Math.Max(screen.Left, screen.Right - size.Width));
-        y = Math.Clamp(y, screen.Top, Math.Max(screen.Top, screen.Bottom - size.Height));
+        x = ElMath.Clamp(x, screen.Left, Math.Max(screen.Left, screen.Right - size.Width));
+        y = ElMath.Clamp(y, screen.Top, Math.Max(screen.Top, screen.Bottom - size.Height));
         return new Point(x, y);
     }
 }

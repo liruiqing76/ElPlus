@@ -187,7 +187,7 @@ public static class ElBuiltInThemes
     /// <summary>注册或按同名替换自定义主题。</summary>
     public static void Register(ElThemeSpec theme)
     {
-        ArgumentNullException.ThrowIfNull(theme);
+        ElGuard.ThrowIfNull(theme);
         lock (Gate)
         {
             var index = Registry.FindIndex(t => string.Equals(t.Name, theme.Name, StringComparison.OrdinalIgnoreCase));

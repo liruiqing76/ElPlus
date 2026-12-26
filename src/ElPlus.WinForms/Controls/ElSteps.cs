@@ -160,7 +160,7 @@ public class ElSteps : ElControlBase
     /// <param name="index">目标索引。</param>
     public void SetActive(int index)
     {
-        var normalized = Math.Clamp(index, 0, Items.Count);
+        var normalized = ElMath.Clamp(index, 0, Items.Count);
         if (_active == normalized)
         {
             return;

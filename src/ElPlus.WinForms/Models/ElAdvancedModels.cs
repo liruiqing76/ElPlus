@@ -216,7 +216,7 @@ public static class ElColorPalette
         }
 
         var text = hex!.Trim();
-        if (!text.StartsWith('#'))
+        if (!text.StartsWith("#", StringComparison.Ordinal))
         {
             text = "#" + text;
         }

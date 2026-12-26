@@ -120,7 +120,7 @@ public class ElMsgList : ElControlBase
         get => _selectedIndex;
         set
         {
-            _selectedIndex = Math.Clamp(value, -1, _items.Count - 1);
+            _selectedIndex = ElMath.Clamp(value, -1, _items.Count - 1);
             SyncSelection();
         }
     }

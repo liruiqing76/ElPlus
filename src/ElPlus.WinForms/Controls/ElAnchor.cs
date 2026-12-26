@@ -55,7 +55,7 @@ public class ElAnchor : ElControlBase
     /// <returns>是否执行了滚动。</returns>
     public bool ScrollTo(ElAnchorItem item)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        ElGuard.ThrowIfNull(item);
         if (item.Value is not Control target || target.Parent is not ScrollableControl parent)
         {
             return false;

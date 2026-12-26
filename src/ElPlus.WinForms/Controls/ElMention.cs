@@ -142,7 +142,7 @@ public class ElMention : ElInput
         }
 
         var text = Editor.Text;
-        var caret = Math.Clamp(Editor.SelectionStart, 0, text.Length);
+        var caret = ElMath.Clamp(Editor.SelectionStart, 0, text.Length);
         var start = text.LastIndexOf(_prefix, Math.Max(0, caret - 1), StringComparison.Ordinal);
         if (start < 0)
         {
@@ -159,7 +159,7 @@ public class ElMention : ElInput
         }
 
         var items = _options
-            .Where(option => option.Label.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Where(option => option.Label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
             .Take(_maxSuggestions > 0 ? _maxSuggestions : int.MaxValue)
             .ToList();
         if (items.Count == 0)
@@ -186,7 +186,7 @@ public class ElMention : ElInput
     private void CommitOption(ElOption option)
     {
         var text = Editor.Text;
-        var caret = Math.Clamp(Editor.SelectionStart, 0, text.Length);
+        var caret = ElMath.Clamp(Editor.SelectionStart, 0, text.Length);
         var start = text.LastIndexOf(_prefix, Math.Max(0, caret - 1), StringComparison.Ordinal);
         if (start < 0)
         {

@@ -95,7 +95,7 @@ public class ElTour : ElControlBase
                 return;
             }
 
-            var normalized = Math.Clamp(value, 0, _steps.Count - 1);
+            var normalized = ElMath.Clamp(value, 0, _steps.Count - 1);
             if (_currentIndex == normalized)
             {
                 return;
@@ -405,8 +405,8 @@ public class ElTour : ElControlBase
             y = targetScreen.Top - parentScreen.Top - Height - ScaleDip(8);
         }
 
-        x = Math.Clamp(x, 0, Math.Max(0, Parent.ClientSize.Width - Width));
-        y = Math.Clamp(y, 0, Math.Max(0, Parent.ClientSize.Height - Height));
+        x = ElMath.Clamp(x, 0, Math.Max(0, Parent.ClientSize.Width - Width));
+        y = ElMath.Clamp(y, 0, Math.Max(0, Parent.ClientSize.Height - Height));
         Location = new Point(x, y);
     }
 }

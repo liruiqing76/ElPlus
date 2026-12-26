@@ -96,7 +96,7 @@ public class ElPieChart : ElControlBase
         get => _innerRatio;
         set
         {
-            _innerRatio = Math.Clamp(value, 0f, 0.9f);
+            _innerRatio = ElMath.Clamp(value, 0f, 0.9f);
             Invalidate();
         }
     }
@@ -183,9 +183,9 @@ public class ElPieChart : ElControlBase
                 var sliceRect = rect;
                 if (i == _hoverIndex && _innerRatio == 0f)
                 {
-                    var midAngle = (startAngle + sweep / 2f) * MathF.PI / 180f;
+                    var midAngle = (startAngle + sweep / 2f) * ElMathF.PI / 180f;
                     var offset = ScaleF(5f);
-                    sliceRect = new RectangleF(rect.X + MathF.Cos(midAngle) * offset, rect.Y + MathF.Sin(midAngle) * offset, rect.Width, rect.Height);
+                    sliceRect = new RectangleF(rect.X + ElMathF.Cos(midAngle) * offset, rect.Y + ElMathF.Sin(midAngle) * offset, rect.Width, rect.Height);
                 }
 
                 if (_innerRatio > 0f)
@@ -196,16 +196,20 @@ public class ElPieChart : ElControlBase
                 else
                 {
                     using var brush = new SolidBrush(color);
+#if NETFRAMEWORK
+                    g.FillPie(brush, Rectangle.Round(sliceRect), startAngle, sweep);
+#else
                     g.FillPie(brush, sliceRect, startAngle, sweep);
+#endif
                 }
 
                 if (_showPercent && sweep >= 18f)
                 {
                     using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
-                    var midAngle = (startAngle + sweep / 2f) * MathF.PI / 180f;
+                    var midAngle = (startAngle + sweep / 2f) * ElMathF.PI / 180f;
                     var midRadius = radius * (_innerRatio > 0f ? (_innerRatio + 1f) / 2f : 0.65f);
-                    var px = cx + MathF.Cos(midAngle) * midRadius;
-                    var py = cy + MathF.Sin(midAngle) * midRadius;
+                    var px = cx + ElMathF.Cos(midAngle) * midRadius;
+                    var py = cy + ElMathF.Sin(midAngle) * midRadius;
                     var text = (slice.Value / total * 100d).ToString("0.#") + "%";
                     ElPainter.DrawText(g, text, new Rectangle((int)(px - ScaleF(24)), (int)(py - ScaleF(8)), (int)ScaleF(48), (int)ScaleF(16)),
                         font, theme.Color("White"),
@@ -235,8 +239,8 @@ public class ElPieChart : ElControlBase
         var size = TextRenderer.MeasureText(text, font);
         var width = size.Width + ScaleF(16f);
         var height = size.Height + ScaleF(10f);
-        var x = Math.Clamp(_pickCenter.X + ScaleF(14f), bounds.Left, Math.Max(bounds.Left, bounds.Right - width));
-        var y = Math.Clamp(_pickCenter.Y - height - ScaleF(8f), bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
+        var x = ElMath.Clamp(_pickCenter.X + ScaleF(14f), bounds.Left, Math.Max(bounds.Left, bounds.Right - width));
+        var y = ElMath.Clamp(_pickCenter.Y - height - ScaleF(8f), bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
         var rect = new RectangleF(x, y, width, height);
         ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgContainer"));
         ElPainter.DrawRounded(g, rect, ScaleF(4f), theme.Color("Border"), 1f);
@@ -255,14 +259,14 @@ public class ElPieChart : ElControlBase
 
         var dx = mouseX - _pickCenter.X;
         var dy = mouseY - _pickCenter.Y;
-        var distance = MathF.Sqrt(dx * dx + dy * dy);
+        var distance = ElMathF.Sqrt(dx * dx + dy * dy);
         if (distance > _pickRadius || distance < _pickInnerRadius)
         {
             return -1;
         }
 
         // 与渲染起始角（-90°）一致的极角换算
-        var angle = MathF.Atan2(dy, dx) * 180f / MathF.PI;
+        var angle = ElMathF.Atan2(dy, dx) * 180f / ElMathF.PI;
         var normalized = (angle + 90f + 360f) % 360f;
         var accumulated = 0f;
         for (var i = 0; i < _slices.Count; i++)

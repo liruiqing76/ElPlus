@@ -78,7 +78,7 @@ public class ElSplitter : ElControlBase
         get => _ratio;
         set
         {
-            var normalized = Math.Clamp(value, 0.05, 0.95);
+            var normalized = ElMath.Clamp(value, 0.05, 0.95);
             if (Math.Abs(_ratio - normalized) < 0.0001)
             {
                 return;
@@ -207,7 +207,7 @@ public class ElSplitter : ElControlBase
         var total = _orientation == ElSplitterOrientation.Horizontal ? Width : Height;
         var available = Math.Max(0, total - divider);
         var firstSize = (int)Math.Round(available * _ratio);
-        firstSize = Math.Clamp(firstSize, Math.Min(_minFirst, available), Math.Max(0, available - _minSecond));
+        firstSize = ElMath.Clamp(firstSize, Math.Min(_minFirst, available), Math.Max(0, available - _minSecond));
         var secondSize = Math.Max(0, available - firstSize);
         if (_orientation == ElSplitterOrientation.Horizontal)
         {

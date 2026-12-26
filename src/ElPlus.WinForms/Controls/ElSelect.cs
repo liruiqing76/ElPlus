@@ -163,7 +163,7 @@ public class ElSelect : ElControlBase, IElWinFormControl
     /// <param name="option">要选中的选项。</param>
     public void Select(ElOption option)
     {
-        ArgumentNullException.ThrowIfNull(option);
+        ElGuard.ThrowIfNull(option);
         if (!_items.Contains(option))
         {
             _items.Add(option);
@@ -180,7 +180,7 @@ public class ElSelect : ElControlBase, IElWinFormControl
     /// <param name="options">要选中的选项集合。</param>
     public void SelectRange(IEnumerable<ElOption> options)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ElGuard.ThrowIfNull(options);
         foreach (var option in options)
         {
             if (option is null || option.Disabled || _selectedOptions.Contains(option))
@@ -1084,7 +1084,7 @@ public class ElSelect : ElControlBase, IElWinFormControl
     /// <param name="option">要取消选中的选项。</param>
     public void RemoveTag(ElOption option)
     {
-        ArgumentNullException.ThrowIfNull(option);
+        ElGuard.ThrowIfNull(option);
         if (!_multiple)
         {
             return;
@@ -1273,7 +1273,7 @@ public class ElSelect : ElControlBase, IElWinFormControl
         }
 
         return FilterMethod is null
-            ? _items.Where(o => LabelOf(o).Contains(_filterText, StringComparison.OrdinalIgnoreCase))
+            ? _items.Where(o => LabelOf(o).IndexOf(_filterText, StringComparison.OrdinalIgnoreCase) >= 0)
             : _items.Where(o => FilterMethod(o, _filterText));
     }
 

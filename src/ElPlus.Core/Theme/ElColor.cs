@@ -41,7 +41,7 @@ public readonly record struct ElColor(byte A, byte R, byte G, byte B)
     /// <summary>按 Sass <c>mix</c> 语义线性混色，<paramref name="weightOfA"/> 为第一个颜色的占比（0～1）。</summary>
     public static ElColor Mix(ElColor a, ElColor b, double weightOfA)
     {
-        weightOfA = Math.Clamp(weightOfA, 0, 1);
+        weightOfA = ElMath.Clamp(weightOfA, 0, 1);
         static byte Blend(byte ca, byte cb, double wa) =>
             (byte)Math.Round(ca * wa + cb * (1 - wa), MidpointRounding.AwayFromZero);
 

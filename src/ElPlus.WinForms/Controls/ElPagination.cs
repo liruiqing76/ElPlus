@@ -163,7 +163,7 @@ public class ElPagination : ElControlBase
     public static IReadOnlyList<ElPagerItem> BuildPagerItems(int pageCount, int currentPage, int pagerCount)
     {
         var count = Math.Max(1, pageCount);
-        var current = Math.Clamp(currentPage, 1, count);
+        var current = ElMath.Clamp(currentPage, 1, count);
         var slots = NormalizePagerCount(pagerCount);
         var items = new List<ElPagerItem>();
         if (count <= slots)
@@ -219,7 +219,7 @@ public class ElPagination : ElControlBase
 
     private static int NormalizePagerCount(int pagerCount)
     {
-        var value = Math.Clamp(pagerCount, 5, 21);
+        var value = ElMath.Clamp(pagerCount, 5, 21);
         return value % 2 == 0 ? Math.Min(21, value + 1) : value;
     }
 
@@ -247,7 +247,7 @@ public class ElPagination : ElControlBase
     /// <param name="page">目标页码。</param>
     public void GoTo(int page)
     {
-        var normalized = Math.Clamp(page, 1, PageCount);
+        var normalized = ElMath.Clamp(page, 1, PageCount);
         if (_currentPage == normalized)
         {
             return;
@@ -556,8 +556,7 @@ public class ElPagination : ElControlBase
         }
     }
 
-    private string[] LayoutTokens => _layout
-        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    private string[] LayoutTokens => ElSplit.SplitTrim(_layout, new[] { ',' })
         .Select(token => token.ToLowerInvariant())
         .Where(token => token is "total" or "sizes" or "prev" or "pager" or "next" or "jumper")
         .ToArray();
@@ -641,7 +640,7 @@ public class ElPagination : ElControlBase
 
     private void ClampCurrentPage()
     {
-        _currentPage = Math.Clamp(_currentPage, 1, PageCount);
+        _currentPage = ElMath.Clamp(_currentPage, 1, PageCount);
         UpdateVisibility();
     }
 

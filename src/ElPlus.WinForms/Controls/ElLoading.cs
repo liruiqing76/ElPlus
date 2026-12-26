@@ -50,7 +50,7 @@ public static class ElLoading
     /// <param name="element">目标控件；null 抛出 <see cref="ArgumentNullException"/>。</param>
     public static bool GetIsLoading(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         return States.TryGetValue(element, out var state) && state.IsLoading;
     }
 
@@ -59,7 +59,7 @@ public static class ElLoading
     /// <param name="value">是否显示加载遮罩。</param>
     public static void SetIsLoading(Control element, bool value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var state = GetState(element);
         if (state.IsLoading == value)
         {
@@ -81,7 +81,7 @@ public static class ElLoading
     /// <param name="element">目标控件；null 抛出 <see cref="ArgumentNullException"/>。</param>
     public static string? GetText(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         return GetState(element).Text;
     }
 
@@ -90,7 +90,7 @@ public static class ElLoading
     /// <param name="value">加载文字。</param>
     public static void SetText(Control element, string? value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var state = GetState(element);
         state.Text = NormalizeText(value);
         if (state.Overlay is { IsDisposed: false } overlay)
@@ -103,7 +103,7 @@ public static class ElLoading
     /// <param name="element">目标控件；null 抛出 <see cref="ArgumentNullException"/>。</param>
     public static Color? GetBackground(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         return GetState(element).Background;
     }
 
@@ -112,7 +112,7 @@ public static class ElLoading
     /// <param name="value">遮罩背景色。</param>
     public static void SetBackground(Control element, Color? value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var state = GetState(element);
         state.Background = value;
         if (state.Overlay is { IsDisposed: false } overlay)
@@ -125,7 +125,7 @@ public static class ElLoading
     /// <param name="element">目标控件；null 抛出 <see cref="ArgumentNullException"/>。</param>
     public static string? GetCustomClass(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         return GetState(element).CustomClass;
     }
 
@@ -134,7 +134,7 @@ public static class ElLoading
     /// <param name="value">遮罩类名。</param>
     public static void SetCustomClass(Control element, string? value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var state = GetState(element);
         state.CustomClass = value;
         if (state.Overlay is { IsDisposed: false } overlay)
@@ -147,7 +147,7 @@ public static class ElLoading
     /// <param name="element">目标控件；null 抛出 <see cref="ArgumentNullException"/>。</param>
     public static Image? GetSpinner(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         return GetState(element).Spinner;
     }
 
@@ -156,7 +156,7 @@ public static class ElLoading
     /// <param name="value">自定义图标图片；不复制、不接管释放，调用方负责生命周期。</param>
     public static void SetSpinner(Control element, Image? value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var state = GetState(element);
         state.Spinner = value;
         if (state.Overlay is { IsDisposed: false } overlay)
@@ -169,7 +169,7 @@ public static class ElLoading
     /// <param name="element">目标控件；null 抛出 <see cref="ArgumentNullException"/>。</param>
     public static bool GetLockScroll(Control element)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         return GetState(element).LockScroll;
     }
 
@@ -178,7 +178,7 @@ public static class ElLoading
     /// <param name="value">是否锁定滚动。</param>
     public static void SetLockScroll(Control element, bool value)
     {
-        ArgumentNullException.ThrowIfNull(element);
+        ElGuard.ThrowIfNull(element);
         var state = GetState(element);
         state.LockScroll = value;
         if (state.Overlay is { IsDisposed: false } overlay)
@@ -193,7 +193,7 @@ public static class ElLoading
     /// <returns>加载句柄，调用 <see cref="ElLoadingHandle.Close"/> 关闭；目标尚未加入容器时返回空句柄。</returns>
     public static ElLoadingHandle Show(Control target, string text = "加载中...")
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ElGuard.ThrowIfNull(target);
         var state = GetState(target);
         state.Text = NormalizeText(text);
         if (state.IsLoading && state.Handle is { IsClosed: false } existing)
@@ -215,7 +215,7 @@ public static class ElLoading
     /// <param name="target">宿主容器。</param>
     public static void Hide(Control target)
     {
-        ArgumentNullException.ThrowIfNull(target);
+        ElGuard.ThrowIfNull(target);
         if (States.TryGetValue(target, out var state))
         {
             if (state.Handle is { IsClosed: false } handle)
