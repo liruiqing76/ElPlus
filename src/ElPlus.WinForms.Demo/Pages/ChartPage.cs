@@ -8,11 +8,13 @@ internal sealed class ChartPage : PageBase
     public ChartPage()
         : base(
             "图表与工业仪表 · P4 扩围",
-            "ElChart（柱状 / 折线混排、堆叠）/ ElPieChart（饼 / 环形）与 ElBattery / ElSignal / ElLedLabel / ElGauge；颜色走主题派生色板，深浅主题即时重绘。")
+            "ElChart（柱状 / 折线 / 面积 / 散点混排、堆叠）/ ElPieChart（饼 / 环形）/ ElRadarChart（多维雷达）与 ElBattery / ElSignal / ElLedLabel / ElGauge；颜色走主题派生色板，深浅主题即时重绘。")
     {
         BuildSeriesCard();
         BuildStackedCard();
+        BuildAreaScatterCard();
         BuildPieCard();
+        BuildRadarCard();
         BuildIndustrialCard();
     }
 
@@ -82,6 +84,40 @@ internal sealed class ChartPage : PageBase
         content.Controls.Add(pie);
         content.Controls.Add(donut);
         content.SetFlowBreak(donut, true);
+        Body.Controls.Add(content);
+    }
+
+    private void BuildAreaScatterCard()
+    {
+        var content = CreateCard("面积 / 散点", "Area = 折线下方半透明填充；Scatter = 仅数据点不连线，两者可与柱状混排。");
+        var chart = new ElChart
+        {
+            Title = "访问趋势与采样点",
+            Size = new Size(640, 280),
+            Margin = new Padding(0, 0, 0, 12),
+        };
+        chart.Categories = new[] { "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00" };
+        chart.Series.Add(new ElChartSeries("流量", new double[] { 320, 402, 361, 534, 490, 630, 520 }) { Kind = ElChartSeriesKind.Area, Smooth = true });
+        chart.Series.Add(new ElChartSeries("异常采样", new double[] { 80, 150, 60, 210, 120, 90, 180 }) { Kind = ElChartSeriesKind.Scatter });
+        content.Controls.Add(chart);
+        content.SetFlowBreak(chart, true);
+        Body.Controls.Add(content);
+    }
+
+    private void BuildRadarCard()
+    {
+        var content = CreateCard("雷达图", "ElRadarChart：N 维指标 + 多系列填充多边形，数值按 Max 归一化。");
+        var radar = new ElRadarChart
+        {
+            Title = "团队能力评估",
+            Size = new Size(460, 330),
+            Margin = new Padding(0, 0, 0, 12),
+        };
+        radar.Indicators = new[] { "销售", "管理", "技术", "客服", "研发", "市场" };
+        radar.Series.Add(new ElRadarSeries("预算", new double[] { 85, 70, 60, 75, 55, 80 }));
+        radar.Series.Add(new ElRadarSeries("实际", new double[] { 70, 82, 75, 60, 80, 58 }));
+        content.Controls.Add(radar);
+        content.SetFlowBreak(radar, true);
         Body.Controls.Add(content);
     }
 

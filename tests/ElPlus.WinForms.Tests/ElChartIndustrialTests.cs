@@ -101,6 +101,64 @@ public class ElChartIndustrialTests
     }
 
     [Fact]
+    public void ElChart_AreaAndScatter_ShouldRenderWithoutException()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var chart = new ElChart { Size = new Size(420, 260) };
+                chart.Categories = new[] { "08:00", "10:00", "12:00", "14:00" };
+                chart.Series.Add(new ElChartSeries("面积", new double[] { 320, 402, 361, 534 }) { Kind = ElChartSeriesKind.Area, Smooth = true });
+                chart.Series.Add(new ElChartSeries("散点", new double[] { 80, 150, 60, 210 }) { Kind = ElChartSeriesKind.Scatter });
+                using var form = WinFormsTestHost.ShowOffscreen(chart);
+                using var bitmap = new Bitmap(chart.Width, chart.Height);
+                chart.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                Assert.NotEqual(Color.White.ToArgb(), bitmap.GetPixel(chart.Width / 2, chart.Height / 3).ToArgb());
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    [Fact]
+    public void ElRadarChart_ShouldRenderIndicatorsAndSeries()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var radar = new ElRadarChart { Size = new Size(320, 280), Title = "评估" };
+                radar.Indicators = new[] { "销售", "管理", "技术", "客服", "研发", "市场" };
+                radar.Series.Add(new ElRadarSeries("预算", new double[] { 85, 70, 60, 75, 55, 80 }));
+                radar.Series.Add(new ElRadarSeries("实际", new double[] { 70, 82, 75, 60, 80, 58 }));
+                using var form = WinFormsTestHost.ShowOffscreen(radar);
+
+                Assert.Equal(6, radar.Indicators.Count);
+                Assert.Equal(2, radar.Series.Count);
+                using var bitmap = new Bitmap(radar.Width, radar.Height);
+                radar.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                // 中心区域应有网格 / 系列内容
+                Assert.NotEqual(Color.White.ToArgb(), bitmap.GetPixel(radar.Width / 2, radar.Height / 2).ToArgb());
+
+                // 数值超出量程应被钳制而不抛异常
+                radar.Series.Add(new ElRadarSeries("越界", new double[] { 500, -20, 0, 0, 0, 0 }));
+                radar.Invalidate();
+                using var bitmap2 = new Bitmap(radar.Width, radar.Height);
+                radar.DrawToBitmap(bitmap2, new Rectangle(0, 0, bitmap2.Width, bitmap2.Height));
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    [Fact]
     public void IndustrialWidgets_ShouldClampLevels_AndRenderStates()
     {
         WinFormsTestHost.Run(() =>

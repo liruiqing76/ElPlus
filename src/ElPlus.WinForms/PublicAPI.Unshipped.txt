@@ -1,4 +1,12 @@
 #nullable enable
+ElPlus.WinForms.ElBattery
+ElPlus.WinForms.ElBattery.Charging.get -> bool
+ElPlus.WinForms.ElBattery.Charging.set -> void
+ElPlus.WinForms.ElBattery.ElBattery() -> void
+ElPlus.WinForms.ElBattery.Level.get -> double
+ElPlus.WinForms.ElBattery.Level.set -> void
+ElPlus.WinForms.ElBattery.WarnThreshold.get -> double
+ElPlus.WinForms.ElBattery.WarnThreshold.set -> void
 ElPlus.WinForms.ElChart
 ElPlus.WinForms.ElChart.Categories.get -> System.Collections.Generic.IReadOnlyList<string!>!
 ElPlus.WinForms.ElChart.Categories.set -> void
@@ -32,8 +40,28 @@ ElPlus.WinForms.ElChartSeries.Values.set -> void
 ElPlus.WinForms.ElChartSeriesCollection
 ElPlus.WinForms.ElChartSeriesCollection.ElChartSeriesCollection(ElPlus.WinForms.ElChart? owner) -> void
 ElPlus.WinForms.ElChartSeriesKind
+ElPlus.WinForms.ElChartSeriesKind.Area = 2 -> ElPlus.WinForms.ElChartSeriesKind
 ElPlus.WinForms.ElChartSeriesKind.Bar = 0 -> ElPlus.WinForms.ElChartSeriesKind
 ElPlus.WinForms.ElChartSeriesKind.Line = 1 -> ElPlus.WinForms.ElChartSeriesKind
+ElPlus.WinForms.ElChartSeriesKind.Scatter = 3 -> ElPlus.WinForms.ElChartSeriesKind
+ElPlus.WinForms.ElGauge
+ElPlus.WinForms.ElGauge.ElGauge() -> void
+ElPlus.WinForms.ElGauge.Max.get -> double
+ElPlus.WinForms.ElGauge.Max.set -> void
+ElPlus.WinForms.ElGauge.Title.get -> string?
+ElPlus.WinForms.ElGauge.Title.set -> void
+ElPlus.WinForms.ElGauge.Unit.get -> string?
+ElPlus.WinForms.ElGauge.Unit.set -> void
+ElPlus.WinForms.ElGauge.Value.get -> double
+ElPlus.WinForms.ElGauge.Value.set -> void
+ElPlus.WinForms.ElGauge.WarnValue.get -> double?
+ElPlus.WinForms.ElGauge.WarnValue.set -> void
+ElPlus.WinForms.ElLedLabel
+ElPlus.WinForms.ElLedLabel.ElLedLabel() -> void
+ElPlus.WinForms.ElLedLabel.LedColor.get -> System.Drawing.Color?
+ElPlus.WinForms.ElLedLabel.LedColor.set -> void
+ElPlus.WinForms.ElLedLabel.On.get -> bool
+ElPlus.WinForms.ElLedLabel.On.set -> void
 ElPlus.WinForms.ElPieChart
 ElPlus.WinForms.ElPieChart.ElPieChart() -> void
 ElPlus.WinForms.ElPieChart.InnerRatio.get -> float
@@ -53,51 +81,46 @@ ElPlus.WinForms.ElPieSlice.Name.get -> string!
 ElPlus.WinForms.ElPieSlice.Name.set -> void
 ElPlus.WinForms.ElPieSlice.Value.get -> double
 ElPlus.WinForms.ElPieSlice.Value.set -> void
-override ElPlus.WinForms.ElChart.OnThemeChanged() -> void
-override ElPlus.WinForms.ElChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
-override ElPlus.WinForms.ElChartSeriesCollection.ClearItems() -> void
-override ElPlus.WinForms.ElChartSeriesCollection.InsertItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
-override ElPlus.WinForms.ElChartSeriesCollection.RemoveItem(int index) -> void
-override ElPlus.WinForms.ElChartSeriesCollection.SetItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
-override ElPlus.WinForms.ElPieChart.OnThemeChanged() -> void
-override ElPlus.WinForms.ElPieChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
-ElPlus.WinForms.ElBattery
-ElPlus.WinForms.ElBattery.Charging.get -> bool
-ElPlus.WinForms.ElBattery.Charging.set -> void
-ElPlus.WinForms.ElBattery.ElBattery() -> void
-ElPlus.WinForms.ElBattery.Level.get -> double
-ElPlus.WinForms.ElBattery.Level.set -> void
-ElPlus.WinForms.ElBattery.WarnThreshold.get -> double
-ElPlus.WinForms.ElBattery.WarnThreshold.set -> void
-ElPlus.WinForms.ElGauge
-ElPlus.WinForms.ElGauge.ElGauge() -> void
-ElPlus.WinForms.ElGauge.Max.get -> double
-ElPlus.WinForms.ElGauge.Max.set -> void
-ElPlus.WinForms.ElGauge.Title.get -> string?
-ElPlus.WinForms.ElGauge.Title.set -> void
-ElPlus.WinForms.ElGauge.Unit.get -> string?
-ElPlus.WinForms.ElGauge.Unit.set -> void
-ElPlus.WinForms.ElGauge.Value.get -> double
-ElPlus.WinForms.ElGauge.Value.set -> void
-ElPlus.WinForms.ElGauge.WarnValue.get -> double?
-ElPlus.WinForms.ElGauge.WarnValue.set -> void
-ElPlus.WinForms.ElLedLabel
-ElPlus.WinForms.ElLedLabel.ElLedLabel() -> void
-ElPlus.WinForms.ElLedLabel.LedColor.get -> System.Drawing.Color?
-ElPlus.WinForms.ElLedLabel.LedColor.set -> void
-ElPlus.WinForms.ElLedLabel.On.get -> bool
-ElPlus.WinForms.ElLedLabel.On.set -> void
+ElPlus.WinForms.ElRadarChart
+ElPlus.WinForms.ElRadarChart.ElRadarChart() -> void
+ElPlus.WinForms.ElRadarChart.Indicators.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ElPlus.WinForms.ElRadarChart.Indicators.set -> void
+ElPlus.WinForms.ElRadarChart.Max.get -> double
+ElPlus.WinForms.ElRadarChart.Max.set -> void
+ElPlus.WinForms.ElRadarChart.Series.get -> System.Collections.Generic.List<ElPlus.WinForms.ElRadarSeries!>!
+ElPlus.WinForms.ElRadarChart.ShowLegend.get -> bool
+ElPlus.WinForms.ElRadarChart.ShowLegend.set -> void
+ElPlus.WinForms.ElRadarChart.Title.get -> string?
+ElPlus.WinForms.ElRadarChart.Title.set -> void
+ElPlus.WinForms.ElRadarSeries
+ElPlus.WinForms.ElRadarSeries.Color.get -> System.Drawing.Color?
+ElPlus.WinForms.ElRadarSeries.Color.set -> void
+ElPlus.WinForms.ElRadarSeries.ElRadarSeries(string? name, System.Collections.Generic.IReadOnlyList<double>! values) -> void
+ElPlus.WinForms.ElRadarSeries.Name.get -> string?
+ElPlus.WinForms.ElRadarSeries.Name.set -> void
+ElPlus.WinForms.ElRadarSeries.Values.get -> System.Collections.Generic.IReadOnlyList<double>!
+ElPlus.WinForms.ElRadarSeries.Values.set -> void
 ElPlus.WinForms.ElSignal
 ElPlus.WinForms.ElSignal.ElSignal() -> void
 ElPlus.WinForms.ElSignal.Level.get -> int
 ElPlus.WinForms.ElSignal.Level.set -> void
 override ElPlus.WinForms.ElBattery.OnThemeChanged() -> void
 override ElPlus.WinForms.ElBattery.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElChart.OnThemeChanged() -> void
+override ElPlus.WinForms.ElChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElChartSeriesCollection.ClearItems() -> void
+override ElPlus.WinForms.ElChartSeriesCollection.InsertItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
+override ElPlus.WinForms.ElChartSeriesCollection.RemoveItem(int index) -> void
+override ElPlus.WinForms.ElChartSeriesCollection.SetItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
 override ElPlus.WinForms.ElGauge.OnThemeChanged() -> void
 override ElPlus.WinForms.ElGauge.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElLedLabel.OnThemeChanged() -> void
 override ElPlus.WinForms.ElLedLabel.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElLedLabel.Text.get -> string!
 override ElPlus.WinForms.ElLedLabel.Text.set -> void
+override ElPlus.WinForms.ElPieChart.OnThemeChanged() -> void
+override ElPlus.WinForms.ElPieChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElRadarChart.OnThemeChanged() -> void
+override ElPlus.WinForms.ElRadarChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElSignal.OnThemeChanged() -> void
 override ElPlus.WinForms.ElSignal.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void

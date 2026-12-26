@@ -13,6 +13,12 @@ public enum ElChartSeriesKind
 
     /// <summary>折线系列（带数据点圆标记）。</summary>
     Line,
+
+    /// <summary>面积系列（折线下方半透明填充）。</summary>
+    Area,
+
+    /// <summary>散点系列（仅数据点，不连线）。</summary>
+    Scatter,
 }
 
 /// <summary>
@@ -39,7 +45,7 @@ public class ElChartSeries
     [DefaultValue(ElChartSeriesKind.Bar)]
     public ElChartSeriesKind Kind { get; set; } = ElChartSeriesKind.Bar;
 
-    /// <summary>折线平滑（仅 Line 系列），默认 false。</summary>
+    /// <summary>折线平滑（仅 Line / Area 系列），默认 false。</summary>
     [DefaultValue(false)]
     public bool Smooth { get; set; }
 
@@ -99,6 +105,7 @@ public class ElChart : ElControlBase
     private const float BarGroupGapDip = 8f;
     private const float BarInnerGapRatio = 0.25f;
     private const float PointRadiusDip = 2.5f;
+    private const float ScatterRadiusDip = 3.5f;
 
     private IReadOnlyList<string> _categories = Array.Empty<string>();
     private string? _title;
@@ -394,8 +401,15 @@ public class ElChart : ElControlBase
     {
         var count = Math.Max(1, _categories.Count);
         var slot = plot.Width / count;
+        var areas = _series.Where(s => s.Kind == ElChartSeriesKind.Area).ToList();
         var bars = _series.Where(s => s.Kind == ElChartSeriesKind.Bar).ToList();
         var lines = _series.Where(s => s.Kind == ElChartSeriesKind.Line).ToList();
+        var scatters = _series.Where(s => s.Kind == ElChartSeriesKind.Scatter).ToList();
+
+        foreach (var series in areas)
+        {
+            DrawAreaSeries(g, theme, plot, series, slot, axisMin, axisMax);
+        }
 
         var barIndex = 0;
         foreach (var series in bars)
@@ -406,6 +420,11 @@ public class ElChart : ElControlBase
         foreach (var series in lines)
         {
             DrawLineSeries(g, theme, plot, series, slot, axisMin, axisMax);
+        }
+
+        foreach (var series in scatters)
+        {
+            DrawScatterSeries(g, theme, plot, series, slot, axisMin, axisMax);
         }
     }
 
@@ -468,9 +487,8 @@ public class ElChart : ElControlBase
         }
     }
 
-    private void DrawLineSeries(Graphics g, ElWinTheme theme, RectangleF plot, ElChartSeries series, float slot, double axisMin, double axisMax)
+    private List<PointF> ComputeSeriesPoints(RectangleF plot, ElChartSeries series, float slot, double axisMin, double axisMax)
     {
-        var color = series.Color ?? SeriesColor(theme, _series.IndexOf(series));
         var count = Math.Max(1, _categories.Count);
         var points = new List<PointF>();
         for (var i = 0; i < count; i++)
@@ -481,6 +499,59 @@ public class ElChart : ElControlBase
             points.Add(new PointF(x, Math.Clamp(y, plot.Top, plot.Bottom)));
         }
 
+        return points;
+    }
+
+    private void DrawAreaSeries(Graphics g, ElWinTheme theme, RectangleF plot, ElChartSeries series, float slot, double axisMin, double axisMax)
+    {
+        var color = series.Color ?? SeriesColor(theme, _series.IndexOf(series));
+        var points = ComputeSeriesPoints(plot, series, slot, axisMin, axisMax);
+        if (points.Count < 2)
+        {
+            return;
+        }
+
+        var polygon = new List<PointF>(points) { new(points[^1].X, plot.Bottom), new(points[0].X, plot.Bottom) };
+        using (var fillBrush = new SolidBrush(ElPainter.WithAlpha(color, 60)))
+        {
+            g.FillPolygon(fillBrush, polygon.ToArray());
+        }
+
+        using var linePen = new Pen(color, ScaleF(2f)) { LineJoin = LineJoin.Round };
+        if (series.Smooth && points.Count > 2)
+        {
+            using var path = new GraphicsPath();
+            path.AddCurve(points.ToArray(), 0.5f);
+            g.DrawPath(linePen, path);
+        }
+        else
+        {
+            g.DrawLines(linePen, points.ToArray());
+        }
+
+        var radius = ScaleF(PointRadiusDip);
+        using var pointBrush = new SolidBrush(color);
+        foreach (var p in points)
+        {
+            g.FillEllipse(pointBrush, p.X - radius, p.Y - radius, radius * 2f, radius * 2f);
+        }
+    }
+
+    private void DrawScatterSeries(Graphics g, ElWinTheme theme, RectangleF plot, ElChartSeries series, float slot, double axisMin, double axisMax)
+    {
+        var color = series.Color ?? SeriesColor(theme, _series.IndexOf(series));
+        var radius = ScaleF(ScatterRadiusDip);
+        using var brush = new SolidBrush(color);
+        foreach (var p in ComputeSeriesPoints(plot, series, slot, axisMin, axisMax))
+        {
+            g.FillEllipse(brush, p.X - radius, p.Y - radius, radius * 2f, radius * 2f);
+        }
+    }
+
+    private void DrawLineSeries(Graphics g, ElWinTheme theme, RectangleF plot, ElChartSeries series, float slot, double axisMin, double axisMax)
+    {
+        var color = series.Color ?? SeriesColor(theme, _series.IndexOf(series));
+        var points = ComputeSeriesPoints(plot, series, slot, axisMin, axisMax);
         if (points.Count == 0)
         {
             return;

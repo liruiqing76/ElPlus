@@ -11,6 +11,7 @@
   - `ElChart`：直角坐标系图表，柱状 / 折线多系列混排、堆叠（`Stacked`）、图例水平居中、网格开关、坐标轴 nice ticks 与自动 / 手动量程、折线平滑与数据点；系列色走主题主色 HSL 步进派生色板（`ChartPalette`），深浅主题切换即时重绘。
   - `ElPieChart`：饼图 / 环形图（`InnerRatio`）、扇区百分比标注、图例；同一派生色板。
   - 工业小件四件：`ElBattery`（电量条 + 阈值告警色 + 充电闪电标记）、`ElSignal`（五档信号条）、`ElLedLabel`（LED 光晕 + 文本）、`ElGauge`（半圆仪表盘 + 指针 + 告警色）。
+  - 滚动扩展：`ElChart` 新增 `Area`（折线下半透明填充）/ `Scatter`（散点）系列类型；新增 `ElRadarChart` 雷达图（N 维指标 + 多系列填充多边形，数值按 Max 归一化钳制）；测试增至 297 条。
   - Demo 新增「图表 · 曲线 / 仪表」页（`ChartPage`）；WinForms 截图基线扩至 24 张（补入漏登记的 wf-21/22，新增 wf-23/24）；新增 `ElChartIndustrialTests`（4 条）；测试 295 全绿。
 - **控件 API 目录（P1-3 第一阶段）**：新增 `tools/ElPlus.ApiGen` 生成器——反射 `ElPlus.Wpf` 筛出控件类（Control / Panel 派生，80 个），收录依赖属性 / 路由事件 / 命令共 832 条成员，从中文 XML 文档注释提取说明（`<see cref>` 还原为成员名），生成 `src/ElPlus.Demo/Generated/ElApiCatalog.g.cs`；Demo 文档页改造为三段式（左侧控件列表 → 「何时使用」类级说明 + 成员 API 表），替换原手写 6 行示例表。CI 增加「生成物保鲜校验」：公共 API 或文档注释变化而未重新生成目录时直接红。
 - **CI 视觉基线云端闭环（P3-4）**：截图步骤前 `Set-DisplayResolution 1920×1080` 提升云端虚拟屏（默认 1024×768 会钳制 1180×800 的 Demo 窗口）；Demo 退出码 / 产出数量检查与 `::error::` / `::warning::` annotation 诊断通道（公开 API 可读）；`visual_diff.py` 输出统一 UTF-8；WinForms 阈值放宽到 7%（云端 RDP 灰度抗锯齿与本地 ClearType 的文本渲染差异，实测 2.3%~6.0%，WPF 保持 2%）。
