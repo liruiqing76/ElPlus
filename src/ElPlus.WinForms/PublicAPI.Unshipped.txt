@@ -11,12 +11,15 @@ ElPlus.WinForms.ElChart
 ElPlus.WinForms.ElChart.Categories.get -> System.Collections.Generic.IReadOnlyList<string!>!
 ElPlus.WinForms.ElChart.Categories.set -> void
 ElPlus.WinForms.ElChart.ElChart() -> void
+ElPlus.WinForms.ElChart.HoverIndex.get -> int
 ElPlus.WinForms.ElChart.Series.get -> ElPlus.WinForms.ElChartSeriesCollection!
 ElPlus.WinForms.ElChart.Series.set -> void
 ElPlus.WinForms.ElChart.ShowGrid.get -> bool
 ElPlus.WinForms.ElChart.ShowGrid.set -> void
 ElPlus.WinForms.ElChart.ShowLegend.get -> bool
 ElPlus.WinForms.ElChart.ShowLegend.set -> void
+ElPlus.WinForms.ElChart.ShowTooltip.get -> bool
+ElPlus.WinForms.ElChart.ShowTooltip.set -> void
 ElPlus.WinForms.ElChart.Stacked.get -> bool
 ElPlus.WinForms.ElChart.Stacked.set -> void
 ElPlus.WinForms.ElChart.Title.get -> string?
@@ -64,12 +67,15 @@ ElPlus.WinForms.ElLedLabel.On.get -> bool
 ElPlus.WinForms.ElLedLabel.On.set -> void
 ElPlus.WinForms.ElPieChart
 ElPlus.WinForms.ElPieChart.ElPieChart() -> void
+ElPlus.WinForms.ElPieChart.HoverIndex.get -> int
 ElPlus.WinForms.ElPieChart.InnerRatio.get -> float
 ElPlus.WinForms.ElPieChart.InnerRatio.set -> void
 ElPlus.WinForms.ElPieChart.ShowLegend.get -> bool
 ElPlus.WinForms.ElPieChart.ShowLegend.set -> void
 ElPlus.WinForms.ElPieChart.ShowPercent.get -> bool
 ElPlus.WinForms.ElPieChart.ShowPercent.set -> void
+ElPlus.WinForms.ElPieChart.ShowTooltip.get -> bool
+ElPlus.WinForms.ElPieChart.ShowTooltip.set -> void
 ElPlus.WinForms.ElPieChart.Slices.get -> System.Collections.Generic.List<ElPlus.WinForms.ElPieSlice!>!
 ElPlus.WinForms.ElPieChart.Title.get -> string?
 ElPlus.WinForms.ElPieChart.Title.set -> void
@@ -106,6 +112,8 @@ ElPlus.WinForms.ElSignal.Level.get -> int
 ElPlus.WinForms.ElSignal.Level.set -> void
 override ElPlus.WinForms.ElBattery.OnThemeChanged() -> void
 override ElPlus.WinForms.ElBattery.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElChart.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChart.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
 override ElPlus.WinForms.ElChart.OnThemeChanged() -> void
 override ElPlus.WinForms.ElChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElChartSeriesCollection.ClearItems() -> void
@@ -118,6 +126,8 @@ override ElPlus.WinForms.ElLedLabel.OnThemeChanged() -> void
 override ElPlus.WinForms.ElLedLabel.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElLedLabel.Text.get -> string!
 override ElPlus.WinForms.ElLedLabel.Text.set -> void
+override ElPlus.WinForms.ElPieChart.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPieChart.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
 override ElPlus.WinForms.ElPieChart.OnThemeChanged() -> void
 override ElPlus.WinForms.ElPieChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElRadarChart.OnThemeChanged() -> void

@@ -114,7 +114,15 @@ public class ElChart : ElControlBase
     private double? _yAxisMin;
     private double? _yAxisMax;
     private bool _stacked;
+    private bool _showTooltip = true;
+    private int _hoverIndex = -1;
+    private int _tooltipY;
     private ElChartSeriesCollection _series;
+
+    // 拾取上下文：最近一次渲染的绘图区与量程，供鼠标命中测试使用
+    private RectangleF _pickPlot;
+    private double _pickAxisMin;
+    private double _pickAxisMax;
 
     /// <summary>初始化图表。默认尺寸 360×240 DIP。</summary>
     public ElChart()
@@ -225,6 +233,28 @@ public class ElChart : ElControlBase
         }
     }
 
+    /// <summary>鼠标悬停在绘图区时是否显示数值提示并高亮对应类目，默认 true。</summary>
+    [DefaultValue(true)]
+    public bool ShowTooltip
+    {
+        get => _showTooltip;
+        set
+        {
+            _showTooltip = value;
+            if (!_showTooltip)
+            {
+                _hoverIndex = -1;
+            }
+
+            Invalidate();
+        }
+    }
+
+    /// <summary>当前悬停的类目索引；-1 表示无悬停（只读，随鼠标移动更新）。</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int HoverIndex => _hoverIndex;
+
     /// <inheritdoc />
     protected override void OnThemeChanged() => base.OnThemeChanged();
 
@@ -253,13 +283,25 @@ public class ElChart : ElControlBase
             Math.Max(10f, bounds.Bottom - labelHeight - plotTop));
 
         var (axisMin, axisMax) = ComputeAxisRange();
+        _pickPlot = plotRect;
+        _pickAxisMin = axisMin;
+        _pickAxisMax = axisMax;
         DrawGrid(g, theme, plotRect, axisMin, axisMax);
-        DrawCategories(g, theme, plotRect);
+        DrawCategories(g, theme, plotRect, _hoverIndex);
         DrawSeries(g, theme, plotRect, axisMin, axisMax);
         DrawYAxisLabels(g, theme, plotRect, axisMin, axisMax);
         if (legendHeight > 0f)
         {
             DrawLegend(g, theme, new RectangleF(bounds.X, top, bounds.Width, legendHeight));
+        }
+
+        if (_hoverIndex >= 0)
+        {
+            DrawHoverMarker(g, theme, plotRect, index: _hoverIndex);
+            if (_showTooltip)
+            {
+                DrawTooltip(g, theme, bounds, plotRect, index: _hoverIndex);
+            }
         }
     }
 
@@ -373,7 +415,7 @@ public class ElChart : ElControlBase
         }
     }
 
-    private void DrawCategories(Graphics g, ElWinTheme theme, RectangleF plot)
+    private void DrawCategories(Graphics g, ElWinTheme theme, RectangleF plot, int highlightIndex)
     {
         if (_categories.Count == 0)
         {
@@ -381,13 +423,125 @@ public class ElChart : ElControlBase
         }
 
         using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
-        var textColor = theme.Color("TextSecondary");
         var slot = plot.Width / _categories.Count;
         for (var i = 0; i < _categories.Count; i++)
         {
             var rect = new RectangleF(plot.Left + i * slot, plot.Bottom + ScaleF(2f), slot, ScaleF(AxisLabelHeightDip - 2f));
-            ElPainter.DrawText(g, _categories[i], Rectangle.Round(rect), font, textColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            var style = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+            if (i == highlightIndex)
+            {
+                using var highlightFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, DpiScale);
+                ElPainter.DrawText(g, _categories[i], Rectangle.Round(rect), highlightFont, theme.Color("TextPrimary"), style);
+            }
+            else
+            {
+                ElPainter.DrawText(g, _categories[i], Rectangle.Round(rect), font, theme.Color("TextSecondary"), style);
+            }
+        }
+    }
+
+    /// <summary>鼠标命中测试：按 X 定位类目索引，位置在绘图区外返回 -1。</summary>
+    private int HitTestCategoryIndex(int mouseX, int mouseY)
+    {
+        var count = _categories.Count;
+        if (count == 0 || _pickPlot.Width <= 0f || mouseX < _pickPlot.Left || mouseX > _pickPlot.Right || mouseY < _pickPlot.Top || mouseY > _pickPlot.Bottom)
+        {
+            return -1;
+        }
+
+        var index = (int)((mouseX - _pickPlot.Left) / (_pickPlot.Width / count));
+        return index >= 0 && index < count ? index : -1;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var index = HitTestCategoryIndex(e.X, e.Y);
+        if (index != _hoverIndex)
+        {
+            _hoverIndex = index;
+            Invalidate();
+        }
+
+        _tooltipY = e.Y;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hoverIndex != -1)
+        {
+            _hoverIndex = -1;
+            Invalidate();
+        }
+    }
+
+    private void DrawHoverMarker(Graphics g, ElWinTheme theme, RectangleF plot, int index)
+    {
+        // 悬停类目纵向虚线参考线
+        var count = Math.Max(1, _categories.Count);
+        var slot = plot.Width / count;
+        var x = plot.Left + slot * (index + 0.5f);
+        using var guidePen = new Pen(theme.Color("Border")) { DashStyle = DashStyle.Dash };
+        g.DrawLine(guidePen, x, plot.Top, x, plot.Bottom);
+    }
+
+    private void DrawTooltip(Graphics g, ElWinTheme theme, RectangleF bounds, RectangleF plot, int index)
+    {
+        var category = index < _categories.Count ? _categories[index] : string.Empty;
+        var lines = new List<(string Text, Color Marker, bool HasMarker)>();
+        if (category.Length > 0)
+        {
+            lines.Add((category, Color.Empty, false));
+        }
+
+        foreach (var series in _series)
+        {
+            var value = index < series.Values.Count ? series.Values[index] : 0d;
+            lines.Add(($"{series.Name ?? "系列"}：{value.ToString("0.#")}", series.Color ?? SeriesColor(theme, _series.IndexOf(series)), true));
+        }
+
+        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var marker = ScaleF(8f);
+        var rowHeight = ScaleF(18f);
+        float width = 0f;
+        foreach (var line in lines)
+        {
+            width = Math.Max(width, TextRenderer.MeasureText(line.Text, font).Width + (line.HasMarker ? marker + ScaleF(6f) : 0f));
+        }
+
+        width += ScaleF(16f);
+        var height = lines.Count * rowHeight + ScaleF(8f);
+        var count = Math.Max(1, _categories.Count);
+        var anchorX = plot.Left + plot.Width / count * (index + 0.5f);
+        var x = anchorX + ScaleF(10f);
+        if (x + width > bounds.Right)
+        {
+            x = anchorX - ScaleF(10f) - width;
+        }
+
+        var y = Math.Clamp((float)_tooltipY, bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
+        var rect = new RectangleF(x, y, width, height);
+        ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgContainer"));
+        ElPainter.DrawRounded(g, rect, ScaleF(4f), theme.Color("Border"), 1f);
+
+        var ty = y + ScaleF(4f);
+        foreach (var line in lines)
+        {
+            var textX = x + ScaleF(8f);
+            if (line.HasMarker)
+            {
+                using var markerBrush = new SolidBrush(line.Marker);
+                g.FillRectangle(markerBrush, textX, ty + (rowHeight - marker) / 2f, marker, marker);
+                textX += marker + ScaleF(6f);
+            }
+
+            var textRect = new RectangleF(textX, ty, width - (textX - x) - ScaleF(8f), rowHeight);
+            ElPainter.DrawText(g, line.Text, Rectangle.Round(textRect), font, theme.Color("TextRegular"),
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            ty += rowHeight;
         }
     }
 

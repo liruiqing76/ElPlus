@@ -39,7 +39,15 @@ public class ElPieChart : ElControlBase
     private const float LegendMarkerDip = 8f;
 
     private readonly List<ElPieSlice> _slices = new();
+    private bool _showTooltip = true;
+    private int _hoverIndex = -1;
     private string? _title;
+
+    // 拾取上下文：最近一次渲染的扇区几何
+    private PointF _pickCenter;
+    private float _pickRadius;
+    private float _pickInnerRadius;
+    private double _pickTotal;
     private bool _showLegend = true;
     private float _innerRatio;
     private bool _showPercent = true;
@@ -105,6 +113,28 @@ public class ElPieChart : ElControlBase
         }
     }
 
+    /// <summary>鼠标悬停时是否高亮扇区并显示数值提示，默认 true。</summary>
+    [DefaultValue(true)]
+    public bool ShowTooltip
+    {
+        get => _showTooltip;
+        set
+        {
+            _showTooltip = value;
+            if (!_showTooltip)
+            {
+                _hoverIndex = -1;
+            }
+
+            Invalidate();
+        }
+    }
+
+    /// <summary>当前悬停的扇区索引；-1 表示无悬停（只读，随鼠标移动更新）。</summary>
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int HoverIndex => _hoverIndex;
+
     /// <inheritdoc />
     protected override void OnThemeChanged() => base.OnThemeChanged();
 
@@ -131,6 +161,10 @@ public class ElPieChart : ElControlBase
         var radius = diameter / 2f - ScaleF(2f);
 
         var total = _slices.Sum(s => Math.Max(0d, s.Value));
+        _pickCenter = new PointF(cx, cy);
+        _pickRadius = radius;
+        _pickInnerRadius = radius * _innerRatio;
+        _pickTotal = total;
         if (total > 0d && radius > 2f)
         {
             var rect = new RectangleF(cx - radius, cy - radius, radius * 2f, radius * 2f);
@@ -145,15 +179,24 @@ public class ElPieChart : ElControlBase
 
                 var sweep = (float)(slice.Value / total * 360.0);
                 var color = slice.Color ?? ChartPalette.Derive(theme.Color("Primary"), i);
+                // 悬停扇区沿角平分线向外偏移
+                var sliceRect = rect;
+                if (i == _hoverIndex && _innerRatio == 0f)
+                {
+                    var midAngle = (startAngle + sweep / 2f) * MathF.PI / 180f;
+                    var offset = ScaleF(5f);
+                    sliceRect = new RectangleF(rect.X + MathF.Cos(midAngle) * offset, rect.Y + MathF.Sin(midAngle) * offset, rect.Width, rect.Height);
+                }
+
                 if (_innerRatio > 0f)
                 {
                     using var pen = new Pen(color, radius * (1f - _innerRatio));
-                    g.DrawArc(pen, rect, startAngle, Math.Min(sweep, 359.9f));
+                    g.DrawArc(pen, sliceRect, startAngle, Math.Min(sweep, 359.9f));
                 }
                 else
                 {
                     using var brush = new SolidBrush(color);
-                    g.FillPie(brush, rect, startAngle, sweep);
+                    g.FillPie(brush, sliceRect, startAngle, sweep);
                 }
 
                 if (_showPercent && sweep >= 18f)
@@ -173,9 +216,94 @@ public class ElPieChart : ElControlBase
             }
         }
 
+        if (_hoverIndex >= 0 && _hoverIndex < _slices.Count && total > 0d && _showTooltip)
+        {
+            DrawTooltip(g, theme, bounds, _hoverIndex, total);
+        }
+
         if (legendHeight > 0f)
         {
             DrawLegend(g, theme, new RectangleF(bounds.X, bounds.Bottom - legendHeight, bounds.Width, legendHeight));
+        }
+    }
+
+    private void DrawTooltip(Graphics g, ElWinTheme theme, RectangleF bounds, int index, double total)
+    {
+        var slice = _slices[index];
+        var text = $"{slice.Name}：{slice.Value.ToString("0.#")}（{(slice.Value / total * 100d).ToString("0.#")}%）";
+        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var size = TextRenderer.MeasureText(text, font);
+        var width = size.Width + ScaleF(16f);
+        var height = size.Height + ScaleF(10f);
+        var x = Math.Clamp(_pickCenter.X + ScaleF(14f), bounds.Left, Math.Max(bounds.Left, bounds.Right - width));
+        var y = Math.Clamp(_pickCenter.Y - height - ScaleF(8f), bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
+        var rect = new RectangleF(x, y, width, height);
+        ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgContainer"));
+        ElPainter.DrawRounded(g, rect, ScaleF(4f), theme.Color("Border"), 1f);
+        ElPainter.DrawText(g, text, Rectangle.Round(new RectangleF(x + ScaleF(8f), y + ScaleF(5f), width - ScaleF(16f), height - ScaleF(10f))),
+            font, theme.Color("TextRegular"),
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+    }
+
+    /// <summary>鼠标命中测试：按距离与角度定位扇区索引，环外或实心饼圆心外返回 -1。</summary>
+    private int HitTestSliceIndex(int mouseX, int mouseY)
+    {
+        if (_pickTotal <= 0d || _pickRadius <= 0f)
+        {
+            return -1;
+        }
+
+        var dx = mouseX - _pickCenter.X;
+        var dy = mouseY - _pickCenter.Y;
+        var distance = MathF.Sqrt(dx * dx + dy * dy);
+        if (distance > _pickRadius || distance < _pickInnerRadius)
+        {
+            return -1;
+        }
+
+        // 与渲染起始角（-90°）一致的极角换算
+        var angle = MathF.Atan2(dy, dx) * 180f / MathF.PI;
+        var normalized = (angle + 90f + 360f) % 360f;
+        var accumulated = 0f;
+        for (var i = 0; i < _slices.Count; i++)
+        {
+            if (_slices[i].Value <= 0d)
+            {
+                continue;
+            }
+
+            var sweep = (float)(_slices[i].Value / _pickTotal * 360.0);
+            if (normalized >= accumulated && normalized < accumulated + sweep)
+            {
+                return i;
+            }
+
+            accumulated += sweep;
+        }
+
+        return -1;
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var index = HitTestSliceIndex(e.X, e.Y);
+        if (index != _hoverIndex)
+        {
+            _hoverIndex = index;
+            Invalidate();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        if (_hoverIndex != -1)
+        {
+            _hoverIndex = -1;
+            Invalidate();
         }
     }
 
