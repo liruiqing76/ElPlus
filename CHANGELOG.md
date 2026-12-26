@@ -3,6 +3,18 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · P3-4 视觉基线云端闭环 + P1-3 控件 API 目录（2026-12-26）
+
+### 新增
+
+- **控件 API 目录（P1-3 第一阶段）**：新增 `tools/ElPlus.ApiGen` 生成器——反射 `ElPlus.Wpf` 筛出控件类（Control / Panel 派生，80 个），收录依赖属性 / 路由事件 / 命令共 832 条成员，从中文 XML 文档注释提取说明（`<see cref>` 还原为成员名），生成 `src/ElPlus.Demo/Generated/ElApiCatalog.g.cs`；Demo 文档页改造为三段式（左侧控件列表 → 「何时使用」类级说明 + 成员 API 表），替换原手写 6 行示例表。CI 增加「生成物保鲜校验」：公共 API 或文档注释变化而未重新生成目录时直接红。
+- **CI 视觉基线云端闭环（P3-4）**：截图步骤前 `Set-DisplayResolution 1920×1080` 提升云端虚拟屏（默认 1024×768 会钳制 1180×800 的 Demo 窗口）；Demo 退出码 / 产出数量检查与 `::error::` / `::warning::` annotation 诊断通道（公开 API 可读）；`visual_diff.py` 输出统一 UTF-8；WinForms 阈值放宽到 7%（云端 RDP 灰度抗锯齿与本地 ClearType 的文本渲染差异，实测 2.3%~6.0%，WPF 保持 2%）。
+
+### 修复
+
+- `tools/visual_diff.py`：英文 locale（cp1252）下中文输出抛 `UnicodeEncodeError`——脚本入口把标准流重配为 UTF-8（曾导致 CI 视觉基线作业连续 5 轮假失败：对比逻辑从未执行）。
+- `src/ElPlus.Demo/ScreenshotRunner`：截图前等待窗口尺寸收敛到 XAML 声明值（虚拟屏未就绪时窗口被钳制，实拍尺寸与基线不符）。
+
 ## [未发布] · WinForms Element Plus 语义对齐 Round 19（2026-12-25）
 
 ### 新增

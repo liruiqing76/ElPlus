@@ -60,6 +60,16 @@ jobs:
       - name: Build Demos（Release，警告即失败）
         run: dotnet build ElPlus.sln -c Release -warnaserror -p:ContinuousIntegrationBuild=true
 
+      - name: Verify API catalog freshness（生成物过期即红）
+        shell: pwsh
+        run: |
+          dotnet run --project tools/ElPlus.ApiGen
+          $changed = git diff --name-only -- src/ElPlus.Demo/Generated/ElApiCatalog.g.cs
+          if ($changed) {
+            Write-Host "::error::ElApiCatalog.g.cs 已过期（公共 API 或 XML 文档注释有变化）：本地执行 dotnet run --project tools/ElPlus.ApiGen 后重新提交"
+            exit 1
+          }
+
       - name: Set virtual display resolution（1920x1080）
         shell: pwsh
         run: |

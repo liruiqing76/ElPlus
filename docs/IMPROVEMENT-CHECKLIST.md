@@ -111,9 +111,10 @@
 - **任务**：[ ] `ElPlus.Demo` 打包 MSIX 上架商店（或先 winget manifest） [ ] README 放安装入口
 - **量级**：中。
 
-### P1-3 ⬜ 文档站控件级 API 表
+### P1-3 🟡 文档站控件级 API 表（第一阶段已交付）
 
-- **任务**：[ ] 每控件三段式（何时使用 / API 表 / 可交互示例），对照 Element Plus 官方文档结构 [ ] API 表从 XML 文档生成（已有 GenerateDocumentationFile 基础）
+- **任务**：[x] 每控件三段式（何时使用 / API 表 / 可交互示例），对照 Element Plus 官方文档结构 [x] API 表从 XML 文档生成（已有 GenerateDocumentationFile 基础）→ 第一阶段：`tools/ElPlus.ApiGen` 反射生成 `ElApiCatalog.g.cs`（80 控件 / 832 成员），DocsPage 三段式 + CI 生成物保鲜校验
+- **待续**：[ ] 控件 → Demo 页可交互示例的自动链接 [ ] WinForms 控件目录（复用同一生成器扩展 WinForms 反射源）
 - **量级**：中-大（可按里程碑滚动）。
 
 ### P1-4 ✅ PublicApiAnalyzer 锁定公共 API
