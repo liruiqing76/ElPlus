@@ -192,6 +192,14 @@ internal static class ScreenshotRunner
 
             await Task.Delay(100);
         }
+
+        // 等待超时：窗口未能达到声明尺寸（可能被虚拟屏 work area 钳制），输出遥测便于 CI 定位
+        if (window.ActualWidth < targetWidth || window.ActualHeight < targetHeight)
+        {
+            Console.WriteLine(
+                $"WAIT_TIMEOUT window={window.ActualWidth:F1}x{window.ActualHeight:F1} declared={window.Width:F0}x{window.Height:F0} " +
+                $"screen={SystemParameters.PrimaryScreenWidth:F0}x{SystemParameters.PrimaryScreenHeight:F0} work={SystemParameters.WorkArea.Width:F0}x{SystemParameters.WorkArea.Height:F0}");
+        }
     }
 
     private static void Capture(Window window, string file)
@@ -221,7 +229,10 @@ internal static class ScreenshotRunner
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         using var stream = File.Create(file);
         encoder.Save(stream);
-        Console.WriteLine($"captured {Path.GetFileName(file)} ({width}x{height})");
+        Console.WriteLine(
+            $"captured {Path.GetFileName(file)} ({width}x{height}) | window {window.ActualWidth:F1}x{window.ActualHeight:F1} state={window.WindowState} " +
+            $"dpi={dpi.DpiScaleX:F2}/{dpi.DpiScaleY:F2} screen={SystemParameters.PrimaryScreenWidth:F0}x{SystemParameters.PrimaryScreenHeight:F0} " +
+            $"work={SystemParameters.WorkArea.Width:F0}x{SystemParameters.WorkArea.Height:F0}");
     }
 
     private static T? FindAncestor<T>(DependencyObject? node) where T : DependencyObject

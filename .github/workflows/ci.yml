@@ -75,6 +75,12 @@ jobs:
             $tail = ($log -split "`r?`n" | Where-Object { $_ } | Select-Object -Last 12) -join " | "
             $count = (Get-ChildItem $demo.Dir -Filter *.png -ErrorAction SilentlyContinue | Measure-Object).Count
             Write-Host "$($demo.Dir) 产出 $count 张"
+            # 遥测进 annotation（公开 API 可读）：窗口/屏幕状态分布 + 等待超时明细 + 首张截图时刻的窗口状态
+            $sizeLines = $log -split "`r?`n" | Where-Object { $_ -match '^captured .+\((\d+x\d+)\)' } | ForEach-Object { $_ -replace '^captured .+\((\d+x\d+)\).*$','$1' }
+            $sizeGroups = $sizeLines | Group-Object | ForEach-Object { "$($_.Count)x $($_.Name)" }
+            $firstLine = ($log -split "`r?`n" | Where-Object { $_ -match '^captured ' } | Select-Object -First 1)
+            $waitLines = ($log -split "`r?`n" | Where-Object { $_ -match '^WAIT_TIMEOUT' }) -join " | "
+            Write-Host "::warning::$($demo.Dir) 尺寸分布: $($sizeGroups -join ', ')；首张: $firstLine$(if ($waitLines) { '；' + $waitLines })"
             if ($LASTEXITCODE -ne 0) {
               Write-Host "::error::$($demo.Exe) --screenshot 退出码 $LASTEXITCODE，仅产出 $count 张，日志尾部: $tail"
               exit 1
