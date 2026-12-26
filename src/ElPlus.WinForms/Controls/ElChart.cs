@@ -131,7 +131,7 @@ public class ElChart : ElControlBase
         }
     }
 
-    /// <summary>数据系列集合；对集合的增删改会自动重绘（修改系列属性后请调用 <see cref="Invalidate()"/>）。</summary>
+    /// <summary>数据系列集合；对集合的增删改会自动重绘（修改系列属性后请调用 Invalidate 方法重绘）。</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public ElChartSeriesCollection Series

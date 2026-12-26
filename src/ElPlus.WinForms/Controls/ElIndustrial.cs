@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
@@ -186,10 +187,11 @@ public class ElLedLabel : ElControlBase
 
     /// <summary>标签文本，默认空。</summary>
     [DefaultValue("")]
+    [AllowNull]
     public override string Text
     {
         get => base.Text;
-        set => base.Text = value!;
+        set => base.Text = value;
     }
 
     /// <summary>灯色覆盖；null（默认）点亮走成功色、熄灭走中性填充。</summary>

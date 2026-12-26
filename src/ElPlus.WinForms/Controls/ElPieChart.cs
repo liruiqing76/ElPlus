@@ -52,7 +52,7 @@ public class ElPieChart : ElControlBase
         DoubleBuffered = true;
     }
 
-    /// <summary>扇区数据列表；修改内容后请调用 <see cref="Invalidate()"/>。</summary>
+    /// <summary>扇区数据列表；修改内容后请调用 Invalidate 方法重绘。</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public List<ElPieSlice> Slices => _slices;
