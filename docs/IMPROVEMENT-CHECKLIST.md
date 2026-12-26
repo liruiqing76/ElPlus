@@ -2,6 +2,13 @@
 
 > 生成于 2026-12-25（基于 commit `a2adeaf` 时的代码现状 + 五家开源项目对标）。
 > 对标项目：**WPF 侧** HandyControl（7.3k★）/ WPF-UI（9.8k★）/ MaterialDesignInXamlToolkit（16.3k★）；**WinForms 侧** AntdUI（1.2k★，纯 GDI+ 自绘）/ SunnyUI（2.6k★）。
+>
+> **2026-12-26 补充评估（已评估、无增量、不做，防止后续误判漏比）**：
+> - **ReaLTaiizor**（2.45k★，WinForms）：多主题皮肤套件型（Dungeon / Dream / Thunder / Moon / Forever / Sky 等主题包 + 成品窗体示例），组件均为常规控件换肤变体，**无 ElPlus 缺失的独立组件类型**；其强项「多主题皮肤」对应 ElPlus 的令牌化主题体系（`ElThemeDefinition` 数据化换肤），同构能力且本库更工程化。➖ 不纳入对标。
+> - **MaterialSkin.2**（WinForms）：Material 风格换肤套件，组件常规，无增量。➖ 不纳入对标。
+> - **MetroFramework**（WinForms）：已停更。➖ 不纳入对标。
+> - **ScottPlot / LiveCharts / OxyPlot**（WinForms/WPF）：科学绘图 / 交互缩放级专业图表引擎，与 ElPlus「业务图型 + 零第三方依赖」不同类；P4 已交付业务级图表 7 图型（柱 / 堆叠 / 折线 / 面积 / 散点 / 饼 / 环 / 雷达）+ tooltip 拾取。➖ 不进库对比（用户侧有科学绘图需求可自行叠加引用，不影响库的零依赖铁律）。
+>
 > 用途：改进项逐条落地的**核对文档**。每项必须满足「验收标准」全部子项后才允许把状态改 ✅，并在文末「完成记录」登记 commit。
 > 与其他文档的关系：E-02 / E-04（`docs/BACKLOG.md` 挂账项）在本文件展开为可执行步骤；完成时**两处同步勾掉**。组件级缺口（WinForms parity）仍以 `docs/PARITY-AUDIT.md` 为唯一口径，本文件只管工程与生态。
 
