@@ -60,6 +60,18 @@ jobs:
       - name: Build Demos（Release，警告即失败）
         run: dotnet build ElPlus.sln -c Release -warnaserror -p:ContinuousIntegrationBuild=true
 
+      - name: Set virtual display resolution（1920x1080）
+        shell: pwsh
+        run: |
+          # windows-latest 默认虚拟屏 1024x768，会钳制 1180x800 的 Demo 窗口（实拍 1028x749，与基线 1164x761 不符）
+          try {
+            Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop
+            Start-Sleep -Seconds 3
+            Write-Host "虚拟屏分辨率已设为 1920x1080"
+          } catch {
+            Write-Host "::warning::Set-DisplayResolution 不可用（$($_.Exception.Message)），保持默认分辨率继续"
+          }
+
       - name: Capture WPF & WinForms screenshots
         shell: pwsh
         run: |
