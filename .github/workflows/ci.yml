@@ -64,8 +64,26 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts/ci-shots/wpf, artifacts/ci-shots/winforms, artifacts/ci-visual-diff/wpf, artifacts/ci-visual-diff/winforms | Out-Null
-          & "src/ElPlus.Demo/bin/Release/net9.0-windows/ElPlus.Demo.exe" --screenshot artifacts/ci-shots/wpf
-          & "src/ElPlus.WinForms.Demo/bin/Release/net9.0-windows/ElPlus.WinForms.Demo.exe" --screenshot artifacts/ci-shots/winforms
+          $demos = @(
+            @{ Exe = "src/ElPlus.Demo/bin/Release/net9.0-windows/ElPlus.Demo.exe"; Dir = "artifacts/ci-shots/wpf" },
+            @{ Exe = "src/ElPlus.WinForms.Demo/bin/Release/net9.0-windows/ElPlus.WinForms.Demo.exe"; Dir = "artifacts/ci-shots/winforms" }
+          )
+          foreach ($demo in $demos) {
+            # 捕获 stdout/stderr 便于诊断：Demo 内部 catch 后只设 Environment.ExitCode，pwsh 不检查就会静默漏过
+            $log = & $demo.Exe --screenshot $demo.Dir 2>&1 | Out-String
+            Write-Host $log
+            $tail = ($log -split "`r?`n" | Where-Object { $_ } | Select-Object -Last 12) -join " | "
+            $count = (Get-ChildItem $demo.Dir -Filter *.png -ErrorAction SilentlyContinue | Measure-Object).Count
+            Write-Host "$($demo.Dir) 产出 $count 张"
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::$($demo.Exe) --screenshot 退出码 $LASTEXITCODE，仅产出 $count 张，日志尾部: $tail"
+              exit 1
+            }
+            if ($count -eq 0) {
+              Write-Host "::error::$($demo.Exe) --screenshot 退出码 0 但未产出任何 PNG，日志尾部: $tail"
+              exit 1
+            }
+          }
 
       - name: Install Pillow
         run: python -m pip install --quiet pillow
@@ -90,6 +108,14 @@ jobs:
           } > "$report"
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
           cat "$report"
+          if [ "$rc" -ne 0 ]; then
+            # 诊断：把实拍目录的真实清单暴露进 annotation（公开 API 可读），一次定位「哪些没拍出来」
+            for d in artifacts/ci-shots/wpf artifacts/ci-shots/winforms; do
+              total=$(ls "$d" 2>/dev/null | wc -l)
+              sample=$(ls "$d" 2>/dev/null | sort | head -30 | tr '\n' ' ')
+              echo "::error::实拍目录 $d 共 ${total} 个文件，前 30 个: ${sample}"
+            done
+          fi
           exit $rc
 
       - name: Upload visual diff artifacts
