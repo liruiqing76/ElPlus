@@ -214,18 +214,20 @@
 
 ---
 
-## P4 · WinForms 超集候选（对照 AntdUI / SunnyUI，⬜ 待拍板）
+## P4 · WinForms 超集扩围（图表引擎 + 工业仪表小件，✅ 第一批已交付）
 
 > 2026-12-26 对照 AntdUI 官方组件表（70 个）逐项核实：Element Plus / Ant Design 语义对齐面已基本清零（Phase 0–8 交付约 80 控件类），
-> 差距集中在开源库的**超集领域**。以下为候选扩围项（做 = 扩围，需先拍板；铁律与成套交付纪律全部适用）。
+> 差距集中在开源库的**超集领域**。✅ 已拍板执行第一批（执行计划见 `docs/P4-PLAN.md`）：图表引擎 + 工业仪表小件。
 
-| 档 | 内容 | 价值 | 量级 |
-|---|---|---|---|
-| 图表引擎（最大差距） | AntdUI `Chart` / `AxisChart`、SunnyUI UIChart：坐标轴 / 图例 / 系列抽象 + 柱状 / 折线 / 饼图（三大图）→ 滚动扩展面积 / 雷达 / 散点 / 仪表盘；纯 GDI+ 自绘 + 颜色走令牌 | **最高**——数据看板是 WinForms 业务刚需，两家对标库最亮眼的差异点 | 三大图 2–3 天；全系列 5–8 天 |
-| 工业 / 仪表小件 | `Battery` 电池 / `Signal` 信号 / `Shield` 盾牌 / `LabelLed` LED / Gauge 仪表盘 | 中——工控监控场景 | 每个 0.5–1 天 |
-| 聊天组件 | `ChatList` / `MsgList` 气泡消息流（虚拟化） | 低-中 | 2–3 天 |
-| Office 风格布局 | `Docking` / `Ribbon` / `OutlookBar` / 窗体皮肤（SunnyUI UIForm） | 低——偏离 Element Plus 语义最远，与「组件库不做窗体框架」定位冲突 | 大，不建议 |
-| Ant 独有零星件 | `FloatButton` 悬浮按钮组 / `PageHeader` 页头 / `SelectNumber` / `EditableTable` / `UploadDragger` | Element Plus 无对应组件，做 = 引入 Ant 语义 | 每个 0.5–1 天 |
+| 档 | 内容 | 状态 |
+|---|---|---|
+| 图表引擎（最大差距） | `ElChart`（柱状 / 折线混排、堆叠、图例、平滑、坐标轴 nice ticks）+ `ElPieChart`（饼 / 环形、百分比标注、图例）；纯 GDI+ 自绘 + 主题主色派生色板（`ChartPalette` HSL 步进），深浅主题即时重绘 | ✅ 首批交付 |
+| 工业 / 仪表小件 | `ElBattery`（电量 / 阈值告警色 / 充电闪电）/ `ElSignal`（五档信号条）/ `ElLedLabel`（LED + 光晕 + 文本）/ `ElGauge`（半圆仪表盘 + 指针 + 告警色） | ✅ 首批交付 |
+| 聊天组件 | `ChatList` / `MsgList` 气泡消息流（虚拟化） | ⬜ 后续候选 |
+| Office 风格布局 | `Docking` / `Ribbon` / `OutlookBar` / 窗体皮肤 | ➖ 不做（偏离 Element Plus 语义最远，与「组件库不做窗体框架」定位冲突） |
+| Ant 独有零星件 | `FloatButton` 悬浮按钮组 / `PageHeader` 页头 / `SelectNumber` / `EditableTable` / `UploadDragger` | ⬜ 后续候选（Element Plus 无对应组件） |
+
+- **验收**：Demo 新增「图表 · 曲线 / 仪表」页（`ChartPage`）；WinForms 截图基线扩至 24 张（补入此前漏登记的 wf-21/22，新增 wf-23/24）且全量对比通过；新增 `ElChartIndustrialTests` 4 条；测试 295 全绿、构建 0/0、StandardsGuard 颜色 / 字号守卫通过。
 
 ---
 

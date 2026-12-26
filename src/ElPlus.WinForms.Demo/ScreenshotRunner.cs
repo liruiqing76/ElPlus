@@ -38,6 +38,8 @@ internal static class ScreenshotRunner
             ("wf-20-phase8-dark.png", "phase8", "Dark"),
             ("wf-21-phase9-light.png", "phase9", "Light"),
             ("wf-22-phase9-dark.png", "phase9", "Dark"),
+            ("wf-23-chart-light.png", "chart", "Light"),
+            ("wf-24-chart-dark.png", "chart", "Dark"),
         };
 
         foreach (var (fileName, pageKey, themeName) in steps)
