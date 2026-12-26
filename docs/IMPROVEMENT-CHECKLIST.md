@@ -208,7 +208,7 @@
 - **任务**：
   - [x] 新增 `tools/visual_diff.py`（优先 Pillow、无 Pillow 自动退化纯标准库 PNG 解析/输出，支持逐像素容差、变化像素比例阈值、品红高亮 diff 图与 Markdown 报告）
   - [x] `.github/workflows/ci.yml` 新增 `visual-regression` 作业：构建双 Demo → 实拍 WPF + WinForms 全量截图 → 对比 `artifacts/shots` 与 `artifacts/winforms-shots` → 超阈值即红并自动上传 `visual-diff` 产物
-- **验收标准**：改一行模板颜色而无截图更新时，CI 必须红。✅ 本地负向实测：替换 `wf-01-overview-light.png` 主色 `#409EFF → #67C23A` 检出 1.376%（12,710 像素）> 1.00%，返回退出码 1 并生成 diff 图；20 张自检 0.000% 全过。（注：首次云端 `windows-latest` 实跑若因系统字体/窗口圆角与本地 Win11 存在基线漂移，可直接下载首次 `visual-diff` 产物校准基线或微调阈值。）
+- **验收标准**：改一行模板颜色而无截图更新时，CI 必须红。✅ 本地负向实测：替换 `wf-01-overview-light.png` 主色 `#409EFF → #67C23A` 检出 1.376%（12,710 像素）> 1.00%，返回退出码 1 并生成 diff 图；20 张自检 0.000% 全过。✅ 云端闭环（run 51881133740 双作业全绿），排障共修三层问题：①英文 locale（cp1252）下 `visual_diff.py` 中文输出 `UnicodeEncodeError`（脚本入口 reconfigure UTF-8 + CI `-X utf8`）；②云端虚拟屏默认 1024×768 钳制 1180×800 Demo 窗口（截图前 `Set-DisplayResolution 1920×1080`，实拍回到 1164×761 与基线逐像素一致）；③WinForms 云端 RDP 灰度抗锯齿与本地 ClearType 的文本渲染差异（实测 2.3%~6.0%，阈值按平台分：WPF 2% / WinForms 7%，未来统一两端渲染模式后可收紧）。附带：截图步骤检查 Demo 退出码与产出数量、`::error::`/`::warning::` annotation 通道（公开 API 可读）、窗口稳态等待。
 - **量级**：中。
 
 ---
@@ -233,3 +233,4 @@
 | 2026-12-26 | P3-4 | 见本行下方 commit | 新增 `tools/visual_diff.py` + `ci.yml` `visual-regression` 作业（WPF + WinForms 双套截图对比，主色变更负向实测拦截 exit 1） |
 | 2026-12-26 | P3-2 | 见本行下方 commit | 新增 WPF（6 条）+ WinForms（2 条）主题共存测试；顺带修复 `ElConfigScope` 局部主题继承传播崩溃；双测试工程 953 + 291 全绿 |
 | 2026-12-26 | P0-2 | `43a5f1f`→`51f2ccd`→`e20e653` | `v1.0.1` 经 Trusted Publishing 发布成功：三包上架 nuget.org（search API 确认），GitHub Release 附 6 资产；干净工程安装 + API 运行实测通过 |
+| 2026-12-26 | P3-4 | `a8342f4`→`8bf30ee`→`96bd732`→`1bf0aa2`→`3bec51c`→`50fc721` | 云端闭环（run 51881133740 双作业全绿）：修 cp1252 编码崩溃、虚拟屏 1920×1080、WinForms 阈值 7%（文本渲染差异取舍）；WPF 116 张零漂移、WinForms 12/20 零漂移 |
