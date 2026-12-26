@@ -23,6 +23,14 @@ try:
 except ImportError:  # pragma: no cover - 纯标准库回退路径
     Image = None
 
+# 中文输出在非 UTF-8 locale 的管道 / 文件重定向下（如英文 Windows 的 cp1252）会抛
+# UnicodeEncodeError，统一把标准流重配为 UTF-8，保证脚本在任何环境下可运行。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError, OSError):  # pragma: no cover - 已被替换的流 / 非 TTY
+        pass
+
 
 def _paeth(a: int, b: int, c: int) -> int:
     p = a + b - c

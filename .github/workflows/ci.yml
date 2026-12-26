@@ -72,6 +72,8 @@ jobs:
 
       - name: Compare WPF & WinForms visual baselines
         shell: bash
+        # -X utf8：windows-latest 为英文 locale（cp1252），中文输出需强制 UTF-8
+        #（-I 隔离模式会忽略 PYTHONUTF8 等环境变量，故用 -X 命令行选项；脚本内另有 reconfigure 兜底）
         run: |
           rc=0
           report="$(mktemp)"
@@ -80,11 +82,11 @@ jobs:
             echo ""
             echo "## WPF（artifacts/shots）"
             echo ""
-            python -I tools/visual_diff.py artifacts/shots artifacts/ci-shots/wpf --diff-dir artifacts/ci-visual-diff/wpf --pixel-tolerance 24 --max-diff-ratio 0.02 --github-annotate || rc=1
+            python -I -X utf8 tools/visual_diff.py artifacts/shots artifacts/ci-shots/wpf --diff-dir artifacts/ci-visual-diff/wpf --pixel-tolerance 24 --max-diff-ratio 0.02 --github-annotate || rc=1
             echo ""
             echo "## WinForms（artifacts/winforms-shots）"
             echo ""
-            python -I tools/visual_diff.py artifacts/winforms-shots artifacts/ci-shots/winforms --diff-dir artifacts/ci-visual-diff/winforms --pixel-tolerance 24 --max-diff-ratio 0.02 --github-annotate || rc=1
+            python -I -X utf8 tools/visual_diff.py artifacts/winforms-shots artifacts/ci-shots/winforms --diff-dir artifacts/ci-visual-diff/winforms --pixel-tolerance 24 --max-diff-ratio 0.02 --github-annotate || rc=1
           } > "$report"
           cat "$report" >> "$GITHUB_STEP_SUMMARY"
           cat "$report"
