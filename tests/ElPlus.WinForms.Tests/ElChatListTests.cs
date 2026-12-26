@@ -32,7 +32,7 @@ public class ElChatTests
                 Assert.Equal(3, flow.Controls.Count);
 
                 chat.Clear();
-                Assert.Equal(0, flow.Controls.Count);
+                Assert.Empty(flow.Controls);
             }
             finally
             {
