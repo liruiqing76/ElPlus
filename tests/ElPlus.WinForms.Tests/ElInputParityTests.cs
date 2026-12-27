@@ -349,16 +349,16 @@ public class ElInputParityTests
 
                 input.InputType = ElInputType.TextArea;
                 Assert.True(input.Editor.Multiline);
-                Assert.Equal("请输入内容", input.Editor.PlaceholderText);
+                Assert.Equal("请输入内容", ElTextBoxHelper.GetPlaceholder(input.Editor));
                 Paint(input);
 
                 // 切回单行再切多行：占位机制随 Multiline 变化，重新挂载后仍应保留。
                 input.InputType = ElInputType.Text;
                 Assert.False(input.Editor.Multiline);
-                Assert.Equal("请输入内容", input.Editor.PlaceholderText);
+                Assert.Equal("请输入内容", ElTextBoxHelper.GetPlaceholder(input.Editor));
 
                 input.InputType = ElInputType.TextArea;
-                Assert.Equal("请输入内容", input.Editor.PlaceholderText);
+                Assert.Equal("请输入内容", ElTextBoxHelper.GetPlaceholder(input.Editor));
                 Paint(input);
             }
             finally

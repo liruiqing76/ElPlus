@@ -247,11 +247,11 @@
 | P1-1 | WinForms 本地化层：Core `ElLocaleData`（8 语言 × 99 键）+ `ElWinLocale` 门面 + 控件文案接入 | ✅ | 评估整改 Round 1；约 25 个控件默认值 / 绘制文案改走语言包，`ElControlBase` 订阅语言切换自动重绘 |
 | P1-2 | 拆分超大控件：`ElTable.cs`（约 3,900 行）拆 partial | ✅ | 评估整改 Round 2；拆为 `ElTable.cs` + `Rows` / `Header` / `Interaction` / `Data` / `Commands` / `Summary` 六个 partial + `ElTableRowsPanel.cs`，纯重构公共 API 不变 |
 | P1-3 | `ElPlus.ApiGen` 扩到 WinForms + 生成「控件 → Demo 页」链接索引 | ✅ | 评估整改 Round 3；两套 API 目录（WPF 80 / WinForms 78 控件）+ Demo 页索引（138 / 95 条链接），WPF DocsPage 与 WinForms 新增 DocsPage 消费，CI 保鲜校验覆盖两个生成物 |
-| P2-4 | net48 分支进 CI（测试工程双目标或专用 net48 测试工程） | ⬜ | 目前 CI 只构建 net48、不跑测试 |
+| P2-4 | net48 分支进 CI（测试工程双目标或专用 net48 测试工程） | ✅ | 评估整改 Round 4；`tests/ElPlus.WinForms.Tests` 双目标 `net9.0-windows;net48`，CI 两个 TFM 各跑 310 条全绿 |
 | P2-5 | WinForms 键盘导航补全（下拉 / 日期 / 表格类） | ⬜ | 现有键盘支持不完整 |
 | P2-6 | XML 文档覆盖机械保证（守卫测试或移除 CS1591 `NoWarn`） | ⬜ | 防止新公共 API 漏写中文文档 |
 | 文档-1 | WinForms 主题 / 本地化文档（`THEMING.md` §6、README） | ✅ | 已补 `ElWinLocale` 用法与语义说明 |
-| 文档-2 | net48 差异清单 | ⬜ | 列出 net48 与 net9 的行为差异与限制 |
+| 文档-2 | net48 差异清单 | ✅ | 新增 `docs/NET48.md`：包结构、行为差异与限制（占位提示 / ISOWeek / 字符串辅助 / PolySharp / AOT / FillPie）、验证命令 |
 | 文档-3 | `PARITY-AUDIT.md` 扩充 | ⬜ | 补行为级差异条目 |
 
 ## 完成记录
@@ -278,3 +278,4 @@
 | 2026-12-27 | 评估整改 P1-1 | 见本行下方 commit | Core `ElLocaleData`（8×99 键）+ WinForms `ElWinLocale` + 约 25 个控件文案接入；WinForms 310 + WPF 953 全绿 |
 | 2026-12-27 | 评估整改 P1-2 | 见本行下方 commit | WPF `ElTable` 3,920 行拆为 7 个文件（partial + `ElTableRowsPanel`），纯重构公共 API 不变；WPF 953 全绿 |
 | 2026-12-27 | 评估整改 P1-3 | 见本行下方 commit | ApiGen 扩 WinForms（78 控件目录）+ 控件→Demo 页索引（WPF 138 / WinForms 95 条）；WPF DocsPage 示例页链接、WinForms 新增 DocsPage；CI 保鲜校验双生成物 |
+| 2026-12-27 | 评估整改 P2-4 | 见本行下方 commit | 测试工程双目标 `net9.0-windows;net48`（PolySharp 补编译期特性）；`ElTextBoxHelper.GetPlaceholder` 统一占位读取；CI 拆 net9 / net48 两步，双分支各 310/310 |

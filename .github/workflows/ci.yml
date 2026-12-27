@@ -35,8 +35,11 @@ jobs:
       - name: Test WPF（tests/ElPlus.Tests）
         run: dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build -c Debug
 
-      - name: Test WinForms（tests/ElPlus.WinForms.Tests）
-        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Debug
+      - name: Test WinForms（tests/ElPlus.WinForms.Tests · net9.0-windows）
+        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Debug -f net9.0-windows
+
+      - name: Test WinForms · net48 分支（.NET Framework 4.8）
+        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Debug -f net48
 
   visual-regression:
     name: Visual Baseline Diff (WPF + WinForms)

@@ -22,7 +22,7 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 | `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–6 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
 
-**目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。
+**目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
 - WPF 侧：90 个 Element Plus 对齐控件类（按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示）
 - WinForms 侧：73 个 GDI+ 自绘控件（基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航），共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
@@ -134,6 +134,7 @@ ElWinLocale.Reset();
 | [docs/MIGRATION.md](docs/MIGRATION.md) | 0.x → 1.0 迁移与 API 冻结说明 |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | 性能基准与预算（主题切换、虚拟化表格 / 树） |
 | [docs/AOT.md](docs/AOT.md) | NativeAOT 兼容验证报告与 WinForms 零反射绑定指南 |
+| [docs/NET48.md](docs/NET48.md) | net48 与 net9 的行为差异、已知限制与验证方式 |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | 未交付清单（未实现组件、能力缺口、i18n / 可访问性 / 工程待办） |
 | [docs/PARITY-AUDIT.md](docs/PARITY-AUDIT.md) | WinForms ↔ WPF 对齐缺口统计（可执行脚本口径，已清零至 0 / 0） |
 | [docs/IMPROVEMENT-CHECKLIST.md](docs/IMPROVEMENT-CHECKLIST.md) | 开源对标改进清单（CI / 分发 / 开发者体验，逐项验收打勾） |

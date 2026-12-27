@@ -3,6 +3,25 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 评估整改 Round 4：net48 测试分支进 CI（2026-12-27）
+
+> 来源：四维评估结论中的 P2-4（工程完整性）。**库公共 API 未变化**，仅测试工程、内部辅助与 CI。
+
+### 变更
+
+- **`tests/ElPlus.WinForms.Tests` 改为 `net9.0-windows;net48` 双目标**：同一套 310 条 STA 测试在 .NET 9 与 .NET Framework 4.8 两个分支各跑一遍；net48 缺少可空性 / 现代语法特性由 PolySharp（`PrivateAssets="all"`）在编译期补齐，与两个库工程一致。
+- **`ElTextBoxHelper.GetPlaceholder`（internal）**：net9 读原生 `PlaceholderText`；net48 记录最近一次应用的占位文本供读取（多行读自绘宿主状态；单行 `EM_GETCUEBANNER` 在部分环境返回失败，故不依赖系统读回）。测试改为经该入口断言，不再直接访问 `TextBox.PlaceholderText`。
+- **CI**：`Test WinForms` 拆成「net9.0-windows」「net48」两步（`--no-build -c Debug -f <TFM>`），net48 分支行为纳入回归门禁。
+
+### 验证
+
+- `dotnet build tests/ElPlus.WinForms.Tests -f net48`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.WinForms.Tests -f net48`：310/310 通过（net9.0-windows 同为 310/310）。
+
+### 文档
+
+- 新增 **`docs/NET48.md`（net48 差异清单）**：包结构、net48 与 net9 的行为差异与限制（单行 cue banner 需 ComCtl32 v6 manifest、多行自绘兜底、占位读取、ISOWeek / 字符串辅助 / PolySharp 桥接、NativeAOT、`FillPie` 取整）、验证命令；README 文档索引已加入。
+
 ## [未发布] · 评估整改 Round 3：ApiGen 扩到 WinForms + 控件 → Demo 页索引（2026-12-27）
 
 > 来源：四维评估结论中的 P1-3（文档完整性）。全部为 Demo / 工具改动，**三个库的公共 API 均未变化**。

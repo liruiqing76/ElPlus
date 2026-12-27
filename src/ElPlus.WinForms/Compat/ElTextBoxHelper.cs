@@ -23,6 +23,10 @@ internal static class ElTextBoxHelper
     // 键弱引用：控件释放后宿主子类化对象随之回收，不产生静态泄漏。
     private static readonly ConditionalWeakTable<TextBox, MultilinePlaceholder> MultilineHosts = new();
 
+    // 已应用的占位文本：net48 无法可靠读回系统 cue banner（EM_GETCUEBANNER 在部分环境返回失败），
+    // 这里记录最后一次设置值供 GetPlaceholder 返回（测试与诊断用），不参与绘制。
+    private static readonly ConditionalWeakTable<TextBox, PlaceholderState> Applied = new();
+
     /// <summary>设置占位提示文本。单行走系统 cue banner；多行走 WM_PAINT 自绘兜底。</summary>
     public static void SetPlaceholder(TextBox textBox, string? text)
     {
@@ -31,11 +35,14 @@ internal static class ElTextBoxHelper
             return;
         }
 
+        var value = text ?? string.Empty;
+        Applied.GetOrCreateValue(textBox).Text = value;
+
         if (textBox.Multiline)
         {
             var host = MultilineHosts.GetOrCreateValue(textBox);
             host.Attach(textBox);
-            host.Placeholder = text ?? string.Empty;
+            host.Placeholder = value;
             if (textBox.IsHandleCreated)
             {
                 textBox.Invalidate();
@@ -49,7 +56,17 @@ internal static class ElTextBoxHelper
             return;
         }
 
-        SendMessageW(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, text ?? string.Empty);
+        SendMessageW(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, value);
+    }
+
+    /// <summary>读取最近一次应用到该输入框的占位提示文本。</summary>
+    public static string GetPlaceholder(TextBox textBox)
+        => textBox is not null && Applied.TryGetValue(textBox, out var state) ? state.Text : string.Empty;
+
+    /// <summary>占位文本记录（弱引用，随 TextBox 回收）。</summary>
+    private sealed class PlaceholderState
+    {
+        public string Text { get; set; } = string.Empty;
     }
 
     /// <summary>多行占位宿主：先让 TextBox 正常绘制，再在空文本时叠加提示文字。</summary>
@@ -145,5 +162,8 @@ internal static class ElTextBoxHelper
     {
         textBox.PlaceholderText = text ?? string.Empty;
     }
+
+    /// <summary>读取当前生效的占位提示文本（走 .NET 9 原生 PlaceholderText）。</summary>
+    public static string GetPlaceholder(TextBox textBox) => textBox.PlaceholderText ?? string.Empty;
 #endif
 }

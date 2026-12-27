@@ -96,7 +96,7 @@ public class ControlTests
                 Assert.Equal("hello", input.Text);
                 Assert.Equal("hello", input.Editor.Text);
                 Assert.Equal("请输入", input.Placeholder);
-                Assert.True(input.Editor.PlaceholderText == "请输入");
+                Assert.Equal("请输入", ElTextBoxHelper.GetPlaceholder(input.Editor));
                 Assert.True(changed >= 1);
 
                 input.Editor.Text = "world";
