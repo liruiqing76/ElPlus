@@ -46,8 +46,79 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 
 `ElSteps` 补齐：`Direction`（新增 `ElStepsDirection` 枚举，垂直布局单独自绘）、`FinishStatus` / `ProcessStatus`（覆盖默认推导，条目自身 `Status` 优先）、`Simple`（只画标题与箭头，高度 32 DIP）、`AlignCenter`（标题围绕圆圈居中）、`Space`（相邻步骤额外间距，`NaN` 为紧凑）。
 
+## 行为级差异（成员名对齐之外）
+
+> 成员缺口清零只覆盖「同名同义成员两侧都存在」，不保证**行为**一致。两套实现因 UI 框架机制不同存在一批行为级差异，分两类：
+> **固有取舍**——框架机制使然，两侧实现路径不同、不追平；**待补缺口**——WinForms 侧能力确实欠缺，挂整改条目（当前为 P2-5）。
+> 以下均为源码事实（2026-12-27 审计），改动相关实现时同步更新本表。
+
+### 浮层（`OverlayManager` ↔ `ElWinOverlayManager`）
+
+| 差异点 | WPF | WinForms | 定性 |
+|---|---|---|---|
+| 载体 | 挂目标窗口 `AdornerLayer`，不创建窗口（`OverlayLayer.cs`） | owned 无边框 `Form`（`WS_EX_NOACTIVATE \| WS_EX_TOOLWINDOW`，`DropdownForm.cs` 等） | 固有 |
+| 跟随 | 订阅 `LayoutUpdated` / 滚动事件，随窗口移动、滚动、缩放自动重排 | 宿主 `Deactivate / LocationChanged / Resize` 即关闭（Message / Notification 例外，订阅宿主重排） | 固有 |
+| 定位钳制 | 窗口视口内 clamp，不感知显示器 | `Screen.FromControl(...).WorkingArea` 屏幕工作区钳制 | 固有 |
+| 模态 | 窗口内遮罩 + `FocusTrap`（Tab 循环、焦点回还） | `ShowDialog(owner)` 系统模态（无焦点陷阱） | 固有 |
+| Dialog / Drawer 形态 | `ContentControl` 非模态浮层，可与窗口内容共存 | 静态门面（`ElDialog` / `ElDrawer`），仅模态 | 固有 |
+| Message / Notification | 每窗口独立 `OverlayLayer` | 全局单实例堆叠 | 固有 |
+| 开合动画 | `OpeningDuration / ClosingDuration` 淡入淡出（Dialog / Drawer 默认 `ElOverlayEnterDuration` 160ms） | 无（WinForms 无 Opacity 动画路径） | 固有 |
+
+### 键盘导航（P2-5 主体）
+
+> WPF 模板内是原生控件（`ListBox` / `Button` 等），方向键 / Enter / Space / Tab 由基类与焦点系统天然提供；WinForms 全自绘，键盘路径必须手写。因此下表两侧均写「自定义键处理」层面的对照，原生提供的部分不视为缺口。
+
+| 控件 | WPF 自定义键处理 | WinForms 键处理 | 定性 |
+|---|---|---|---|
+| `ElSelect` | 列表 Enter / Space / Esc / Up / Down / Home / End | Up / Down / Enter / Space / Esc / **Alt+Down 展开** | 缺 Home / End / PageUp / PageDown（P2-5） |
+| `ElDatePicker` | 面板方向键 / PageUp / PageDown / Enter / Space / Home | `DatePanel` 声明方向键 `IsInputKey` 但**无 `OnKeyDown`**；`ElTimePicker` 有四方向 | 日期面板键盘不可用（P2-5） |
+| `ElTable` | 无自定义键处理 | Down / Up / Space | 缺 Home / End / PageUp / PageDown（P2-5） |
+| `ElTree` | 无 | Up / Down / Left / Right / Home / End / Space（完整） | 无缺口（WinForms 领先） |
+| `ElSlider` | PageUp / PageDown | Up / Down / Left / Right / Home / End | 缺 PageUp / PageDown（P2-5） |
+| `ElRate` | Home / End | 无 | 缺口（P2-5 候选） |
+| `ElCalendar` | Enter / Space | Up / Down / Left / Right / PageUp / PageDown | 缺 Enter / Space（P2-5 候选） |
+| `ElTabs` / `ElMenu` / `ElCascader` / `ElPagination` / `ElAnchor` / `ElTour` / `ElCarousel` / `ElBacktop` | 无 | 均已实现（`ElCascader` 含字符定位、`ElCalendar` 含翻页） | 无缺口（WinForms 领先） |
+
+### 虚拟化与绘制
+
+| 控件 | WPF | WinForms | 定性 |
+|---|---|---|---|
+| `ElTable` | `ElTableRowsPanel`（`IScrollInfo` 行回收） | 自绘，按滚动偏移只画可见行 | 机制不同，效果等价（固有） |
+| `ElTree` | `VirtualizingStackPanel`（Recycling） | 绘制遍历全部节点（离屏 `continue`） | 固有（节点数大时 WinForms 待优化） |
+| `ElTransfer` | 虚拟化列表 | 按 `visibleRows` 截断绘制，**无滚轮滚动** | 待补缺口（非键盘，另行挂账） |
+
+### 可访问性
+
+- WPF：11 个控件提供 `AutomationPeer`（`ElInput` IValueProvider、`ElDialog` IWindowProvider、`ElTable` IGrid/ISelectionProvider 等）+ `AutomationProperties.Name` 标注。
+- WinForms：约 45 个控件设置 `AccessibleRole` / `AccessibleName`（含浮层 Form），不覆写 `AccessibilityObject`、不暴露 UIA 模式。取舍：先保证名称 / 角色可读，UIA 模式定制成本高，暂不追平。
+
+### 主题 / 令牌 / 本地化管线
+
+| 差异点 | WPF | WinForms |
+|---|---|---|
+| 令牌来源 | 自带 XAML 管线（`Primitives.xaml` + `ElComponentTokens` + `ElPalette` 三级合成）；**不消费 Core 令牌**（调色板值与 Core 重复定义） | 直接消费 Core `ElTokenSnapshot`（`ElWinThemeManager` 持 `ElBuiltInThemes.Light` 起步） |
+| 刷新机制 | `DynamicResource`，令牌变更由 WPF 资源系统自动刷新 | `ThemeChanged` 事件，`ElControlBase` 订阅后重绘 |
+| 控件级主题作用域 | 无 | `ElWinConfigScope` 支持 |
+| 局部语言作用域 | `ElConfigScope.Locale` 有 | 无 |
+| 运行时切换语言 | 文案 getter 读值 / 模板重建时生效 | `ElWinLocale.Changed` 事件自动重绘 |
+
+两套主题管线**数据同源不同步**（WPF 未接 Core 令牌）是已登记的架构债，若统一须以破坏性变更登记。
+
+### 高 DPI / 文本渲染 / 拖放 / 右键
+
+- 高 DPI：WinForms 以 `DeviceDpi / 96` 显式缩放（库内约 892 处），`HighDpiMode` 由宿主决定（Demo 用 `PerMonitorV2`）；WPF 由布局系统自动缩放，仅 `ElTable` 一处显式 `GetDpi`。
+- 文本渲染：WinForms 走 GDI `TextRenderer`（`ElPainter`），字体绘制时 `CreateFont`（编辑器 `TextBox` 走 `ElTrackedFont` 缓存）；WPF 用字体令牌。
+- 拖放：两侧均不使用 `DoDragDrop`，上传 / 树节点 / 表格列行拖动全部鼠标捕获手写。
+- 右键菜单：两侧均不创建系统菜单（WPF `ContextMenuOpening` 事件 / WinForms `MouseButtons.Right`），统一走各自浮层出口。
+
+### 控件面差异（非重叠部分）
+
+- WPF 独有：`ElIcon`、`ElTableV2 / ElTreeV2 / ElSelectV2`、`ElScrollbar`、`ElLayout`、`ElSegmentedItem`、`ElSkeletonItem`、`ElTableRow` / `ElTableRowsPanel`、`ElCheckboxButton` / `ElRadioButton`，以及 `Native/`（`ElWindow` / `ElWindowService` / `ElSystemMessage` / `ElSystemNotification`）。
+- WinForms 独有：`ElChart` / `ElPieChart` / `ElRadarChart` / `ElIndustrial`（图表与工业小件）、`ElChat` / `ElMsgList`、`ElDateTimePicker`。
+
 ## 补齐原则
 
 - 只补 **Element Plus 真实语义**（属性 / 事件 / 公开方法）；WPF 侧的 WPF 机制泄漏物不补。
 - 补齐项必须有测试（`tests/ElPlus.WinForms.Tests/`）与 Demo（`src/ElPlus.WinForms.Demo/`）。
 - 同名同义属性直接对齐；WinForms 已有等价成员时用别名（如 `DisplayText`）而非改语义。
+- 行为级差异按上表定性处理：**固有取舍**登记不追平；**待补缺口**（P2-5 键盘导航、`ElTransfer` 滚动）列入整改后逐项闭环，闭环后把表格状态从「待补」改为「已补」。

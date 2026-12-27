@@ -252,7 +252,7 @@
 | P2-6 | XML 文档覆盖机械保证（守卫测试或移除 CS1591 `NoWarn`） | ✅ | 评估整改 Round 5；`tests/Shared/ElDocumentationGuard.cs` + 两工程 `DocumentationGuardTests`（反射公共成员查 `*.xml`）；补齐 296 处缺口（IconGen 生成 293 个图标 `<summary>`） |
 | 文档-1 | WinForms 主题 / 本地化文档（`THEMING.md` §6、README） | ✅ | 已补 `ElWinLocale` 用法与语义说明 |
 | 文档-2 | net48 差异清单 | ✅ | 新增 `docs/NET48.md`：包结构、行为差异与限制（占位提示 / ISOWeek / 字符串辅助 / PolySharp / AOT / FillPie）、验证命令 |
-| 文档-3 | `PARITY-AUDIT.md` 扩充 | ⬜ | 补行为级差异条目 |
+| 文档-3 | `PARITY-AUDIT.md` 扩充 | ✅ | 评估整改 Round 6；新增「行为级差异」章节：浮层 / 键盘导航 / 虚拟化 / 可访问性 / 主题管线 / DPI·文本·拖放 / 控件面差异，逐项标注「固有取舍」或「待补缺口」（P2-5、`ElTransfer` 滚动挂账） |
 
 ## 完成记录
 
@@ -280,3 +280,4 @@
 | 2026-12-27 | 评估整改 P1-3 | 见本行下方 commit | ApiGen 扩 WinForms（78 控件目录）+ 控件→Demo 页索引（WPF 138 / WinForms 95 条）；WPF DocsPage 示例页链接、WinForms 新增 DocsPage；CI 保鲜校验双生成物 |
 | 2026-12-27 | 评估整改 P2-4 | 见本行下方 commit | 测试工程双目标 `net9.0-windows;net48`（PolySharp 补编译期特性）；`ElTextBoxHelper.GetPlaceholder` 统一占位读取；CI 拆 net9 / net48 两步，双分支各 310/310 |
 | 2026-12-27 | 评估整改 P2-6 | 见本行下方 commit | `ElDocumentationGuard` 共享守卫 + 两工程 `DocumentationGuardTests`；补齐 296 处缺口（IconGen 为 293 个图标字段生成 `<summary>`）；WPF 955 / WinForms 312×2 全绿 |
+| 2026-12-27 | 评估整改 文档-3 | 见本行下方 commit | `PARITY-AUDIT.md` 新增「行为级差异」章节（源码审计逐条定性：固有取舍 / 待补缺口）；键盘导航缺口表成为 P2-5 执行依据 |

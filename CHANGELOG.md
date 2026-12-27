@@ -3,6 +3,18 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 评估整改 Round 6：PARITY-AUDIT 行为级差异文档（2026-12-27）
+
+> 来源：四维评估结论中的文档-3（文档完整性）。纯文档变更，无代码改动。
+
+### 新增
+
+- **`docs/PARITY-AUDIT.md` 新增「行为级差异（成员名对齐之外）」章节**：成员缺口清零只覆盖「同名同义成员两侧都存在」，本章节按源码审计补齐行为层对照，逐项标注「固有取舍」（框架机制使然，不追平）或「待补缺口」（列入整改）：
+  - 浮层：载体 / 跟随 / 钳制 / 模态 / 动画七项对照（`AdornerLayer` ↔ owned `Form`、视口钳制 ↔ 屏幕工作区等）。
+  - 键盘导航：逐控件键位对照表，WinForms 侧缺口（`ElSelect` Home/End/PageUp/PageDown、`ElDatePicker` 面板无 `OnKeyDown`、`ElTable` 缺 Home/End/PageUp/PageDown、`ElSlider` 缺 PageUp/PageDown 等）成为 P2-5 执行依据；同时记录 WinForms 领先项（`ElTree` 七键、`ElCascader` 字符定位、Alt+Down 展开）。
+  - 虚拟化（`ElTableRowsPanel` 回收 ↔ 自绘可见行）、可访问性（11 个 AutomationPeer ↔ AccessibleRole/Name）、主题管线（WPF XAML 令牌与 Core 令牌数据同源不同步的架构债）、高 DPI / 文本渲染 / 拖放 / 右键、两侧控件面非重叠部分。
+  - `ElTransfer` 无滚轮滚动记为待补缺口（另行挂账，不属于 P2-5 键盘范围）。
+
 ## [未发布] · 评估整改 Round 5：XML 文档覆盖机械保证（2026-12-27）
 
 > 来源：四维评估结论中的 P2-6（文档完整性）。公共 API 签名未变化。
