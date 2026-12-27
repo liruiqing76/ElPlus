@@ -184,7 +184,7 @@ public class ElAvatar : ElControlBase
                 g.FillRectangle(brush, shape);
                 var fontSize = Math.Max(theme.Scalar(ElTokenKeys.FontSizeExtraSmall), bounds.Height / (DpiScale * 3f));
                 var content = string.IsNullOrEmpty(Text) ? _icon : Text;
-                using var font = theme.CreateFont((float)fontSize, FontStyle.Regular, DpiScale);
+                var font = theme.GetFont((float)fontSize, FontStyle.Regular, DpiScale);
                 ElPainter.DrawText(
                     g,
                     content,

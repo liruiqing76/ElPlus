@@ -115,7 +115,7 @@ public class ElEmpty : ElControlBase
 
         if (!string.IsNullOrEmpty(Description))
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
             var textTop = imageRect.Bottom + ScaleF(10);
             var textRect = new Rectangle((int)bounds.X, (int)textTop, (int)bounds.Width, (int)Math.Max(0, bounds.Bottom - textTop));
             ElPainter.DrawText(

@@ -426,7 +426,7 @@ public class ElPagination : ElControlBase
         var x = bounds.X;
         var y = bounds.Y + (bounds.Height - size) / 2f;
         var radius = ScaleF((float)theme.Scalar(ElTokenKeys.CornerRadiusBase));
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
 
         foreach (var token in LayoutTokens)
         {
@@ -655,7 +655,7 @@ public class ElPagination : ElControlBase
             ElPainter.FillRounded(g, rect, radius, theme.Color("BgBase"));
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             symbol,

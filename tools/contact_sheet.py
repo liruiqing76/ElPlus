@@ -1,6 +1,6 @@
 """生成 M1 截图基线总览拼图（artifacts/m1-contact-sheet.png）。
 
-用法：python tools/contact_sheet.py  （在 D:/code/ElPlus 下执行）
+用法：python tools/contact_sheet.py  （在仓库根目录下执行）
 规则：只收 49 张有效基线截图，跳过历史残留文件。
 """
 from __future__ import annotations

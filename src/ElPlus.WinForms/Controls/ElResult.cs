@@ -154,7 +154,7 @@ public class ElResult : ElControlBase
         }
         else
         {
-            using var symbolFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraLarge), FontStyle.Bold, DpiScale);
+            var symbolFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraLarge), FontStyle.Bold, DpiScale);
             var symbol = Icon switch
             {
                 ElResultIcon.Success => "✓",
@@ -174,7 +174,7 @@ public class ElResult : ElControlBase
         var y = iconRect.Bottom + ScaleF(14);
         if (!string.IsNullOrEmpty(Title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
             var height = (int)Math.Ceiling(26 * DpiScale);
             ElPainter.DrawText(
                 g,
@@ -188,7 +188,7 @@ public class ElResult : ElControlBase
 
         if (!string.IsNullOrEmpty(SubTitle))
         {
-            using var subFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var subFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             var height = (int)Math.Ceiling(22 * DpiScale);
             ElPainter.DrawText(
                 g,

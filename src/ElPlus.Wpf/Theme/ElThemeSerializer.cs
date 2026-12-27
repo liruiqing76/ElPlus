@@ -16,6 +16,11 @@ namespace ElPlus;
 /// </para>
 /// <para>用法：<c>File.WriteAllText("brand.json", ElThemeSerializer.Serialize(theme));</c>，
 /// 导入后调用 <c>ElThemes.Register(ElThemeSerializer.Deserialize(json))</c> 即可用 <c>ElTheme.ApplyTheme("名称")</c> 切换。</para>
+/// <para>
+/// 信任边界：主题 JSON 视为可信输入。其中的 <c>styles</c> 会在应用主题时交给 WPF 作为 XAML
+/// <see cref="ResourceDictionary"/> 加载（XAML 可实例化类型），因此不要反序列化来自不可信来源的主题 JSON；
+/// <c>styles</c> 仅接受相对 URI 或 <c>pack://</c> URI。
+/// </para>
 /// </summary>
 public static class ElThemeSerializer
 {
@@ -116,8 +121,12 @@ public static class ElThemeSerializer
     /// <summary>从 JSON 字符串导入主题定义（不自动注册，需要时再调用 <see cref="ElThemes.Register"/>）。</summary>
     /// <param name="json">主题 JSON 文本。</param>
     /// <returns>解析出的主题定义。</returns>
+    /// <remarks>
+    /// 主题 JSON 视为可信输入：<c>styles</c> 中的样式字典 URI 会在应用主题时作为 XAML 资源字典加载。
+    /// 出于纵深防御，<c>styles</c> 仅接受相对 URI 或 <c>pack://</c> URI，拒绝 <c>http</c> / <c>https</c> / <c>file</c> 等方案。
+    /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="json"/> 为空。</exception>
-    /// <exception cref="FormatException">JSON 结构、枚举或颜色 / 令牌值非法。</exception>
+    /// <exception cref="FormatException">JSON 结构、字段类型、枚举、颜色、令牌值或 styles URI 非法。</exception>
     public static ElThemeDefinition Deserialize(string json)
     {
         if (string.IsNullOrWhiteSpace(json))
@@ -136,21 +145,21 @@ public static class ElThemeSerializer
             throw new FormatException($"主题 JSON 解析失败：{ex.Message}", ex);
         }
 
-        var name = ReadString(root, "name");
+        var name = ReadString(root, "name", "name");
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new FormatException("主题 JSON 缺少有效的 name。");
         }
 
-        var modeText = ReadString(root, "mode") ?? nameof(ElThemeMode.Light);
+        var modeText = ReadString(root, "mode", "mode") ?? nameof(ElThemeMode.Light);
         if (!Enum.TryParse<ElThemeMode>(modeText, ignoreCase: true, out var mode))
         {
             throw new FormatException($"未知主题模式：{modeText}。");
         }
 
-        var primary = ParseColor(ReadString(root, "primary"), "primary");
+        var primary = ParseColor(ReadString(root, "primary", "primary"), "primary");
         var theme = ElThemeDefinition.Create(name, mode, primary);
-        if (ReadString(root, "description") is { Length: > 0 } description)
+        if (ReadString(root, "description", "description") is { Length: > 0 } description)
         {
             theme = theme.WithDescription(description);
         }
@@ -168,16 +177,27 @@ public static class ElThemeSerializer
             throw new FormatException("success / warning / danger / info 四个语义色必须同时提供。");
         }
 
-        if (root["colors"] is JsonObject colors)
+        if (root.TryGetPropertyValue("colors", out var colorsNode) && colorsNode is not null)
         {
+            if (colorsNode is not JsonObject colors)
+            {
+                throw new FormatException("字段 colors 必须是对象。");
+            }
+
             foreach (var (key, node) in colors)
             {
-                theme = theme.WithColor(key, ParseColor(node?.GetValue<string>(), $"colors.{key}"));
+                var field = $"colors.{key}";
+                theme = theme.WithColor(key, ParseColor(node is null ? null : ReadStringNode(node, field), field));
             }
         }
 
-        if (root["modeColors"] is JsonObject modeColors)
+        if (root.TryGetPropertyValue("modeColors", out var modeColorsNode) && modeColorsNode is not null)
         {
+            if (modeColorsNode is not JsonObject modeColors)
+            {
+                throw new FormatException("字段 modeColors 必须是对象。");
+            }
+
             foreach (var (modeKey, modeNode) in modeColors)
             {
                 if (!Enum.TryParse<ElThemeMode>(modeKey, ignoreCase: true, out var targetMode))
@@ -192,31 +212,48 @@ public static class ElThemeSerializer
 
                 foreach (var (key, node) in map)
                 {
-                    theme = theme.WithColor(key, ParseColor(node?.GetValue<string>(), $"modeColors.{modeKey}.{key}"), targetMode);
+                    var field = $"modeColors.{modeKey}.{key}";
+                    theme = theme.WithColor(key, ParseColor(node is null ? null : ReadStringNode(node, field), field), targetMode);
                 }
             }
         }
 
-        if (root["tokens"] is JsonObject tokens)
+        if (root.TryGetPropertyValue("tokens", out var tokensNode) && tokensNode is not null)
         {
+            if (tokensNode is not JsonObject tokens)
+            {
+                throw new FormatException("字段 tokens 必须是对象。");
+            }
+
             foreach (var (key, node) in tokens)
             {
                 theme = theme.WithToken(key, FromNode(key, node));
             }
         }
 
-        if (root["styles"] is JsonArray styles)
+        if (root.TryGetPropertyValue("styles", out var stylesNode) && stylesNode is not null)
         {
-            var uris = new List<Uri>();
-            foreach (var node in styles)
+            if (stylesNode is not JsonArray styles)
             {
-                var text = node?.GetValue<string>();
-                if (string.IsNullOrWhiteSpace(text))
+                throw new FormatException("字段 styles 必须是 URI 字符串数组。");
+            }
+
+            var uris = new List<Uri>();
+            for (var i = 0; i < styles.Count; i++)
+            {
+                var node = styles[i];
+                if (node is null)
                 {
-                    throw new FormatException("styles 中的 URI 不能为空。");
+                    throw new FormatException($"styles[{i}] 的 URI 不能为空。");
                 }
 
-                uris.Add(new Uri(text, UriKind.RelativeOrAbsolute));
+                var text = ReadStringNode(node, $"styles[{i}]");
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    throw new FormatException($"styles[{i}] 的 URI 不能为空。");
+                }
+
+                uris.Add(ParseStyleUri(text, i));
             }
 
             theme = theme.WithStyle(uris.ToArray());
@@ -228,6 +265,12 @@ public static class ElThemeSerializer
     /// <summary>把主题定义写入 JSON 文件（UTF-8，无 BOM）。</summary>
     /// <param name="theme">主题定义。</param>
     /// <param name="path">目标文件路径。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="theme"/> 为 null。</exception>
+    /// <exception cref="ArgumentException"><paramref name="path"/> 为空或包含非法字符。</exception>
+    /// <exception cref="DirectoryNotFoundException">目标目录不存在。</exception>
+    /// <exception cref="IOException">写入文件失败（磁盘已满、文件被占用等）。</exception>
+    /// <exception cref="UnauthorizedAccessException">没有写入权限。</exception>
+    /// <exception cref="NotSupportedException"><paramref name="path"/> 格式不受支持。</exception>
     public static void Save(ElThemeDefinition theme, string path)
     {
         ArgumentNullException.ThrowIfNull(theme);
@@ -242,6 +285,12 @@ public static class ElThemeSerializer
     /// <summary>从 JSON 文件读取主题定义。</summary>
     /// <param name="path">JSON 文件路径。</param>
     /// <returns>解析出的主题定义。</returns>
+    /// <exception cref="ArgumentException"><paramref name="path"/> 为空，或文件内容为空。</exception>
+    /// <exception cref="FileNotFoundException">文件不存在。</exception>
+    /// <exception cref="DirectoryNotFoundException">路径所在目录不存在。</exception>
+    /// <exception cref="IOException">读取文件失败。</exception>
+    /// <exception cref="UnauthorizedAccessException">没有读取权限。</exception>
+    /// <exception cref="FormatException">JSON 结构、字段类型、枚举、颜色、令牌值或 styles URI 非法。</exception>
     public static ElThemeDefinition Load(string path)
     {
         if (string.IsNullOrWhiteSpace(path))
@@ -258,20 +307,48 @@ public static class ElThemeSerializer
             ? string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", color.R, color.G, color.B)
             : string.Format(CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}{3:X2}", color.A, color.R, color.G, color.B);
 
-    private static string? ReadString(JsonObject root, string key)
+    private static string? ReadString(JsonObject root, string key, string field)
     {
         var node = root[key];
-        if (node is null)
+        return node is null ? null : ReadStringNode(node, field);
+    }
+
+    private static string ReadStringNode(JsonNode? node, string field)
+    {
+        if (node is JsonValue value && value.TryGetValue<string>(out var text))
         {
-            return null;
+            return text;
         }
 
-        return node.GetValue<string>();
+        throw new FormatException($"字段 {field} 必须是字符串。");
+    }
+
+    private static Uri ParseStyleUri(string text, int index)
+    {
+        if (!Uri.TryCreate(text, UriKind.RelativeOrAbsolute, out var uri))
+        {
+            throw new FormatException($"styles[{index}] 的 URI 非法：{text}。");
+        }
+
+        if (uri.IsAbsoluteUri)
+        {
+            if (!string.Equals(uri.Scheme, "pack", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new FormatException($"styles[{index}] 仅允许相对 URI 或 pack:// URI，拒绝 {uri.Scheme} 方案：{text}。");
+            }
+        }
+        else if (text.StartsWith("//", StringComparison.Ordinal) || text.Contains(':', StringComparison.Ordinal))
+        {
+            // 拒绝协议相对地址与带 scheme 前缀但无法识别为绝对 URI 的字符串。
+            throw new FormatException($"styles[{index}] 的 URI 含有非法协议或网络路径：{text}。");
+        }
+
+        return uri;
     }
 
     private static Color? ParseOptionalColor(JsonObject root, string key)
     {
-        var text = ReadString(root, key);
+        var text = ReadString(root, key, key);
         return string.IsNullOrWhiteSpace(text) ? null : ParseColor(text, key);
     }
 
@@ -379,7 +456,7 @@ public static class ElThemeSerializer
             throw new FormatException($"令牌 '{key}' 的值必须是数字、字符串、布尔或带 $type 的对象。");
         }
 
-        var type = ReadString(obj, "$type");
+        var type = ReadString(obj, "$type", $"tokens.{key}.$type");
         switch (type)
         {
             case "Thickness":
@@ -394,7 +471,7 @@ public static class ElThemeSerializer
             }
             case "FontFamily":
             {
-                var source = ReadString(obj, "value");
+                var source = ReadString(obj, "value", $"tokens.{key}.value");
                 if (string.IsNullOrWhiteSpace(source))
                 {
                     throw new FormatException($"令牌 '{key}' 的字体名不能为空。");
@@ -403,10 +480,10 @@ public static class ElThemeSerializer
                 return new FontFamily(source);
             }
             case "Color":
-                return ParseColor(ReadString(obj, "value"), $"tokens.{key}");
+                return ParseColor(ReadString(obj, "value", $"tokens.{key}.value"), $"tokens.{key}");
             case "Shadow":
             {
-                var color = ParseColor(ReadString(obj, "color"), $"tokens.{key}.color");
+                var color = ParseColor(ReadString(obj, "color", $"tokens.{key}.color"), $"tokens.{key}.color");
                 var shadow = new DropShadowEffect
                 {
                     BlurRadius = ReadNumber(obj, "blur", key),
@@ -426,12 +503,12 @@ public static class ElThemeSerializer
     private static double ReadNumber(JsonObject obj, string property, string key)
     {
         var node = obj[property];
-        if (node is null || !node.AsValue().TryGetValue<double>(out var value))
+        if (node is not JsonValue value || !value.TryGetValue<double>(out var number))
         {
             throw new FormatException($"令牌 '{key}' 缺少数字字段 {property}。");
         }
 
-        return value;
+        return number;
     }
 
     private static double[] ReadNumbers(JsonObject obj, string property, int count, string key)
@@ -444,7 +521,7 @@ public static class ElThemeSerializer
         var result = new double[count];
         for (var i = 0; i < count; i++)
         {
-            if (array[i] is null || !array[i]!.AsValue().TryGetValue<double>(out var value))
+            if (array[i] is not JsonValue element || !element.TryGetValue<double>(out var value))
             {
                 throw new FormatException($"令牌 '{key}' 的 {property}[{i}] 不是数字。");
             }

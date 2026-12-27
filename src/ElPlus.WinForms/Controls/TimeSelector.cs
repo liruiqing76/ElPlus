@@ -154,8 +154,8 @@ internal sealed class TimeSelector
     {
         var rowH = area.Height / VisibleRows;
         var colW = area.Width / ColumnCount;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
-        using var boldFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var boldFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
         using var divider = new Pen(theme.Color("BorderLight"), 1f);
 
         for (var col = 0; col < ColumnCount; col++)

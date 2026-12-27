@@ -28,7 +28,7 @@ public abstract class ElControlBase : Control
         SetStyle(ControlStyles.StandardClick | ControlStyles.StandardDoubleClick, false);
         UpdateStyles();
         TabStop = true;
-        Font = new Font(DefaultBackupFontFamily, 9f);
+        Font = ResolveBaseFont();
         SubscribeTheme();
         SubscribeLocale();
     }
@@ -77,9 +77,10 @@ public abstract class ElControlBase : Control
     {
     }
 
-    /// <summary>主题变化后的回调，默认仅重绘。</summary>
+    /// <summary>主题变化后的回调，默认同步基础字体并重绘。</summary>
     protected virtual void OnThemeChanged()
     {
+        Font = ResolveBaseFont();
         Invalidate();
     }
 
@@ -171,6 +172,15 @@ public abstract class ElControlBase : Control
         }
     }
 
+    /// <inheritdoc />
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        Font = ResolveBaseFont();
+        OnControlSizeChanged();
+        Invalidate();
+    }
+
     private void SubscribeTheme()
     {
         if (_isThemeSubscribed)
@@ -217,5 +227,9 @@ public abstract class ElControlBase : Control
         base.Dispose(disposing);
     }
 
-    private const string DefaultBackupFontFamily = "Microsoft YaHei UI";
+    private Font ResolveBaseFont()
+    {
+        var theme = Theme;
+        return theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+    }
 }

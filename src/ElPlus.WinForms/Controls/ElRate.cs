@@ -336,10 +336,20 @@ public class ElRate : ElControlBase, IElWinFormControl
             Value = Math.Max(0, Value - step);
             e.Handled = true;
         }
+        else if (e.KeyCode == Keys.Home)
+        {
+            Value = 0;
+            e.Handled = true;
+        }
+        else if (e.KeyCode == Keys.End)
+        {
+            Value = Max;
+            e.Handled = true;
+        }
     }
 
     protected override bool IsInputKey(Keys keyData) =>
-        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down || base.IsInputKey(keyData);
+        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End || base.IsInputKey(keyData);
 
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
@@ -408,7 +418,7 @@ public class ElRate : ElControlBase, IElWinFormControl
         var trailingText = ShowText ? CurrentText : string.Empty;
         if (ShowScore || !string.IsNullOrEmpty(trailingText))
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
             var scoreLeft = bounds.X + Max * (starSize + gap) + ScaleF(4);
             var scoreRect = new Rectangle((int)scoreLeft, (int)bounds.Y, Math.Max(0, (int)(bounds.Right - scoreLeft)), (int)bounds.Height);
             var label = !string.IsNullOrEmpty(trailingText) ? trailingText : ScoreText;
@@ -499,7 +509,7 @@ public class ElRate : ElControlBase, IElWinFormControl
 
     private void DrawGlyph(Graphics g, ElWinTheme theme, RectangleF rect, string glyph, Color color)
     {
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             glyph,

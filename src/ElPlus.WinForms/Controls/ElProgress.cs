@@ -228,7 +228,7 @@ public class ElProgress : ElControlBase
 
         if (ShowText)
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             var textRect = _textInside
                 ? Rectangle.Round(lineRect)
                 : new Rectangle((int)(lineRect.Right + ScaleF(6)), (int)bounds.Y, (int)textWidth, (int)bounds.Height);
@@ -286,7 +286,7 @@ public class ElProgress : ElControlBase
 
         if (ShowText)
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
             var textRect = new Rectangle((int)bounds.X, (int)(cy - ScaleF(12)), (int)bounds.Width, (int)ScaleF(24));
             ElPainter.DrawText(
                 g,

@@ -6,7 +6,7 @@
 ## 项目一句话
 
 ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的工程：`ElPlus.Core`（纯公共核心）、`ElPlus.Wpf`（WPF 完整实现）、`ElPlus.WinForms`（WinForms 原生自绘，进行中）。**行为 / API 对齐 Element Plus，底层用各自 UI 框架的原生机制重新实现**（不是照搬 CSS/DOM）。
-仓库根：`D:\code\ElPlus`（唯一开发目录，不要再往别处复制代码）。
+仓库根：本仓库根目录（唯一开发目录，不要再往别处复制代码）。
 
 ## 铁律（违反即返工）
 
@@ -35,7 +35,7 @@ ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的�
 13. **公共 API 必须有中文 XML 文档**（`GenerateDocumentationFile=true`，无参数名缩写、写清默认值和异常）；标识符英文、注释中文。
 14. **破坏性变更要登记。** 公共类型 / 属性 / 令牌键的重命名、删除、语义变化，在 `docs/STANDARDS.md` 末尾「变更记录」追加一行并写明替代方案。
 
-## 常用命令（在 `D:\code\ElPlus` 下）
+## 常用命令（在仓库根目录下）
 
 ```powershell
 dotnet build ElPlus.sln                                   # 必须 0 错误 0 警告
@@ -45,7 +45,7 @@ dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # �
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 ```
 
-Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
+Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 
 ## 合并门槛（Definition of Done）
 
@@ -69,7 +69,7 @@ Windows 下 git-bash 里路径写成 `/d/code/ElPlus`。
 | `src/ElPlus.Wpf/Native/` | WPF / Windows 原生能力：独立窗口、系统消息框、系统通知（独立于 OverlayManager） |
 | `src/ElPlus.Wpf/Icons/` | `ElIcons.g.cs`（生成物）+ `ElIcons.cs`（门面） |
 | `src/ElPlus.Core/` | 与 UI 无关的公共核心：令牌 / 调色板 / 主题规格、日期时间引擎、尺寸与浮层定位基础（WPF 与 WinForms 共享） |
-| `src/ElPlus.WinForms/` | WinForms 原生重写：GDI+ 自绘控件、主题服务、`ElWinOverlayManager` 浮层、原生 Dialog（已完成 Phase 0–6：基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航与补充，持续补齐） |
+| `src/ElPlus.WinForms/` | WinForms 原生重写：GDI+ 自绘控件、主题服务、`ElWinOverlayManager` 浮层、原生 Dialog（已完成 Phase 0–8：基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航与补充 / 交互与编辑器 / 浮层与辅助，持续补齐） |
 | `src/ElPlus.WinForms.Demo/` | WinForms Demo 与 `--screenshot artifacts\winforms-shots` 截图验证 |
 | `tests/ElPlus.WinForms.Tests/` | WinForms STA 测试 + Core / WinForms 规范守卫 |
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |

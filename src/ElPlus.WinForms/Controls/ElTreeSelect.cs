@@ -564,7 +564,7 @@ public class ElTreeSelect : ElControlBase
             textRight -= ScaleDip(18);
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         if (HasSelection)
         {
             if (Multiple && !CollapseTags)
@@ -589,7 +589,7 @@ public class ElTreeSelect : ElControlBase
         }
 
         var arrowRect = new RectangleF(bounds.Right - arrowWidth, bounds.Y, arrowWidth, bounds.Height);
-        using var arrowFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var arrowFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             _dropdownOpen ? "▴" : "▾",

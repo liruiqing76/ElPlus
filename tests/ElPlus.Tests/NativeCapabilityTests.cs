@@ -77,11 +77,26 @@ public class NativeCapabilityTests
         Assert.Equal(ElSystemNotificationIcon.Information, options.Icon);
         Assert.Equal(TimeSpan.FromSeconds(5), options.Timeout);
         Assert.Equal(ElSystemNotificationOptions.DefaultTimeout, options.Timeout);
+        Assert.Equal("ElPlus", options.ApplicationName);
+        Assert.Null(options.TrayIcon);
 
         Assert.Throws<ArgumentNullException>(() => ElSystemNotification.Show((ElSystemNotificationOptions)null!));
         Assert.Throws<ArgumentException>(() => ElSystemNotification.Show(" "));
         Assert.Throws<ArgumentException>(() => ElSystemNotification.Show(new ElSystemNotificationOptions { Message = "" }));
 
-        ElSystemNotification.Dismiss();
+        Wpf.Run(ElSystemNotification.Dismiss);
+    }
+
+    [Fact]
+    public void NativeSystemApis_ShouldRejectNonUiThreadCalls()
+    {
+        // 先在 STA 线程初始化 Application.Current，再在测试线程（非 UI 线程）调用，应被显式拦截。
+        Wpf.Run(() => { });
+
+        var notificationError = Assert.Throws<InvalidOperationException>(ElSystemNotification.Dismiss);
+        Assert.Contains("UI 线程", notificationError.Message, StringComparison.Ordinal);
+
+        var messageError = Assert.Throws<InvalidOperationException>(() => ElSystemMessage.Show("验证线程检查"));
+        Assert.Contains("UI 线程", messageError.Message, StringComparison.Ordinal);
     }
 }

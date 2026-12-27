@@ -233,7 +233,7 @@ public class ElPopover : Component
                 Text = bodyText,
                 AutoSize = true,
                 ForeColor = theme.Color("TextPrimary"),
-                Font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), System.Drawing.FontStyle.Regular, 1f),
+                Font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), System.Drawing.FontStyle.Regular, 1f),
             };
         }
 

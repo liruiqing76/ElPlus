@@ -6,6 +6,7 @@ namespace ElPlus.WinForms;
 public sealed class ElWinTheme
 {
     private readonly Dictionary<string, Color> _colors = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Family, float PixelSize, FontStyle Style), Font> _fontCache = new();
 
     /// <summary>按主题规格创建 WinForms 主题快照。</summary>
     public ElWinTheme(ElThemeSpec spec)
@@ -55,10 +56,31 @@ public sealed class ElWinTheme
     public string MonoFontFamily => Snapshot.MonoFontFamily;
 
     /// <summary>将 DIP 字号与字体族转为 GDI+ 字体（按 DPI 缩放，单位为像素）。</summary>
+    /// <remarks>返回新实例，调用方拥有所有权并负责释放；仅需在绘制期间复用的高频路径请改用 <see cref="GetFont"/>。</remarks>
     public Font CreateFont(float dipSize, FontStyle style, float dpiScale, bool mono = false)
     {
         var family = mono ? MonoFontFamily : DefaultFontFamily;
         var pixel = Math.Max(1f, dipSize * dpiScale);
         return new Font(family, pixel, style, GraphicsUnit.Pixel);
+    }
+
+    /// <summary>按（字体族、像素字号、样式）缓存并复用字体实例，避免高频重绘持续创建 / 销毁 GDI 字体。</summary>
+    /// <param name="dipSize">DIP 字号（随主题令牌解析）。</param>
+    /// <param name="style">字体样式。</param>
+    /// <param name="dpiScale">DPI 缩放比例（96 DPI = 1）。</param>
+    /// <param name="mono">是否使用等宽字体族。</param>
+    /// <returns>由当前 <see cref="ElWinTheme"/> 实例持有的共享字体，调用方不得释放；主题切换后新主题使用自己的缓存。</returns>
+    internal Font GetFont(float dipSize, FontStyle style, float dpiScale, bool mono = false)
+    {
+        var family = mono ? MonoFontFamily : DefaultFontFamily;
+        var pixel = Math.Max(1f, dipSize * dpiScale);
+        var key = (family, pixel, style);
+        if (!_fontCache.TryGetValue(key, out var font))
+        {
+            font = new Font(family, pixel, style, GraphicsUnit.Pixel);
+            _fontCache[key] = font;
+        }
+
+        return font;
     }
 }

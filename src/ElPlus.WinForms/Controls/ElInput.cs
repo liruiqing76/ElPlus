@@ -519,7 +519,7 @@ public class ElInput : ElControlBase, IElWinFormControl
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         if (!string.IsNullOrEmpty(PrefixIcon))
         {
             _prefixRect = new RectangleF(bounds.X + ScaleDip(6), bounds.Y + (bounds.Height - size) / 2f, size, size);
@@ -568,7 +568,7 @@ public class ElInput : ElControlBase, IElWinFormControl
         }
 
         _clearRect = new RectangleF(rightEdge - size, bounds.Y + (bounds.Height - size) / 2f, size, size);
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             ClearIcon,
@@ -592,7 +592,7 @@ public class ElInput : ElControlBase, IElWinFormControl
             bounds.Y + (bounds.Height - size) / 2f,
             size,
             size);
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             _passwordVisible ? "◉" : "◎",
@@ -609,7 +609,7 @@ public class ElInput : ElControlBase, IElWinFormControl
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         var text = WordLimitText;
         var height = (int)font.GetHeight(g);
         var rect = _inputType == ElInputType.TextArea

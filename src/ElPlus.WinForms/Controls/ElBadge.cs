@@ -180,7 +180,7 @@ public class ElBadge : ElControlBase
 
         var pill = new RectangleF(bounds.X + offset.Width, bounds.Y + offset.Height, bounds.Width, bounds.Height);
         ElPainter.FillRounded(g, pill, height / 2f, background);
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             DisplayText,
@@ -202,7 +202,7 @@ public class ElBadge : ElControlBase
         var width = ScaleDip(18);
         if (!IsDot && !Hidden)
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             var textWidth = TextRenderer.MeasureText(DisplayText, font).Width;
             width = Math.Max(pillHeight, textWidth + ScaleDip(8));
         }

@@ -258,6 +258,31 @@ public class M6Tests
     }
 
     [Fact]
+    public void ThemeSerializer_RejectsWrongTypesAndUnsafeStyleUris()
+    {
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":123}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":42}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"mode\":true,\"primary\":\"#112233\"}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"colors\":[]}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"colors\":{\"Border\":5}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"modeColors\":{\"Light\":[]}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"modeColors\":{\"Light\":{\"BgBase\":5}}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"tokens\":[]}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"tokens\":{\"ElCornerRadiusBase\":{\"$type\":\"Thickness\",\"value\":[1,2,\"x\",4]}}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"tokens\":{\"ElA\":{\"$type\":\"Shadow\",\"blur\":{},\"depth\":1,\"direction\":0,\"opacity\":1,\"color\":\"#000000\"}}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"tokens\":{\"ElA\":{\"$type\":123,\"value\":1}}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"tokens\":{\"ElA\":{\"$type\":\"FontFamily\",\"value\":1}}}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"styles\":\"a.xaml\"}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"styles\":[123]}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"styles\":[\"https://example.com/a.xaml\"]}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"styles\":[\"file:///C:/a.xaml\"]}"));
+        Assert.Throws<FormatException>(() => ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"styles\":[\"//example.com/a.xaml\"]}"));
+
+        var allowed = ElThemeSerializer.Deserialize("{\"name\":\"x\",\"primary\":\"#112233\",\"styles\":[\"Themes/Brand.xaml\",\"pack://application:,,,/ElPlus.Wpf;component/Themes/Foundation.xaml\"]}");
+        Assert.Equal(2, allowed.StyleDictionaries.Count);
+    }
+
+    [Fact]
     public void AutomationPeers_ExposePatternsAndControlTypes()
     {
         Wpf.EnsureTheme();

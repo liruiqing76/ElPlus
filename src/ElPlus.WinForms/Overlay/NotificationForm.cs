@@ -64,14 +64,14 @@ internal sealed class NotificationForm : Form
         var height = pad * 2;
         if (!string.IsNullOrWhiteSpace(title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
             var titleSize = TextRenderer.MeasureText(title, titleFont, new Size(Math.Max(1, textWidth), int.MaxValue), TextFormatFlags.WordBreak);
             height += titleSize.Height + (int)Math.Round(6 * scale);
         }
 
         if (!string.IsNullOrWhiteSpace(message))
         {
-            using var messageFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+            var messageFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
             var messageSize = TextRenderer.MeasureText(message, messageFont, new Size(Math.Max(1, textWidth), int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
             height += messageSize.Height;
         }
@@ -89,6 +89,12 @@ internal sealed class NotificationForm : Form
             cp.ExStyle |= WsExNoActivate | WsExToolWindow;
             return cp;
         }
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        base.OnFormClosed(e);
+        CloseRequested?.Invoke(this, EventArgs.Empty);
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -113,8 +119,8 @@ internal sealed class NotificationForm : Form
         var token = ResolveToken();
         var pad = (int)Math.Round(16 * _scale);
         var y = pad;
-        using var titleFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
-        using var messageFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
+        var titleFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+        var messageFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
         var textWidth = Math.Max(0, Width - pad * 2 - (_showClose ? (int)Math.Round(20 * _scale) : 0));
 
         if (!string.IsNullOrWhiteSpace(_title))
@@ -146,7 +152,7 @@ internal sealed class NotificationForm : Form
         {
             var closeSize = 20f * _scale;
             _closeRect = new RectangleF(Width - closeSize - 10 * _scale, 12 * _scale, closeSize, closeSize);
-            using var closeFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, _scale);
+            var closeFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, _scale);
             ElPainter.DrawText(
                 g,
                 "×",

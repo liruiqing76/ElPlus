@@ -10,15 +10,8 @@
     <!-- CS1591 豁免：保护成员 / 重写方法按惯例不逐个写文档；公共成员由 tests/Shared/ElDocumentationGuard.cs 守卫 -->
     <NoWarn>$(NoWarn);CS1591;RS0041</NoWarn>
     <Description>Element Plus 风格 WPF 组件库：设计令牌、主题、浮层系统、90 个控件类、i18n 与可访问性</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Version>1.0.0</Version>
     <PackageId>ElPlus.Wpf</PackageId>
-    <Authors>ElPlus contributors</Authors>
     <PackageTags>wpf;element-plus;ui;controls;theme;net9</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryType>git</RepositoryType>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>
@@ -43,6 +36,8 @@
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
+    <None Include="..\..\assets\elplus-icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

@@ -189,7 +189,7 @@ public class ElText : ElControlBase
             style |= FontStyle.Underline;
         }
 
-        using var font = theme.CreateFont((float)fontSize, style, DpiScale);
+        var font = theme.GetFont((float)fontSize, style, DpiScale);
         ElPainter.DrawText(
             g,
             Text,

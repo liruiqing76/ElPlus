@@ -230,7 +230,7 @@ public class ElAlert : ElControlBase
             if (closeText is null)
             {
                 _closeRect = new RectangleF(bounds.Right - padX - closeSize, bounds.Y + padY, closeSize, closeSize);
-                using var closeFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+                var closeFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
                 ElPainter.DrawText(
                     g,
                     "×",
@@ -242,7 +242,7 @@ public class ElAlert : ElControlBase
             }
             else
             {
-                using var closeFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+                var closeFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
                 var measured = TextRenderer.MeasureText(g, closeText, closeFont);
                 var closeWidth = measured.Width + ScaleDip(8);
                 _closeRect = new RectangleF(
@@ -271,7 +271,7 @@ public class ElAlert : ElControlBase
         var description = string.IsNullOrEmpty(_description) ? null : _description;
         var textAlign = Center ? TextFormatFlags.HorizontalCenter : TextFormatFlags.Left;
         var y = (int)Math.Round(bounds.Y + padY);
-        using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
         if (title is not null)
         {
             var titleHeight = (int)Math.Ceiling(22 * DpiScale);
@@ -287,7 +287,7 @@ public class ElAlert : ElControlBase
 
         if (description is not null)
         {
-            using var descFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var descFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             var descHeight = (int)Math.Ceiling(20 * DpiScale);
             ElPainter.DrawText(
                 g,
@@ -302,7 +302,7 @@ public class ElAlert : ElControlBase
     private static void DrawIcon(Graphics g, ElWinTheme theme, RectangleF rect, string token)
     {
         ElPainter.FillRounded(g, rect, rect.Width / 2f, theme.Color(token));
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, rect.Width / 20f);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, rect.Width / 20f);
         var symbol = token switch
         {
             "Success" => "✓",
@@ -329,7 +329,7 @@ public class ElAlert : ElControlBase
         }
 
         ElPainter.FillRounded(g, rect, rect.Width / 2f, theme.Color(token));
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, rect.Width / 20f);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, rect.Width / 20f);
         ElPainter.DrawText(
             g,
             _icon,

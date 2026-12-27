@@ -418,8 +418,8 @@ public class ElFormItem : Panel
         var inner = new Rectangle(Padding.Left, Padding.Top, Math.Max(0, ClientSize.Width - Padding.Horizontal), Math.Max(0, ClientSize.Height - Padding.Vertical));
         var labelWidth = Math.Max(0, (int)Math.Round(labelWidthDip * scale));
         var gap = (int)Math.Round(8 * scale);
-        using var labelFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
-        using var asteriskFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var labelFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var asteriskFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
 
         if (!string.IsNullOrEmpty(_label))
         {
@@ -481,7 +481,7 @@ public class ElFormItem : Panel
                 iconSize,
                 iconSize);
             var success = _validateState == ElValidationState.Success;
-            using var iconFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
+            var iconFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
             ElPainter.DrawText(
                 g,
                 success ? "✓" : "✕",
@@ -493,7 +493,7 @@ public class ElFormItem : Panel
 
         if (ShowError && !_contentBounds.IsEmpty)
         {
-            using var errorFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+            var errorFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
             Rectangle errorRect;
             if (_inlineMessage)
             {

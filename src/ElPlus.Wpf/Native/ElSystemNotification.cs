@@ -12,6 +12,9 @@ namespace ElPlus;
 /// </summary>
 public static class ElSystemNotification
 {
+    private const string DefaultApplicationName = "ElPlus";
+    private const int MaxNotifyTextLength = 63;
+
     private static Forms.NotifyIcon? _icon;
     private static DispatcherTimer? _timer;
     private static bool _disposing;
@@ -30,6 +33,7 @@ public static class ElSystemNotification
     /// <param name="icon">通知图标，默认 <see cref="ElSystemNotificationIcon.Information"/>。</param>
     /// <param name="timeout">显示时长；为 null 时使用默认 5 秒，实际取值限制在 1～30 秒。</param>
     /// <exception cref="ArgumentException"><paramref name="message"/> 为 null、空串或仅空白字符。</exception>
+    /// <exception cref="InvalidOperationException">未在 UI 线程调用。</exception>
     public static void Show(
         string message,
         string? title = null,
@@ -49,6 +53,7 @@ public static class ElSystemNotification
     /// <param name="options">通知配置。</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> 为 null。</exception>
     /// <exception cref="ArgumentException"><see cref="ElSystemNotificationOptions.Message"/> 为空或仅空白字符。</exception>
+    /// <exception cref="InvalidOperationException">未在 UI 线程调用。</exception>
     public static void Show(ElSystemNotificationOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -57,15 +62,14 @@ public static class ElSystemNotification
             throw new ArgumentException("系统通知内容不能为空。", nameof(options));
         }
 
-        if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
-        {
-            throw new InvalidOperationException("ElSystemNotification 只能在 UI 线程调用；后台线程请先 Dispatcher.Invoke。");
-        }
+        EnsureUiThread();
 
         var timeout = options.Timeout <= TimeSpan.Zero ? ElSystemNotificationOptions.DefaultTimeout : options.Timeout;
         var milliseconds = (int)Math.Clamp(timeout.TotalMilliseconds, 1000, 30000);
 
         var host = EnsureHost();
+        host.Text = NormalizeApplicationName(options.ApplicationName);
+        host.Icon = options.TrayIcon ?? Drawing.SystemIcons.Application;
         host.BalloonTipTitle = options.Title ?? string.Empty;
         host.BalloonTipText = options.Message;
         host.BalloonTipIcon = MapIcon(options.Icon);
@@ -75,10 +79,26 @@ public static class ElSystemNotification
     }
 
     /// <summary>立即关闭当前系统通知并释放托盘宿主；没有通知时调用无副作用。</summary>
+    /// <exception cref="InvalidOperationException">未在 UI 线程调用。</exception>
     public static void Dismiss()
     {
+        EnsureUiThread();
         StopTimer();
         DisposeHost();
+    }
+
+    private static void EnsureUiThread()
+    {
+        if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+        {
+            throw new InvalidOperationException("ElSystemNotification 只能在 UI 线程调用；后台线程请先 Dispatcher.Invoke。");
+        }
+    }
+
+    private static string NormalizeApplicationName(string? value)
+    {
+        var text = string.IsNullOrWhiteSpace(value) ? DefaultApplicationName : value.Trim();
+        return text.Length <= MaxNotifyTextLength ? text : text.Substring(0, MaxNotifyTextLength);
     }
 
     internal static Forms.ToolTipIcon MapIcon(ElSystemNotificationIcon icon) => icon switch
@@ -99,7 +119,7 @@ public static class ElSystemNotification
         _icon = new Forms.NotifyIcon
         {
             Icon = Drawing.SystemIcons.Application,
-            Text = "ElPlus",
+            Text = DefaultApplicationName,
             Visible = true,
         };
         _icon.BalloonTipClicked += OnClicked;

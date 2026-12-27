@@ -9,6 +9,7 @@ namespace ElPlus.WinForms;
 public static class ElWinOverlayManager
 {
     private static TooltipForm? _tooltip;
+    private static Form? _tooltipOwner;
     private static DropdownForm? _dropdown;
     private static Control? _dropdownTarget;
     private static Form? _dropdownOwner;
@@ -44,6 +45,8 @@ public static class ElWinOverlayManager
         public bool Closed { get; set; }
 
         public EventHandler? OwnerMoved { get; set; }
+
+        public FormClosedEventHandler? OwnerClosed { get; set; }
     }
 
     private sealed class NotificationEntry
@@ -64,6 +67,8 @@ public static class ElWinOverlayManager
         public bool Closed { get; set; }
 
         public EventHandler? OwnerMoved { get; set; }
+
+        public FormClosedEventHandler? OwnerClosed { get; set; }
     }
 
     /// <summary>当前是否有可见的 Tooltip。</summary>
@@ -116,10 +121,12 @@ public static class ElWinOverlayManager
         var form = new MessageForm(theme, text, type, duration, showClose, owner.DeviceDpi);
         var entry = new MessageEntry(form, owner, onClose);
         entry.OwnerMoved = (_, _) => ReflowMessages(owner);
+        entry.OwnerClosed = (_, _) => CloseMessage(entry);
         Messages.Add(entry);
         form.CloseRequested += (_, _) => CloseMessage(entry);
         owner.LocationChanged += entry.OwnerMoved;
         owner.Resize += entry.OwnerMoved;
+        owner.FormClosed += entry.OwnerClosed;
         ReflowMessages(owner);
         form.Show(owner);
         ReflowMessages(owner);
@@ -150,10 +157,18 @@ public static class ElWinOverlayManager
 
         entry.Closed = true;
         Messages.Remove(entry);
-        if (entry.OwnerMoved is not null && !entry.Owner.IsDisposed)
+        if (!entry.Owner.IsDisposed)
         {
-            entry.Owner.LocationChanged -= entry.OwnerMoved;
-            entry.Owner.Resize -= entry.OwnerMoved;
+            if (entry.OwnerMoved is not null)
+            {
+                entry.Owner.LocationChanged -= entry.OwnerMoved;
+                entry.Owner.Resize -= entry.OwnerMoved;
+            }
+
+            if (entry.OwnerClosed is not null)
+            {
+                entry.Owner.FormClosed -= entry.OwnerClosed;
+            }
         }
 
         if (!entry.Form.IsDisposed)
@@ -208,10 +223,12 @@ public static class ElWinOverlayManager
         var form = new NotificationForm(theme, title ?? string.Empty, message ?? string.Empty, type, duration, showClose, owner.DeviceDpi);
         var entry = new NotificationEntry(form, owner, onClose);
         entry.OwnerMoved = (_, _) => ReflowNotifications(owner);
+        entry.OwnerClosed = (_, _) => CloseNotification(entry);
         Notifications.Add(entry);
         form.CloseRequested += (_, _) => CloseNotification(entry);
         owner.LocationChanged += entry.OwnerMoved;
         owner.Resize += entry.OwnerMoved;
+        owner.FormClosed += entry.OwnerClosed;
         ReflowNotifications(owner);
         form.Show(owner);
         ReflowNotifications(owner);
@@ -241,10 +258,18 @@ public static class ElWinOverlayManager
 
         entry.Closed = true;
         Notifications.Remove(entry);
-        if (entry.OwnerMoved is not null && !entry.Owner.IsDisposed)
+        if (!entry.Owner.IsDisposed)
         {
-            entry.Owner.LocationChanged -= entry.OwnerMoved;
-            entry.Owner.Resize -= entry.OwnerMoved;
+            if (entry.OwnerMoved is not null)
+            {
+                entry.Owner.LocationChanged -= entry.OwnerMoved;
+                entry.Owner.Resize -= entry.OwnerMoved;
+            }
+
+            if (entry.OwnerClosed is not null)
+            {
+                entry.Owner.FormClosed -= entry.OwnerClosed;
+            }
         }
 
         if (!entry.Form.IsDisposed)
@@ -321,6 +346,7 @@ public static class ElWinOverlayManager
         owner.Deactivate += OnOwnerDeactivated;
         owner.LocationChanged += OnOwnerMoved;
         owner.Resize += OnOwnerMoved;
+        owner.FormClosed += OnPopoverOwnerClosed;
         UpdateMouseFilter();
         form.Show(owner);
     }
@@ -339,6 +365,7 @@ public static class ElWinOverlayManager
             owner.Deactivate -= OnOwnerDeactivated;
             owner.LocationChanged -= OnOwnerMoved;
             owner.Resize -= OnOwnerMoved;
+            owner.FormClosed -= OnPopoverOwnerClosed;
         }
 
         _popover = null;
@@ -408,6 +435,7 @@ public static class ElWinOverlayManager
         owner.Deactivate += OnOwnerDeactivated;
         owner.LocationChanged += OnOwnerMoved;
         owner.Resize += OnOwnerMoved;
+        owner.FormClosed += OnDropdownOwnerClosed;
         UpdateMouseFilter();
         form.Show(owner);
     }
@@ -423,6 +451,7 @@ public static class ElWinOverlayManager
             owner.Deactivate -= OnOwnerDeactivated;
             owner.LocationChanged -= OnOwnerMoved;
             owner.Resize -= OnOwnerMoved;
+            owner.FormClosed -= OnDropdownOwnerClosed;
         }
 
         _dropdown = null;
@@ -458,6 +487,27 @@ public static class ElWinOverlayManager
         HidePopover();
     }
 
+    private static void OnDropdownOwnerClosed(object? sender, FormClosedEventArgs e) => HideDropdown();
+
+    private static void OnPopoverOwnerClosed(object? sender, FormClosedEventArgs e) => HidePopover();
+
+    private static void OnTooltipOwnerClosed(object? sender, FormClosedEventArgs e)
+    {
+        if (sender is Form owner)
+        {
+            owner.FormClosed -= OnTooltipOwnerClosed;
+        }
+
+        _tooltipOwner = null;
+        var tooltip = _tooltip;
+        _tooltip = null;
+        if (tooltip is not null && !tooltip.IsDisposed)
+        {
+            tooltip.Hide();
+            tooltip.Dispose();
+        }
+    }
+
     private static bool IsInsideTarget(Control target, Point screenPoint)
     {
         if (target.IsDisposed || !target.IsHandleCreated)
@@ -474,7 +524,7 @@ public static class ElWinOverlayManager
         private const int WmLButtonDown = 0x0201;
         private const int WmRButtonDown = 0x0204;
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
         private static extern bool GetCursorPos(out Point point);
 
         public bool PreFilterMessage(ref Message m)
@@ -529,7 +579,22 @@ public static class ElWinOverlayManager
 
         var theme = ElWinThemeManager.ResolveFor(target);
         var size = TooltipForm.Measure(text, theme, target.DeviceDpi);
-        _tooltip ??= new TooltipForm();
+        if (_tooltip is null || _tooltip.IsDisposed)
+        {
+            _tooltip = new TooltipForm();
+        }
+
+        if (!ReferenceEquals(_tooltipOwner, owner))
+        {
+            if (_tooltipOwner is not null && !_tooltipOwner.IsDisposed)
+            {
+                _tooltipOwner.FormClosed -= OnTooltipOwnerClosed;
+            }
+
+            _tooltipOwner = owner;
+            owner.FormClosed += OnTooltipOwnerClosed;
+        }
+
         _tooltip.Apply(text, theme, target.DeviceDpi, effect);
         _tooltip.Location = ComputePosition(target, size, placement);
         if (!_tooltip.Visible)
@@ -546,6 +611,12 @@ public static class ElWinOverlayManager
     /// <summary>隐藏当前 Tooltip。</summary>
     public static void HideTooltip()
     {
+        if (_tooltipOwner is not null && !_tooltipOwner.IsDisposed)
+        {
+            _tooltipOwner.FormClosed -= OnTooltipOwnerClosed;
+        }
+
+        _tooltipOwner = null;
         if (_tooltip is { Visible: true } && !_tooltip.IsDisposed)
         {
             _tooltip.Hide();
@@ -634,6 +705,7 @@ public static class ElWinOverlayManager
         var form = new ImagePreviewForm(source, sources, initialIndex, infinite, zoomRate, minScale, maxScale, hideOnClickModal, owner.DeviceDpi);
         Previews.Add(form);
         form.CloseRequested += (_, _) => ClosePreview(form);
+        form.FormClosed += OnPreviewFormClosed;
         try
         {
             form.Show(owner);
@@ -657,6 +729,14 @@ public static class ElWinOverlayManager
 
         ClosePreview(Previews[^1]);
         return true;
+    }
+
+    private static void OnPreviewFormClosed(object? sender, FormClosedEventArgs e)
+    {
+        if (sender is ImagePreviewForm form)
+        {
+            Previews.Remove(form);
+        }
     }
 
     private static void ClosePreview(ImagePreviewForm form)

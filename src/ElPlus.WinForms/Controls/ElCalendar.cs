@@ -328,7 +328,7 @@ public class ElCalendar : ElControlBase
 
         var cells = Cells;
         var weekTop = inner.Y + headerH;
-        using var weekFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var weekFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         string[] dayNames = WeekDays.ToArray();
         var colWidth = inner.Width / 7f;
         for (var i = 0; i < 7; i++)
@@ -346,8 +346,8 @@ public class ElCalendar : ElControlBase
         var gridTop = weekTop + weekH + ScaleF(2);
         var rowHeight = Math.Max(1f, (inner.Bottom - gridTop) / 6f);
         _cellRects.Clear();
-        using var baseFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        using var boldFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+        var baseFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var boldFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
 
         for (var i = 0; i < cells.Count; i++)
         {
@@ -391,7 +391,7 @@ public class ElCalendar : ElControlBase
 
     private void DrawHeader(Graphics g, ElWinTheme theme, RectangleF inner, float headerH, bool disabled)
     {
-        using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
         var buttonH = ScaleF(26);
         var buttonY = inner.Y + (headerH - buttonH) / 2f;
         var todayW = ScaleF(44);
@@ -408,7 +408,7 @@ public class ElCalendar : ElControlBase
             disabled ? theme.Color("DisabledText") : theme.Color("TextPrimary"),
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
-        using var smallFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var smallFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             ElWinLocale.Current.TodayText,
@@ -428,8 +428,8 @@ public class ElCalendar : ElControlBase
         var colWidth = inner.Width / 4f;
         var rowHeight = Math.Max(1f, (inner.Bottom - gridTop) / 3f);
         _cellRects.Clear();
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        using var boldFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var boldFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
         var decadeStart = _viewDate.Year / 12 * 12;
 
         for (var i = 0; i < 12; i++)

@@ -661,7 +661,7 @@ internal sealed class DropdownMenuControl : Control
     public override Size GetPreferredSize(Size proposedSize)
     {
         var width = (int)Math.Round(120 * _scale);
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
         foreach (var item in _items)
         {
             var textWidth = TextRenderer.MeasureText(item.Label, font).Width;
@@ -772,7 +772,7 @@ internal sealed class DropdownMenuControl : Control
         var g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         g.Clear(_theme.Color("BgOverlay"));
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
         var y = _pad - _scrollY;
         for (var i = 0; i < _items.Count; i++)
         {

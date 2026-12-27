@@ -320,6 +320,12 @@ public class ElSlider : ElControlBase, IElWinFormControl
             case Keys.Up:
                 SetValueCore(_value + _step, true, false);
                 break;
+            case Keys.PageUp:
+                SetValueCore(_value + _step * 10, true, false);
+                break;
+            case Keys.PageDown:
+                SetValueCore(_value - _step * 10, true, false);
+                break;
             case Keys.Home:
                 SetValueCore(Min, true, false);
                 break;
@@ -335,7 +341,8 @@ public class ElSlider : ElControlBase, IElWinFormControl
     }
 
     protected override bool IsInputKey(Keys keyData) =>
-        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End || base.IsInputKey(keyData);
+        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.PageUp or Keys.PageDown
+            || base.IsInputKey(keyData);
 
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
@@ -458,7 +465,7 @@ public class ElSlider : ElControlBase, IElWinFormControl
         var max = Math.Max(Min, Max);
         var startRect = TooltipRect(bounds, thumbSize, ratioStart, min, max);
         var text = FormatValue(_value);
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         DrawTooltipBubble(g, theme, startRect, text, font);
         if (_range)
         {
@@ -503,7 +510,7 @@ public class ElSlider : ElControlBase, IElWinFormControl
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         using var dot = new SolidBrush(theme.Color("TextSecondary"));
         var gap = ScaleF(MarkGapDip);
         foreach (var mark in _marks)

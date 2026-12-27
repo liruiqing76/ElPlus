@@ -15,7 +15,7 @@ public class ElRichText : Control
     private readonly RichTextBox _editor;
     private readonly Label _placeholderLabel;
     private readonly List<(string Key, string Label, RectangleF Rect)> _buttons = new();
-    private readonly Dictionary<(float, FontStyle, bool), Font> _fonts = new();
+    private readonly Dictionary<(string Family, float SizeDip, FontStyle Style, bool Mono, float Dpi), Font> _fonts = new();
     private Font? _editorFont;
     private ElWinTheme _theme;
     private bool _showToolbar = true;
@@ -470,14 +470,23 @@ public class ElRichText : Control
 
     private Font GetFont(float sizeDip, FontStyle style, bool mono = false)
     {
-        var key = (sizeDip, style, mono);
+        var family = mono ? _theme.MonoFontFamily : _theme.DefaultFontFamily;
+        var dpi = DeviceDpi <= 0 ? 1f : DeviceDpi / 96f;
+        var key = (family, sizeDip, style, mono, dpi);
         if (!_fonts.TryGetValue(key, out var font))
         {
-            font = _theme.CreateFont(sizeDip, style, DeviceDpi <= 0 ? 1f : DeviceDpi / 96f, mono);
+            font = _theme.CreateFont(sizeDip, style, dpi, mono);
             _fonts[key] = font;
         }
 
         return font;
+    }
+
+    /// <inheritdoc />
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        ApplyTheme();
     }
 
     private void FocusEditor()

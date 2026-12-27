@@ -416,8 +416,8 @@ public class ElTabs : ElControlBase
         }
 
         RecalculateTabRects();
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        using var closeFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var closeFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
         var radius = ScaleF((float)theme.Scalar(ElTokenKeys.CornerRadiusBase));
 
         for (var i = 0; i < _items.Count && i < _tabRects.Count; i++)
@@ -748,7 +748,7 @@ public class ElTabs : ElControlBase
         var gap = ScaleF(4f);
         var closeSize = ScaleF(18f);
         var addSize = ScaleF(28f);
-        using var font = Theme.CreateFont((float)Theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var font = Theme.GetFont((float)Theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
 
         if (IsVertical)
         {

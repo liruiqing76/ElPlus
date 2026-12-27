@@ -239,7 +239,7 @@ public class ElPopconfirm : Component
             Margin = Padding.Empty,
         };
 
-        var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
         var titleLabel = new Label
         {
             Text = Title,

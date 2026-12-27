@@ -117,6 +117,9 @@ public static class ElValidate
         _ => "ElBrushTextRegular",
     });
 
+    // 语义透明回退：资源缺失时返回透明，不引入任何主题颜色（守卫对 Brushes.Transparent 显式放行）
+    private static readonly Brush TransparentFallback = Brushes.Transparent;
+
     private static Brush Resolve(string key)
     {
         var resources = Application.Current?.TryFindResource(key);
@@ -125,6 +128,6 @@ public static class ElValidate
             return brush;
         }
 
-        return Brushes.Transparent;
+        return TransparentFallback;
     }
 }

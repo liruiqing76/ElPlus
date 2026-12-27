@@ -248,7 +248,7 @@
 | P1-2 | 拆分超大控件：`ElTable.cs`（约 3,900 行）拆 partial | ✅ | 评估整改 Round 2；拆为 `ElTable.cs` + `Rows` / `Header` / `Interaction` / `Data` / `Commands` / `Summary` 六个 partial + `ElTableRowsPanel.cs`，纯重构公共 API 不变 |
 | P1-3 | `ElPlus.ApiGen` 扩到 WinForms + 生成「控件 → Demo 页」链接索引 | ✅ | 评估整改 Round 3；两套 API 目录（WPF 80 / WinForms 78 控件）+ Demo 页索引（138 / 95 条链接），WPF DocsPage 与 WinForms 新增 DocsPage 消费，CI 保鲜校验覆盖两个生成物 |
 | P2-4 | net48 分支进 CI（测试工程双目标或专用 net48 测试工程） | ✅ | 评估整改 Round 4；`tests/ElPlus.WinForms.Tests` 双目标 `net9.0-windows;net48`，CI 两个 TFM 各跑 310 条全绿 |
-| P2-5 | WinForms 键盘导航补全（下拉 / 日期 / 表格类） | ⬜ | 现有键盘支持不完整 |
+| P2-5 | WinForms 键盘导航补全（下拉 / 日期 / 表格类） | ✅ | 2026-12-28 完成：`ElSelect`（Home/End/PageUp/PageDown、筛选框按键转发、滚轮显式转发）、`ElDatePicker`/`DatePanel`（方向键 / PageUp/PageDown / Home / Enter / Space，输入缓冲优先，`IsInputKey` 仅面板打开时声明）、`ElAutoComplete` 保持与 WPF 一致仅 Down/Up/Enter/Escape、`ElRate` Home/End、`ElSlider` PageUp/PageDown、`ElTable` Home/End/PageUp/PageDown/Space + 滚动跟随；新增 `KeyboardNavigationTests` 10 条（真实 `WM_KEYDOWN` 管线），双 TFM 通过 |
 | P2-6 | XML 文档覆盖机械保证（守卫测试或移除 CS1591 `NoWarn`） | ✅ | 评估整改 Round 5；`tests/Shared/ElDocumentationGuard.cs` + 两工程 `DocumentationGuardTests`（反射公共成员查 `*.xml`）；补齐 296 处缺口（IconGen 生成 293 个图标 `<summary>`） |
 | 文档-1 | WinForms 主题 / 本地化文档（`THEMING.md` §6、README） | ✅ | 已补 `ElWinLocale` 用法与语义说明 |
 | 文档-2 | net48 差异清单 | ✅ | 新增 `docs/NET48.md`：包结构、行为差异与限制（占位提示 / ISOWeek / 字符串辅助 / PolySharp / AOT / FillPie）、验证命令 |

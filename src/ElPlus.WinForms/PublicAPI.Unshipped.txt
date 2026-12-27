@@ -1,4 +1,10 @@
 #nullable enable
+override ElPlus.WinForms.ElControlBase.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElMarkdown.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElRichText.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElDatePicker.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override ElPlus.WinForms.ElSelect.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override ElPlus.WinForms.ElTree.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
 ElPlus.WinForms.ElBattery
 ElPlus.WinForms.ElBattery.Charging.get -> bool
 ElPlus.WinForms.ElBattery.Charging.set -> void
@@ -248,6 +254,7 @@ override ElPlus.WinForms.ElChartSeriesCollection.RemoveItem(int index) -> void
 override ElPlus.WinForms.ElChartSeriesCollection.SetItem(int index, ElPlus.WinForms.ElChartSeries! item) -> void
 override ElPlus.WinForms.ElChatBubble.OnThemeChanged() -> void
 override ElPlus.WinForms.ElChatBubble.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElDatePicker.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
 override ElPlus.WinForms.ElChatList.OnHandleCreated(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElChatList.OnResize(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElChatList.OnThemeChanged() -> void

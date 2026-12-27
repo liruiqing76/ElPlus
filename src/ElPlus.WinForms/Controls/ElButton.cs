@@ -273,7 +273,7 @@ public class ElButton : ElControlBase
         ElPainter.FillRounded(g, bounds, radius, background);
         ElPainter.DrawRounded(g, bounds, radius, border, 1f);
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         DrawContent(g, theme, bounds, font, foreground, disabled);
 
         if (Focused && ShowFocusCues && Enabled)

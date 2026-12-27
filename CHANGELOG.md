@@ -3,6 +3,66 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 生产化审计整改（P1-1～P2-6，2026-12-28）
+
+> 对应 `docs/AUDIT-2026-12-27.md`；按审计清单完成全部 P1 / P2 整改并回填验证证据。
+> 公共 API 仅新增受保护重写与配置属性（登记于各库 `PublicAPI.Unshipped.txt`），无删除或重命名破坏性变更。
+
+### 安全与可靠性
+
+- **P1-2 WinForms 浮层 owner 关闭生命周期**：`MessageForm` / `NotificationForm` 在 `OnFormClosed` 触发 `CloseRequested`；`ElWinOverlayManager` 为 Message / Notification / Dropdown / Popover / Tooltip / Preview 订阅 `owner.FormClosed` 兜底清理并在关闭时退订，修复 owner 关闭后静态列表、已释放 Form、owner 引用与 `onClose` 回调残留。新增 `OverlayLifecycleTests` 5 条。
+- **P1-3 主题 JSON 信任边界与异常契约**：`ElThemeSerializer` 对非字符串字段、非对象 `colors` / `modeColors` / `tokens`、非数字令牌字段统一抛出带字段名的 `FormatException`；`styles` 仅接受相对 URI 或 `pack://` URI，拒绝 `http` / `https` / `file` 与协议相对地址；补齐 `Save` / `Load` / `Deserialize` 异常文档，`SECURITY.md` / `docs/THEMING.md` 明确“主题 JSON 为可信输入、`styles` 会加载 XAML”。新增 `ThemeSerializer_RejectsWrongTypesAndUnsafeStyleUris` 负向测试。
+- **P2-5 安全细节与健壮性**：`ElSystemMessage.Show` 与 `ElSystemNotification.Dismiss` 统一 UI 线程检查（`EnsureUiThread`）并补 XML 异常文档；`ElSystemNotificationOptions` 新增 `ApplicationName`（默认 `"ElPlus"`，空白回落、超 63 字符截断）与 `TrayIcon`（默认 `null` → `SystemIcons.Application`，调用方保留所有权）；`GetCursorPos` / `SendMessageW` 补 `SetLastError`，`EM_SETCUEBANNER` 改为显式 UTF-16 `IntPtr` 编组；net48 多行占位颜色改走主题令牌；`SECURITY.md` 修正错字并补支持版本表。
+
+### 许可、打包与供应链
+
+- **P1-4 许可合规与 NuGet 包元数据**：新增 `THIRD-PARTY-NOTICES.txt`（Element Plus Icons MIT 全文）与 `assets/elplus-icon.png`，三库包统一附带 `README.md` / `LICENSE` / `THIRD-PARTY-NOTICES.txt` / 图标；`Directory.Build.props` 集中版本（`VersionPrefix=1.1.0`）、作者、版权、MIT 许可、项目链接、仓库与符号包配置；`tools` 工程 `IsPackable=false`；删除被 git 跟踪的旧 `artifacts/nuget/ElPlus.1.0.0.*` 并补 `.gitignore`。
+- **P1-5 CI / 供应链 / 发布门禁**：CI 与 release 使用顶层最小权限 `contents: read`、`concurrency`、`timeout-minutes`，全部 actions 固定 commit SHA；新增 `.github/dependabot.yml`（nuget + github-actions）与 `.github/workflows/codeql.yml`；新增 `global.json` 固定 SDK 9.0.300 / `latestFeature`；`tools/ElPlus.ApiGen` 纳入 `ElPlus.sln`；release 补 tag 版本校验、API 目录新鲜度校验、WinForms 双 TFM 测试、本地源包安装冒烟，Job 级仅按需授予 `contents: write` / `id-token: write`（保留 Trusted Publishing Environment 为空的说明）。
+
+### 规范、令牌与文档
+
+- **P2-1 令牌与守卫补漏**：WPF `OverlayLayer` 遮罩 fallback 从默认 `ElPalette` 令牌数据派生（移除 `Color.FromArgb(0x80,0,0,0)`），`ElValidate` 回退改为共享语义透明常量并加入白名单；WPF 硬编码颜色守卫扩至 `src/ElPlus.Wpf` 全库（颜色算法文件显式白名单），新增注入负向测试。WinForms `ElWinTheme.GetFont` 按（字体族、像素字号、样式）缓存共享字体，`ElControlBase` 初始字体走主题令牌；颜色 / 字号守卫扩至 `Controls` / `Base` / `Overlay` / `Compat` / `Native`，交付守卫改为动态遍历 `Controls/El*.cs`（识别 partial 伴生文件，聚合文件逐项登记理由）并附注入自检。
+- **P2-2 文档与仓库一致性**：修正 README / AGENTS 的 Phase 描述与计数（WPF 90 个公开控件类 / `Controls/` 94 个源文件；WinForms 91 个控件源文件 / `Controls/` 94 个源文件）；移除 `STANDARDS.md` / `AGENTS.md` 本机路径；新增 `Documentation_ShouldMatchRepositoryCountsAndAvoidLocalPaths` 守卫。
+- 修正 `ElLocaleData` 注释中的键数量（97 → 99，与 8 套语言实际键数一致）。
+
+### 可维护性与测试工程
+
+- **P2-3 超大文件拆分与局部主题缓存**：WPF `ElDatePicker` 拆分为输入 / 面板 / 交互 4 个 partial 文件（补中文 XML 摘要，下拉守卫合并 partial 检查）；WinForms `ElSelect` / `ElTable` / `ElTree` 按数据 / 交互 / 渲染 / 可访问性拆分 partial，新增独立 `SelectDropdownList.cs`；`ElWinConfigScope.ResolveTheme` 改为按 `ElThemeSpec` 内容签名失效局部缓存（`With*` 原地修改后可刷新），新增 `LocalThemeScope_ShouldInvalidateCacheWhenSpecContentChanges` 测试。
+- **P2-4 测试工程质量**：WPF / WinForms 守卫的注释剥离改为逐字符跳过字符串 / 字符字面量与注释，新增含 `https://` 的内联负向用例；新增交互测试经真实 `WM_KEYDOWN` 管线或 internal 测试钩子，不新增字符串反射与固定 sleep；补充主题负向、守卫注入、浮层生命周期、可访问性、DPI 等关键路径测试；`docs/STANDARDS.md` 记录守卫剥离、新测试交互与视觉基线覆盖口径。
+- **P1-1 键盘导航收口**：见上方「评估整改 Round 7」（`KeyboardNavigationTests` 10 条、双 TFM 通过、P2-5 清单已勾选）。
+
+### 功能、可访问性与 DPI
+
+- **P2-6 WinForms 关键控件可访问性**：`ElSelect` / `ElTable` / `ElTree` / `ElDatePicker` 实现自定义 `AccessibleObject`（名称、角色、值、选中 / 勾选 / 半选 / 展开 / 禁用状态、子项与默认动作），并在选中、展开、勾选、过滤、启用等状态变化时触发 `AccessibilityNotifyClients`；新增 `AccessibilityTests` 4 条。
+- **P2-6 高 DPI 失效处理**：`ElControlBase.OnDpiChangedAfterParent` 刷新基础字体、调用 `OnControlSizeChanged()` 并重绘；`ElRichText` / `ElMarkdown` 字体缓存键加入字体族与 DPI 并在 DPI 变化时 `ApplyTheme()`；`LoadingOverlay` 在 DPI 变化时释放缓存字体；新增 `WinFormsControls_DpiChange_ShouldRefreshMetricsAndKeepFontsAlive` 测试。
+- **P2-6 文档口径**：新增 `src/ElPlus.WinForms.Demo/README.md` 与 `src/ElPlus.Demo/README.md`（高 DPI / 跨屏与可访问性手工验证步骤）；`docs/BACKLOG.md` 新增 A-05 并明确 RTL 为后续排期；`docs/PARITY-AUDIT.md` 更新 WinForms 可访问性与高 DPI 说明。
+
+### 验证
+
+- `dotnet build ElPlus.sln -warnaserror`：Debug / Release 均 0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build`：960/960 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build`：`net9.0-windows` 338/338、`net48` 338/338 通过。
+- `dotnet run --project tools/ElPlus.ApiGen -c Debug --no-build` 后生成物无 diff。
+- 视觉基线：WPF 116/116（阈值 2%）、WinForms 26/26（阈值 7%）通过。
+- `dotnet pack` 三库 1.1.0 成功，包内容含 `lib/`、XML 文档、README、LICENSE、THIRD-PARTY-NOTICES、图标；仅本地源还原并编译 WPF + WinForms 临时冒烟工程 0 警告 0 错误。
+
+## [未发布] · 评估整改 Round 7：WinForms 键盘导航收口（P2-5，2026-12-28）
+
+> 来源：四维评估结论中的 P2-5（功能完整性）与审计 P1-1。公共 API 仅新增受保护成员 `ElDatePicker.IsInputKey`（已登记 `PublicAPI.Unshipped.txt`）。
+
+### 新增
+
+- **WinForms 键盘导航补全**：
+  - `ElSelect`：关闭时 `Home` / `End` 选中首个 / 末个可用项；展开时 `Home` / `End` / `PageUp` / `PageDown` 在下拉列表导航并跳过禁用项，列表可见窗口固定 8 行、自动滚动跟随；筛选框持有焦点时转发 `Down` / `Up` / `PageUp` / `PageDown` / `Enter` / `Escape`，`Home` / `End` 保留给文本编辑；`SelectDropdownList.HandleWheel` 由 `ElSelect` 与筛选框显式转发滚轮，不再依赖系统「悬停滚动非活动窗口」设置。
+  - `ElDatePicker` / `DatePanel`：面板打开时方向键（日 / 月 / 年视图步进）、`PageUp` / `PageDown` 切月、`Home` 回今天、`Enter` / `Space` 确认活动格；手输缓冲非空时 `Enter` 仍优先提交文本；`ElDatePicker.IsInputKey` 仅在面板打开时声明导航键，避免影响父窗体对话框键导航。
+  - `ElRate` 支持 `Home`（0）/ `End`（Max）；`ElSlider` 支持 `PageUp` / `PageDown`（±10 步长）；`ElTable` 支持 `Home` / `End` / `PageUp` / `PageDown` / `Space` 并把目标行滚动进可视区。
+  - `ElAutoComplete` 保持与 WPF / Element Plus 一致，仅处理 `Down` / `Up` / `Enter` / `Escape`（未拦截编辑器 `Home` / `End` / 翻页键）。
+- **`tests/ElPlus.WinForms.Tests/KeyboardNavigationTests.cs`**：10 条行为测试，经 `WinFormsTestHost.SendKey` 投递真实 `WM_KEYDOWN` / `WM_KEYUP` 消息，覆盖 Select（关闭 / 展开 / 筛选框 / 滚轮）、DatePanel（日月视图）、DatePicker、AutoComplete、Rate、Slider、Table。
+
+### 验证
+
+- `dotnet test tests/ElPlus.WinForms.Tests --filter KeyboardNavigationTests`：`net9.0-windows` 10/10、`net48` 10/10 通过。
+
 ## [未发布] · 评估整改 Round 6：PARITY-AUDIT 行为级差异文档（2026-12-27）
 
 > 来源：四维评估结论中的文档-3（文档完整性）。纯文档变更，无代码改动。

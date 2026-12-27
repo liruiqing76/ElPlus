@@ -309,7 +309,7 @@ public class ElImage : ElControlBase
             ElPainter.FillRounded(g, bounds, ScaleF(CornerRadius), theme.Color("FillLight"));
             ElPainter.DrawRounded(g, bounds, ScaleF(CornerRadius), theme.Color("BorderLight"), 1f);
             var placeholder = string.IsNullOrEmpty(_errorText) ? (string.IsNullOrEmpty(_alt) ? ElWinLocale.Current.ImageErrorText : _alt) : _errorText;
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 placeholder,

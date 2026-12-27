@@ -10,7 +10,7 @@ namespace ElPlus.WinForms;
 /// 日历浮层经 <see cref="ElWinOverlayManager"/> 统一创建，支持月份翻页、视图下钻、禁用日期、
 /// 日期 / 日期时间 / 范围 / 月份 / 年份选择，以及扩展模式（多选日期、周、月份范围、多选年份）。
 /// </summary>
-public class ElDatePicker : ElControlBase, IElWinFormControl
+public partial class ElDatePicker : ElControlBase, IElWinFormControl
 {
     private readonly List<DateTime> _selectedDates = new();
     private readonly List<ElDateShortcut> _shortcuts = new();
@@ -73,6 +73,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
 
             _pickerType = value;
             SetValueCore(Normalize(_value), Normalize(_endValue));
+            NotifyAccessibilityValueChanged();
         }
     }
 
@@ -115,6 +116,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
             }
 
             Invalidate();
+            NotifyAccessibilityValueChanged();
             ValueChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -429,6 +431,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
 
         _selectedDates.Clear();
         SetValueCore(null, null);
+        NotifyAccessibilityValueChanged();
     }
 
     /// <summary>打开日历浮层。</summary>
@@ -458,6 +461,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         _panel = panel;
         _popupOpen = true;
         Invalidate();
+        NotifyAccessibilityStateChanged();
         ElWinOverlayManager.ShowPopover(this, panel, null, OverlayPlacement.BottomStart, OnPanelClosed);
     }
 
@@ -550,6 +554,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         }
 
         base.OnEnabledChanged(e);
+        NotifyAccessibilityStateChanged();
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -602,6 +607,20 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
             return;
         }
 
+        // 面板打开时把导航键分派给面板；Enter 在手输缓冲非空时留给文本提交。
+        if (_popupOpen && _panel is not null)
+        {
+            var key = e.KeyCode;
+            var isPanelKey = key is Keys.Left or Keys.Right or Keys.Up or Keys.Down
+                or Keys.PageUp or Keys.PageDown or Keys.Home or Keys.Space
+                || (key == Keys.Enter && _input.Length == 0);
+            if (isPanelKey && _panel.HandleKey(key))
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (!_editable)
         {
             return;
@@ -633,6 +652,12 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         }
     }
 
+    protected override bool IsInputKey(Keys keyData) =>
+        (_popupOpen && keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Enter or Keys.Space
+            or Keys.PageUp or Keys.PageDown or Keys.Home)
+        || keyData == Keys.Enter
+        || base.IsInputKey(keyData);
+
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
         var radius = ScaleF((float)theme.Scalar(ElTokenKeys.CornerRadiusBase));
@@ -655,7 +680,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         var textRight = bounds.Right - iconWidth - clearWidth;
         var text = _input.Length > 0 ? _input.ToString() : ValueText;
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var textRect = new Rectangle((int)left, (int)bounds.Y, Math.Max(0, (int)(textRight - left)), (int)bounds.Height);
         if (text.Length > 0)
         {
@@ -681,7 +706,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         if (showClear)
         {
             _clearRect = new RectangleF(bounds.Right - iconWidth - ScaleDip(18), bounds.Y + (bounds.Height - ScaleDip(18)) / 2f, ScaleDip(18), ScaleDip(18));
-            using var clearFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+            var clearFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 "×",
@@ -757,6 +782,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         _value = _selectedDates.Count > 0 ? _selectedDates[0] : null;
         _endValue = null;
         Invalidate();
+        NotifyAccessibilityValueChanged();
         ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -779,6 +805,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         }
 
         _popupOpen = false;
+        NotifyAccessibilityStateChanged();
         if (!IsDisposed)
         {
             Focus();
@@ -810,6 +837,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         }
 
         Invalidate();
+        NotifyAccessibilityValueChanged();
         ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 

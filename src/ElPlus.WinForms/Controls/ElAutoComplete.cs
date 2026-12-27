@@ -758,7 +758,7 @@ internal sealed class AutoCompleteList : Control
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         g.Clear(_theme.Color("BgOverlay"));
         _rowRects.Clear();
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
         var visibleRows = Math.Min(MaxVisibleRows, Math.Max(0, _items.Count - _offset));
         for (var row = 0; row < visibleRows; row++)
         {

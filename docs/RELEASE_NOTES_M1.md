@@ -1,6 +1,6 @@
 # M1 变更说明（v0.2）· 基础控件与控件开发流水线
 
-> 发布：2026-12-23 ｜ 区间：M0（v0.1）→ M1（v0.2） ｜ 代码位置：`D:\code\ElPlus`
+> 发布：2026-12-23 ｜ 区间：M0（v0.1）→ M1（v0.2） ｜ 代码位置：仓库根目录
 > 配套文档：[ROADMAP](ROADMAP.md) · [STANDARDS](STANDARDS.md) · [COMPARISON](COMPARISON.md) · [CHANGELOG](../CHANGELOG.md)
 > 本文面向「M1 到底改了什么、怎么看图、怎么迁移、还差什么」；逐条明细仍以 CHANGELOG 与 COMPARISON 为准。
 
@@ -175,7 +175,7 @@
 ## 8. 验证与复现
 
 ```powershell
-cd D:\code\ElPlus
+cd <仓库根目录>
 dotnet build ElPlus.sln -v q                                   # 0 个警告 0 个错误
 dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj -v q        # 211 / 211 通过（M0 91 + M1 120）
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots   # 退出码 0，49 张，1164×761

@@ -145,7 +145,7 @@ public class ElPieChart : ElControlBase
         var top = bounds.Y;
         if (!string.IsNullOrEmpty(_title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
             ElPainter.DrawText(g, _title!, new Rectangle((int)bounds.X, (int)top, (int)bounds.Width, (int)ScaleF(TitleHeightDip)),
                 titleFont, theme.Color("TextPrimary"),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
@@ -205,7 +205,7 @@ public class ElPieChart : ElControlBase
 
                 if (_showPercent && sweep >= 18f)
                 {
-                    using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+                    var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
                     var midAngle = (startAngle + sweep / 2f) * ElMathF.PI / 180f;
                     var midRadius = radius * (_innerRatio > 0f ? (_innerRatio + 1f) / 2f : 0.65f);
                     var px = cx + ElMathF.Cos(midAngle) * midRadius;
@@ -235,7 +235,7 @@ public class ElPieChart : ElControlBase
     {
         var slice = _slices[index];
         var text = $"{slice.Name}：{slice.Value.ToString("0.#")}（{(slice.Value / total * 100d).ToString("0.#")}%）";
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         var size = TextRenderer.MeasureText(text, font);
         var width = size.Width + ScaleF(16f);
         var height = size.Height + ScaleF(10f);
@@ -313,7 +313,7 @@ public class ElPieChart : ElControlBase
 
     private void DrawLegend(Graphics g, ElWinTheme theme, RectangleF rect)
     {
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         var textColor = theme.Color("TextRegular");
         var marker = ScaleF(LegendMarkerDip);
         var gap = ScaleF(10f);

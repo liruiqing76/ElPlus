@@ -17,8 +17,8 @@ internal static class ElTextBoxHelper
     private const int WM_NCDESTROY = 0x0082;
     private const int WM_PRINTCLIENT = 0x0318;
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool SendMessageW(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageW(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
     // 键弱引用：控件释放后宿主子类化对象随之回收，不产生静态泄漏。
     private static readonly ConditionalWeakTable<TextBox, MultilinePlaceholder> MultilineHosts = new();
@@ -56,7 +56,16 @@ internal static class ElTextBoxHelper
             return;
         }
 
-        SendMessageW(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, value);
+        // 显式以 UTF-16 非托管内存传入字符串，避免依赖 P/Invoke 对 string lParam 的隐式编组。
+        var pointer = Marshal.StringToHGlobalUni(value);
+        try
+        {
+            SendMessageW(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, pointer);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(pointer);
+        }
     }
 
     /// <summary>读取最近一次应用到该输入框的占位提示文本。</summary>
@@ -147,12 +156,13 @@ internal static class ElTextBoxHelper
             }
 
             var area = new Rectangle(2, 1, box.ClientSize.Width - 4, box.ClientSize.Height - 2);
+            var placeholderColor = ElWinThemeManager.ResolveFor(box).Color("TextPlaceholder");
             TextRenderer.DrawText(
                 g,
                 Placeholder,
                 box.Font,
                 area,
-                SystemColors.GrayText,
+                placeholderColor,
                 TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
     }

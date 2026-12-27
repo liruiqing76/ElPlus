@@ -257,7 +257,7 @@ internal sealed class ImagePreviewForm : Form
         var bounds = new RectangleF(0, 0, Width, Height);
         if (_image is null || _loadFailed)
         {
-            using var errorFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+            var errorFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
             ElPainter.DrawText(
                 g,
                 _loadFailed ? ElWinLocale.Current.ImageErrorText : ElWinLocale.Current.ImageLoadingText,
@@ -337,7 +337,7 @@ internal sealed class ImagePreviewForm : Form
         _prevRect = new RectangleF(16 * _scale, top, size, size);
         _nextRect = new RectangleF(Width - size - 16 * _scale, top, size, size);
 
-        using var arrowFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, _scale);
+        var arrowFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, _scale);
         ElPainter.DrawText(
             g,
             "‹",

@@ -286,7 +286,7 @@ public class ElSegmented : ElControlBase
             ElPainter.DrawRounded(g, selectedRect, radius, theme.Color("BorderLight"), 1f);
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         for (var i = 0; i < _items.Count; i++)
         {
             var item = _items[i];

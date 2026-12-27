@@ -300,6 +300,133 @@ internal sealed class DatePanel : Control
         }
     }
 
+    /// <summary>当前活动格锚点日期：有悬停格时取该格日期，否则取选中日（无选中取今天）。</summary>
+    public DateTime ActiveDate
+    {
+        get
+        {
+            EnsureCells();
+            return _hoverCell >= 0 && _hoverCell < _cells.Count ? _cells[_hoverCell].Date : _selected ?? ElClock.Today;
+        }
+    }
+
+    /// <summary>
+    /// 处理面板键盘导航：方向键按视图步进（日期视图 ±1 / ±7 天、月份视图 ±1 / ±3 月、年份视图 ±1 / ±5 年）、
+    /// <see cref="Keys.PageUp"/> / <see cref="Keys.PageDown"/> 切月、<see cref="Keys.Home"/> 跳今天、
+    /// <see cref="Keys.Enter"/> / <see cref="Keys.Space"/> 确认活动格。返回是否消费该键。
+    /// </summary>
+    /// <param name="key">按键。</param>
+    public bool HandleKey(Keys key)
+    {
+        EnsureCells();
+        var anchor = ActiveDate;
+        var delta = key switch
+        {
+            Keys.Left => -1,
+            Keys.Right => 1,
+            Keys.Up => _view == ElDatePanelView.Date ? -7 : _view == ElDatePanelView.Month ? -3 : -5,
+            Keys.Down => _view == ElDatePanelView.Date ? 7 : _view == ElDatePanelView.Month ? 3 : 5,
+            _ => 0,
+        };
+        if (delta != 0)
+        {
+            MoveActive(_view == ElDatePanelView.Date ? anchor.AddDays(delta)
+                : _view == ElDatePanelView.Month ? anchor.AddMonths(delta)
+                : anchor.AddYears(delta));
+            return true;
+        }
+
+        if (_view == ElDatePanelView.Date && key is Keys.PageUp or Keys.PageDown)
+        {
+            MoveActive(anchor.AddMonths(key == Keys.PageUp ? -1 : 1));
+            return true;
+        }
+
+        if (key == Keys.Home)
+        {
+            MoveActive(ElClock.Today);
+            return true;
+        }
+
+        if (key is Keys.Enter or Keys.Space)
+        {
+            var index = _hoverCell;
+            if (index < 0)
+            {
+                MoveActive(anchor);
+                index = _hoverCell;
+            }
+
+            if (index >= 0 && index < _cells.Count && !_cells[index].IsDisabled)
+            {
+                PickCell(_cells[index]);
+                return true;
+            }
+
+            return false;
+        }
+
+        return false;
+    }
+
+    /// <summary>把活动格移动到指定日期 / 月份 / 年份；目标不在当前窗口时自动切换视图月份（或年份 / 十年）。</summary>
+    /// <param name="target">目标日期。</param>
+    public void MoveActive(DateTime target)
+    {
+        switch (_view)
+        {
+            case ElDatePanelView.Date:
+                _viewDate = new DateTime(target.Year, target.Month, 1);
+                break;
+            case ElDatePanelView.Month:
+                _viewDate = new DateTime(target.Year, 1, 1);
+                break;
+            default:
+                _viewDate = new DateTime(ElDateEngine.StartOfDecade(target.Year), 1, 1);
+                break;
+        }
+
+        EnsureCells();
+        _hoverCell = IndexOfCell(target);
+        _hoverAction = -1;
+        _hoverShortcut = -1;
+        Invalidate();
+    }
+
+    /// <summary>按当前视图在单元格集合中定位目标日期；找不到返回 -1。</summary>
+    private int IndexOfCell(DateTime target)
+    {
+        for (var i = 0; i < _cells.Count; i++)
+        {
+            var date = _cells[i].Date;
+            if (_view == ElDatePanelView.Date && date == target)
+            {
+                return i;
+            }
+
+            if (_view == ElDatePanelView.Month && date.Year == target.Year && date.Month == target.Month)
+            {
+                return i;
+            }
+
+            if (_view == ElDatePanelView.Year && date.Year == target.Year)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && HandleKey(e.KeyCode))
+        {
+            e.Handled = true;
+        }
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
@@ -316,8 +443,8 @@ internal sealed class DatePanel : Control
         var pad = PxF(PadDip);
         var gridLeft = pad + (_shortcuts.Count > 0 ? PxF(ShortcutDip) : 0);
         var gridWidth = bounds.Width - gridLeft - pad;
-        using var baseFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
-        using var boldFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+        var baseFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var boldFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
 
         if (_shortcuts.Count > 0)
         {
@@ -405,7 +532,7 @@ internal sealed class DatePanel : Control
         };
         DrawChevron(g, nextPen, nextRect, true);
 
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
         ElPainter.DrawText(
             g,
             HeaderLabel(),
@@ -476,7 +603,7 @@ internal sealed class DatePanel : Control
     {
         var names = ElWinLocale.Current.WeekDayNames;
         var colWidth = width / 7f;
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
         for (var i = 0; i < 7; i++)
         {
             var day = ((int)_firstDayOfWeek + i) % 7;
@@ -642,7 +769,9 @@ internal sealed class DatePanel : Control
     }
 
     protected override bool IsInputKey(Keys keyData) =>
-        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Enter || base.IsInputKey(keyData);
+        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Enter or Keys.Space
+            or Keys.PageUp or Keys.PageDown or Keys.Home
+            || base.IsInputKey(keyData);
 
     private RectangleF TodayButtonRect { get; set; }
 

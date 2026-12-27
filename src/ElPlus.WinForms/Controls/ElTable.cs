@@ -12,7 +12,7 @@ using System.Windows.Forms;
 namespace ElPlus.WinForms;
 
 /// <summary>Element Plus 风格表格，GDI+ 自绘，支持排序、筛选、树形、合并单元格、汇总与选择。</summary>
-public sealed class ElTable : ElControlBase
+public sealed partial class ElTable : ElControlBase
 {
     private const int ScrollBarSize = 10;
     private const int HeaderHeight = 40;
@@ -88,6 +88,7 @@ public sealed class ElTable : ElControlBase
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        AccessibleRole = AccessibleRole.Table;
         _items.CollectionChanged += (_, _) => InvalidateView();
         Columns.CollectionChanged += (_, e) =>
         {
@@ -137,6 +138,7 @@ public sealed class ElTable : ElControlBase
             _selectedIndex = value;
             _currentRow = value >= 0 ? _view[value] : null;
             _currentRowKey = _currentRow is null ? null : GetRowKey(_currentRow);
+            NotifyAccessibilitySelectionChanged(value);
             if (!_syncingSelectedIndex) SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
             Invalidate();
         }
@@ -587,6 +589,7 @@ public sealed class ElTable : ElControlBase
         if (_selected.Count == 0) return;
         _selected.Clear();
         SyncSelectedItemsOverride();
+        NotifyAccessibilitySelectionChanged(-1);
         SelectionChanged?.Invoke(this, EventArgs.Empty);
         SelectAllChanged?.Invoke(this, new ElTableSelectionEventArgs(null, -1, false, true));
         Invalidate();
@@ -607,6 +610,7 @@ public sealed class ElTable : ElControlBase
         }
         if (!changed) return;
         SyncSelectedItemsOverride();
+        NotifyAccessibilitySelectionChanged(-1);
         SelectAllChanged?.Invoke(this, new ElTableSelectionEventArgs(null, -1, selected, true));
         SelectionChanged?.Invoke(this, EventArgs.Empty);
         Invalidate();
@@ -662,6 +666,7 @@ public sealed class ElTable : ElControlBase
         if (column is null || column.IsVisible == visible) return;
         column.IsVisible = visible;
         Invalidate();
+        NotifyAccessibilityStateChanged();
     }
 
     /// <summary>设置当前行；仅在数据视图中的行生效，传 null 清除当前行。</summary>
@@ -676,6 +681,7 @@ public sealed class ElTable : ElControlBase
             _selectedIndex = -1;
             CurrentChanged?.Invoke(this, new ElTableRowEventArgs(-1, null));
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            NotifyAccessibilitySelectionChanged(-1);
             Invalidate();
             return;
         }
@@ -687,6 +693,7 @@ public sealed class ElTable : ElControlBase
         try { SelectedIndex = index; }
         finally { _syncingSelectedIndex = false; }
         CurrentChanged?.Invoke(this, new ElTableRowEventArgs(index, item));
+        NotifyAccessibilitySelectionChanged(index);
         Invalidate();
     }
 
@@ -704,6 +711,7 @@ public sealed class ElTable : ElControlBase
         SyncSelectedItemsOverride();
         Select?.Invoke(this, new ElTableSelectionEventArgs(item, index, selected));
         SelectionChanged?.Invoke(this, EventArgs.Empty);
+        NotifyAccessibilitySelectionChanged(index);
         Invalidate();
     }
 
@@ -724,7 +732,11 @@ public sealed class ElTable : ElControlBase
         if (item is null) return;
         var key = ItemKey(item);
         var changed = expanded ? _expandedRows.Add(key) : _expandedRows.Remove(key);
-        if (changed) ExpandChanged?.Invoke(this, new ElTableRowEventArgs(IndexOfViewItem(item), item));
+        if (changed)
+        {
+            ExpandChanged?.Invoke(this, new ElTableRowEventArgs(IndexOfViewItem(item), item));
+            NotifyAccessibilityStateChanged();
+        }
         Invalidate();
     }
 
@@ -788,6 +800,9 @@ public sealed class ElTable : ElControlBase
     /// <param name="top">垂直偏移像素。</param>
     public void SetScrollTop(int top) => SetScroll(top, _horizontalOffset);
 
+    /// <summary>当前纵向滚动偏移（供测试与内部诊断）。</summary>
+    internal int VerticalScrollOffset => _scrollOffset;
+
     /// <summary>设置水平滚动偏移。</summary>
     /// <param name="left">水平偏移像素。</param>
     public void SetScrollLeft(int left) => SetScroll(_scrollOffset, left);
@@ -810,846 +825,4 @@ public sealed class ElTable : ElControlBase
         return GetCellValue(_view[rowIndex], column);
     }
 
-    private int RowHeight => (int)Math.Round(Theme.Scalar(ElTokenKeys.ControlHeightDefault, 38) + 8);
-
-    private void SetScroll(int top, int left)
-    {
-        RebuildViewIfNeeded();
-        var maxTop = Math.Max(0, _view.Count * RowHeight - ClientSize.Height + HeaderHeight + (ShowSummary ? RowHeight : 0));
-        var maxLeft = Math.Max(0, ComputeColumnWidths().Sum(w => (int)w) - ClientSize.Width + ScrollBarSize);
-        var newTop = Math.Max(0, Math.Min(top, maxTop));
-        var newLeft = Math.Max(0, Math.Min(left, maxLeft));
-        if (newTop == _scrollOffset && newLeft == _horizontalOffset) return;
-        _scrollOffset = newTop;
-        _horizontalOffset = newLeft;
-        ScrollChanged?.Invoke(this, EventArgs.Empty);
-        Invalidate();
-    }
-
-    private void InvalidateView()
-    {
-        _viewDirty = true;
-        Invalidate();
-    }
-
-    private void SyncColumnOrder()
-    {
-        if (!_orderDirty && _columnOrder.Count == Columns.Count &&
-            _columnOrder.Where((c, i) => !ReferenceEquals(c, Columns[i])).Count() == 0)
-        {
-            return;
-        }
-        var old = _columnOrder.ToList();
-        _columnOrder.Clear();
-        foreach (var column in Columns) _columnOrder.Add(column);
-        if (old.Count == _columnOrder.Count)
-        {
-            for (var i = 0; i < old.Count; i++)
-            {
-                var idx = _columnOrder.IndexOf(old[i]);
-                if (idx < 0) continue;
-                _columnOrder.RemoveAt(idx);
-                _columnOrder.Insert(i, old[i]);
-            }
-        }
-        _orderDirty = false;
-    }
-
-    private IEnumerable<object?> EnumerateSource()
-    {
-        var source = _itemsSource ?? (IEnumerable)_items;
-        foreach (var item in source) yield return item;
-    }
-
-    private void ApplyDefaultExpand()
-    {
-        if (_defaultExpandApplied || !_defaultExpandAll) return;
-        foreach (var item in EnumerateSource())
-        {
-            if (item is null) continue;
-            _expandedKeys.Add(ItemKey(item));
-            foreach (var child in GetChildren(item))
-            {
-                if (child is not null) _expandedKeys.Add(ItemKey(child));
-            }
-        }
-        _defaultExpandApplied = true;
-    }
-
-    private void RebuildViewIfNeeded()
-    {
-        if (!_viewDirty) return;
-        _viewDirty = false;
-        SyncColumnOrder();
-        ApplyDefaultExpand();
-        _view.Clear();
-        _treeDepth.Clear();
-        _treeHasChildren.Clear();
-
-        var signature = FilterSignature();
-        if (_filterInitialized && signature != _lastFilterSignature) FilterChanged?.Invoke(this, EventArgs.Empty);
-        _filterInitialized = true;
-        _lastFilterSignature = signature;
-
-        var source = EnumerateSource().Where(item => item is not null && MatchesFilters(item)).ToList();
-
-        if (_treeProps is null)
-        {
-            if (_sortOrder != ElTableSortOrder.None && _autoSort && (_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)))
-            {
-                SortList(source, _sortPropertyName ?? string.Empty, _sortOrder);
-            }
-            _view.AddRange(source);
-        }
-        else
-        {
-            var childSet = new HashSet<object>(ReferenceEqualityComparer.Instance);
-            foreach (var item in source)
-            {
-                foreach (var child in GetChildren(item!))
-                {
-                    if (child is not null) childSet.Add(child);
-                }
-            }
-            var roots = source.Where(item => !childSet.Contains(item!)).ToList();
-            if (_sortOrder != ElTableSortOrder.None && _autoSort && (_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)))
-            {
-                SortList(roots, _sortPropertyName ?? string.Empty, _sortOrder);
-            }
-            foreach (var root in roots) AppendTreeRow(root!, 0);
-        }
-
-        if (!_reserveSelection)
-        {
-            _selected.RemoveWhere(item => !_view.Contains(item));
-        }
-
-        if (_selectedIndex >= _view.Count) _selectedIndex = _view.Count > 0 ? _view.Count - 1 : -1;
-        if (_selectedIndex < -1) _selectedIndex = -1;
-        if (_selectedIndex >= 0) _currentRow = _view[_selectedIndex];
-        else if (_currentRow is not null && !_view.Contains(_currentRow)) _currentRow = null;
-        _currentRowKey = _currentRow is null ? null : GetRowKey(_currentRow);
-        ClampScroll();
-        SyncContentControls();
-    }
-
-    private void AppendTreeRow(object item, int depth)
-    {
-        if (!MatchesFilters(item)) return;
-        _treeDepth[item] = depth;
-        _view.Add(item);
-        var children = GetChildren(item);
-        _treeHasChildren[item] = children.Count > 0 || IsLazyHasChildren(item);
-        if (!_expandedKeys.Contains(ItemKey(item)) || children.Count == 0) return;
-        if (_sortOrder != ElTableSortOrder.None && _autoSort && (_sortColumnIndex >= 0 || !string.IsNullOrEmpty(_sortPropertyName)))
-        {
-            SortList(children, _sortPropertyName ?? string.Empty, _sortOrder);
-        }
-        foreach (var child in children)
-        {
-            if (child is not null) AppendTreeRow(child, depth + 1);
-        }
-    }
-
-    private void SortList(List<object?> list, string property, ElTableSortOrder order)
-    {
-        var column = _sortColumnIndex >= 0 && _sortColumnIndex < Columns.Count
-            ? Columns[_sortColumnIndex]
-            : Columns.FirstOrDefault(c => string.Equals(c.PropertyName, property, StringComparison.Ordinal));
-        list.Sort((a, b) =>
-        {
-            var va = column?.SortSelector is not null ? column.SortSelector(a!) : ResolvePath(a, property);
-            var vb = column?.SortSelector is not null ? column.SortSelector(b!) : ResolvePath(b, property);
-            var cmp = CompareValues(va, vb);
-            return order == ElTableSortOrder.Descending ? -cmp : cmp;
-        });
-    }
-
-    private string FilterSignature() => string.Join("|", Enumerable.Select(Columns, c =>
-        $"{c.Header}:{c.PropertyName}:{(c.FilterPredicate is null ? "" : "P")}:{(c.FilteredValue is null ? "" : string.Join(",", c.FilteredValue.Cast<object?>()))}"));
-
-    private bool MatchesFilters(object? item)
-    {
-        if (item is null) return false;
-        foreach (var column in Columns)
-        {
-            if (column.FilterPredicate is not null && !column.FilterPredicate(item)) return false;
-            if (column.FilteredValue is null) continue;
-            var value = ResolvePath(item, column.PropertyName);
-            var text = GetCellValue(item, column);
-            var allowed = false;
-            foreach (var candidate in column.FilteredValue)
-            {
-                if (Equals(candidate, value) || Equals(candidate?.ToString(), text) ||
-                    Equals(candidate?.ToString(), value?.ToString()))
-                {
-                    allowed = true;
-                    break;
-                }
-            }
-            if (!allowed) return false;
-        }
-        return true;
-    }
-
-    internal static object? ResolvePath(object? item, string? path) =>
-        ElMemberPathResolver.ResolvePath(item, path, ignoreCase: true, allowFields: true);
-
-    private string? GetCellValue(object? item, ElTableColumn column)
-    {
-        if (item is null) return null;
-        var raw = column.TextSelector is not null ? column.TextSelector(item) : FormatCell(ResolvePath(item, column.PropertyName));
-        return column.Formatter is not null ? column.Formatter(raw) : raw;
-    }
-
-    private static string? FormatCell(object? value) => value switch
-    {
-        null => string.Empty,
-        IFormattable formattable => formattable.ToString(null, System.Globalization.CultureInfo.CurrentCulture),
-        _ => value.ToString(),
-    };
-
-    private static int CompareValues(object? left, object? right)
-    {
-        if (left is null && right is null) return 0;
-        if (left is null) return -1;
-        if (right is null) return 1;
-        if (left is IComparable comparable && left.GetType() == right.GetType())
-            return comparable.CompareTo(right);
-        return string.Compare(FormatCell(left), FormatCell(right), StringComparison.Ordinal);
-    }
-
-    private object ItemKey(object item) => GetRowKey(item) ?? item;
-
-    private object? GetRowKey(object item) => string.IsNullOrEmpty(_rowKey) ? null : ResolvePath(item, _rowKey);
-
-    private List<object?> GetChildren(object item)
-    {
-        if (_treeProps is null || item is null) return new List<object?>();
-        var node = ResolvePath(item, _treeProps.ChildrenPath);
-        var result = new List<object?>();
-        if (node is IEnumerable enumerable && node is not string)
-        {
-            foreach (var child in enumerable) result.Add(child);
-        }
-        return result;
-    }
-
-    private bool IsLazyHasChildren(object item)
-    {
-        if (_treeProps is null || !_lazy || item is null) return false;
-        var flag = ResolvePath(item, _treeProps.HasChildrenPath);
-        return flag is true;
-    }
-
-    private bool IsSelectable(object item, int index) => _selectable?.Invoke(item, index) ?? true;
-
-    private int IndexOfViewItem(object? item)
-    {
-        for (var i = 0; i < _view.Count; i++)
-        {
-            if (Equals(_view[i], item)) return i;
-        }
-        return -1;
-    }
-
-    private void SyncSelectedItemsOverride()
-    {
-        if (_selectedItemsOverride is null || _syncingSelectedItems) return;
-        _syncingSelectedItems = true;
-        try
-        {
-            _selectedItemsOverride.Clear();
-            foreach (var item in _selected) _selectedItemsOverride.Add(item);
-        }
-        finally { _syncingSelectedItems = false; }
-    }
-
-    private void SyncContentControls()
-    {
-        RebuildViewIfNeeded();
-        var emptyControl = _emptyContent as Control;
-        var appendControl = _appendContent as Control;
-        for (var i = Controls.Count - 1; i >= 0; i--)
-        {
-            var child = Controls[i];
-            if (!ReferenceEquals(child, emptyControl) && !ReferenceEquals(child, appendControl))
-                Controls.RemoveAt(i);
-        }
-        var bodyTop = _showHeader ? HeaderHeight : 0;
-        var bodyHeight = Math.Max(0, ClientSize.Height - bodyTop - (_showSummary ? RowHeight : 0));
-
-        if (emptyControl is not null)
-        {
-            if (emptyControl.Parent != this) Controls.Add(emptyControl);
-            emptyControl.Visible = !_isLoading && _view.Count == 0;
-            emptyControl.Bounds = new Rectangle(0, bodyTop, Math.Max(0, ClientSize.Width - ScrollBarSize), bodyHeight);
-        }
-        if (appendControl is not null)
-        {
-            if (appendControl.Parent != this) Controls.Add(appendControl);
-            appendControl.Visible = true;
-            var height = Math.Min(appendControl.Height > 0 ? appendControl.Height : RowHeight, bodyHeight);
-            appendControl.Bounds = new Rectangle(0, Math.Max(bodyTop, bodyTop + bodyHeight - height),
-                Math.Max(0, ClientSize.Width - ScrollBarSize), height);
-        }
-    }
-
-    private void ClampScroll()
-    {
-        var maxTop = Math.Max(0, _view.Count * RowHeight - ClientSize.Height + HeaderHeight + (_showSummary ? RowHeight : 0));
-        if (_scrollOffset > maxTop) _scrollOffset = maxTop;
-        var maxLeft = Math.Max(0, ComputeColumnWidths().Sum(w => (int)w) - ClientSize.Width + ScrollBarSize);
-        if (_horizontalOffset > maxLeft) _horizontalOffset = maxLeft;
-    }
-
-    private List<float> ComputeColumnWidths()
-    {
-        SyncColumnOrder();
-        var widths = new List<float>();
-        var visible = _columnOrder.Where(c => c.IsVisible).ToList();
-        var available = Math.Max(0, ClientSize.Width - (_showSelection ? 36 : 0) - ScrollBarSize);
-        var fixedTotal = 0f;
-        var flexible = 0;
-        for (var i = 0; i < visible.Count; i++)
-        {
-            var col = visible[i];
-            if (_columnWidths.TryGetValue(i, out var custom) && custom > 0)
-            {
-                widths.Add(custom);
-                fixedTotal += custom;
-            }
-            else if (col.Width > 0)
-            {
-                widths.Add(col.Width);
-                fixedTotal += col.Width;
-            }
-            else
-            {
-                widths.Add(0);
-                flexible++;
-            }
-        }
-        if (flexible > 0)
-        {
-            var each = Math.Max(24f, (available - fixedTotal) / flexible);
-            for (var i = 0; i < widths.Count; i++)
-            {
-                if (widths[i] == 0) widths[i] = each;
-            }
-        }
-        return widths;
-    }
-
-    private static TextFormatFlags ResolveTextFlags(ElTableColumnAlign align) => align switch
-    {
-        ElTableColumnAlign.Center => TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding,
-        ElTableColumnAlign.Right => TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding,
-        _ => TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding,
-    };
-
-    /// <inheritdoc />
-    protected override void OnResize(EventArgs e)
-    {
-        base.OnResize(e);
-        ClampScroll();
-        SyncContentControls();
-    }
-
-    /// <inheritdoc />
-    protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
-    {
-        RebuildViewIfNeeded();
-        var dpi = DpiScale;
-        var h = ScaleF(HeaderHeight);
-        var rowH = ScaleF(RowHeight);
-        var selW = _showSelection ? ScaleF(36) : 0f;
-        var bar = ScaleF(ScrollBarSize);
-        var contentWidth = Math.Max(0, bounds.Width - bar);
-        var bodyTop = _showHeader ? bounds.Top + h : bounds.Top;
-        var bodyBottom = bounds.Bottom - (_showSummary ? rowH : 0);
-        var bodyHeight = Math.Max(0, bodyBottom - bodyTop);
-        var widths = Enumerable.Select(ComputeColumnWidths(), w => ScaleF(w)).ToList();
-        var totalWidth = widths.Sum();
-        var offsetX = ScaleF(_horizontalOffset);
-
-        using var bgBrush = new SolidBrush(theme.Color("BgBase"));
-        g.FillRectangle(bgBrush, Rectangle.Round(bounds));
-
-        if (_border)
-        {
-            using var outerBorderPen = new Pen(theme.Color("BorderLight"), 1f);
-            g.DrawRectangle(outerBorderPen, Rectangle.Round(new RectangleF(bounds.Left + 0.5f, bounds.Top + 0.5f, bounds.Width - 1, bounds.Height - 1)));
-        }
-
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase, 14), FontStyle.Regular, dpi);
-        using var headFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase, 14), FontStyle.Bold, dpi);
-        using var textBrush = new SolidBrush(theme.Color("TextPrimary"));
-        using var headBrush = new SolidBrush(theme.Color("TextRegular"));
-        using var borderPen = new Pen(theme.Color("BorderLight"), 1f);
-        using var gridPen = new Pen(theme.Color("Border"), 1f);
-        using var headBrushFill = new SolidBrush(theme.Color("FillLight"));
-        using var hoverBrush = new SolidBrush(theme.Color("FillLight"));
-        using var selectedBrush = new SolidBrush(theme.Color("PrimaryLight9"));
-        using var stripeBrush = new SolidBrush(theme.Color("FillLight"));
-        using var placeholderBrush = new SolidBrush(theme.Color("TextPlaceholder"));
-
-        if (totalWidth > contentWidth + offsetX) offsetX = Math.Max(0, totalWidth - contentWidth);
-
-        var visibleColumns = GetVisibleColumns();
-        var colRects = new List<RectangleF>();
-        var x = bounds.Left + selW - offsetX;
-        foreach (var width in widths)
-        {
-            colRects.Add(new RectangleF(x, bounds.Top, width, _showHeader ? h : bodyHeight));
-            x += width;
-        }
-
-        if (_showHeader)
-        {
-            g.FillRectangle(headBrushFill, new RectangleF(bounds.Left, bounds.Top, bounds.Width, h));
-            if (selW > 0)
-            {
-                var selRect = new RectangleF(bounds.Left, bounds.Top, selW, h);
-                g.FillRectangle(headBrushFill, selRect);
-                g.DrawRectangle(borderPen, Rectangle.Round(selRect));
-                DrawCheckBox(g, selRect, _view.Count > 0 && _view.All(v => v is not null && _selected.Contains(v)), theme, dpi);
-            }
-            for (var c = 0; c < colRects.Count; c++)
-            {
-                var rect = colRects[c];
-                if (rect.Right < bounds.Left || rect.Left > bounds.Right) continue;
-                var column = visibleColumns[c];
-                g.DrawRectangle(borderPen, Rectangle.Round(rect));
-                var label = column.Header ?? string.Empty;
-                if (_sortColumnIndex >= 0 && ReferenceEquals(Columns[_sortColumnIndex], column) && _sortOrder != ElTableSortOrder.None)
-                {
-                    label += _sortOrder == ElTableSortOrder.Ascending ? " ↑" : " ↓";
-                }
-                var sortFlags = ResolveTextFlags(column.Align);
-                ElPainter.DrawText(g, label, Rectangle.Round(rect), headFont, headBrush.Color, sortFlags);
-                if (c == _hoverHeaderColumn && _columnDragEnabled)
-                {
-                    ElPainter.FillRounded(g, new RectangleF(rect.Left, rect.Top, ScaleF(3), rect.Height),
-                        ScaleF(1), theme.Color("Primary"));
-                }
-            }
-            g.DrawLine(gridPen, bounds.Left, bounds.Top + h, bounds.Right, bounds.Top + h);
-        }
-
-        var clip = new RectangleF(bounds.Left, bodyTop, contentWidth, bodyHeight);
-        g.SetClip(Rectangle.Round(clip));
-        try
-        {
-            var first = Math.Max(0, _scrollOffset / RowHeight);
-            var last = Math.Min(_view.Count - 1, (int)Math.Ceiling((float)(_scrollOffset + bodyHeight) / RowHeight) + 1);
-            var spanSkip = new HashSet<(int Row, int Col)>();
-            for (var r = first; r <= last && r < _view.Count; r++)
-            {
-                var item = _view[r];
-                var ry = bodyTop + ScaleF(r * RowHeight - _scrollOffset);
-                var rowRect = new RectangleF(bounds.Left, ry, totalWidth + selW, rowH);
-                var isCurrent = HighlightCurrentRow && item is not null && Equals(item, _currentRow);
-                var isSelected = item is not null && _selected.Contains(item);
-                if (isSelected || isCurrent) g.FillRectangle(selectedBrush, rowRect);
-                else if (Stripe && r % 2 == 1) g.FillRectangle(stripeBrush, rowRect);
-                else if (r == _hoverRow) g.FillRectangle(hoverBrush, rowRect);
-
-                if (selW > 0)
-                {
-                    var cell = new RectangleF(bounds.Left, ry, selW, rowH);
-                    g.DrawRectangle(gridPen, Rectangle.Round(cell));
-                    DrawCheckBox(g, cell, isSelected, theme, dpi);
-                }
-
-                for (var c = 0; c < colRects.Count; c++)
-                {
-                    if (spanSkip.Contains((r, c))) continue;
-                    var rect = new RectangleF(colRects[c].Left, ry, colRects[c].Width, rowH);
-                    var column = visibleColumns[c];
-                    var rowSpan = 1;
-                    var colSpan = 1;
-                    if (_spanMethod is not null)
-                    {
-                        var span = _spanMethod(new ElTableCellContext(item, r, c, column));
-                        if (span.RowSpan == 0 || span.ColumnSpan == 0) continue;
-                        rowSpan = Math.Max(1, span.RowSpan);
-                        colSpan = Math.Max(1, Math.Min(span.ColumnSpan, colRects.Count - c));
-                        for (var sr = r; sr < Math.Min(_view.Count, r + rowSpan); sr++)
-                            for (var sc = c; sc < c + colSpan; sc++)
-                                if (sr != r || sc != c) spanSkip.Add((sr, sc));
-                        rect.Width = colRects.Skip(c).Take(colSpan).Sum(w => w.Width);
-                        rect.Height = ScaleF(RowHeight * rowSpan);
-                    }
-                    g.DrawRectangle(gridPen, Rectangle.Round(rect));
-                    var text = GetCellValue(item, column);
-                    if (_treeDepth.TryGetValue(item!, out var depth) && depth > 0)
-                    {
-                        var indent = ScaleF(14 * depth);
-                        rect.X += indent;
-                        rect.Width -= indent;
-                    }
-                    var flags = ResolveTextFlags(column.Align);
-                    ElPainter.DrawText(g, text, Rectangle.Round(rect), font, textBrush.Color, flags);
-                }
-                g.DrawLine(gridPen, bounds.Left, ry + rowH, bounds.Right, ry + rowH);
-            }
-
-            if (_view.Count == 0 && _emptyContent is not string)
-            {
-                var label = _isLoading ? ElWinLocale.Current.LoadingEllipsisText : _emptyText;
-                ElPainter.DrawText(g, label, Rectangle.Round(new RectangleF(bounds.Left, bodyTop, contentWidth, bodyHeight)),
-                    font, placeholderBrush.Color, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            }
-            if (_emptyContent is string emptyText)
-            {
-                ElPainter.DrawText(g, emptyText, Rectangle.Round(new RectangleF(bounds.Left, bodyTop, contentWidth, bodyHeight)),
-                    font, placeholderBrush.Color, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            }
-            if (_appendContent is string appendText)
-            {
-                ElPainter.DrawText(g, appendText, Rectangle.Round(new RectangleF(bounds.Left, bodyBottom - rowH, contentWidth, rowH)),
-                    font, placeholderBrush.Color, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            }
-        }
-        finally { g.ResetClip(); }
-
-        if (_showSummary)
-        {
-            var summaryY = bodyBottom;
-            using var summaryBrush = new SolidBrush(theme.Color("FillLight"));
-            g.FillRectangle(summaryBrush, new RectangleF(bounds.Left, summaryY, bounds.Width, rowH));
-            g.DrawLine(gridPen, bounds.Left, summaryY, bounds.Right, summaryY);
-            var summaryValues = _summaryMethod?.Invoke(new ElTableSummaryContext(visibleColumns, _view));
-            if (summaryValues is not null)
-            {
-                for (var c = 0; c < colRects.Count && c < summaryValues.Count; c++)
-                {
-                    var rect = new RectangleF(colRects[c].Left, summaryY, colRects[c].Width, rowH);
-                    ElPainter.DrawText(g, FormatCell(summaryValues[c]), Rectangle.Round(rect), font, textBrush.Color,
-                        ResolveTextFlags(visibleColumns[c].Align));
-                }
-            }
-        }
-
-        if (_view.Count * RowHeight > bodyHeight)
-        {
-            var trackH = Math.Max(20f, bodyHeight - ScaleF(24));
-            var thumbH = Math.Max(16f, trackH * bodyHeight / (_view.Count * RowHeight));
-            var ratio = _scrollOffset / (float)Math.Max(1, _view.Count * RowHeight - bodyHeight);
-            var thumbY = bodyTop + ratio * (trackH - thumbH);
-            var sb = new RectangleF(bounds.Right - bar, bodyTop, bar, bodyHeight);
-            using var trackBrush = new SolidBrush(theme.Color("FillLight"));
-            g.FillRectangle(trackBrush, sb);
-            using var thumbBrush = new SolidBrush(theme.Color("Border"));
-            ElPainter.FillRounded(g, new RectangleF(sb.Left + ScaleF(2), thumbY, sb.Width - ScaleF(4), thumbH), ScaleF(4), thumbBrush.Color);
-        }
-    }
-
-    private static void DrawCheckBox(Graphics g, RectangleF cell, bool selected, ElWinTheme theme, float dpi)
-    {
-        var size = ScaleF(14, dpi);
-        var box = new RectangleF(cell.Left + (cell.Width - size) / 2, cell.Top + (cell.Height - size) / 2, size, size);
-        using var pen = new Pen(theme.Color(selected ? "Primary" : "Border"), 1.5f);
-        using var fill = new SolidBrush(theme.Color(selected ? "Primary" : "BgBase"));
-        g.FillRectangle(fill, Rectangle.Round(box));
-        g.DrawRectangle(pen, Rectangle.Round(box));
-        if (selected)
-        {
-            using var tick = new Pen(theme.Color("BgBase"), 1.8f);
-            g.DrawLines(tick, new[]
-            {
-                new PointF(box.Left + size * 0.22f, box.Top + size * 0.52f),
-                new PointF(box.Left + size * 0.43f, box.Top + size * 0.74f),
-                new PointF(box.Left + size * 0.78f, box.Top + size * 0.28f),
-            });
-        }
-    }
-
-    private static float ScaleF(float dip, float dpi) => dip * dpi / 96f;
-
-    private (int Row, int Col, RectangleF Rect) HitTest(int x, int y)
-    {
-        RebuildViewIfNeeded();
-        var widths = ComputeColumnWidths();
-        var column = GetVisibleColumns();
-        var selW = _showSelection ? 36 : 0;
-        var headerH = _showHeader ? HeaderHeight : 0;
-        var offsetX = _horizontalOffset;
-        var totalWidth = widths.Sum(w => (int)w);
-        if (totalWidth + selW - offsetX < ClientSize.Width - ScrollBarSize)
-            offsetX = Math.Max(0, totalWidth + selW - ClientSize.Width + ScrollBarSize);
-
-        var px = x + offsetX - selW;
-        var col = -1;
-        var cx = 0;
-        for (var i = 0; i < widths.Count; i++)
-        {
-            if (px >= cx && px < cx + widths[i]) { col = i; break; }
-            cx += (int)widths[i];
-        }
-        var row = y >= headerH ? (y - headerH + _scrollOffset) / RowHeight : -1;
-        if (row >= _view.Count) row = -1;
-        var rect = col >= 0
-            ? new RectangleF(selW + cx - offsetX, headerH, widths[col], y < headerH ? headerH : RowHeight)
-            : RectangleF.Empty;
-        return (row, col, rect);
-    }
-
-    /// <inheritdoc />
-    protected override void OnMouseDown(MouseEventArgs e)
-    {
-        base.OnMouseDown(e);
-        RebuildViewIfNeeded();
-        var hit = HitTest(e.X, e.Y);
-        var headerH = _showHeader ? HeaderHeight : 0;
-
-        if (e.Button == MouseButtons.Left && e.Clicks == 2)
-        {
-            if (hit.Row < 0 && hit.Col >= 0 && e.Y < headerH)
-            {
-                var col = GetVisibleColumns()[hit.Col];
-                CellDoubleClick?.Invoke(this, new ElTableCellEventArgs(-1, Columns.IndexOf(col), col, null, col.Header));
-            }
-            else if (hit.Row >= 0)
-            {
-                var item = _view[hit.Row];
-                if (hit.Col >= 0)
-                {
-                    var col = GetVisibleColumns()[hit.Col];
-                    CellDoubleClick?.Invoke(this, new ElTableCellEventArgs(hit.Row, Columns.IndexOf(col), col, item, GetCellValue(item, col)));
-                }
-                RowDoubleClick?.Invoke(this, new ElTableRowEventArgs(hit.Row, item));
-            }
-            return;
-        }
-
-        if (e.Button != MouseButtons.Left) return;
-
-        if (e.Y < headerH)
-        {
-            _dragStartX = e.X;
-            if (hit.Col >= 0)
-            {
-                _dragColumnIndex = hit.Col;
-                _dragColumn = GetVisibleColumns()[hit.Col];
-                _dragColumnTarget = hit.Col;
-            }
-            return;
-        }
-
-        if (_showSelection && e.X < 36)
-        {
-            if (hit.Row >= 0) ToggleRowSelection(_view[hit.Row]);
-            return;
-        }
-
-        if (hit.Row >= 0)
-        {
-            SelectedIndex = hit.Row;
-            SetCurrentRow(_view[hit.Row]);
-            RowClick?.Invoke(this, new ElTableRowEventArgs(hit.Row, _view[hit.Row]));
-            if (hit.Col >= 0)
-            {
-                var col = GetVisibleColumns()[hit.Col];
-                CellClick?.Invoke(this, new ElTableCellEventArgs(hit.Row, Columns.IndexOf(col), col, _view[hit.Row], GetCellValue(_view[hit.Row], col)));
-            }
-            if (_treeProps is not null && _treeDepth.TryGetValue(_view[hit.Row]!, out var depth))
-            {
-                if (e.X >= 36 + depth * 14 && e.X < 36 + (depth + 1) * 14)
-                {
-                    ToggleRowExpansion(_view[hit.Row]!);
-                    return;
-                }
-            }
-            if (_rowDragEnabled)
-            {
-                _dragRowIndex = hit.Row;
-                _dragRowTarget = hit.Row;
-                _dragStartY = e.Y;
-                _dragRowActive = false;
-            }
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        base.OnMouseMove(e);
-        var hit = HitTest(e.X, e.Y);
-        var headerH = _showHeader ? HeaderHeight : 0;
-        var newHoverRow = e.Y < headerH ? -1 : hit.Row;
-        var newHoverHeader = e.Y < headerH ? hit.Col : -1;
-        if (newHoverRow != _hoverRow || newHoverHeader != _hoverHeaderColumn)
-        {
-            _hoverRow = newHoverRow;
-            _hoverHeaderColumn = newHoverHeader;
-            Invalidate();
-        }
-
-        if (_columnDragEnabled && _dragColumn is not null)
-        {
-            var widths = ComputeColumnWidths();
-            var selW = _showSelection ? 36 : 0;
-            var pos = e.X + _horizontalOffset - selW;
-            var acc = 0;
-            var target = 0;
-            for (var i = 0; i < widths.Count; i++)
-            {
-                if (pos >= acc + widths[i] / 2) target = i + 1;
-                acc += (int)widths[i];
-            }
-            _dragColumnTarget = Math.Min(GetVisibleColumns().Count - 1, Math.Max(0, target));
-        }
-
-        if (_rowDragEnabled && _dragRowIndex >= 0 && Math.Abs(e.Y - _dragStartY) > 4)
-        {
-            _dragRowActive = true;
-            _dragRowTarget = Math.Max(0, Math.Min(_view.Count - 1, (e.Y - headerH + _scrollOffset) / RowHeight));
-        }
-
-        if (_showOverflowTooltip && e.Y >= headerH && hit.Row >= 0 && hit.Col >= 0)
-        {
-            var col = GetVisibleColumns()[hit.Col];
-            var text = GetCellValue(_view[hit.Row], col);
-            using var font = Theme.CreateFont((float)Theme.Scalar(ElTokenKeys.FontSizeBase, 14), FontStyle.Regular, DpiScale);
-            if (!string.IsNullOrEmpty(text) && ElPainter.MeasureText(text, font).Width > hit.Rect.Width)
-                ElWinOverlayManager.ShowTooltip(this, text!);
-            else
-                ElWinOverlayManager.HideTooltip();
-        }
-        else if (_showOverflowTooltip)
-        {
-            ElWinOverlayManager.HideTooltip();
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void OnMouseUp(MouseEventArgs e)
-    {
-        base.OnMouseUp(e);
-        var hit = HitTest(e.X, e.Y);
-        var headerH = _showHeader ? HeaderHeight : 0;
-
-        if (e.Button == MouseButtons.Right)
-        {
-            if (e.Y < headerH)
-            {
-                if (hit.Col >= 0)
-                {
-                    var col = GetVisibleColumns()[hit.Col];
-                    HeaderContextMenu?.Invoke(this, new ElTableCellEventArgs(-1, Columns.IndexOf(col), col, null, col.Header));
-                }
-            }
-            else if (hit.Row >= 0)
-            {
-                var item = _view[hit.Row];
-                if (hit.Col >= 0)
-                {
-                    var col = GetVisibleColumns()[hit.Col];
-                    CellContextMenu?.Invoke(this, new ElTableCellEventArgs(hit.Row, Columns.IndexOf(col), col, item, GetCellValue(item, col)));
-                }
-                RowContextMenu?.Invoke(this, new ElTableRowEventArgs(hit.Row, item));
-            }
-            _dragColumn = null;
-            _dragRowIndex = -1;
-            return;
-        }
-
-        if (e.Button != MouseButtons.Left) return;
-
-        if (_dragColumn is null && e.Y < headerH && hit.Col >= 0)
-        {
-            var column = GetVisibleColumns()[hit.Col];
-            var index = Columns.IndexOf(column);
-            HeaderClick?.Invoke(this, new ElTableCellEventArgs(-1, index, column, null, column.Header));
-            if (column.Sortable) SortBy(index, !(_sortColumnIndex == index && _sortAscending));
-            return;
-        }
-
-        if (_dragColumn is null && !_dragRowActive && e.Y >= headerH && hit.Row >= 0 && SelectedIndex != hit.Row)
-        {
-            SelectedIndex = hit.Row;
-            RowClick?.Invoke(this, new ElTableRowEventArgs(hit.Row, _view[hit.Row]));
-            if (hit.Col >= 0)
-            {
-                var col = GetVisibleColumns()[hit.Col];
-                CellClick?.Invoke(this, new ElTableCellEventArgs(hit.Row, Columns.IndexOf(col), col, _view[hit.Row], GetCellValue(_view[hit.Row], col)));
-            }
-        }
-
-        if (_dragColumn is not null)
-        {
-            var moved = _dragColumnIndex != _dragColumnTarget;
-            if (moved)
-            {
-                SyncColumnOrder();
-                var from = _columnOrder.IndexOf(_dragColumn);
-                if (from >= 0)
-                {
-                    var to = Math.Max(0, Math.Min(_columnOrder.Count - 1, _dragColumnTarget));
-                    _columnOrder.RemoveAt(from);
-                    _columnOrder.Insert(to, _dragColumn);
-                    _orderDirty = false;
-                    Invalidate();
-                }
-            }
-            if (!moved && e.Y < headerH)
-            {
-                var index = Columns.IndexOf(_dragColumn);
-                HeaderClick?.Invoke(this, new ElTableCellEventArgs(-1, index, _dragColumn, null, _dragColumn.Header));
-                if (_dragColumn.Sortable) SortBy(index, !(_sortColumnIndex == index && _sortAscending));
-            }
-            _dragColumn = null;
-            _dragColumnIndex = -1;
-            _dragColumnTarget = -1;
-            return;
-        }
-
-        if (_dragRowActive && _dragRowIndex >= 0 && _dragRowTarget >= 0 && _dragRowIndex != _dragRowTarget)
-        {
-            var sourceIndex = _dragRowIndex;
-            var targetIndex = _dragRowTarget;
-            RowDrop?.Invoke(this, new ElTableRowDropEventArgs(sourceIndex, targetIndex));
-            var list = (_itemsSource as IList) ?? _items;
-            if (sourceIndex >= 0 && sourceIndex < list.Count && targetIndex >= 0 && targetIndex < list.Count)
-            {
-                var item = list[sourceIndex];
-                list.RemoveAt(sourceIndex);
-                list.Insert(targetIndex, item);
-                InvalidateView();
-            }
-        }
-        _dragRowIndex = -1;
-        _dragRowActive = false;
-    }
-
-    /// <inheritdoc />
-    protected override void OnMouseLeave(EventArgs e)
-    {
-        base.OnMouseLeave(e);
-        _hoverRow = -1;
-        _hoverHeaderColumn = -1;
-        _dragColumn = null;
-        _dragRowIndex = -1;
-        _dragRowActive = false;
-        if (_showOverflowTooltip) ElWinOverlayManager.HideTooltip();
-        Invalidate();
-    }
-
-    /// <inheritdoc />
-    protected override void OnMouseWheel(MouseEventArgs e)
-    {
-        base.OnMouseWheel(e);
-        SetScroll(_scrollOffset - (e.Delta > 0 ? RowHeight : -RowHeight), _horizontalOffset);
-    }
-
-    /// <inheritdoc />
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-        if (e.KeyCode == Keys.Down) SelectedIndex = Math.Min(_view.Count - 1, _selectedIndex + 1);
-        else if (e.KeyCode == Keys.Up) SelectedIndex = Math.Max(0, _selectedIndex - 1);
-        else if (e.KeyCode == Keys.Space && _selectedIndex >= 0) ToggleRowSelection(_view[_selectedIndex]);
-    }
 }

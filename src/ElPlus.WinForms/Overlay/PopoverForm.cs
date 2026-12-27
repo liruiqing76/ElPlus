@@ -88,7 +88,7 @@ internal sealed class PopoverForm : Form
         if (!string.IsNullOrWhiteSpace(_title))
         {
             var pad = (int)Math.Round(12 * _scale);
-            using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+            var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
             ElPainter.DrawText(
                 g,
                 _title,

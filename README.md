@@ -19,13 +19,13 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 | 工程 | 用途 | 引用方式 |
 |---|---|---|
 | `ElPlus.Wpf` | WPF 组件库（现有完整实现） | `dotnet add package ElPlus.Wpf` |
-| `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–6 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
+| `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–8 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
 
 **目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
-- WPF 侧：90 个 Element Plus 对齐控件类（按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示）
-- WinForms 侧：73 个 GDI+ 自绘控件（基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航），共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
+- WPF 侧：90 个公开控件类（`src/ElPlus.Wpf/Controls/` 共 94 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示）
+- WinForms 侧：91 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 94 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` 辅助面板），GDI+ 自绘，共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
 - 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
@@ -148,7 +148,7 @@ ElWinLocale.Reset();
 ```powershell
 dotnet build ElPlus.sln                                   # 0 错误 0 警告
 dotnet test ElPlus.sln                                    # WPF + WinForms 全量测试（含规范守卫与性能基准）
-dotnet pack src\ElPlus.Wpf\ElPlus.Wpf.csproj -c Release           # 生成 NuGet 包（lib + XML 文档 + README + LICENSE）
+dotnet pack src\ElPlus.Wpf\ElPlus.Wpf.csproj -c Release           # 生成 NuGet 包（lib + XML 文档 + README + LICENSE + THIRD-PARTY-NOTICES + 图标）
 dotnet run --project src\ElPlus.Demo                      # 运行 WPF 文档站 / 示例应用
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 dotnet run --project src\ElPlus.WinForms.Demo             # 运行 WinForms 原型 Demo
@@ -158,4 +158,5 @@ src\ElPlus.WinForms.Demo\bin\Debug\net9.0-windows\ElPlus.WinForms.Demo.exe --scr
 ## 许可
 
 - 代码：MIT，见 [LICENSE](LICENSE)。
+- 第三方声明：随 NuGet 包分发，见 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)。
 - 图标：来自 [Element Plus Icons](https://github.com/element-plus/element-plus-icons)，MIT，见 [assets/icons/LICENSE](assets/icons/LICENSE)。

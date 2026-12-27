@@ -167,7 +167,7 @@ public class ElLink : ElControlBase
             color = Type == ElLinkType.Default ? theme.Color("TextPrimary") : theme.Color(Type + "Dark2");
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
 
         var textBounds = bounds;

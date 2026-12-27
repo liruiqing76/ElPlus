@@ -245,7 +245,7 @@ public class ElSteps : ElControlBase
         var padX = ScaleF(8f);
         var width = Math.Max(1, bounds.Width - padX * 2);
         var stepWidth = width / Items.Count;
-        using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
 
         for (var i = 0; i < Items.Count; i++)
         {
@@ -291,9 +291,9 @@ public class ElSteps : ElControlBase
         var rowHeight = Math.Max(circle + ScaleF(16f), bounds.Height / Items.Count);
         var circleX = bounds.X + ScaleF(8f);
         var textLeft = circleX + circle + ScaleF(12f);
-        using var numberFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
-        using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
-        using var descFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+        var numberFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
+        var descFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
 
         for (var i = 0; i < Items.Count; i++)
         {
@@ -370,9 +370,9 @@ public class ElSteps : ElControlBase
         var gap = double.IsNaN(_space) ? 0f : ScaleF((float)Math.Max(0, _space));
         var stepWidth = Math.Max(1f, width / Items.Count - gap);
         var circleY = bounds.Y + ScaleF(4f);
-        using var numberFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
-        using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
-        using var descFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+        var numberFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
+        var descFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
 
         for (var i = 0; i < Items.Count; i++)
         {

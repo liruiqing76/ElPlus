@@ -90,7 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 ### 可访问性
 
 - WPF：11 个控件提供 `AutomationPeer`（`ElInput` IValueProvider、`ElDialog` IWindowProvider、`ElTable` IGrid/ISelectionProvider 等）+ `AutomationProperties.Name` 标注。
-- WinForms：约 45 个控件设置 `AccessibleRole` / `AccessibleName`（含浮层 Form），不覆写 `AccessibilityObject`、不暴露 UIA 模式。取舍：先保证名称 / 角色可读，UIA 模式定制成本高，暂不追平。
+- WinForms：约 45 个控件设置 `AccessibleRole` / `AccessibleName`（含浮层 Form）；`ElSelect` / `ElTable` / `ElTree` / `ElDatePicker` 已覆写 `CreateAccessibilityInstance`，暴露选项 / 行 / 单元格 / 层级节点名称与选中、勾选、展开状态，并随状态变化触发 `AccessibilityNotifyClients`；其余控件仍以名称 / 角色可读为主，UIA Provider 模式定制成本高，暂不追平。
 
 ### 主题 / 令牌 / 本地化管线
 
@@ -106,7 +106,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 
 ### 高 DPI / 文本渲染 / 拖放 / 右键
 
-- 高 DPI：WinForms 以 `DeviceDpi / 96` 显式缩放（库内约 892 处），`HighDpiMode` 由宿主决定（Demo 用 `PerMonitorV2`）；WPF 由布局系统自动缩放，仅 `ElTable` 一处显式 `GetDpi`。
+- 高 DPI：WinForms 以 `DeviceDpi / 96` 显式缩放（库内约 892 处），`HighDpiMode` 由宿主决定（Demo 用 `PerMonitorV2`）；`ElControlBase.OnDpiChangedAfterParent` 会刷新基础字体、重算令牌尺寸并重绘，`ElRichText` / `ElMarkdown` 字体缓存键包含字体族与 DPI，`LoadingOverlay` 在 DPI 变化时释放缓存字体；跨屏/高 DPI 手工验证清单见 `src/ElPlus.WinForms.Demo/README.md` 与 `src/ElPlus.Demo/README.md`。WPF 由布局系统自动缩放，仅 `ElTable` 一处显式 `GetDpi`；两侧 RTL 均列为后续排期（`docs/BACKLOG.md` §8）。
 - 文本渲染：WinForms 走 GDI `TextRenderer`（`ElPainter`），字体绘制时 `CreateFont`（编辑器 `TextBox` 走 `ElTrackedFont` 缓存）；WPF 用字体令牌。
 - 拖放：两侧均不使用 `DoDragDrop`，上传 / 树节点 / 表格列行拖动全部鼠标捕获手写。
 - 右键菜单：两侧均不创建系统菜单（WPF `ContextMenuOpening` 事件 / WinForms `MouseButtons.Right`），统一走各自浮层出口。

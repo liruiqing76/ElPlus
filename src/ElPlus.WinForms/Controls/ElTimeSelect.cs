@@ -410,7 +410,7 @@ public class ElTimeSelect : ElControlBase, IElWinFormControl
         var showClear = Clearable && _value is not null && !disabled && (IsHover || focused);
         var clearWidth = showClear ? ScaleDip(20) : 0;
         var textRight = bounds.Right - arrowWidth - clearWidth;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var text = DisplayText;
         var textRect = new Rectangle((int)left, (int)bounds.Y, Math.Max(0, (int)(textRight - left)), (int)bounds.Height);
         if (text.Length > 0)
@@ -437,7 +437,7 @@ public class ElTimeSelect : ElControlBase, IElWinFormControl
         if (showClear)
         {
             _clearRect = new RectangleF(bounds.Right - arrowWidth - ScaleDip(18), bounds.Y + (bounds.Height - ScaleDip(18)) / 2f, ScaleDip(18), ScaleDip(18));
-            using var clearFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+            var clearFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 "×",
@@ -452,7 +452,7 @@ public class ElTimeSelect : ElControlBase, IElWinFormControl
         }
 
         var arrowRect = new RectangleF(bounds.Right - arrowWidth, bounds.Y, arrowWidth, bounds.Height);
-        using var arrowFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var arrowFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             _popupOpen ? "▴" : "▾",
@@ -606,8 +606,8 @@ internal sealed class TimeSelectPanel : Control
         _rowRects.Clear();
         var pad = PxF(PadDip);
         var rowHeight = PxF(RowDip);
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
-        using var boldFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var boldFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
         var visibleRows = Math.Min(MaxVisibleRows, Math.Max(0, _options.Count - _offset));
         for (var row = 0; row < visibleRows; row++)
         {

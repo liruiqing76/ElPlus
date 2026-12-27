@@ -505,16 +505,14 @@ public class ElCollapseItem : Panel
             : new Rectangle(Width - padX - arrowSize, (headerHeight - arrowSize) / 2, arrowSize, arrowSize);
         var textLeft = iconOnLeft ? arrowRect.Right + ScaleDip(8) : padX;
         var textRight = iconOnLeft ? Width - padX : arrowRect.X - ScaleDip(8);
-        using (var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale))
-        {
-            ElPainter.DrawText(
-                g,
-                Header,
-                new Rectangle(textLeft, 0, Math.Max(0, textRight - textLeft), headerHeight),
-                font,
-                Disabled ? theme.Color("DisabledText") : theme.Color("TextPrimary"),
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-        }
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
+        ElPainter.DrawText(
+            g,
+            Header,
+            new Rectangle(textLeft, 0, Math.Max(0, textRight - textLeft), headerHeight),
+            font,
+            Disabled ? theme.Color("DisabledText") : theme.Color("TextPrimary"),
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
         var arrowColor = Disabled ? theme.Color("DisabledText") : theme.Color("TextSecondary");
         using (var arrowPen = new Pen(arrowColor, Math.Max(1.5f, 1.6f * scale))

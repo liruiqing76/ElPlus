@@ -790,8 +790,8 @@ public class ElUpload : ElControlBase
     {
         var disabled = !Enabled;
         var radius = ScaleF((float)theme.Scalar(ElTokenKeys.CornerRadiusBase));
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        using var smallFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var smallFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
 
         var textSize = ElPainter.MeasureText(ButtonText, font);
         var buttonWidth = ScaleDip(ButtonDip + 28) + textSize.Width;
@@ -859,7 +859,7 @@ public class ElUpload : ElControlBase
         var listTop = ScaleF(ButtonDip + GapDip);
         var rowHeight = ScaleF(RowDip);
         var removeSize = ScaleF(20);
-        using var removeFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+        var removeFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
 
         for (var i = 0; i < _files.Count; i++)
         {
@@ -960,7 +960,7 @@ public class ElUpload : ElControlBase
         var cardHeight = ScaleF(CardHeightDip);
         var gap = ScaleF(CardGapDip);
         var columns = Math.Max(1, (int)((bounds.Width + gap) / (cardWidth + gap)));
-        using var iconFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+        var iconFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
 
         for (var i = 0; i < _files.Count; i++)
         {

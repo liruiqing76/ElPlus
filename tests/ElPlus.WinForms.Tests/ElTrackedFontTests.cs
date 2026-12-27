@@ -16,13 +16,55 @@ public class ElTrackedFontTests
         control.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
     }
 
-    /// <summary>断言编辑器当前引用的字体仍可用：字体被释放后访问其属性会抛 ArgumentException。</summary>
-    private static void AssertFontAlive(TextBox editor)
+    /// <summary>断言控件当前引用的字体仍可用：字体被释放后访问其属性会抛 ArgumentException。</summary>
+    private static void AssertFontAlive(Control control)
     {
-        var font = editor.Font;
+        var font = control.Font;
         Assert.NotNull(font);
         _ = font.Height;
         _ = font.SizeInPoints;
+    }
+
+    [Fact]
+    public void ElWinTheme_GetFont_ShouldCachePerThemeInstance()
+    {
+        var theme = ElWinThemeManager.Current;
+        var first = theme.GetFont(14f, FontStyle.Regular, 1f);
+        var second = theme.GetFont(14f, FontStyle.Regular, 1f);
+        Assert.Same(first, second);
+
+        var other = new ElWinTheme(ElWinThemeManager.CurrentSpec);
+        Assert.NotSame(first, other.GetFont(14f, FontStyle.Regular, 1f));
+    }
+
+    [Fact]
+    public void ElControlBase_InitialFont_ShouldUseThemeTokensAndFollowThemeChange()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var button = new ElButton();
+                var scale = button.DeviceDpi <= 0 ? 1f : button.DeviceDpi / 96f;
+                var theme = ElWinThemeManager.Current;
+                var expected = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+                Assert.Same(expected, button.Font);
+
+                ElWinThemeManager.SetMode(ElThemeMode.Dark);
+                var darkTheme = ElWinThemeManager.Current;
+                var darkExpected = darkTheme.GetFont((float)darkTheme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+                // WinForms 的 Control.Font setter 对「相等」字体的赋值是空操作：保留等价实例即可（旧实例仍可用、未被释放）。
+                Assert.Equal(darkExpected.Name, button.Font.Name);
+                Assert.Equal(darkExpected.Size, button.Font.Size);
+                AssertFontAlive(button);
+                button.Dispose();
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
     }
 
     [Fact]
@@ -90,5 +132,61 @@ public class ElTrackedFontTests
             Assert.Same(fontAfterCreate, input.Editor.Font);
             AssertFontAlive(input.Editor);
         });
+    }
+
+    [Fact]
+    public void WinFormsControls_DpiChange_ShouldRefreshMetricsAndKeepFontsAlive()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                using var probe = new DpiProbeControl();
+                var sizeCallbacks = probe.SizeCallbackCount;
+                probe.SimulateDpiChanged();
+                Assert.Equal(sizeCallbacks + 1, probe.SizeCallbackCount);
+                AssertFontAlive(probe);
+
+                using var rich = new RichTextDpiProbe { Width = 240, Height = 100, Text = "文本" };
+                rich.SimulateDpiChanged();
+                AssertFontAlive(rich);
+
+                using var markdown = new MarkdownDpiProbe { Width = 240, Height = 100, Source = "# 标题" };
+                markdown.SimulateDpiChanged();
+                AssertFontAlive(markdown);
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    private sealed class DpiProbeControl : ElControlBase
+    {
+        public int SizeCallbackCount { get; private set; }
+
+        protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
+        {
+        }
+
+        protected override void OnControlSizeChanged()
+        {
+            base.OnControlSizeChanged();
+            SizeCallbackCount++;
+        }
+
+        public void SimulateDpiChanged() => OnDpiChangedAfterParent(EventArgs.Empty);
+    }
+
+    private sealed class RichTextDpiProbe : ElRichText
+    {
+        public void SimulateDpiChanged() => OnDpiChangedAfterParent(EventArgs.Empty);
+    }
+
+    private sealed class MarkdownDpiProbe : ElMarkdown
+    {
+        public void SimulateDpiChanged() => OnDpiChangedAfterParent(EventArgs.Empty);
     }
 }

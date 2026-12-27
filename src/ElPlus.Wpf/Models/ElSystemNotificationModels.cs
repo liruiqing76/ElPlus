@@ -35,4 +35,10 @@ public sealed class ElSystemNotificationOptions
 
     /// <summary>显示时长；默认 <see cref="DefaultTimeout"/>，实际取值会被限制在 1 秒到 30 秒之间。</summary>
     public TimeSpan Timeout { get; set; } = DefaultTimeout;
+
+    /// <summary>托盘图标悬停显示的应用名，默认 <c>"ElPlus"</c>；空白时回落默认值，超过 63 个字符会被截断。</summary>
+    public string ApplicationName { get; set; } = "ElPlus";
+
+    /// <summary>托盘图标，默认 null（使用 <see cref="System.Drawing.SystemIcons.Application"/>）；调用方保留所有权，库不会释放传入的图标实例。</summary>
+    public System.Drawing.Icon? TrayIcon { get; set; }
 }

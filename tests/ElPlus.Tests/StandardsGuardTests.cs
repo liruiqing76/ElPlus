@@ -53,8 +53,23 @@ public class StandardsGuardTests
         RegexOptions.Compiled);
 
     private static readonly Regex ForbiddenHardcodedColorInCSharp = new(
-        @"\bBrushes\s*\.|\bColor\s*\.\s*From(?:Rgb|Argb|ScRgb|Hex|KnownColor|Name)\s*\(",
+        @"(?<![\w.])(?:Brushes|Colors|SystemColors)\s*\.\s*[A-Za-z_]" +
+        @"|\bColor\s*\.\s*From(?:Rgb|Argb|ScRgb|Hex|KnownColor|Name)\s*\(",
         RegexOptions.Compiled);
+
+    // 语义透明不是主题色：允许 Brushes.Transparent 作为资源缺失时的回退（ElValidate）。
+    private static readonly Regex AllowedSemanticTransparent = new(
+        @"\bBrushes\s*\.\s*Transparent\b",
+        RegexOptions.Compiled);
+
+    // 颜色数据 / 颜色算法 / 主题定义的合法归属地（逐文件白名单，新增文件需在此说明理由）。
+    private static readonly Dictionary<string, string> ColorAlgorithmWhitelist = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["src/ElPlus.Wpf/Theme/ElPalette.cs"] = "默认调色板数据与 mix 混色算法（语义颜色的唯一数据源）",
+        ["src/ElPlus.Wpf/Theme/ElThemes.cs"] = "内置主题定义数据（含高对比度颜色覆盖）",
+        ["src/ElPlus.Wpf/Models/ElColorUtil.cs"] = "颜色字符串解析 / 格式化工具",
+        ["src/ElPlus.Wpf/Models/ElColorPickerMath.cs"] = "取色器 HSV / RGB 颜色空间与渐变算法",
+    };
 
     [Fact]
     public void ThemeXaml_ShouldNotHardcodeColors()
@@ -180,7 +195,6 @@ public class StandardsGuardTests
     public void LibraryCode_ShouldNotCallForbiddenUiApis()
     {
         var violations = new List<string>();
-        var controlsDir = Path.Combine(Root, "src/ElPlus.Wpf/Controls");
         foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf"), "*.cs", SearchOption.AllDirectories))
         {
             if (IsGenerated(file))
@@ -188,22 +202,44 @@ public class StandardsGuardTests
                 continue;
             }
 
+            var relative = Relative(file);
             var text = StripCSharpNoise(File.ReadAllText(file));
             foreach (Match match in ForbiddenUiCall.Matches(text))
             {
-                violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 禁止调用 {match.Value.Trim()}（浮层必须走 OverlayManager，库内禁止弹窗与调试输出）");
+                violations.Add($"{relative}:{LineOf(text, match.Index)} 禁止调用 {match.Value.Trim()}（浮层必须走 OverlayManager，库内禁止弹窗与调试输出）");
             }
 
-            if (IsUnder(file, controlsDir))
+            if (ColorAlgorithmWhitelist.ContainsKey(relative))
             {
-                foreach (Match match in ForbiddenHardcodedColorInCSharp.Matches(text))
-                {
-                    violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 控件代码禁止硬编码颜色（{match.Value.Trim()}），颜色只能放进模板用 DynamicResource 引用");
-                }
+                continue;
+            }
+
+            var colorCode = AllowedSemanticTransparent.Replace(text, string.Empty);
+            foreach (Match match in ForbiddenHardcodedColorInCSharp.Matches(colorCode))
+            {
+                violations.Add($"{relative}:{LineOf(colorCode, match.Index)} 出现硬编码颜色（{match.Value.Trim()}），颜色只能放进调色板 / 主题数据或模板 DynamicResource 令牌");
             }
         }
 
         Assert.True(violations.Count == 0, "库代码命中禁用项：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void LibraryColorGuard_ShouldCatchInjectedViolations()
+    {
+        // 规则自检：确保扩展后的颜色守卫能拦截常见写法，同时放行语义透明与白名单归属地。
+        Assert.Equal(4, HardcodedColorTokens(@"var a = Color.FromArgb(255, 0, 0, 0); var b = Brushes.Red; var c = Colors.White; var d = SystemColors.Control;").Count);
+        Assert.Empty(HardcodedColorTokens(@"var fallback = Brushes.Transparent;"));
+        Assert.Empty(HardcodedColorTokens(@"var colors = palette.Colors;"));
+        Assert.True(ColorAlgorithmWhitelist.ContainsKey("src/ElPlus.Wpf/Theme/ElPalette.cs"));
+    }
+
+    [Fact]
+    public void GuardSourceStripper_ShouldNotTreatUrlInStringAsComment()
+    {
+        // 字符串里的 https:// 不能被当成行注释截断，否则同一行后面的违规代码会漏检。
+        var tokens = HardcodedColorTokens(@"var url = ""https://example.com/a""; var c = Color.FromArgb(1, 2, 3, 4); // Brushes.Red 只是注释");
+        Assert.Single(tokens);
     }
 
     [Fact]
@@ -412,25 +448,28 @@ public class StandardsGuardTests
         var violations = new List<string>();
         foreach (var name in names)
         {
-            var file = Path.Combine(Root, "src/ElPlus.Wpf/Controls", name + ".cs");
-            if (!File.Exists(file))
+            // 控件可能按 partial 拆分到 ElDatePicker.*.cs；必须合并全部文件检查，避免把浮层调用移到 partial 后漏检。
+            var files = Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Controls"), name + "*.cs")
+                .OrderBy(f => f, StringComparer.Ordinal)
+                .ToArray();
+            if (files.Length == 0)
             {
                 violations.Add($"缺少 {name}.cs");
                 continue;
             }
 
-            var text = StripCSharpNoise(File.ReadAllText(file));
+            var text = string.Concat(files.Select(f => StripCSharpNoise(File.ReadAllText(f))));
             if (!text.Contains("OverlayManager.", StringComparison.Ordinal) &&
                 !text.Contains("ElDropDown.Show", StringComparison.Ordinal))
             {
-                violations.Add($"{name}.cs 未通过 OverlayManager 显示下拉面板");
+                violations.Add($"{name} 未通过 OverlayManager 显示下拉面板");
             }
 
             foreach (var forbidden in new[] { "new Window", "new Popup", "new ToolTip", "MessageBox.Show" })
             {
                 if (text.Contains(forbidden, StringComparison.Ordinal))
                 {
-                    violations.Add($"{name}.cs 绕过了 OverlayManager（出现 {forbidden}）");
+                    violations.Add($"{name} 绕过了 OverlayManager（出现 {forbidden}）");
                 }
             }
         }
@@ -500,6 +539,57 @@ public class StandardsGuardTests
 
         using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "Settings.XamlStyler")));
         Assert.Equal(4, doc.RootElement.GetProperty("IndentSize").GetInt32());
+    }
+
+    [Fact]
+    public void Documentation_ShouldMatchRepositoryCountsAndAvoidLocalPaths()
+    {
+        var wpfControlFiles = Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Controls"), "El*.cs");
+        var wpfAllFiles = Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Controls"), "*.cs");
+        var wpfClasses = wpfControlFiles
+            .SelectMany(file => Regex.Matches(
+                    File.ReadAllText(file),
+                    @"^\s*public\s+(?:(?:sealed|abstract|static|partial)\s+)*class\s+(El\w+)",
+                    RegexOptions.Multiline)
+                .Cast<Match>()
+                .Select(match => match.Groups[1].Value))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var wfElFiles = Directory.GetFiles(Path.Combine(Root, "src/ElPlus.WinForms/Controls"), "El*.cs");
+        var wfAllFiles = Directory.GetFiles(Path.Combine(Root, "src/ElPlus.WinForms/Controls"), "*.cs");
+
+        var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
+        var agents = File.ReadAllText(Path.Combine(Root, "AGENTS.md"));
+        Assert.Contains($"{wpfClasses.Count} 个公开控件类", readme, StringComparison.Ordinal);
+        Assert.Contains($"共 {wpfAllFiles.Length} 个源文件", readme, StringComparison.Ordinal);
+        Assert.Contains($"{wfElFiles.Length} 个控件源文件", readme, StringComparison.Ordinal);
+        Assert.Contains($"共 {wfAllFiles.Length} 个源文件", readme, StringComparison.Ordinal);
+
+        foreach (var (name, text) in new[] { ("README.md", readme), ("AGENTS.md", agents) })
+        {
+            Assert.Contains("Phase 0–8", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Phase 0–6", text, StringComparison.Ordinal);
+        }
+
+        var markdownFiles = Directory.GetFiles(Root, "*.md")
+            .Concat(Directory.GetFiles(Path.Combine(Root, "docs"), "*.md"));
+        var forbiddenPaths = new[] { @"D:\code\ElPlus", "D:/code/ElPlus", "/d/code/ElPlus", @"C:\Users\", "WorkBuddy" };
+        foreach (var file in markdownFiles)
+        {
+            // 审计文档允许引用「原始问题证据」中的本机路径。
+            if (Path.GetFileName(file).StartsWith("AUDIT-", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var text = File.ReadAllText(file);
+            foreach (var forbidden in forbiddenPaths)
+            {
+                Assert.True(
+                    text.IndexOf(forbidden, StringComparison.OrdinalIgnoreCase) < 0,
+                    $"{Relative(file)} 不应包含本机路径 {forbidden}，请改为「仓库根目录」等通用表述");
+            }
+        }
     }
 
     [Fact]
@@ -618,6 +708,12 @@ public class StandardsGuardTests
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────
+
+    private static IReadOnlyList<string> HardcodedColorTokens(string source)
+    {
+        var code = AllowedSemanticTransparent.Replace(StripCSharpNoise(source), string.Empty);
+        return ForbiddenHardcodedColorInCSharp.Matches(code).Select(m => m.Value.Trim()).ToArray();
+    }
 
     private static string FindRoot()
     {

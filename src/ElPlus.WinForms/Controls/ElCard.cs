@@ -119,7 +119,7 @@ public class ElCard : Panel
         var scale = DeviceDpi <= 0 ? 1f : DeviceDpi / 96f;
         var padding = TokenPadding;
         var height = (int)Math.Ceiling(28 * scale);
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, scale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, scale);
         ElPainter.DrawText(
             e.Graphics,
             Header,

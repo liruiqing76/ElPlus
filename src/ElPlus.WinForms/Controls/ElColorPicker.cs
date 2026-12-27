@@ -347,7 +347,7 @@ public class ElColorPicker : ElControlBase, IElWinFormControl
         var showClear = Clearable && _value is not null && !disabled && (IsHover || focused);
         var clearWidth = showClear ? ScaleDip(20) : 0;
         var textRight = bounds.Right - arrowWidth - clearWidth;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var textRect = new Rectangle((int)textLeft, (int)bounds.Y, Math.Max(0, (int)(textRight - textLeft)), (int)bounds.Height);
         var text = DisplayText;
         if (text.Length > 0)
@@ -374,7 +374,7 @@ public class ElColorPicker : ElControlBase, IElWinFormControl
         if (showClear)
         {
             _clearRect = new RectangleF(bounds.Right - arrowWidth - ScaleDip(18), bounds.Y + (bounds.Height - ScaleDip(18)) / 2f, ScaleDip(18), ScaleDip(18));
-            using var clearFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+            var clearFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 "×",
@@ -625,7 +625,7 @@ internal sealed class ColorPalettePanel : Control
         _eyedropperRect = _showEyedropper
             ? new RectangleF(ClearRect.X - PxF(6) - buttonW, ClearRect.Y, buttonW, buttonH)
             : RectangleF.Empty;
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
         if (_showEyedropper)
         {
             ElPainter.DrawText(

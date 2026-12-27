@@ -291,8 +291,8 @@ public class ElInputTag : ElControlBase, IElWinFormControl
         var x = bounds.X + padX;
         var tagHeight = ScaleF(22);
         var tagY = bounds.Y + (bounds.Height - tagHeight) / 2f;
-        using var tagFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
-        using var closeFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var tagFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var closeFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
 
         foreach (var tag in _tags)
         {
@@ -399,7 +399,7 @@ public class ElInputTag : ElControlBase, IElWinFormControl
         var left = padX;
         if (_tags.Count > 0)
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             var width = 0;
             foreach (var tag in _tags)
             {

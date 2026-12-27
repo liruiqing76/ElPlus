@@ -121,8 +121,8 @@ public class ElChatBubble : ElControlBase
     internal int MeasureHeight(int containerWidth, ElWinTheme theme)
     {
         var textWidth = (int)(containerWidth * MaxBubbleRatio) - (int)ScaleF(BubblePaddingDip * 2f) - (int)ScaleF(AvatarDip + GapDip);
-        var lineHeight = TextRenderer.MeasureText("测", theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale)).Height;
-        var lines = Math.Max(1, string.IsNullOrEmpty(_message.Text) ? 1 : (int)Math.Ceiling((float)TextRenderer.MeasureText(_message.Text, theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale), new Size(textWidth, int.MaxValue), TextFormatFlags.WordBreak).Height / lineHeight));
+        var lineHeight = TextRenderer.MeasureText("测", theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale)).Height;
+        var lines = Math.Max(1, string.IsNullOrEmpty(_message.Text) ? 1 : (int)Math.Ceiling((float)TextRenderer.MeasureText(_message.Text, theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale), new Size(textWidth, int.MaxValue), TextFormatFlags.WordBreak).Height / lineHeight));
         var height = lines * lineHeight + (int)ScaleF(BubblePaddingDip * 2f);
         if (!string.IsNullOrEmpty(_message.Time))
         {
@@ -140,8 +140,8 @@ public class ElChatBubble : ElControlBase
         var gap = ScaleF(GapDip);
         var maxBubble = bounds.Width * MaxBubbleRatio;
         var bubbleWidth = Math.Min(maxBubble, MeasureBubbleWidth(theme));
-        var senderFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
-        var textFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var senderFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var textFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
 
         var avatarY = bounds.Bottom - avatar;
         var avatarRect = new RectangleF(_message.IsSelf ? bounds.Right - avatar : bounds.X, avatarY, avatar, avatar);
@@ -203,7 +203,7 @@ public class ElChatBubble : ElControlBase
             return Math.Min(maxBubble, ScaleF(60f));
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var single = TextRenderer.MeasureText(_message.Text, font).Width + ScaleF(BubblePaddingDip * 2f);
         return ElMath.Clamp(single, ScaleF(60f), maxBubble);
     }

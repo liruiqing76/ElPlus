@@ -398,7 +398,7 @@ public class ElCarousel : ElControlBase
 
         if (_items.Count == 0)
         {
-            using var emptyFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+            var emptyFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(g, ElWinLocale.Current.NoContentText, Rectangle.Round(contentBounds), emptyFont, theme.Color("TextPlaceholder"), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             return;
         }
@@ -414,7 +414,7 @@ public class ElCarousel : ElControlBase
         }
         else
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
             ElPainter.DrawText(
                 g,
                 _items[_selectedIndex],
@@ -432,7 +432,7 @@ public class ElCarousel : ElControlBase
             var arrowY = contentBounds.Top + (contentBounds.Height - buttonSize) / 2f;
             _prevRect = new RectangleF(contentBounds.Left + margin, arrowY, buttonSize, buttonSize);
             _nextRect = new RectangleF(contentBounds.Right - margin - buttonSize, arrowY, buttonSize, buttonSize);
-            using var arrowFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+            var arrowFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
             ElPainter.FillRounded(g, _prevRect, buttonSize / 2f, theme.Color("BgBase"));
             ElPainter.FillRounded(g, _nextRect, buttonSize / 2f, theme.Color("BgBase"));
             ElPainter.DrawText(g, "‹", Rectangle.Round(_prevRect), arrowFont, theme.Color("TextRegular"), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
@@ -512,7 +512,7 @@ public class ElCarousel : ElControlBase
             radius * (float)scale,
             active ? theme.Color("Primary") : theme.Color("BorderLight"),
             1f);
-        using var font = theme.CreateFont(
+        var font = theme.GetFont(
             (float)theme.Scalar(active ? ElTokenKeys.FontSizeLarge : ElTokenKeys.FontSizeBase),
             active ? FontStyle.Bold : FontStyle.Regular,
             DpiScale);

@@ -1,32 +1,53 @@
 name: Release
 
-# 打 v* tag 触发：构建 → 测试 → 按 tag 号打包 → OIDC 登录 nuget.org 推送 → 建 GitHub Release。
+# 打 v* tag 触发：构建 → 测试 → API 目录校验 → 按 tag 号打包 → 安装冒烟 → OIDC 登录 nuget.org 推送 → 建 GitHub Release。
 # 前置条件（nuget.org Trusted Publishing）：
 #   1. nuget.org → Trusted Publishing：Repository=liruiqing76/ElPlus，Workflow File=release.yml，Environment 留空
 #   2. GitHub 仓库 Secrets 配置 NUGET_USER（nuget.org 用户名/Profile name，不是邮箱）
+# 版本口径：发布版本号唯一来源是 tag（v1.2.3 → 1.2.3），Pack 步骤用 -p:Version 覆盖；
+#   Directory.Build.props 的 VersionPrefix 只是本地/手动打包的默认值，不参与正式发布。
 on:
   push:
     tags: [ 'v*' ]
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+  # 说明：本 job 有意不配置 environment——nuget.org Trusted Publishing 绑定的 Environment 必须留空；
+  # 若以后要加环境保护，必须先在 nuget.org 同步填写同名 Environment，否则 OIDC 换取临时 Key 会失败。
   release:
     name: Pack & Publish
     runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Validate tag version
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            Write-Host "::error::发布 tag 必须为 vX.Y.Z 形式（当前：$tag）"
+            exit 1
+          }
+          Write-Host "Release version: $($tag.TrimStart('v'))"
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: 9.0.x
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.nuget/packages
           key: nuget-windows-${{ hashFiles('**/*.csproj') }}
@@ -38,11 +59,24 @@ jobs:
       - name: Build（Release，警告即失败）
         run: dotnet build ElPlus.sln -c Release --no-restore -warnaserror -p:ContinuousIntegrationBuild=true
 
+      - name: Verify API catalog freshness（生成物过期即拒绝发布）
+        shell: pwsh
+        run: |
+          dotnet run --project tools/ElPlus.ApiGen -c Release --no-build
+          $changed = git diff --name-only -- src/ElPlus.Demo/Generated/ElApiCatalog.g.cs src/ElPlus.WinForms.Demo/Generated/ElWinApiCatalog.g.cs
+          if ($changed) {
+            Write-Host "::error::API 目录已过期（公共 API / XML 文档注释 / Demo 页面有变化）：本地执行 dotnet run --project tools/ElPlus.ApiGen 后重新提交再打 tag"
+            exit 1
+          }
+
       - name: Test WPF（tests/ElPlus.Tests）
         run: dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build -c Release
 
-      - name: Test WinForms（tests/ElPlus.WinForms.Tests）
-        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Release
+      - name: Test WinForms（tests/ElPlus.WinForms.Tests · net9.0-windows）
+        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Release -f net9.0-windows
+
+      - name: Test WinForms · net48 分支（.NET Framework 4.8）
+        run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Release -f net48
 
       - name: Pack（版本号取自 tag，如 v1.0.1 → 1.0.1）
         shell: bash
@@ -51,8 +85,70 @@ jobs:
           dotnet pack src/ElPlus.Wpf/ElPlus.Wpf.csproj -c Release --no-build -o artifacts/release-pack -p:ContinuousIntegrationBuild=true -p:Version=${GITHUB_REF_NAME#v}
           dotnet pack src/ElPlus.WinForms/ElPlus.WinForms.csproj -c Release --no-build -o artifacts/release-pack -p:ContinuousIntegrationBuild=true -p:Version=${GITHUB_REF_NAME#v}
 
+      - name: Package install smoke test（仅用本地打包源还原并编译）
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $packDir = (Resolve-Path 'artifacts/release-pack').Path
+          $smoke = Join-Path $env:RUNNER_TEMP "elplus-pkg-smoke-$version"
+          if (Test-Path $smoke) { Remove-Item -Recurse -Force $smoke }
+          New-Item -ItemType Directory -Force -Path "$smoke/wpf", "$smoke/winforms" | Out-Null
+          # 独立包缓存，确保还原的是本次刚打出的 nupkg 而不是全局缓存里的同名旧包
+          $env:NUGET_PACKAGES = Join-Path $smoke 'packages'
+
+          $wpfProject = @"
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net9.0-windows</TargetFramework>
+              <UseWPF>true</UseWPF>
+              <Nullable>enable</Nullable>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="ElPlus.Wpf" Version="$version" />
+            </ItemGroup>
+          </Project>
+          "@
+          $wpfProject | Set-Content -Path "$smoke/wpf/SmokeWpf.csproj" -Encoding UTF8
+          $wpfCode = @"
+          public static class SmokeWpf
+          {
+              public static readonly System.Type ButtonType = typeof(ElPlus.ElButton);
+          }
+          "@
+          $wpfCode | Set-Content -Path "$smoke/wpf/Smoke.cs" -Encoding UTF8
+
+          $winFormsProject = @"
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <TargetFramework>net9.0-windows</TargetFramework>
+              <UseWindowsForms>true</UseWindowsForms>
+              <Nullable>enable</Nullable>
+            </PropertyGroup>
+            <ItemGroup>
+              <PackageReference Include="ElPlus.WinForms" Version="$version" />
+            </ItemGroup>
+          </Project>
+          "@
+          $winFormsProject | Set-Content -Path "$smoke/winforms/SmokeWinForms.csproj" -Encoding UTF8
+          $winFormsCode = @"
+          public static class SmokeWinForms
+          {
+              public static readonly System.Type ButtonType = typeof(ElPlus.WinForms.ElButton);
+          }
+          "@
+          $winFormsCode | Set-Content -Path "$smoke/winforms/Smoke.cs" -Encoding UTF8
+
+          foreach ($proj in @("$smoke/wpf/SmokeWpf.csproj", "$smoke/winforms/SmokeWinForms.csproj")) {
+            Write-Host "Smoke restore: $proj"
+            dotnet restore $proj --source $packDir
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet build $proj --no-restore -warnaserror
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
       - name: NuGet login（OIDC 换取 1 小时临时 API Key）
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         id: nuget-login
         with:
           user: ${{ secrets.NUGET_USER }}
@@ -72,7 +168,7 @@ jobs:
           done
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: artifacts/release-pack/*
           generate_release_notes: true

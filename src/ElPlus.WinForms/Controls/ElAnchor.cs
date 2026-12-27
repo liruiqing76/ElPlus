@@ -242,7 +242,7 @@ public class ElAnchor : ElControlBase
         _itemRects.Clear();
         var rowHeight = ScaleDip(32);
         var pad = ScaleDip(8);
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         for (var i = 0; i < _items.Count; i++)
         {
             var rect = new RectangleF(0, i * rowHeight, bounds.Width, rowHeight);

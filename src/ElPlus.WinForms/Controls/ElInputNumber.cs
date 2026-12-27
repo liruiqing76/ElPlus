@@ -468,7 +468,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
             }
             else
             {
-                using var symbolFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+                var symbolFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
                 ElPainter.DrawText(g, "▲", Rectangle.Round(_upRect), symbolFont, symbolColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             }
 
@@ -478,7 +478,7 @@ public class ElInputNumber : ElControlBase, IElWinFormControl
             }
             else
             {
-                using var symbolFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+                var symbolFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
                 ElPainter.DrawText(g, "▼", Rectangle.Round(_downRect), symbolFont, symbolColor, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             }
         }

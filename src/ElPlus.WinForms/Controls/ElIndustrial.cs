@@ -228,7 +228,7 @@ public class ElLedLabel : ElControlBase
 
         if (!string.IsNullOrEmpty(Text))
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             var textRect = new RectangleF(bounds.X + diameter + ScaleF(6f), bounds.Y, Math.Max(0f, bounds.Width - diameter - ScaleF(6f)), bounds.Height);
             ElPainter.DrawText(g, Text, Rectangle.Round(textRect), font, theme.Color("TextRegular"),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
@@ -355,14 +355,14 @@ public class ElGauge : ElControlBase
         var hub = ScaleF(4f);
         g.FillEllipse(hubBrush, cx - hub, cy - hub, hub * 2f, hub * 2f);
 
-        using var valueFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
+        var valueFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
         var valueText = _value.ToString("0.#") + (_unit is null ? string.Empty : " " + _unit);
         var valueRect = new RectangleF(bounds.X, cy + ScaleF(6f), bounds.Width, ScaleF(22f));
         ElPainter.DrawText(g, valueText, Rectangle.Round(valueRect), valueFont, theme.Color("TextPrimary"),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         if (!string.IsNullOrEmpty(_title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             var titleRect = new RectangleF(bounds.X, valueRect.Bottom, bounds.Width, ScaleF(16f));
             ElPainter.DrawText(g, _title!, Rectangle.Round(titleRect), titleFont, theme.Color("TextSecondary"),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);

@@ -197,7 +197,7 @@ public class ElTag : ElControlBase
             ElSize.Large => theme.Scalar(ElTokenKeys.FontSizeBase),
             _ => theme.Scalar(ElTokenKeys.FontSizeSmall),
         };
-        using var font = theme.CreateFont((float)fontSize, FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)fontSize, FontStyle.Regular, DpiScale);
 
         var closeSize = ScaleDip(14);
         _closeRect = Closable
@@ -221,7 +221,7 @@ public class ElTag : ElControlBase
         if (Closable)
         {
             var closeFontSize = Math.Max(8f, (float)(fontSize - 2));
-            using var closeFont = theme.CreateFont(closeFontSize, FontStyle.Regular, DpiScale);
+            var closeFont = theme.GetFont(closeFontSize, FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 "×",

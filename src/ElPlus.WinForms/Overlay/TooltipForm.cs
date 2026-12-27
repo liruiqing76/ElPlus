@@ -38,7 +38,7 @@ internal sealed class TooltipForm : Form
     public static Size Measure(string text, ElWinTheme theme, int deviceDpi)
     {
         var scale = deviceDpi <= 0 ? 1f : deviceDpi / 96f;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
         var measured = TextRenderer.MeasureText(text, font, new Size(320, int.MaxValue), TextFormatFlags.TextBoxControl | TextFormatFlags.WordBreak);
         var padX = (int)Math.Ceiling(10 * scale);
         var padY = (int)Math.Ceiling(7 * scale);
@@ -77,7 +77,7 @@ internal sealed class TooltipForm : Form
         var padX = (int)Math.Ceiling(10 * _dpiScale);
         var padY = (int)Math.Ceiling(7 * _dpiScale);
         var textRect = new Rectangle(padX, padY, Math.Max(0, Width - padX * 2), Math.Max(0, Height - padY * 2));
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _dpiScale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _dpiScale);
         ElPainter.DrawText(
             g,
             _text,

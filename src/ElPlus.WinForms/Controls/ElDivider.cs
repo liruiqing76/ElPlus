@@ -99,7 +99,7 @@ public class ElDivider : ElControlBase
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var textSize = TextRenderer.MeasureText(g, Text, font);
         var gap = ScaleF((float)theme.Scalar(ElTokenKeys.SpacingSm));
         var textWidth = Math.Min(textSize.Width, Math.Max(0, bounds.Width - gap * 2));

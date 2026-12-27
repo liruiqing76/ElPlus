@@ -378,6 +378,9 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - **好测试的判据**：失败消息能直接告诉人哪里错了（`Assert.True(cond, "...")` 写清期望）；不依赖机器语言/DPI/字体（不得断言具体像素字体宽度）；不依赖网络；等待条件用轮询 + 超时（不要长 `Task.Delay` 赌运气）。
 - 测试之间不共享可变静态状态：凡是改 `ElTheme` / `ElConfig` / `ElThemes.Register` 的测试必须在结束时恢复（或使用 `try/finally`）。
 - 不删除、不 `Skip` 失败的测试来"让它绿"；修实现或修测试的期望值并说明原因。
+- **守卫测试的源码剥离**：扫描 C# 源码的守卫必须先逐字符跳过字符串 / 字符字面量与注释（禁止用 `//.*$` 正则剥注释，字符串中的 `https://` 会截断同一行后续代码导致漏检）；每条守卫规则配套一个内联负向自检用例（`*Guard_ShouldCatchInjectedViolations`）。
+- **新测试的交互方式**：键盘 / 焦点 / 滚轮等交互测试优先通过真实消息路径（`WinFormsTestHost.SendKey` / WPF `RaiseKey`）或 internal 测试钩子，不新增基于字符串反射私有方法的测试；轮询等待统一用 `WaitFor`/`PumpUntil` + 超时，不写固定 `Thread.Sleep` 赌时序。
+- **视觉基线口径**：WPF 为页面级基线（浅色 / 深色 / 紧凑，当前 116 张），WinForms 为页面级基线（浅色 / 深色，当前 26 张），由 `tools/visual_diff.py` 做像素差对比（阈值 WPF 2% / WinForms 7%，后者为云端 RDP 灰度抗锯齿文本差异留余量）；全状态矩阵（每控件 × 每状态）为持续补充项，清单见 `docs/BACKLOG.md` E-04。
 
 ---
 
@@ -417,7 +420,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 
 ## 13. 流程、版本与变更记录
 
-- **工作目录唯一**：`D:\code\ElPlus`。C 盘旧副本（`C:\Users\leslie\WorkBuddy\2026-12-22-18-07-17`）只作为历史归档，不再编辑。
+- **工作目录唯一**：以当前仓库根目录作为唯一开发目录，不要在工作区外另存副本再回拷。
 - **分支 / 提交**（仓库启用 git 后生效）：
   - 分支：`main`（稳定）+ `feat/xxx` / `fix/xxx` / `docs/xxx`；
   - 提交信息：`type(scope): 简述`，type ∈ `feat|fix|docs|style|refactor|perf|test|build|chore`，如 `feat(button): 新增 ElButton 的 loading 态`；
@@ -446,7 +449,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 
 | 日期 | 变更 | 原因 / 迁移方式 |
 |---|---|---|
-| 2026-12-22 | 初版发布；确立三级令牌、令牌全 `DynamicResource`、控件三件套、浮层唯一出口、主题即数据、守卫测试等约束 | 对应主题引擎加固完成后的全局约定；代码同步迁至 `D:\code\ElPlus` |
+| 2026-12-22 | 初版发布；确立三级令牌、令牌全 `DynamicResource`、控件三件套、浮层唯一出口、主题即数据、守卫测试等约束 | 对应主题引擎加固完成后的全局约定；代码统一收敛到仓库根目录 |
 | 2026-12-22 | M1：新增 §4.6 Size 三档机制（`ElSizeScope.AddOwner` 控件级 `Size` + 作用域继承 + `ElConfig.DefaultSize` 兜底）、`ElPlus.Scaffold` 脚手架、组件 Size 令牌成组与 Trigger 后缀守卫 | 细化三档尺寸的统一实现，避免各控件重复定义尺寸枚举；破坏性变更：无（新增能力） |
 | 2026-12-22 | M1：§5.4 新增「外部打开不落到库里」——涉及打开浏览器 / 文件 / 邮件的控件只抛路由事件（如 `ElLink.RequestNavigate`），库内禁止 `Process.Start` / `ShellExecute` | `ElLink` 交付引入导航语义；破坏性变更：无 |
 | 2026-12-22 | M1：§5.3 补充 Typography 隐式样式约定、`noTemplateControls` 白名单（`ElSpace`）、`ElSizeScope.AddOwner(Type, bool affectsMeasure)`（自绘 Panel 尺寸变化重排）、模板 `MultiTrigger` 与单一 `ContentPresenter` 约定、`new` 隐藏基类 `Effect` 的原因写法；§5.1 补充 `ElSegmented : ListBox` 复用 Selector 与容器同步方式 | 第 3、4、5 批控件（Space/Divider/Typography/Badge/Avatar/Card/Alert/Empty/Result/Progress/Skeleton/Segmented）交付中踩到的坑与沉淀写法；破坏性变更：无（新增能力） |

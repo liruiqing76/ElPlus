@@ -106,7 +106,7 @@ public class ElWatermark : Panel
         var g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
         var scale = DeviceDpi <= 0 ? 1f : DeviceDpi / 96f;
-        using var font = theme.CreateFont(FontSize, FontStyle.Regular, scale);
+        var font = theme.GetFont(FontSize, FontStyle.Regular, scale);
         using var brush = new SolidBrush(ElPainter.WithAlpha(theme.Color("TextSecondary"), 28));
         var step = (int)Math.Ceiling(Gap * scale);
         var state = g.Save();

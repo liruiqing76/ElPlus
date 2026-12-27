@@ -94,7 +94,7 @@ public class ElTitle : ElControlBase
 
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
-        using var font = theme.CreateFont((float)ResolveFontSize(theme), FontStyle.Bold, DpiScale);
+        var font = theme.GetFont((float)ResolveFontSize(theme), FontStyle.Bold, DpiScale);
         ElPainter.DrawText(
             g,
             Text,

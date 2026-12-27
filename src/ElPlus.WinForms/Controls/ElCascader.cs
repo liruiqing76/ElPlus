@@ -655,7 +655,7 @@ public class ElCascader : ElControlBase, IElWinFormControl
         var clearWidth = showClear ? ScaleDip(20) : 0;
         var textRight = bounds.Right - arrowWidth - clearWidth;
         var text = _filterable && _input.Length > 0 ? _input.ToString() : DisplayText;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var textRect = new Rectangle((int)left, (int)bounds.Y, Math.Max(0, (int)(textRight - left)), (int)bounds.Height);
         if (text.Length > 0)
         {
@@ -681,7 +681,7 @@ public class ElCascader : ElControlBase, IElWinFormControl
         if (showClear)
         {
             _clearRect = new RectangleF(bounds.Right - arrowWidth - ScaleDip(18), bounds.Y + (bounds.Height - ScaleDip(18)) / 2f, ScaleDip(18), ScaleDip(18));
-            using var clearFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
+            var clearFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 "×",
@@ -696,7 +696,7 @@ public class ElCascader : ElControlBase, IElWinFormControl
         }
 
         var arrowRect = new RectangleF(bounds.Right - arrowWidth, bounds.Y, arrowWidth, bounds.Height);
-        using var arrowFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var arrowFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             _popupOpen ? "▴" : "▾",
@@ -1184,7 +1184,7 @@ internal sealed class CascaderPanel : Control
         g.Clear(_theme.Color("BgOverlay"));
 
         var pad = PxF(PadDip);
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
         if (_filter.Length > 0)
         {
             PaintFilterList(g, font, pad);

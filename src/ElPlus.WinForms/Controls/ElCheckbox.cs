@@ -285,7 +285,7 @@ public class ElCheckbox : ElControlBase, IElWinFormControl
 
         if (!string.IsNullOrEmpty(Text))
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
             var labelRect = new Rectangle(
                 (int)(box.Right + ScaleF(8)),
                 (int)bounds.Y,
@@ -320,7 +320,7 @@ public class ElCheckbox : ElControlBase, IElWinFormControl
         ElPainter.FillRounded(g, bounds, radius, background);
         ElPainter.DrawRounded(g, bounds, radius, border, 1f);
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var foreground = !Enabled
             ? theme.Color("DisabledText")
             : Checked ? theme.Color("White") : theme.Color("TextRegular");

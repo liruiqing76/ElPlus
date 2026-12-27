@@ -412,7 +412,7 @@ internal sealed class MessageBoxIconControl : Control
         };
 
         ElPainter.FillRounded(g, circle, size / 2f, theme.Color(token));
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, scale);
         ElPainter.DrawText(
             g,
             symbol,

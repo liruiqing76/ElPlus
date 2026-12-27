@@ -881,8 +881,8 @@ public class ElTransfer : ElControlBase
         var headerH = ScaleF(HeaderDip);
         var filterH = _filterable ? ScaleF(FilterRowDip) : 0f;
         var titleColor = disabled ? theme.Color("DisabledText") : theme.Color("TextPrimary");
-        using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
-        using var smallFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+        var smallFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             title,
@@ -930,7 +930,7 @@ public class ElTransfer : ElControlBase
 
         var rowHeight = ScaleF(RowDip);
         var startY = rect.Y + headerH + filterH;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var visibleRows = Math.Max(0, (int)((rect.Height - headerH - filterH) / rowHeight));
         for (var i = 0; i < options.Count && i < visibleRows; i++)
         {
@@ -990,7 +990,7 @@ public class ElTransfer : ElControlBase
         var customText = ButtonTexts is not null && index < ButtonTexts.Count ? ButtonTexts[index] : null;
         if (customText is not null)
         {
-            using var textFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var textFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 customText,

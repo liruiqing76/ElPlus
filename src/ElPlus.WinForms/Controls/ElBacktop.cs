@@ -154,7 +154,7 @@ public class ElBacktop : ElControlBase
         ElPainter.FillRounded(g, bounds, radius, background);
         ElPainter.DrawRounded(g, bounds, radius, border, 1f);
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
         ElPainter.DrawText(
             g,
             "↑",

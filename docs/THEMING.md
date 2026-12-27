@@ -98,6 +98,12 @@ JSON 结构（省略未设置字段）：
 }
 ```
 
+### 信任边界与异常契约
+
+- 主题 JSON 视为**可信输入**：`styles` 中的样式字典会在 `ElTheme.Apply` 时交给 WPF 作为 XAML `ResourceDictionary` 加载（XAML 可实例化类型），不要反序列化来自不可信来源的主题 JSON。
+- `Deserialize` 对 `styles` 仅接受相对 URI 或 `pack://` URI，拒绝 `http://` / `https://` / `file://` / 协议相对地址等；字段类型错误（如 `"name": 123`、`colors` 不是对象、令牌值不是数字 / 字符串 / 布尔或带 `$type` 的对象）统一抛 `FormatException`。
+- `Save` / `Load` 的文件 IO 异常（文件不存在、无权限、磁盘错误等）按 .NET 原样抛出，XML 文档已逐项声明。
+
 - 支持的令牌值类型：`double`、`bool`、`string`、`Thickness`、`CornerRadius`、`FontFamily`、`Color`、`DropShadowEffect`；
 - `success / warning / danger / info` 必须四个一起提供；
 - 非法 JSON、未知模式、非法颜色 / 数组长度会抛 `FormatException`。

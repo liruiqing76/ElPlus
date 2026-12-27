@@ -546,8 +546,8 @@ public class ElMenu : ElControlBase
     {
         EnsureRows();
         var disabled = !Enabled;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        using var boldFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var boldFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
         if (_mode == ElMenuMode.Vertical)
         {
             for (var i = 0; i < _rows.Count; i++)
@@ -662,7 +662,7 @@ public class ElMenu : ElControlBase
         }
         else
         {
-            using var font = Theme.CreateFont((float)Theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+            var font = Theme.GetFont((float)Theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
             var x = ScaleF(4);
             var limit = Width - ScaleF(8);
             var overflowWidth = _ellipsis
@@ -1044,8 +1044,8 @@ internal sealed class MenuPopupPanel : Control
         _rowRects.Clear();
         var pad = PxF(4);
         var rowHeight = PxF(36);
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
-        using var boldFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var boldFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, _scale);
         for (var i = 0; i < _rows.Count; i++)
         {
             var row = _rows[i];

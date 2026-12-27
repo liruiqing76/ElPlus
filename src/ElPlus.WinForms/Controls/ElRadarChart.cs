@@ -117,7 +117,7 @@ public class ElRadarChart : ElControlBase
         var top = bounds.Y;
         if (!string.IsNullOrEmpty(_title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
             ElPainter.DrawText(g, _title!, new Rectangle((int)bounds.X, (int)top, (int)bounds.Width, (int)ScaleF(TitleHeightDip)),
                 titleFont, theme.Color("TextPrimary"),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
@@ -154,15 +154,13 @@ public class ElRadarChart : ElControlBase
         }
 
         // 维度文本
-        using (var labelFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale))
+        var labelFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        for (var i = 0; i < count; i++)
         {
-            for (var i = 0; i < count; i++)
-            {
-                var labelCenter = VertexPoint(center, radius + ScaleF(12f), count, i);
-                var rect = new RectangleF(labelCenter.X - ScaleF(50f), labelCenter.Y - ScaleF(9f), ScaleF(100f), ScaleF(18f));
-                ElPainter.DrawText(g, _indicators[i], Rectangle.Round(rect), labelFont, textColor,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-            }
+            var labelCenter = VertexPoint(center, radius + ScaleF(12f), count, i);
+            var rect = new RectangleF(labelCenter.X - ScaleF(50f), labelCenter.Y - ScaleF(9f), ScaleF(100f), ScaleF(18f));
+            ElPainter.DrawText(g, _indicators[i], Rectangle.Round(rect), labelFont, textColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
         // 系列多边形（先填充后描边，后画的在上层）
@@ -220,7 +218,7 @@ public class ElRadarChart : ElControlBase
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         var textColor = theme.Color("TextRegular");
         var marker = ScaleF(8f);
         var gap = ScaleF(12f);

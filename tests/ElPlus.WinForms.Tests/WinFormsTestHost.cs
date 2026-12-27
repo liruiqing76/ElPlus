@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -91,6 +92,26 @@ internal static class WinFormsTestHost
     }
 
     public static void DoEvents() => Application.DoEvents();
+
+    private const uint WmKeyDown = 0x0100;
+    private const uint WmKeyUp = 0x0101;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool PostMessageW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+    /// <summary>向控件窗口过程投递真实 WM_KEYDOWN / WM_KEYUP 消息，走 WinForms 的按键处理管线（非反射调用 OnKeyDown）。</summary>
+    public static void SendKey(Control control, Keys key)
+    {
+        if (!control.IsHandleCreated)
+        {
+            _ = control.Handle;
+        }
+
+        _ = PostMessageW(control.Handle, WmKeyDown, (IntPtr)(int)key, IntPtr.Zero);
+        DoEvents();
+        _ = PostMessageW(control.Handle, WmKeyUp, (IntPtr)(int)key, IntPtr.Zero);
+        DoEvents();
+    }
 
     public static Form ShowOffscreen(Control content, int width = 420, int height = 260)
     {

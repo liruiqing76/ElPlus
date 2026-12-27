@@ -265,7 +265,7 @@ public class ElChart : ElControlBase
         var top = bounds.Y;
         if (!string.IsNullOrEmpty(_title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Bold, DpiScale);
             var titleRect = new RectangleF(bounds.X, top, bounds.Width, ScaleF(TitleHeightDip));
             ElPainter.DrawText(g, _title!, Rectangle.Round(titleRect), titleFont, theme.Color("TextPrimary"),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
@@ -398,7 +398,7 @@ public class ElChart : ElControlBase
 
     private void DrawYAxisLabels(Graphics g, ElWinTheme theme, RectangleF plot, double axisMin, double axisMax)
     {
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         var textColor = theme.Color("TextSecondary");
         foreach (var tick in ComputeTicks(axisMin, axisMax))
         {
@@ -422,7 +422,7 @@ public class ElChart : ElControlBase
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         var slot = plot.Width / _categories.Count;
         for (var i = 0; i < _categories.Count; i++)
         {
@@ -430,7 +430,7 @@ public class ElChart : ElControlBase
             var style = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
             if (i == highlightIndex)
             {
-                using var highlightFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, DpiScale);
+                var highlightFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Bold, DpiScale);
                 ElPainter.DrawText(g, _categories[i], Rectangle.Round(rect), highlightFont, theme.Color("TextPrimary"), style);
             }
             else
@@ -503,7 +503,7 @@ public class ElChart : ElControlBase
             lines.Add(($"{series.Name ?? ElWinLocale.Current.ChartSeriesText}：{value.ToString("0.#")}", series.Color ?? SeriesColor(theme, _series.IndexOf(series)), true));
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         var marker = ScaleF(8f);
         var rowHeight = ScaleF(18f);
         float width = 0f;
@@ -739,7 +739,7 @@ public class ElChart : ElControlBase
             return;
         }
 
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         var textColor = theme.Color("TextRegular");
         var marker = ScaleF(8f);
         var gap = ScaleF(12f);

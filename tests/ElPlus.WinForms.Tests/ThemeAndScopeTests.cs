@@ -105,4 +105,29 @@ public class ThemeAndScopeTests
             Assert.Equal(Color.FromArgb(255, 0x0A, 0x0A, 0x0A), resolved.Color("BgPage"));
         });
     }
+
+    [Fact]
+    public void LocalThemeScope_ShouldInvalidateCacheWhenSpecContentChanges()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            ElWinThemeManager.Reset();
+            using var host = new Panel();
+            var spec = ElThemeSpec.Create("Local", ElThemeMode.Light)
+                .WithToken(ElTokenKeys.FontSizeBase, 12d);
+            ElWinConfigScope.SetTheme(host, spec);
+
+            var first = ElWinThemeManager.ResolveFor(host);
+            Assert.Equal(12d, first.Scalar(ElTokenKeys.FontSizeBase));
+
+            // ElThemeSpec 可变：原地 WithToken 后局部缓存必须重建，不能停留在旧快照。
+            spec.WithToken(ElTokenKeys.FontSizeBase, 18d);
+            var second = ElWinThemeManager.ResolveFor(host);
+            Assert.NotSame(first, second);
+            Assert.Equal(18d, second.Scalar(ElTokenKeys.FontSizeBase));
+
+            // 内容未变时仍应命中缓存。
+            Assert.Same(second, ElWinThemeManager.ResolveFor(host));
+        });
+    }
 }

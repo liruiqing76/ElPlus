@@ -650,7 +650,9 @@ internal sealed class OverlayLayer
 
     private static Brush CreateFallbackMask()
     {
-        var brush = new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0));
+        // 资源缺失时从默认调色板的语义令牌数据派生遮罩色（不写字面量颜色）
+        var palette = ElPalette.Create(ElPalette.DefaultPrimary, ElThemeMode.Light);
+        var brush = new SolidColorBrush(palette["Overlay"]);
         brush.Freeze();
         return brush;
     }

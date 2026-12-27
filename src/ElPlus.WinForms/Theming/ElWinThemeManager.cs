@@ -1,4 +1,7 @@
+using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace ElPlus.WinForms;
 
@@ -101,6 +104,7 @@ public static class ElWinConfigScope
     {
         public ElThemeSpec? Theme;
         public ElWinTheme? CachedTheme;
+        public string? CachedSignature;
     }
 
     /// <summary>为控件设置局部主题；传 null 清除。作用于该控件及其子树。</summary>
@@ -110,6 +114,7 @@ public static class ElWinConfigScope
         var box = Scopes.GetOrCreateValue(control);
         box.Theme = theme;
         box.CachedTheme = null;
+        box.CachedSignature = null;
         ElWinThemeManager.InvalidateSubtree(control);
     }
 
@@ -128,9 +133,13 @@ public static class ElWinConfigScope
         {
             if (Scopes.TryGetValue(current, out var box) && box.Theme is not null)
             {
-                if (box.CachedTheme is null || !ReferenceEquals(box.CachedTheme.Snapshot.Spec, box.Theme))
+                // ElThemeSpec 的 With* 会原地修改自身、覆盖字典也可被直接改写，
+                // 因此按「内容签名」判断缓存失效，而不是按引用相等（引用相等只覆盖 SetTheme 路径）。
+                var signature = ComputeSignature(box.Theme);
+                if (box.CachedTheme is null || !string.Equals(box.CachedSignature, signature, StringComparison.Ordinal))
                 {
                     box.CachedTheme = new ElWinTheme(box.Theme);
+                    box.CachedSignature = signature;
                 }
 
                 return box.CachedTheme;
@@ -139,6 +148,60 @@ public static class ElWinConfigScope
 
         return ElWinThemeManager.Current;
     }
+
+    private static string ComputeSignature(ElThemeSpec spec)
+    {
+        var sb = new StringBuilder(128);
+        AppendText(sb, spec.Name);
+        sb.Append((int)spec.Mode).Append('|');
+        AppendColor(sb, spec.Primary);
+        AppendColor(sb, spec.Success);
+        AppendColor(sb, spec.Warning);
+        AppendColor(sb, spec.Danger);
+        AppendColor(sb, spec.Info);
+        AppendText(sb, spec.Description);
+        AppendText(sb, spec.FontFamily ?? string.Empty);
+
+        foreach (var pair in spec.ColorOverrides.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            AppendText(sb, pair.Key);
+            sb.Append(pair.Value.ToArgb()).Append(';');
+        }
+
+        foreach (var mode in spec.ModeColorOverrides.OrderBy(p => (int)p.Key))
+        {
+            sb.Append('[').Append((int)mode.Key).Append(']');
+            foreach (var pair in mode.Value.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                AppendText(sb, pair.Key);
+                sb.Append(pair.Value.ToArgb()).Append(';');
+            }
+        }
+
+        foreach (var pair in spec.ScalarOverrides.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            AppendText(sb, pair.Key);
+            sb.Append(pair.Value.ToString("R", CultureInfo.InvariantCulture)).Append(';');
+        }
+
+        foreach (var pair in spec.ThicknessOverrides.OrderBy(p => p.Key, StringComparer.Ordinal))
+        {
+            AppendText(sb, pair.Key);
+            var thickness = pair.Value;
+            sb.Append(thickness.Left.ToString("R", CultureInfo.InvariantCulture)).Append(',')
+                .Append(thickness.Top.ToString("R", CultureInfo.InvariantCulture)).Append(',')
+                .Append(thickness.Right.ToString("R", CultureInfo.InvariantCulture)).Append(',')
+                .Append(thickness.Bottom.ToString("R", CultureInfo.InvariantCulture)).Append(';');
+        }
+
+        return sb.ToString();
+    }
+
+    private static void AppendText(StringBuilder sb, string value) =>
+        sb.Append(value.Length).Append(':').Append(value).Append('|');
+
+    private static void AppendColor(StringBuilder sb, ElColor? color) =>
+        sb.Append(color is { } value ? value.ToArgb().ToString(CultureInfo.InvariantCulture) : "-").Append('|');
 }
 
 /// <summary>WinForms 尺寸档位作用域（沿控件父链继承）。</summary>

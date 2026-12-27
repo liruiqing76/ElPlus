@@ -122,7 +122,7 @@ public class ElParagraph : ElControlBase
 
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
-        using var font = theme.CreateFont(
+        var font = theme.GetFont(
             (float)theme.Scalar(ElTokenKeys.FontSizeBase),
             Bold ? FontStyle.Bold : FontStyle.Regular,
             DpiScale);
@@ -141,7 +141,7 @@ public class ElParagraph : ElControlBase
     private int MeasureHeight(ElWinTheme theme)
     {
         var fontDip = theme.Scalar(ElTokenKeys.FontSizeBase);
-        using var font = theme.CreateFont((float)fontDip, Bold ? FontStyle.Bold : FontStyle.Regular, DpiScale);
+        var font = theme.GetFont((float)fontDip, Bold ? FontStyle.Bold : FontStyle.Regular, DpiScale);
         var width = Math.Max(1, Width - Padding.Horizontal);
         if (Truncated)
         {

@@ -1,7 +1,7 @@
 namespace ElPlus;
 
 /// <summary>
-/// 内置文案语言包的原始数据（8 套语言 × 97 个键）：WPF 的 <c>ElLocale</c> 与 WinForms 的 <c>ElWinLocale</c>
+/// 内置文案语言包的原始数据（8 套语言 × 99 个键）：WPF 的 <c>ElLocale</c> 与 WinForms 的 <c>ElWinLocale</c>
 /// 都从这里取文案，保证两套实现的内置文案始终一致。自定义语言包可在任一实现上构造。
 /// </summary>
 public static class ElLocaleData

@@ -110,8 +110,8 @@ public class ElBreadcrumb : ElControlBase
         _itemRects.Clear();
         var disabled = !Enabled;
         var y = bounds.Y + (bounds.Height - ScaleF(20)) / 2f;
-        using var baseFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        using var boldFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+        var baseFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var boldFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
         var x = bounds.X + ScaleF(2);
         for (var i = 0; i < _items.Count; i++)
         {

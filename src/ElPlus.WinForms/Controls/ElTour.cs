@@ -312,7 +312,7 @@ public class ElTour : ElControlBase
 
         var pad = ScaleDip(14);
         var step = CurrentStep;
-        using var progressFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+        var progressFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
             $"{_currentIndex + 1} / {_steps.Count}",
@@ -332,7 +332,7 @@ public class ElTour : ElControlBase
 
         if (step is not null)
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
             ElPainter.DrawText(
                 g,
                 step.Title,
@@ -340,7 +340,7 @@ public class ElTour : ElControlBase
                 titleFont,
                 theme.Color("TextPrimary"),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
-            using var descFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+            var descFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
             var descRect = new Rectangle(pad, pad + ScaleDip(28), Math.Max(0, (int)bounds.Width - pad * 2), Math.Max(0, (int)bounds.Height - pad * 2 - ScaleDip(66)));
             ElPainter.DrawText(
                 g,

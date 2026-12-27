@@ -28,7 +28,7 @@
 
 ### M0 · v0.1 地基（已完成）
 
-已交付：三级令牌 + 调色板、主题引擎（差异写入 / 别名 / 原子应用）、内置 5 套主题、`ElTheme`、`ElSizeScope`、`ElValidate`、`ElConfig`、`OverlayManager`（12 向定位 + 翻转 + 关闭策略 + 模态）、`ElIcon` + 293 图标管线、Demo 四页、`--screenshot`、91 测试、开发规范与 9 条守卫、迁移至 `D:\code\ElPlus`。
+已交付：三级令牌 + 调色板、主题引擎（差异写入 / 别名 / 原子应用）、内置 5 套主题、`ElTheme`、`ElSizeScope`、`ElValidate`、`ElConfig`、`OverlayManager`（12 向定位 + 翻转 + 关闭策略 + 模态）、`ElIcon` + 293 图标管线、Demo 四页、`--screenshot`、91 测试、开发规范与 9 条守卫、收敛到单一仓库根目录。
 
 ### M1 · v0.2 基础控件与流水线（约 4 周）
 

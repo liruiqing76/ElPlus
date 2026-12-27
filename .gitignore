@@ -34,3 +34,17 @@ coverage*.info
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local security scan output and live preview artifacts
+.security/
+artifacts/live-preview/
+
+# NuGet package outputs
+artifacts/nuget/
+artifacts/release-pack/
+*.nupkg
+*.snupkg

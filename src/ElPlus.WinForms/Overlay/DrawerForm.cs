@@ -255,7 +255,7 @@ internal sealed class DrawerForm : Form
 
         if (_options.WithHeader && _options.Header is null)
         {
-            using var titleFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, _scale);
+            var titleFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, _scale);
             ElPainter.DrawText(
                 g,
                 _options.Title,
@@ -268,7 +268,7 @@ internal sealed class DrawerForm : Form
             {
                 var closeSize = Scale(24);
                 _closeRect = new RectangleF(Width - closeSize - Scale(12), Scale(12), closeSize, closeSize);
-                using var closeFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, _scale);
+                var closeFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, _scale);
                 ElPainter.DrawText(
                     g,
                     string.IsNullOrEmpty(_options.CloseIcon) ? "×" : _options.CloseIcon,

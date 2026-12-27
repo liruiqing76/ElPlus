@@ -142,8 +142,8 @@ public class ElTimeline : ElControlBase
             : Math.Max(0f, bounds.Width - (padX + dotColumn + ScaleF(10f)) - padX);
         var contentLeft = _center ? bounds.X + padX : bounds.X + padX + dotColumn + ScaleF(10f);
 
-        using var contentFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
-        using var timeFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+        var contentFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var timeFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
         using var linePen = new Pen(theme.Color("BorderLight"), Math.Max(1f, ScaleF(2f)));
         var y = bounds.Y + ScaleF(4f);
 
@@ -234,7 +234,7 @@ public class ElTimeline : ElControlBase
             ? Math.Max(1, (Width - ScaleDip(22)) / 2)
             : Math.Max(1, Width - ScaleDip(38));
         float height = ScaleF(8f);
-        using var contentFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var contentFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
         foreach (var item in OrderedItems())
         {
             var contentHeight = string.IsNullOrEmpty(item.Content)

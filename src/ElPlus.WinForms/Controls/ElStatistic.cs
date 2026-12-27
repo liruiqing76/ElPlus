@@ -195,7 +195,7 @@ public class ElStatistic : ElControlBase
         var y = bounds.Y;
         if (!string.IsNullOrEmpty(Title))
         {
-            using var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
+            var titleFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 Title,
@@ -207,8 +207,8 @@ public class ElStatistic : ElControlBase
         }
 
         var valueHeight = Math.Max(ScaleF(28), bounds.Bottom - y);
-        using var valueFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraLarge), FontStyle.Bold, DpiScale);
-        using var affixFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var valueFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraLarge), FontStyle.Bold, DpiScale);
+        var affixFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
         var valueColor = disabled ? theme.Color("DisabledText") : theme.Color("TextPrimary");
         var affixColor = disabled ? theme.Color("DisabledText") : theme.Color("TextRegular");
         var x = bounds.X;

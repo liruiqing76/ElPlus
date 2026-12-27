@@ -11,12 +11,12 @@
 | 1. 未实现组件（C） | 0 | 0 | 0 | 15 | 15 |
 | 2. 已有控件能力缺口（F） | 0 | 0 | 0 | 11 | 11 |
 | 3. i18n 未收口（I） | 0 | 0 | 0 | 6 | 6 |
-| 4. 可访问性缺口（A） | 0 | 0 | 0 | 4 | 4 |
+| 4. 可访问性缺口（A） | 0 | 0 | 0 | 5 | 5 |
 | 5. 工程与交付缺口（E） | 0 | 2 | 0 | 3 | 5 |
 | 6. 文档同步项（D） | 0 | 0 | 0 | 3 | 3 |
-| **合计** | **0** | **2** | **0** | **42** | **44** |
+| **合计** | **0** | **2** | **0** | **43** | **45** |
 
-**结论**：44 项中 42 项已完成；仅剩 2 项为外部环境依赖的 🟡（NuGet 实际发布需外部源与 Git 远端、全状态截图矩阵为持续补充项），无待排期 / 明确不做项。
+**结论**：45 项中 43 项已完成；仅剩 2 项为外部环境依赖的 🟡（NuGet 实际发布需外部源与 Git 远端、全状态截图矩阵为持续补充项），无待排期 / 明确不做项；RTL 列为后续排期（见 §8）。
 
 > 2026-12-24 二次收尾：此前登记为「明确不做」的 WPF 可实现项已全部实现——`ElScrollbar`、`ElTableV2 / ElTreeV2 / ElSelectV2`、布局容器 `ElRow / ElCol / ElContainer / ElHeader / ElAside / ElMain / ElFooter`、Fluent 主题与 `ElThemeStore`、`ElAffix` 底部固钉、`ElRate` 自定义色数组、`ElSegmented` 按下态、6 个新增内置语言包（zh-TW / ja-JP / ko-KR / fr-FR / de-DE / es-ES）。
 > 2026-12-24 三次收尾：补齐 `ElRichText`（基于原生 RichTextBox 的富文本编辑器，含工具栏与 RTF 往返）与 `ElMarkdown`（基于 FlowDocument 的 Markdown 渲染组件）。
@@ -80,6 +80,7 @@
 | A-02 | `ElTableAutomationPeer` 已实现 `IGridProvider` / `ISelectionProvider`（行列计数、单元格名称、选中行提供程序） | ✅ |
 | A-03 | `ElMenu` 子项 / 子菜单、`ElTree` 节点已细化子对等体，并提供 `IExpandCollapseProvider` / `ISelectionItemProvider` | ✅ |
 | A-04 | 已新增公共控件中文 XML 文档与自动化对等体审计测试；键盘路径随各控件行为测试覆盖 | ✅ |
+| A-05 | WinForms 关键控件可访问性：`ElSelect` / `ElTable` / `ElTree` / `ElDatePicker` 已实现自定义 `AccessibleObject`（选项 / 行 / 单元格 / 层级节点名称与选中、勾选、展开状态），并在状态变化时触发 `AccessibilityNotifyClients`；单元测试见 `tests/ElPlus.WinForms.Tests/AccessibilityTests.cs` | ✅ |
 
 ## 5. 工程与交付缺口
 
@@ -129,6 +130,7 @@
 - HTML / CSS 层复刻、响应式栅格断点、SSR、Vue 模板语法兼容：属于 Web 运行时语义，WPF 没有对应运行模型。
 - 浏览器专属动画 / 过渡语义、移动端手势体系：不属于 WPF 桌面控件库职责。
 - `ElDatePicker` 的 `Quarter` 类型：Element Plus 官方 DatePicker 并无该类型，`Week` / `MonthRange` 已通过 `Mode` 支持。
+- **RTL（从右到左布局）**：WPF / WinForms 两侧当前均未实现完整镜像布局（文本方向、图标、浮层对齐、滚动条、自绘控件均未镜像）；**当前版本非目标，列为后续排期**。若业务需要，需逐控件补齐并补对应自动化测试，不在本次整改范围。
 
 ## 9. 更新记录
 
@@ -150,3 +152,4 @@
 | 2026-12-24 | WinForms Phase 6：导航与补充批次——`ElMenu` + `ElMenuItem`、`ElBreadcrumb` + `ElBreadcrumbItem`、`ElStatistic`、`ElCalendar`、`ElTimeSelect`、`ElAutoComplete`；Demo 导航页与 16 张截图；WinForms 测试 60 条 |
 | 2026-12-24 | WinForms Phase 7：交互与编辑器批次——`ElButtonGroup`、`ElAnchor` + `ElAnchorItem`、`ElBacktop`、`ElCarousel`、`ElSplitter`、`ElMention`、`ElTreeSelect`、`ElRichText`、`ElMarkdown`；Demo 补充页与 18 张截图；WinForms 测试 73 条 |
 | 2026-12-24 | WinForms Phase 8：浮层与辅助批次——`ElDrawer` + `ElDrawerOptions` + `ElDrawerDirection`、`ElMessageBox`（Alert / Confirm / Prompt）、`ElLoading` + `ElLoadingHandle`、`ElTour` + `ElTourStep`、`ElAffix` + `ElAffixPlacement`；Demo 浮层页与 20 张截图；WinForms 测试 79 条 |
+| 2026-12-28 | 评估整改 P2-6：WinForms 四个关键控件补 `AccessibleObject` 与 `AccessibilityNotifyClients`、新增可访问性测试；补高 DPI 变更刷新与字体缓存 DPI 键；Demo 新增高 DPI / 可访问性手工验证说明；明确 RTL 为后续排期 |

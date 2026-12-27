@@ -34,6 +34,7 @@ public static class ElSystemMessage
     /// <param name="owner">父窗口；非 null 时消息框以该窗口为 Owner。</param>
     /// <returns>用户选择的按钮结果。</returns>
     /// <exception cref="ArgumentException"><paramref name="message"/> 为 null、空串或仅空白字符。</exception>
+    /// <exception cref="InvalidOperationException">未在 UI 线程调用。</exception>
     public static ElSystemMessageResult Show(
         string message,
         string? title = null,
@@ -56,12 +57,18 @@ public static class ElSystemMessage
     /// <returns>用户选择的按钮结果。</returns>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> 为 null。</exception>
     /// <exception cref="ArgumentException"><see cref="ElSystemMessageOptions.Message"/> 为空或仅空白字符。</exception>
+    /// <exception cref="InvalidOperationException">未在 UI 线程调用。</exception>
     public static ElSystemMessageResult Show(ElSystemMessageOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         if (string.IsNullOrWhiteSpace(options.Message))
         {
             throw new ArgumentException("系统消息内容不能为空。", nameof(options));
+        }
+
+        if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+        {
+            throw new InvalidOperationException("ElSystemMessage 只能在 UI 线程调用；后台线程请先 Dispatcher.Invoke。");
         }
 
         var handle = ResolveOwnerHandle(options.Owner);

@@ -289,7 +289,7 @@ public class ElSwitch : ElControlBase, IElWinFormControl
         if (_loading)
         {
             // 加载态：在旋钮位置画一个"⋯"占位，语义上与转圈一致且无需计时器。
-            using var loadingFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var loadingFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 "⋯",
@@ -300,7 +300,7 @@ public class ElSwitch : ElControlBase, IElWinFormControl
         }
         else if (!string.IsNullOrEmpty(icon))
         {
-            using var iconFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var iconFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
                 icon,
@@ -312,7 +312,7 @@ public class ElSwitch : ElControlBase, IElWinFormControl
 
         if (!string.IsNullOrEmpty(text) && _inlinePrompt)
         {
-            using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             var area = new RectangleF(bounds.X + ScaleF(8), bounds.Y, Math.Max(0, bounds.Width - ScaleF(16)), bounds.Height);
             ElPainter.DrawText(
                 g,

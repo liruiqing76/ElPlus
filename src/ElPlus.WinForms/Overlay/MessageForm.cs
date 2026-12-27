@@ -49,7 +49,7 @@ internal sealed class MessageForm : Form
     public static Size Measure(string text, ElWinTheme theme, int deviceDpi, bool showClose)
     {
         var scale = deviceDpi <= 0 ? 1f : deviceDpi / 96f;
-        using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
         var maxTextWidth = (int)Math.Round(300 * scale);
         var measured = TextRenderer.MeasureText(
             string.IsNullOrEmpty(text) ? " " : text,
@@ -77,6 +77,12 @@ internal sealed class MessageForm : Form
         }
     }
 
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        base.OnFormClosed(e);
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
@@ -100,22 +106,20 @@ internal sealed class MessageForm : Form
         var iconSize = 24f * _scale;
         var iconRect = new RectangleF(14 * _scale, (Height - iconSize) / 2f, iconSize, iconSize);
         ElPainter.FillRounded(g, iconRect, iconSize / 2f, _theme.Color(token));
-        using (var symbolFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, _scale))
-        {
-            var symbol = ResolveSymbol();
-            ElPainter.DrawText(
-                g,
-                symbol,
-                Rectangle.Round(iconRect),
-                symbolFont,
-                _theme.Color("White"),
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-        }
+        var symbolFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Bold, _scale);
+        var symbol = ResolveSymbol();
+        ElPainter.DrawText(
+            g,
+            symbol,
+            Rectangle.Round(iconRect),
+            symbolFont,
+            _theme.Color("White"),
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
 
         var textLeft = (int)Math.Round(iconRect.Right + 8 * _scale);
         var rightReserve = _showClose ? (int)Math.Round(26 * _scale) : (int)Math.Round(12 * _scale);
         var textRect = new Rectangle(textLeft, 0, Math.Max(0, Width - textLeft - rightReserve), Height);
-        using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
+        var font = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
         ElPainter.DrawText(
             g,
             _text,
@@ -128,7 +132,7 @@ internal sealed class MessageForm : Form
         {
             var closeSize = 20f * _scale;
             _closeRect = new RectangleF(Width - closeSize - 8 * _scale, (Height - closeSize) / 2f, closeSize, closeSize);
-            using var closeFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, _scale);
+            var closeFont = _theme.GetFont((float)_theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Regular, _scale);
             ElPainter.DrawText(
                 g,
                 "×",

@@ -228,15 +228,15 @@ public class ElDescriptions : ElControlBase
         var headerHeight = HasHeader ? ScaleF(32f) : 0f;
         var rowHeight = ScaleF(Border ? 40f : 52f);
         var cellWidth = bounds.Width / Column;
-        using var labelFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
-        using var valueFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
+        var labelFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, scale);
+        var valueFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
         var pad = ScaleF(10f);
         var alignFlags = ToFlags(Align);
         var labelAlignFlags = ToFlags(LabelAlign);
 
         if (HasHeader)
         {
-            using var headerFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
+            var headerFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, scale);
             if (!string.IsNullOrEmpty(_title))
             {
                 ElPainter.DrawText(

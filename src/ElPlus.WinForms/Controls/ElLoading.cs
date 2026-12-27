@@ -564,6 +564,15 @@ internal sealed class LoadingOverlay : Control
         Invalidate();
     }
 
+    /// <inheritdoc />
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        _font?.Dispose();
+        _font = null;
+        Invalidate();
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing)

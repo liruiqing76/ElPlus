@@ -246,17 +246,17 @@ public class ElMsgList : ElControlBase
             }
 
             var initial = string.IsNullOrEmpty(_entry.Name) ? "?" : _entry.Name.Substring(0, 1);
-            using var avatarFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+            var avatarFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
             ElPainter.DrawText(g, initial, Rectangle.Round(avatarRect), avatarFont, theme.Color("White"),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
 
             var textX = avatarRect.Right + ScaleF(10f);
-            var nameFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
+            var nameFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Bold, DpiScale);
             var nameRect = new RectangleF(textX, bounds.Y + ScaleF(8f), bounds.Width - textX - ScaleF(48f), ScaleF(18f));
             ElPainter.DrawText(g, _entry.Name, Rectangle.Round(nameRect), nameFont, theme.Color("TextPrimary"),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
-            using var smallFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
+            var smallFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeExtraSmall), FontStyle.Regular, DpiScale);
             var previewRect = new RectangleF(textX, bounds.Y + ScaleF(28f), bounds.Width - textX - ScaleF(48f), ScaleF(16f));
             ElPainter.DrawText(g, _entry.Preview, Rectangle.Round(previewRect), smallFont, theme.Color("TextSecondary"),
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
