@@ -3,6 +3,24 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 评估整改 Round 2：拆分超大控件 ElTable（2026-12-27）
+
+> 来源：四维评估结论中的 P1-2（可维护性）。纯重构，**公共 API 不变**（PublicAPI 无任何改动）。
+
+### 变更
+
+- **WPF `ElTable` 由单个 3,920 行文件拆分为 7 个文件**（类声明改为 `public partial class ElTable : Control`）：
+  - `Controls/ElTable.cs`（约 730 行）：`PART_` 部件常量、字段、依赖属性与 CLR 属性、事件、`OnApplyTemplate` 与令牌读取辅助；
+  - `Controls/ElTable.Rows.cs`（约 800 行）：行容器与单元格构建、行样式复制、溢出提示、合并单元格、行 / 单元格事件；
+  - `Controls/ElTable.Header.cs`（约 620 行）：多级表头构建、列宽、筛选弹层、排序指示与表头全选；
+  - `Controls/ElTable.Interaction.cs`（约 280 行）：鼠标按下 / 移动 / 抬起、列宽拖动、滚动与布局刷新；
+  - `Controls/ElTable.Data.cs`（约 760 行）：视图重建（排序 / 筛选 / 树形展开）、列订阅与选项变更回调、当前行；
+  - `Controls/ElTable.Commands.cs`（约 350 行）：公共命令（选择、滚动、排序、筛选、展开、可见列）；
+  - `Controls/ElTable.Summary.cs`（约 220 行）：合计行、空态与 append 内容；
+  - `Controls/ElTableRowsPanel.cs`（约 290 行）：原同文件嵌套的 `internal sealed class ElTableRowsPanel : Panel, IScrollInfo` 独立成文件。
+- 每个 partial 文件都带完整的 using 块、`namespace ElPlus;` 与类级中文 XML 文档（满足 `PublicControls_ShouldAllCarryChineseXmlSummary` 守卫）。
+- 无行为变更、无令牌变更、无破坏性变更；WPF 953 条测试全部通过。
+
 ## [未发布] · 评估整改 Round 1：WinForms 本地化（2026-12-27）
 
 > 来源：四维评估（易用性 / 代码规范性 / 架构合理性 / 文档完整性）结论中的 P1-1。

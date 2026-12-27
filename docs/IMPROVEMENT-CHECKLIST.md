@@ -245,7 +245,7 @@
 | 编号 | 项 | 状态 | 说明 |
 |---|---|---|---|
 | P1-1 | WinForms 本地化层：Core `ElLocaleData`（8 语言 × 99 键）+ `ElWinLocale` 门面 + 控件文案接入 | ✅ | 评估整改 Round 1；约 25 个控件默认值 / 绘制文案改走语言包，`ElControlBase` 订阅语言切换自动重绘 |
-| P1-2 | 拆分超大控件：`ElTable.cs`（约 3,900 行）拆 partial | ⬜ | 按布局 / 交互 / 选择 / 列分文件，纯重构不改公共 API |
+| P1-2 | 拆分超大控件：`ElTable.cs`（约 3,900 行）拆 partial | ✅ | 评估整改 Round 2；拆为 `ElTable.cs` + `Rows` / `Header` / `Interaction` / `Data` / `Commands` / `Summary` 六个 partial + `ElTableRowsPanel.cs`，纯重构公共 API 不变 |
 | P1-3 | `ElPlus.ApiGen` 扩到 WinForms + 生成「控件 → Demo 页」链接索引 | ⬜ | 第一阶段只生成 WPF 控件目录 |
 | P2-4 | net48 分支进 CI（测试工程双目标或专用 net48 测试工程） | ⬜ | 目前 CI 只构建 net48、不跑测试 |
 | P2-5 | WinForms 键盘导航补全（下拉 / 日期 / 表格类） | ⬜ | 现有键盘支持不完整 |
@@ -276,3 +276,4 @@
 | 2026-12-26 | P0-2 | `43a5f1f`→`51f2ccd`→`e20e653` | `v1.0.1` 经 Trusted Publishing 发布成功：三包上架 nuget.org（search API 确认），GitHub Release 附 6 资产；干净工程安装 + API 运行实测通过 |
 | 2026-12-26 | P3-4 | `a8342f4`→`8bf30ee`→`96bd732`→`1bf0aa2`→`3bec51c`→`50fc721` | 云端闭环（run 51881133740 双作业全绿）：修 cp1252 编码崩溃、虚拟屏 1920×1080、WinForms 阈值 7%（文本渲染差异取舍）；WPF 116 张零漂移、WinForms 12/20 零漂移 |
 | 2026-12-27 | 评估整改 P1-1 | 见本行下方 commit | Core `ElLocaleData`（8×99 键）+ WinForms `ElWinLocale` + 约 25 个控件文案接入；WinForms 310 + WPF 953 全绿 |
+| 2026-12-27 | 评估整改 P1-2 | 见本行下方 commit | WPF `ElTable` 3,920 行拆为 7 个文件（partial + `ElTableRowsPanel`），纯重构公共 API 不变；WPF 953 全绿 |
