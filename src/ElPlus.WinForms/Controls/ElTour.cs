@@ -17,10 +17,10 @@ public class ElTour : ElControlBase
     private RectangleF _nextRect;
     private RectangleF _closeRect;
     private RectangleF _skipRect;
-    private string _finishText = "完成";
-    private string _previousText = "上一步";
-    private string _nextText = "下一步";
-    private string _skipText = "跳过";
+    private string _finishText = string.Empty;
+    private string _previousText = string.Empty;
+    private string _nextText = string.Empty;
+    private string _skipText = string.Empty;
 
     /// <summary>初始化引导卡片。</summary>
     public ElTour()
@@ -41,10 +41,10 @@ public class ElTour : ElControlBase
     public bool IsLastStep => _steps.Count == 0 || _currentIndex >= _steps.Count - 1;
 
     /// <summary>上一步按钮文案，默认「上一步」；对齐 WPF ElTour.PrevText。</summary>
-    [DefaultValue("上一步")]
+    [DefaultValue("")]
     public string PrevText
     {
-        get => _previousText;
+        get => _previousText.Length > 0 ? _previousText : ElWinLocale.Current.TourPrevText;
         set
         {
             _previousText = value ?? string.Empty;
@@ -53,10 +53,10 @@ public class ElTour : ElControlBase
     }
 
     /// <summary>跳过按钮文案，默认「跳过」；对齐 WPF ElTour.SkipText。</summary>
-    [DefaultValue("跳过")]
+    [DefaultValue("")]
     public string SkipText
     {
-        get => _skipText;
+        get => _skipText.Length > 0 ? _skipText : ElWinLocale.Current.TourSkipText;
         set
         {
             _skipText = value ?? string.Empty;
@@ -113,11 +113,11 @@ public class ElTour : ElControlBase
     public ElTourStep? CurrentStep =>
         _currentIndex >= 0 && _currentIndex < _steps.Count ? _steps[_currentIndex] : null;
 
-    /// <summary>完成按钮文本，默认“完成”。</summary>
-    [DefaultValue("完成")]
+    /// <summary>完成按钮文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“完成”）。</summary>
+    [DefaultValue("")]
     public string FinishText
     {
-        get => _finishText;
+        get => _finishText.Length > 0 ? _finishText : ElWinLocale.Current.TourFinishText;
         set
         {
             _finishText = value ?? string.Empty;
@@ -125,11 +125,11 @@ public class ElTour : ElControlBase
         }
     }
 
-    /// <summary>上一步按钮文本，默认“上一步”。</summary>
-    [DefaultValue("上一步")]
+    /// <summary>上一步按钮文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“上一步”）。</summary>
+    [DefaultValue("")]
     public string PreviousText
     {
-        get => _previousText;
+        get => _previousText.Length > 0 ? _previousText : ElWinLocale.Current.TourPrevText;
         set
         {
             _previousText = value ?? string.Empty;
@@ -137,11 +137,11 @@ public class ElTour : ElControlBase
         }
     }
 
-    /// <summary>下一步按钮文本，默认“下一步”。</summary>
-    [DefaultValue("下一步")]
+    /// <summary>下一步按钮文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“下一步”）。</summary>
+    [DefaultValue("")]
     public string NextText
     {
-        get => _nextText;
+        get => _nextText.Length > 0 ? _nextText : ElWinLocale.Current.TourNextText;
         set
         {
             _nextText = value ?? string.Empty;
@@ -357,12 +357,12 @@ public class ElTour : ElControlBase
         _skipRect = new RectangleF(pad, buttonY, ScaleDip(48), buttonHeight);
         ElPainter.DrawText(
             g,
-            _skipText,
+            SkipText,
             Rectangle.Round(_skipRect),
             progressFont,
             theme.Color("TextSecondary"),
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
-        var nextText = _currentIndex >= _steps.Count - 1 ? _finishText : _nextText;
+        var nextText = _currentIndex >= _steps.Count - 1 ? FinishText : NextText;
         _nextRect = new RectangleF(bounds.Width - pad - buttonWidth, buttonY, buttonWidth, buttonHeight);
         ElPainter.FillRounded(g, _nextRect, ScaleF(4), theme.Color("Primary"));
         ElPainter.DrawText(
@@ -380,7 +380,7 @@ public class ElTour : ElControlBase
             ElPainter.DrawRounded(g, _prevRect, ScaleF(4), theme.Color("Border"), 1f);
             ElPainter.DrawText(
                 g,
-                _previousText,
+                PreviousText,
                 Rectangle.Round(_prevRect),
                 progressFont,
                 theme.Color("TextRegular"),

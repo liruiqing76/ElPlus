@@ -43,14 +43,15 @@ public class ElUpload : ElControlBase
     private int _hoverPreview = -1;
     private int _hoverRetry = -1;
 
-    private string _buttonText = "选择文件";
-    private string _tipText = "支持一次选择多个本地文件";
-    private string _accept = "所有文件 (*.*)|*.*";
+    private string _buttonText = string.Empty;
+    private string _tipText = string.Empty;
+    private string _accept = string.Empty;
     private bool _allowMultiple = true;
     private int? _maxSizeMb;
     private long _maxSize;
     private string _fieldName = "file";
-    private string _previewText = "预览";
+    private string _previewText = string.Empty;
+    private bool _previewTextSet;
     private bool _autoUpload = true;
     private bool _multiple;
     private bool _drag = true;
@@ -77,11 +78,11 @@ public class ElUpload : ElControlBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ObservableCollection<ElUploadFile> Files => _files;
 
-    /// <summary>选择按钮文本，默认“选择文件”。</summary>
-    [DefaultValue("选择文件")]
+    /// <summary>选择按钮文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“选择文件”）。</summary>
+    [DefaultValue("")]
     public string ButtonText
     {
-        get => _buttonText;
+        get => _buttonText.Length > 0 ? _buttonText : ElWinLocale.Current.UploadSelectFileText;
         set
         {
             _buttonText = value ?? string.Empty;
@@ -89,11 +90,11 @@ public class ElUpload : ElControlBase
         }
     }
 
-    /// <summary>提示文本，默认“支持一次选择多个本地文件”。</summary>
-    [DefaultValue("支持一次选择多个本地文件")]
+    /// <summary>提示文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“支持一次选择多个本地文件”）。</summary>
+    [DefaultValue("")]
     public string TipText
     {
-        get => _tipText;
+        get => _tipText.Length > 0 ? _tipText : ElWinLocale.Current.UploadMultipleHintText;
         set
         {
             _tipText = value ?? string.Empty;
@@ -103,13 +104,13 @@ public class ElUpload : ElControlBase
 
     /// <summary>
     /// 文件类型过滤配置：既支持 Element Plus <c>accept</c> 语法（如 <c>.png,.jpg</c> / <c>image/*</c>），
-    /// 也兼容旧版 <see cref="OpenFileDialog"/> 的 Filter 语法；默认“所有文件 (*.*)|*.*”。
+    /// 也兼容旧版 <see cref="OpenFileDialog"/> 的 Filter 语法；默认取 <see cref="ElWinLocale"/> 对应文案（中文为“所有文件 (*.*)|*.*”）。
     /// </summary>
-    [DefaultValue("所有文件 (*.*)|*.*")]
+    [DefaultValue("")]
     public string Accept
     {
-        get => _accept;
-        set => _accept = string.IsNullOrWhiteSpace(value) ? "所有文件 (*.*)|*.*" : value!;
+        get => _accept.Length > 0 ? _accept : ElWinLocale.Current.UploadAllFilesFilterText;
+        set => _accept = string.IsNullOrWhiteSpace(value) ? string.Empty : value!;
     }
 
     /// <summary>旧版 API：是否允许一次选择多个文件，默认 true；Element Plus 对齐请使用 <see cref="Multiple"/>。</summary>
@@ -232,14 +233,15 @@ public class ElUpload : ElControlBase
         }
     }
 
-    /// <summary>文件列表中“预览”按钮的文本，默认“预览”。</summary>
-    [DefaultValue("预览")]
+    /// <summary>文件列表中“预览”按钮的文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“预览”）；显式设为空字符串时隐藏该按钮。</summary>
+    [DefaultValue("")]
     public string PreviewText
     {
-        get => _previewText;
+        get => _previewTextSet ? _previewText : ElWinLocale.Current.PreviewText;
         set
         {
             _previewText = value ?? string.Empty;
+            _previewTextSet = true;
             Invalidate();
         }
     }
@@ -417,13 +419,13 @@ public class ElUpload : ElControlBase
 
                 if (MaxSize > 0 && file.Size > MaxSize)
                 {
-                    FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, $"文件大小超过限制（最大 {ElUploadFile.FormatSize(MaxSize)}）"));
+                    FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, ElWinLocale.Current.UploadExceedText(ElUploadFile.FormatSize(MaxSize))));
                     continue;
                 }
 
                 if (BeforeUpload is not null && !BeforeUpload(file))
                 {
-                    FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, "已被 BeforeUpload 取消"));
+                    FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, ElWinLocale.Current.UploadCancelledText));
                     continue;
                 }
 
@@ -487,7 +489,7 @@ public class ElUpload : ElControlBase
         var size = Math.Max(0, fileSize);
         if (MaxSize > 0 && size > MaxSize)
         {
-            FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(new ElUploadFile(fileName, fullPath ?? string.Empty, size), $"文件大小超过限制（最大 {ElUploadFile.FormatSize(MaxSize)}）"));
+            FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(new ElUploadFile(fileName, fullPath ?? string.Empty, size), ElWinLocale.Current.UploadExceedText(ElUploadFile.FormatSize(MaxSize))));
             return null;
         }
 
@@ -821,7 +823,7 @@ public class ElUpload : ElControlBase
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
 
         var tipLeft = _buttonRect.Right + ScaleDip(12);
-        var tip = IsDragOver ? "松开鼠标以添加文件" : TipText;
+        var tip = IsDragOver ? ElWinLocale.Current.UploadReleaseToAddText : TipText;
         if (!string.IsNullOrEmpty(tip) && tipLeft < bounds.Right)
         {
             ElPainter.DrawText(
@@ -990,7 +992,7 @@ public class ElUpload : ElControlBase
             ElPainter.DrawRounded(g, previewRect, radius, theme.Color("Primary"), 1f);
             ElPainter.DrawText(
                 g,
-                "预",
+                ElWinLocale.Current.UploadPreviewShortText,
                 Rectangle.Round(previewRect),
                 smallFont,
                 disabled ? theme.Color("DisabledText") : theme.Color("Primary"),
@@ -1021,7 +1023,7 @@ public class ElUpload : ElControlBase
                 _retryRects.Add(retryRect);
                 ElPainter.DrawText(
                     g,
-                    "重",
+                    ElWinLocale.Current.UploadRetryShortText,
                     Rectangle.Round(retryRect),
                     smallFont,
                     disabled ? theme.Color("DisabledText") : i == _hoverRetry ? theme.Color("PrimaryDark2") : theme.Color("Primary"),
@@ -1067,7 +1069,7 @@ public class ElUpload : ElControlBase
             var file = CreateFileFromPath(path);
             if (!IsAccepted(Accept, path))
             {
-                FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, "文件类型不合法"));
+                FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, ElWinLocale.Current.UploadTypeInvalidText));
                 continue;
             }
 
@@ -1102,7 +1104,7 @@ public class ElUpload : ElControlBase
             var file = CreateFileFromPath(path);
             if (!IsAccepted(Accept, path))
             {
-                FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, "文件类型不合法"));
+                FileRejected?.Invoke(this, new ElUploadRejectedEventArgs(file, ElWinLocale.Current.UploadTypeInvalidText));
                 continue;
             }
 
@@ -1231,7 +1233,7 @@ public class ElUpload : ElControlBase
         if (transport is null)
         {
             file.Status = ElUploadStatus.Fail;
-            file.Error = "未配置上传传输器";
+            file.Error = ElWinLocale.Current.UploadNoTransportText;
             UploadError?.Invoke(this, new ElUploadFileEventArgs(file));
             FilesChanged?.Invoke(this, EventArgs.Empty);
             Invalidate();
@@ -1268,7 +1270,7 @@ public class ElUpload : ElControlBase
             if (result is null || !result.Success)
             {
                 file.Status = ElUploadStatus.Fail;
-                file.Error = result?.Message ?? "上传失败";
+                file.Error = result?.Message ?? ElWinLocale.Current.UploadFailedText;
                 UploadError?.Invoke(this, new ElUploadFileEventArgs(file));
             }
             else
@@ -1341,10 +1343,10 @@ public class ElUpload : ElControlBase
                 .ToArray();
             if (patterns.Length == 0)
             {
-                return "所有文件 (*.*)|*.*";
+                return ElWinLocale.Current.UploadAllFilesFilterText;
             }
 
-            return $"允许的文件|{string.Join(";", patterns)}|所有文件 (*.*)|*.*";
+            return ElWinLocale.Current.Format("el.upload.filterAllowed", string.Join(";", patterns));
         }
 
         return accept;

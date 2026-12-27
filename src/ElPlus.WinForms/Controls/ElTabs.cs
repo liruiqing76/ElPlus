@@ -280,7 +280,7 @@ public class ElTabs : ElControlBase
             name = $"tab-{index}";
         }
 
-        var pane = new ElTabPane { Name = name, Header = "新标签" };
+        var pane = new ElTabPane { Name = name, Header = ElWinLocale.Current.NewTabText };
         Items.Add(pane);
         SelectPane(pane, true);
         TabAdd?.Invoke(this, pane);

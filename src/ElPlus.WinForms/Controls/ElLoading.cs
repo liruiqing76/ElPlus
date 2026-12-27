@@ -189,13 +189,13 @@ public static class ElLoading
 
     /// <summary>在目标容器上显示加载遮罩；同一容器重复调用返回同一句柄并更新文字。</summary>
     /// <param name="target">宿主容器（Form / UserControl / Panel 等），不能为 null。</param>
-    /// <param name="text">加载文案；null 或空白表示只显示旋转图标，默认“加载中...”。</param>
+    /// <param name="text">加载文案；null 时取 <see cref="ElWinLocale"/> 对应文案（中文为“加载中…”）；空白字符串表示只显示旋转图标。</param>
     /// <returns>加载句柄，调用 <see cref="ElLoadingHandle.Close"/> 关闭；目标尚未加入容器时返回空句柄。</returns>
-    public static ElLoadingHandle Show(Control target, string text = "加载中...")
+    public static ElLoadingHandle Show(Control target, string? text = null)
     {
         ElGuard.ThrowIfNull(target);
         var state = GetState(target);
-        state.Text = NormalizeText(text);
+        state.Text = NormalizeText(text ?? ElWinLocale.Current.LoadingEllipsisText);
         if (state.IsLoading && state.Handle is { IsClosed: false } existing)
         {
             if (state.Overlay is { IsDisposed: false } overlay)

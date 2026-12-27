@@ -14,7 +14,7 @@ public class ElImageParityTests
             var image = new ElImage();
             Assert.False(image.Previewable);
             Assert.Equal(string.Empty, image.Alt);
-            Assert.Equal("图片加载失败", image.ErrorText);
+            Assert.Equal(ElWinLocale.Current.ImageErrorText, image.ErrorText);
             Assert.Null(image.PreviewSource);
             Assert.Null(image.PreviewSourceList);
             Assert.Equal(0, image.InitialIndex);

@@ -458,14 +458,14 @@ internal sealed class DatePanel : Control
 
         ElPainter.DrawText(
             g,
-            "今天",
+            ElWinLocale.Current.TodayText,
             Rectangle.Round(TodayButtonRect),
             font,
             todayDisabled ? _theme.Color("DisabledText") : _theme.Color(_hoverAction == 3 ? "Primary" : "TextRegular"),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         ElPainter.DrawText(
             g,
-            "清空",
+            ElWinLocale.Current.ClearText,
             Rectangle.Round(ClearButtonRect),
             font,
             _theme.Color(_hoverAction == 4 ? "Danger" : "TextSecondary"),
@@ -474,7 +474,7 @@ internal sealed class DatePanel : Control
 
     private void DrawWeekdays(Graphics g, float left, float top, float width, float height)
     {
-        string[] names = { "日", "一", "二", "三", "四", "五", "六" };
+        var names = ElWinLocale.Current.WeekDayNames;
         var colWidth = width / 7f;
         using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
         for (var i = 0; i < 7; i++)
@@ -510,8 +510,8 @@ internal sealed class DatePanel : Control
     {
         return _view switch
         {
-            ElDatePanelView.Date => $"{_viewDate.Year} 年 {_viewDate.Month} 月",
-            ElDatePanelView.Month => $"{_viewDate.Year} 年",
+            ElDatePanelView.Date => ElWinLocale.Current.CalendarYearMonth(_viewDate.Year, _viewDate.Month),
+            ElDatePanelView.Month => ElWinLocale.Current.CalendarYear(_viewDate.Year),
             _ => $"{ElDateEngine.StartOfDecade(_viewDate.Year)} - {ElDateEngine.StartOfDecade(_viewDate.Year) + 9}",
         };
     }

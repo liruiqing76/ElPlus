@@ -260,7 +260,7 @@ internal sealed class ImagePreviewForm : Form
             using var errorFont = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, _scale);
             ElPainter.DrawText(
                 g,
-                _loadFailed ? "图片加载失败" : "正在加载…",
+                _loadFailed ? ElWinLocale.Current.ImageErrorText : ElWinLocale.Current.ImageLoadingText,
                 Rectangle.Round(bounds),
                 errorFont,
                 _theme.Color("TextPlaceholder"),

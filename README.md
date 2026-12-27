@@ -117,6 +117,13 @@ ElThemes.Register(ElThemeSerializer.Deserialize(json));
 </StackPanel>
 ```
 
+```csharp
+// WinForms：8 套语言包，与 WPF 共用同一份文案数据（ElPlus.Core.ElLocaleData）
+ElWinLocale.Apply("en-US");                  // 未知标识回落到 zh-CN
+ElWinLocale.Apply(ElWinLocale.ZhCN.With(("el.common.empty", "空空如也")));
+ElWinLocale.Reset();
+```
+
 详见 [docs/THEMING.md](docs/THEMING.md)。
 
 ## 文档

@@ -65,7 +65,7 @@ internal sealed class DialogForm : Form
 
             var confirm = new ElButton
             {
-                Text = options.ConfirmText,
+                Text = string.IsNullOrEmpty(options.ConfirmText) ? ElWinLocale.Current.ConfirmText : options.ConfirmText,
                 Type = ElButtonType.Primary,
                 Width = Scale(76),
             };
@@ -77,7 +77,7 @@ internal sealed class DialogForm : Form
             {
                 cancel = new ElButton
                 {
-                    Text = options.CancelText,
+                    Text = string.IsNullOrEmpty(options.CancelText) ? ElWinLocale.Current.CancelText : options.CancelText,
                     Type = ElButtonType.Default,
                     Width = Scale(76),
                 };

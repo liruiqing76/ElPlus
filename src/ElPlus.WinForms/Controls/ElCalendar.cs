@@ -125,13 +125,13 @@ public class ElCalendar : ElControlBase
     [Browsable(false)]
     public DateTime ViewDate => _viewDate;
 
-    /// <summary>当前月视图标题，格式为“yyyy 年 M 月”。</summary>
+    /// <summary>当前月视图标题，格式由当前语言包决定（中文为“yyyy 年 M 月”）。</summary>
     [Browsable(false)]
     public string HeaderText => _view switch
     {
-        ElCalendarView.Year => $"{_viewDate.Year} 年",
+        ElCalendarView.Year => ElWinLocale.Current.CalendarYear(_viewDate.Year),
         ElCalendarView.Decade => $"{_viewDate.Year / 12 * 12} - {_viewDate.Year / 12 * 12 + 11}",
-        _ => $"{_viewDate.Year} 年 {_viewDate.Month} 月",
+        _ => ElWinLocale.Current.CalendarYearMonth(_viewDate.Year, _viewDate.Month),
     };
 
     /// <summary>当前月视图的 42 个日期单元格（含前后月补位）。</summary>
@@ -145,7 +145,7 @@ public class ElCalendar : ElControlBase
     {
         get
         {
-            string[] names = { "日", "一", "二", "三", "四", "五", "六" };
+            var names = ElWinLocale.Current.WeekDayNames;
             return Enumerable.Range(0, 7).Select(i => names[((int)_firstDayOfWeek + i) % 7]).ToList();
         }
     }
@@ -411,7 +411,7 @@ public class ElCalendar : ElControlBase
         using var smallFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
         ElPainter.DrawText(
             g,
-            "今天",
+            ElWinLocale.Current.TodayText,
             Rectangle.Round(_todayRect),
             smallFont,
             disabled ? theme.Color("DisabledText") : _hoverButton == 2 ? theme.Color("Primary") : theme.Color("TextRegular"),
@@ -439,7 +439,7 @@ public class ElCalendar : ElControlBase
             var rect = new RectangleF(inner.X + col * colWidth, gridTop + row * rowHeight, colWidth, rowHeight);
             var cellRect = RectangleF.Inflate(rect, -ScaleF(3), -ScaleF(3));
             _cellRects.Add(cellRect);
-            var label = _view == ElCalendarView.Year ? $"{i + 1} 月" : $"{decadeStart + i}";
+            var label = _view == ElCalendarView.Year ? ElWinLocale.Current.CalendarMonth(i + 1) : $"{decadeStart + i}";
             var isActive = _view == ElCalendarView.Year
                 ? _viewDate.Year == _value.Year && i + 1 == _value.Month
                 : decadeStart + i == _value.Year;

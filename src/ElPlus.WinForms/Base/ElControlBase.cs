@@ -11,6 +11,7 @@ public abstract class ElControlBase : Control
     private bool _isHover;
     private bool _isPressed;
     private bool _isThemeSubscribed;
+    private bool _isLocaleSubscribed;
     private ElSize? _controlSize;
 
     /// <summary>初始化基础控件。</summary>
@@ -29,6 +30,7 @@ public abstract class ElControlBase : Control
         TabStop = true;
         Font = new Font(DefaultBackupFontFamily, 9f);
         SubscribeTheme();
+        SubscribeLocale();
     }
 
     /// <summary>局部尺寸档位；为 null 时继承父链或默认档位。</summary>
@@ -77,6 +79,12 @@ public abstract class ElControlBase : Control
 
     /// <summary>主题变化后的回调，默认仅重绘。</summary>
     protected virtual void OnThemeChanged()
+    {
+        Invalidate();
+    }
+
+    /// <summary>语言包切换后的回调，默认仅重绘；缓存了文案子控件的控件可在此刷新子控件文本。</summary>
+    protected virtual void OnLocaleChanged()
     {
         Invalidate();
     }
@@ -176,12 +184,34 @@ public abstract class ElControlBase : Control
 
     private void HandleThemeChanged(object? sender, EventArgs e) => OnThemeChanged();
 
+    private void SubscribeLocale()
+    {
+        if (_isLocaleSubscribed)
+        {
+            return;
+        }
+
+        ElWinLocale.Changed += HandleLocaleChanged;
+        _isLocaleSubscribed = true;
+    }
+
+    private void HandleLocaleChanged(object? sender, EventArgs e) => OnLocaleChanged();
+
     protected override void Dispose(bool disposing)
     {
-        if (disposing && _isThemeSubscribed)
+        if (disposing)
         {
-            ElWinThemeManager.ThemeChanged -= HandleThemeChanged;
-            _isThemeSubscribed = false;
+            if (_isThemeSubscribed)
+            {
+                ElWinThemeManager.ThemeChanged -= HandleThemeChanged;
+                _isThemeSubscribed = false;
+            }
+
+            if (_isLocaleSubscribed)
+            {
+                ElWinLocale.Changed -= HandleLocaleChanged;
+                _isLocaleSubscribed = false;
+            }
         }
 
         base.Dispose(disposing);

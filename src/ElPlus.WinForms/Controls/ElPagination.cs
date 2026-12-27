@@ -435,7 +435,7 @@ public class ElPagination : ElControlBase
                 case "total":
                     if (ShowTotal)
                     {
-                        var totalText = $"共 {Total} 条";
+                        var totalText = ElWinLocale.Current.PaginationTotal(Total);
                         var totalWidth = TextRenderer.MeasureText(totalText, font).Width + ScaleF(6f);
                         ElPainter.DrawText(
                             g,
@@ -456,7 +456,7 @@ public class ElPagination : ElControlBase
                     ElPainter.DrawRounded(g, sizesRect, radius, theme.Color("Border"), 1f);
                     ElPainter.DrawText(
                         g,
-                        $"{_pageSize} 条/页",
+                        ElWinLocale.Current.PaginationPageSize(_pageSize),
                         Rectangle.Round(sizesRect),
                         font,
                         _hoverIndex == sizesIndex ? theme.Color("Primary") : theme.Color("TextRegular"),
@@ -524,7 +524,7 @@ public class ElPagination : ElControlBase
                     x += size + gap;
                     break;
                 case "jumper":
-                    var label = "前往";
+                    var label = ElWinLocale.Current.PaginationGotoText;
                     var labelWidth = TextRenderer.MeasureText(label, font).Width;
                     ElPainter.DrawText(
                         g,

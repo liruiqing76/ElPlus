@@ -9,7 +9,7 @@ namespace ElPlus.WinForms;
 /// </summary>
 public class ElEmpty : ElControlBase
 {
-    private string _description = "暂无数据";
+    private string _description = string.Empty;
     private int _imageSize = 72;
 
     /// <summary>初始化空状态。</summary>
@@ -20,11 +20,11 @@ public class ElEmpty : ElControlBase
         AccessibleRole = AccessibleRole.StaticText;
     }
 
-    /// <summary>描述文字，默认“暂无数据”。</summary>
-    [DefaultValue("暂无数据")]
+    /// <summary>描述文字，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“暂无数据”）。</summary>
+    [DefaultValue("")]
     public string Description
     {
-        get => _description;
+        get => _description.Length > 0 ? _description : ElWinLocale.Current.EmptyText;
         set
         {
             _description = value ?? string.Empty;

@@ -133,6 +133,28 @@ ElTheme.Toggle();
 </StackPanel>
 ```
 
+### WinForms 本地化（`ElWinLocale`）
+
+WinForms 与 WPF 共用 `ElPlus.Core` 的 `ElLocaleData`（8 套语言 × 99 个键），门面为 `ElWinLocale`：
+
+```csharp
+// 全局切换（未知标识回落到简体中文）
+ElWinLocale.Apply("en-US");
+ElWinLocale.Apply(ElWinLocale.JaJP);
+ElWinLocale.Reset();                                  // 恢复 zh-CN
+
+// 单键覆盖（返回新语言包，不影响内置语言包）
+var custom = ElWinLocale.ZhCN.With(("el.common.empty", "空空如也"));
+
+// 读取类型化文案
+var empty = ElWinLocale.Current.EmptyText;            // “暂无数据” / “No Data”
+var title = ElWinLocale.Current.CalendarYearMonth(2026, 12);
+```
+
+- 控件属性默认跟随 `ElWinLocale.Current`（空字符串 = 未显式设置），显式赋值后优先且不随语言切换变化。
+- 语言切换触发 `ElWinLocale.Changed`，所有 `ElControlBase` 派生控件自动重绘；缓存了子控件文本的控件可覆写 `OnLocaleChanged` 刷新。
+- `ElMessageBox` 的标题 / 按钮、`ElDialog` 的确认 / 取消按钮、`ElLoading.Show` 的默认文案、`ElFormItem` 的默认校验消息均取当前语言包；显式传入则优先。
+
 ## 7. 自定义模板变体（`StyleDictionaries`）
 
 如果主题不仅要换令牌，还要换模板（例如卡片风格标签页），可追加一个样式字典 URI：

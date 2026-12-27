@@ -153,6 +153,89 @@ ElPlus.WinForms.ElSignal
 ElPlus.WinForms.ElSignal.ElSignal() -> void
 ElPlus.WinForms.ElSignal.Level.get -> int
 ElPlus.WinForms.ElSignal.Level.set -> void
+ElPlus.WinForms.ElWinLocale
+ElPlus.WinForms.ElWinLocale.AlertTitleText.get -> string!
+ElPlus.WinForms.ElWinLocale.CalendarMonth(int month) -> string!
+ElPlus.WinForms.ElWinLocale.CalendarYear(int year) -> string!
+ElPlus.WinForms.ElWinLocale.CalendarYearMonth(int year, int month) -> string!
+ElPlus.WinForms.ElWinLocale.CancelText.get -> string!
+ElPlus.WinForms.ElWinLocale.ChartSeriesText.get -> string!
+ElPlus.WinForms.ElWinLocale.ClearText.get -> string!
+ElPlus.WinForms.ElWinLocale.ColorSelectText.get -> string!
+ElPlus.WinForms.ElWinLocale.ConfirmText.get -> string!
+ElPlus.WinForms.ElWinLocale.ConfirmTitleText.get -> string!
+ElPlus.WinForms.ElWinLocale.DatePlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.DateTimePlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.DateWeekText(int year, int week) -> string!
+ElPlus.WinForms.ElWinLocale.ElWinLocale(string! name, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! values) -> void
+ElPlus.WinForms.ElWinLocale.EmptyText.get -> string!
+ElPlus.WinForms.ElWinLocale.EyedropperShortText.get -> string!
+ElPlus.WinForms.ElWinLocale.EyedropperText.get -> string!
+ElPlus.WinForms.ElWinLocale.FormLengthText(string! label) -> string!
+ElPlus.WinForms.ElWinLocale.FormMaxLengthText(string! label, int max) -> string!
+ElPlus.WinForms.ElWinLocale.FormMaxText(string! label, object? max) -> string!
+ElPlus.WinForms.ElWinLocale.FormMinLengthText(string! label, int min) -> string!
+ElPlus.WinForms.ElWinLocale.FormMinText(string! label, object? min) -> string!
+ElPlus.WinForms.ElWinLocale.FormNumberText(string! label) -> string!
+ElPlus.WinForms.ElWinLocale.FormPatternText(string! label) -> string!
+ElPlus.WinForms.ElWinLocale.FormRequiredText(string! label) -> string!
+ElPlus.WinForms.ElWinLocale.Format(string! key, params object?[]! args) -> string!
+ElPlus.WinForms.ElWinLocale.Get(string! key) -> string!
+ElPlus.WinForms.ElWinLocale.ImageErrorText.get -> string!
+ElPlus.WinForms.ElWinLocale.ImageLoadingText.get -> string!
+ElPlus.WinForms.ElWinLocale.InputTagPlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.LoadingEllipsisText.get -> string!
+ElPlus.WinForms.ElWinLocale.LoadingText.get -> string!
+ElPlus.WinForms.ElWinLocale.MarkdownBoldText.get -> string!
+ElPlus.WinForms.ElWinLocale.MarkdownEditText.get -> string!
+ElPlus.WinForms.ElWinLocale.MarkdownItalicText.get -> string!
+ElPlus.WinForms.ElWinLocale.MarkdownLinkText.get -> string!
+ElPlus.WinForms.ElWinLocale.MarkdownPreviewText.get -> string!
+ElPlus.WinForms.ElWinLocale.MarkdownSplitText.get -> string!
+ElPlus.WinForms.ElWinLocale.MoreText.get -> string!
+ElPlus.WinForms.ElWinLocale.Name.get -> string!
+ElPlus.WinForms.ElWinLocale.NewTabText.get -> string!
+ElPlus.WinForms.ElWinLocale.NoContentText.get -> string!
+ElPlus.WinForms.ElWinLocale.NoDataText.get -> string!
+ElPlus.WinForms.ElWinLocale.NoMatchText.get -> string!
+ElPlus.WinForms.ElWinLocale.NowText.get -> string!
+ElPlus.WinForms.ElWinLocale.PaginationGotoText.get -> string!
+ElPlus.WinForms.ElWinLocale.PaginationPageSize(int pageSize) -> string!
+ElPlus.WinForms.ElWinLocale.PaginationPageText.get -> string!
+ElPlus.WinForms.ElWinLocale.PaginationTotal(int total) -> string!
+ElPlus.WinForms.ElWinLocale.PopconfirmText.get -> string!
+ElPlus.WinForms.ElWinLocale.PreviewText.get -> string!
+ElPlus.WinForms.ElWinLocale.PromptTitleText.get -> string!
+ElPlus.WinForms.ElWinLocale.ResetText.get -> string!
+ElPlus.WinForms.ElWinLocale.RichTextImageToken(string! label) -> string!
+ElPlus.WinForms.ElWinLocale.RichTextPlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.SearchPlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.SelectPlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.TimePlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.TodayText.get -> string!
+ElPlus.WinForms.ElWinLocale.TourFinishText.get -> string!
+ElPlus.WinForms.ElWinLocale.TourNextText.get -> string!
+ElPlus.WinForms.ElWinLocale.TourPrevText.get -> string!
+ElPlus.WinForms.ElWinLocale.TourSkipText.get -> string!
+ElPlus.WinForms.ElWinLocale.TransferFilterPlaceholderText.get -> string!
+ElPlus.WinForms.ElWinLocale.TransferLeftTitleText.get -> string!
+ElPlus.WinForms.ElWinLocale.TransferRightTitleText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadAllFilesFilterText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadAllowedFilesFilterText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadCancelledText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadClickText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadDragText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadExceedText(string! max) -> string!
+ElPlus.WinForms.ElWinLocale.UploadFailedText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadMultipleHintText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadNoTransportText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadPreviewShortText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadReleaseToAddText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadRetryShortText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadSelectFileText.get -> string!
+ElPlus.WinForms.ElWinLocale.UploadTypeInvalidText.get -> string!
+ElPlus.WinForms.ElWinLocale.WeekDayNames.get -> string![]!
+ElPlus.WinForms.ElWinLocale.With(params (string! Key, string! Value)[]! overrides) -> ElPlus.WinForms.ElWinLocale!
 override ElPlus.WinForms.ElBattery.OnThemeChanged() -> void
 override ElPlus.WinForms.ElBattery.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElChart.OnMouseLeave(System.EventArgs! e) -> void
@@ -195,3 +278,22 @@ override ElPlus.WinForms.ElRadarChart.OnThemeChanged() -> void
 override ElPlus.WinForms.ElRadarChart.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
 override ElPlus.WinForms.ElSignal.OnThemeChanged() -> void
 override ElPlus.WinForms.ElSignal.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+static ElPlus.WinForms.ElLoading.Show(System.Windows.Forms.Control! target, string? text = null) -> ElPlus.WinForms.ElLoadingHandle!
+static ElPlus.WinForms.ElMessageBox.Alert(System.Windows.Forms.Form! owner, string! message, string? title = null, string? confirmText = null) -> bool
+static ElPlus.WinForms.ElMessageBox.Confirm(System.Windows.Forms.Form! owner, string! message, string? title = null, string? confirmText = null, string? cancelText = null) -> bool
+static ElPlus.WinForms.ElMessageBox.Prompt(System.Windows.Forms.Form! owner, string! message, string? title = null, string! defaultValue = "", string? confirmText = null, string? cancelText = null) -> string?
+static ElPlus.WinForms.ElWinLocale.Apply(ElPlus.WinForms.ElWinLocale! locale) -> void
+static ElPlus.WinForms.ElWinLocale.Apply(string? name) -> void
+static ElPlus.WinForms.ElWinLocale.Changed -> System.EventHandler?
+static ElPlus.WinForms.ElWinLocale.Current.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.DeDE.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.EnUS.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.EsES.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.FrFR.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.FromName(string? name) -> ElPlus.WinForms.ElWinLocale?
+static ElPlus.WinForms.ElWinLocale.JaJP.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.KoKR.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.Reset() -> void
+static ElPlus.WinForms.ElWinLocale.ZhCN.get -> ElPlus.WinForms.ElWinLocale!
+static ElPlus.WinForms.ElWinLocale.ZhTW.get -> ElPlus.WinForms.ElWinLocale!
+virtual ElPlus.WinForms.ElControlBase.OnLocaleChanged() -> void

@@ -14,7 +14,7 @@ public class ElTreeSelect : ElControlBase
 {
     private readonly ObservableCollection<ElTreeNode> _nodes = new();
     private ElTreeNode? _selectedNode;
-    private string _placeholder = "请选择";
+    private string _placeholder = string.Empty;
     private bool _dropdownOpen;
     private ElTree? _activeTree;
     private Dictionary<ElTreeNode, ElTreeNode>? _cloneMap;
@@ -32,7 +32,7 @@ public class ElTreeSelect : ElControlBase
     private bool _allowCreate;
     private int _multipleLimit;
     private string _filterText = string.Empty;
-    private string _emptyText = "无数据";
+    private string _emptyText = string.Empty;
     private IList _selectedValues = new List<object?>();
     private IEnumerable? _itemsSource;
     private ElTreeSelectProps? _props;
@@ -284,11 +284,11 @@ public class ElTreeSelect : ElControlBase
         set => _filterNodeMethod = value;
     }
 
-    /// <summary>下拉树的空数据提示，默认“无数据”。</summary>
-    [DefaultValue("无数据")]
+    /// <summary>下拉树的空数据提示，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“无数据”）。</summary>
+    [DefaultValue("")]
     public string EmptyText
     {
-        get => _emptyText;
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.NoDataText;
         set => _emptyText = value ?? string.Empty;
     }
 
@@ -372,11 +372,11 @@ public class ElTreeSelect : ElControlBase
         set => _remoteDebounce = Math.Max(0, value);
     }
 
-    /// <summary>占位文本，默认“请选择”。</summary>
-    [DefaultValue("请选择")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.SelectPlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -577,10 +577,10 @@ public class ElTreeSelect : ElControlBase
                 ElPainter.DrawText(g, DisplayText, textRect, font, theme.Color("TextRegular"), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             }
         }
-        else if (!string.IsNullOrEmpty(_placeholder))
+        else if (!string.IsNullOrEmpty(Placeholder))
         {
             var textRect = new Rectangle((int)left, (int)bounds.Y, Math.Max(0, (int)(textRight - left)), (int)bounds.Height);
-            ElPainter.DrawText(g, _placeholder, textRect, font, theme.Color("TextPlaceholder"), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            ElPainter.DrawText(g, Placeholder, textRect, font, theme.Color("TextPlaceholder"), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
         }
 
         if (Clearable && HasSelection && (IsHover || focused))
@@ -663,7 +663,7 @@ public class ElTreeSelect : ElControlBase
             Filterable = Filterable,
             FilterText = _filterText,
             FilterNodeMethod = _filterNodeMethod,
-            EmptyText = _emptyText,
+            EmptyText = EmptyText,
             LoadChildren = _loadChildren,
         };
     }

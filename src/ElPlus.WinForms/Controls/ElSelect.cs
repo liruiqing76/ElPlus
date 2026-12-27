@@ -12,7 +12,7 @@ public class ElSelect : ElControlBase, IElWinFormControl
 {
     private readonly List<ElOption> _items = new();
     private int _selectedIndex = -1;
-    private string _placeholder = "请选择";
+    private string _placeholder = string.Empty;
     private bool _clearable;
     private bool _invalid;
     private bool _dropdownOpen;
@@ -26,9 +26,9 @@ public class ElSelect : ElControlBase, IElWinFormControl
     private int _multipleLimit;
     private bool _filterable;
     private string _filterText = string.Empty;
-    private string _emptyText = "无数据";
-    private string _noMatchText = "无匹配数据";
-    private string _loadingText = "加载中";
+    private string _emptyText = string.Empty;
+    private string _noMatchText = string.Empty;
+    private string _loadingText = string.Empty;
     private bool _loading;
     private bool _remote;
     private Func<string, CancellationToken, Task<IReadOnlyList<ElOption>>>? _remoteMethod;
@@ -277,11 +277,11 @@ public class ElSelect : ElControlBase, IElWinFormControl
     [DefaultValue(null)]
     public Func<ElOption, string, bool>? FilterMethod { get; set; }
 
-    /// <summary>无选项时的占位文本，默认“无数据”。</summary>
-    [DefaultValue("无数据")]
+    /// <summary>无选项时的占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“无数据”）。</summary>
+    [DefaultValue("")]
     public string EmptyText
     {
-        get => _emptyText;
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.NoDataText;
         set
         {
             _emptyText = value ?? string.Empty;
@@ -289,11 +289,11 @@ public class ElSelect : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>筛选无结果时的占位文本，默认“无匹配数据”。</summary>
-    [DefaultValue("无匹配数据")]
+    /// <summary>筛选无结果时的占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“无匹配数据”）。</summary>
+    [DefaultValue("")]
     public string NoMatchText
     {
-        get => _noMatchText;
+        get => _noMatchText.Length > 0 ? _noMatchText : ElWinLocale.Current.NoMatchText;
         set
         {
             _noMatchText = value ?? string.Empty;
@@ -301,11 +301,11 @@ public class ElSelect : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>加载中的占位文本，默认“加载中”。</summary>
-    [DefaultValue("加载中")]
+    /// <summary>加载中的占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“加载中”）。</summary>
+    [DefaultValue("")]
     public string LoadingText
     {
-        get => _loadingText;
+        get => _loadingText.Length > 0 ? _loadingText : ElWinLocale.Current.LoadingText;
         set
         {
             _loadingText = value ?? string.Empty;
@@ -629,11 +629,11 @@ public class ElSelect : ElControlBase, IElWinFormControl
     /// <summary>下拉浮层展开状态变化时触发，参数为是否展开。</summary>
     public event EventHandler<bool>? VisibleChange;
 
-    /// <summary>占位文本，默认“请选择”。</summary>
-    [DefaultValue("请选择")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.SelectPlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -705,9 +705,9 @@ public class ElSelect : ElControlBase, IElWinFormControl
             _selectedIndex,
             _multiple,
             _selectedOptions,
-            _emptyText,
-            HasFilterText ? _noMatchText : _emptyText,
-            _loading ? _loadingText : null,
+            EmptyText,
+            HasFilterText ? NoMatchText : EmptyText,
+            _loading ? LoadingText : null,
             _defaultFirstOption)
         {
             Width = FitInputWidth ? Width : Math.Max(Width, ScaleDip(180)),
@@ -1432,7 +1432,7 @@ internal sealed class SelectDropdownList : Control
         int selectedIndex,
         bool multiple = false,
         IReadOnlyList<ElOption>? selectedOptions = null,
-        string placeholderText = "无数据",
+        string? placeholderText = null,
         string? emptyText = null,
         string? loadingText = null,
         bool defaultFirstOption = false)
@@ -1443,7 +1443,7 @@ internal sealed class SelectDropdownList : Control
         _selectedIndex = selectedIndex;
         _multiple = multiple;
         _selectedOptions = selectedOptions ?? Array.Empty<ElOption>();
-        _placeholderText = emptyText ?? placeholderText;
+        _placeholderText = emptyText ?? placeholderText ?? ElWinLocale.Current.NoDataText;
         _loadingText = loadingText;
         _defaultFirstOption = defaultFirstOption;
         _itemHeight = Math.Max(1, (int)Math.Round(32 * scale));

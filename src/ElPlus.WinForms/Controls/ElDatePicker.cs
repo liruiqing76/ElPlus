@@ -17,7 +17,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
     private readonly StringBuilder _input = new();
     private DateTime? _value;
     private DateTime? _endValue;
-    private string _placeholder = "请选择日期";
+    private string _placeholder = string.Empty;
     private string? _startPlaceholder;
     private string? _endPlaceholder;
     private string? _format;
@@ -137,11 +137,11 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IList<ElDateShortcut> Shortcuts => _shortcuts;
 
-    /// <summary>占位文本，默认“请选择日期”。</summary>
-    [DefaultValue("请选择日期")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择日期”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.DatePlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -181,15 +181,15 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
         {
             if (!IsRange)
             {
-                return _placeholder;
+                return Placeholder;
             }
 
             if (_startPlaceholder is null && _endPlaceholder is null)
             {
-                return _placeholder;
+                return Placeholder;
             }
 
-            return (_startPlaceholder ?? _placeholder) + RangeSeparator + (_endPlaceholder ?? _placeholder);
+            return (_startPlaceholder ?? Placeholder) + RangeSeparator + (_endPlaceholder ?? Placeholder);
         }
     }
 
@@ -861,7 +861,7 @@ public class ElDatePicker : ElControlBase, IElWinFormControl
     {
         var week = ISOWeek.GetWeekOfYear(value);
         var year = ISOWeek.GetYear(value);
-        return string.Format(CultureInfo.InvariantCulture, "{0} 年第 {1} 周", year, week);
+        return ElWinLocale.Current.DateWeekText(year, week);
     }
 
     private static char KeyToChar(Keys key)

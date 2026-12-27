@@ -10,32 +10,32 @@ namespace ElPlus.WinForms;
 /// </summary>
 public static class ElMessageBox
 {
-    /// <summary>默认标题（提示）。</summary>
-    private const string DefaultAlertTitle = "提示";
+    /// <summary>默认标题（提示），取自当前语言包。</summary>
+    private static string DefaultAlertTitle => ElWinLocale.Current.AlertTitleText;
 
-    /// <summary>默认标题（确认）。</summary>
-    private const string DefaultConfirmTitle = "确认";
+    /// <summary>默认标题（确认），取自当前语言包。</summary>
+    private static string DefaultConfirmTitle => ElWinLocale.Current.ConfirmTitleText;
 
-    /// <summary>默认标题（输入）。</summary>
-    private const string DefaultPromptTitle = "输入";
+    /// <summary>默认标题（输入），取自当前语言包。</summary>
+    private static string DefaultPromptTitle => ElWinLocale.Current.PromptTitleText;
 
-    /// <summary>默认确认按钮文案。</summary>
-    private const string DefaultConfirmText = "确定";
+    /// <summary>默认确认按钮文案，取自当前语言包。</summary>
+    private static string DefaultConfirmText => ElWinLocale.Current.ConfirmText;
 
-    /// <summary>默认取消按钮文案。</summary>
-    private const string DefaultCancelText = "取消";
+    /// <summary>默认取消按钮文案，取自当前语言包。</summary>
+    private static string DefaultCancelText => ElWinLocale.Current.CancelText;
 
     /// <summary>显示仅含确认按钮的提示框。</summary>
     /// <param name="owner">父窗口，不能为 null。</param>
     /// <param name="message">提示内容。</param>
-    /// <param name="title">标题，默认“提示”。</param>
-    /// <param name="confirmText">确认按钮文本，默认“确定”。</param>
+    /// <param name="title">标题；为 null 时取当前语言包（中文为“提示”）。</param>
+    /// <param name="confirmText">确认按钮文本；为 null 时取当前语言包（中文为“确定”）。</param>
     /// <returns>点击确认返回 true，关闭 / Esc 返回 false。</returns>
     public static bool Alert(
         Form owner,
         string message,
-        string title = DefaultAlertTitle,
-        string confirmText = DefaultConfirmText)
+        string? title = null,
+        string? confirmText = null)
     {
         ElGuard.ThrowIfNull(message);
         var options = new ElMessageBoxOptions
@@ -43,36 +43,36 @@ public static class ElMessageBox
             ConfirmButtonText = confirmText,
             ShowCancelButton = false,
         };
-        return Run(owner, message, title, options) == ElMessageBoxResult.Confirm;
+        return Run(owner, message, title ?? DefaultAlertTitle, options) == ElMessageBoxResult.Confirm;
     }
 
     /// <summary>显示带确认 / 取消按钮的确认框。</summary>
     /// <param name="owner">父窗口，不能为 null。</param>
     /// <param name="message">确认内容。</param>
-    /// <param name="title">标题，默认“确认”。</param>
-    /// <param name="confirmText">确认按钮文本，默认“确定”。</param>
-    /// <param name="cancelText">取消按钮文本，默认“取消”。</param>
+    /// <param name="title">标题；为 null 时取当前语言包（中文为“确认”）。</param>
+    /// <param name="confirmText">确认按钮文本；为 null 时取当前语言包（中文为“确定”）。</param>
+    /// <param name="cancelText">取消按钮文本；为 null 时取当前语言包（中文为“取消”）。</param>
     /// <returns>点击确认返回 true，取消 / 关闭 / Esc 返回 false。</returns>
     public static bool Confirm(
         Form owner,
         string message,
-        string title = DefaultConfirmTitle,
-        string confirmText = DefaultConfirmText,
-        string cancelText = DefaultCancelText)
+        string? title = null,
+        string? confirmText = null,
+        string? cancelText = null)
     {
         ElGuard.ThrowIfNull(message);
         var options = new ElMessageBoxOptions
         {
-            ConfirmButtonText = confirmText,
-            CancelButtonText = cancelText,
+            ConfirmButtonText = confirmText ?? DefaultConfirmText,
+            CancelButtonText = cancelText ?? DefaultCancelText,
         };
-        return Run(owner, message, title, options) == ElMessageBoxResult.Confirm;
+        return Run(owner, message, title ?? DefaultConfirmTitle, options) == ElMessageBoxResult.Confirm;
     }
 
     /// <summary>显示带单行输入框的输入框。</summary>
     /// <param name="owner">父窗口，不能为 null。</param>
     /// <param name="message">提示内容。</param>
-    /// <param name="title">标题，默认“输入”。</param>
+    /// <param name="title">标题；为 null 时取当前语言包（中文为“输入”）。</param>
     /// <param name="defaultValue">输入框默认值，默认空字符串。</param>
     /// <param name="confirmText">确认按钮文本，默认“确定”。</param>
     /// <param name="cancelText">取消按钮文本，默认“取消”。</param>
@@ -80,19 +80,19 @@ public static class ElMessageBox
     public static string? Prompt(
         Form owner,
         string message,
-        string title = DefaultPromptTitle,
+        string? title = null,
         string defaultValue = "",
-        string confirmText = DefaultConfirmText,
-        string cancelText = DefaultCancelText)
+        string? confirmText = null,
+        string? cancelText = null)
     {
         ElGuard.ThrowIfNull(message);
         var options = new ElMessageBoxOptions
         {
-            ConfirmButtonText = confirmText,
+            ConfirmButtonText = confirmText ?? DefaultConfirmText,
             CancelButtonText = cancelText,
             InputValue = defaultValue ?? string.Empty,
         };
-        var result = RunPrompt(owner, message, title, options);
+        var result = RunPrompt(owner, message, title ?? DefaultPromptTitle, options);
         return result.Result == ElMessageBoxResult.Confirm ? result.Value ?? string.Empty : null;
     }
 

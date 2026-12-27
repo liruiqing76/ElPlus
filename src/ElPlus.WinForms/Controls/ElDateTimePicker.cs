@@ -10,7 +10,7 @@ namespace ElPlus.WinForms;
 public class ElDateTimePicker : ElControlBase, IElWinFormControl
 {
     private DateTime? _value;
-    private string _placeholder = "请选择日期时间";
+    private string _placeholder = string.Empty;
     private string? _format;
     private DayOfWeek _firstDayOfWeek = DayOfWeek.Monday;
     private bool _clearable = true;
@@ -53,11 +53,11 @@ public class ElDateTimePicker : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>占位文本，默认“请选择日期时间”。</summary>
-    [DefaultValue("请选择日期时间")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择日期时间”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.DateTimePlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -515,14 +515,14 @@ internal sealed class DateTimePanel : Control
         using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
         ElPainter.DrawText(
             g,
-            "此刻",
+            ElWinLocale.Current.NowText,
             Rectangle.Round(NowRect),
             font,
             _theme.Color("TextSecondary"),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         ElPainter.DrawText(
             g,
-            "确定",
+            ElWinLocale.Current.ConfirmText,
             Rectangle.Round(ConfirmRect),
             font,
             _theme.Color("Primary"),

@@ -16,7 +16,7 @@ public class ElTimePicker : ElControlBase, IElWinFormControl
     private readonly StringBuilder _input = new();
     private TimeSpan? _value;
     private TimeSpan? _endValue;
-    private string _placeholder = "请选择时间";
+    private string _placeholder = string.Empty;
     private string? _startPlaceholder;
     private string? _endPlaceholder;
     private string? _format;
@@ -85,11 +85,11 @@ public class ElTimePicker : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>占位文本，默认“请选择时间”。</summary>
-    [DefaultValue("请选择时间")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择时间”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.TimePlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -129,10 +129,10 @@ public class ElTimePicker : ElControlBase, IElWinFormControl
         {
             if (!_isRange || (_startPlaceholder is null && _endPlaceholder is null))
             {
-                return _placeholder;
+                return Placeholder;
             }
 
-            return (_startPlaceholder ?? _placeholder) + RangeSeparator + (_endPlaceholder ?? _placeholder);
+            return (_startPlaceholder ?? Placeholder) + RangeSeparator + (_endPlaceholder ?? Placeholder);
         }
     }
 
@@ -1008,14 +1008,14 @@ internal sealed class TimePanel : Control
         using var font = _theme.CreateFont((float)_theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, _scale);
         ElPainter.DrawText(
             g,
-            "此刻",
+            ElWinLocale.Current.NowText,
             Rectangle.Round(NowRect),
             font,
             _theme.Color("TextSecondary"),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         ElPainter.DrawText(
             g,
-            "确定",
+            ElWinLocale.Current.ConfirmText,
             Rectangle.Round(ConfirmRect),
             font,
             _theme.Color("Primary"),

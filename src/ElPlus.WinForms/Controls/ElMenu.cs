@@ -12,7 +12,7 @@ namespace ElPlus.WinForms;
 public class ElMenu : ElControlBase
 {
     /// <summary>水平模式折叠溢出项的显示文本。</summary>
-    private const string OverflowLabel = "更多";
+    private static string OverflowLabel => ElWinLocale.Current.MoreText;
 
     /// <summary>水平模式折叠溢出项的内部名称。</summary>
     private const string OverflowName = "__el_menu_overflow__";
@@ -690,6 +690,7 @@ public class ElMenu : ElControlBase
             }
 
             _overflowItem ??= new ElMenuItem(OverflowLabel, OverflowName);
+            _overflowItem.Label = OverflowLabel;
             _overflowItem.Children.Clear();
             _overflowItem.Children.AddRange(overflowed);
             var overflowItemWidth = Math.Min(overflowWidth, Math.Max(0, limit - x));

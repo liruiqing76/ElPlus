@@ -18,7 +18,7 @@ public class ElImage : ElControlBase
     private string? _previewSource;
     private bool _previewable;
     private string _alt = string.Empty;
-    private string _errorText = "图片加载失败";
+    private string _errorText = string.Empty;
     private IList<string>? _previewSourceList;
     private int _initialIndex;
     private bool _infinite = true;
@@ -149,11 +149,11 @@ public class ElImage : ElControlBase
         }
     }
 
-    /// <summary>加载失败时显示的提示文字，默认“图片加载失败”。</summary>
-    [DefaultValue("图片加载失败")]
+    /// <summary>加载失败时显示的提示文字，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“图片加载失败”）。</summary>
+    [DefaultValue("")]
     public string ErrorText
     {
-        get => _errorText;
+        get => _errorText.Length > 0 ? _errorText : ElWinLocale.Current.ImageErrorText;
         set
         {
             _errorText = value ?? string.Empty;
@@ -308,7 +308,7 @@ public class ElImage : ElControlBase
         {
             ElPainter.FillRounded(g, bounds, ScaleF(CornerRadius), theme.Color("FillLight"));
             ElPainter.DrawRounded(g, bounds, ScaleF(CornerRadius), theme.Color("BorderLight"), 1f);
-            var placeholder = string.IsNullOrEmpty(_errorText) ? _alt : _errorText;
+            var placeholder = string.IsNullOrEmpty(_errorText) ? (string.IsNullOrEmpty(_alt) ? ElWinLocale.Current.ImageErrorText : _alt) : _errorText;
             using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,

@@ -500,7 +500,7 @@ public class ElChart : ElControlBase
         foreach (var series in _series)
         {
             var value = index < series.Values.Count ? series.Values[index] : 0d;
-            lines.Add(($"{series.Name ?? "系列"}：{value.ToString("0.#")}", series.Color ?? SeriesColor(theme, _series.IndexOf(series)), true));
+            lines.Add(($"{series.Name ?? ElWinLocale.Current.ChartSeriesText}：{value.ToString("0.#")}", series.Color ?? SeriesColor(theme, _series.IndexOf(series)), true));
         }
 
         using var font = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);

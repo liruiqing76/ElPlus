@@ -3234,7 +3234,6 @@ static ElPlus.WinForms.ElLoading.SetIsLoading(System.Windows.Forms.Control! elem
 static ElPlus.WinForms.ElLoading.SetLockScroll(System.Windows.Forms.Control! element, bool value) -> void
 static ElPlus.WinForms.ElLoading.SetSpinner(System.Windows.Forms.Control! element, System.Drawing.Image? value) -> void
 static ElPlus.WinForms.ElLoading.SetText(System.Windows.Forms.Control! element, string? value) -> void
-static ElPlus.WinForms.ElLoading.Show(System.Windows.Forms.Control! target, string! text = "加载中...") -> ElPlus.WinForms.ElLoadingHandle!
 static ElPlus.WinForms.ElMenu.GetMenuItemHeight(System.Windows.Forms.Control! element) -> double
 static ElPlus.WinForms.ElMenu.GetMenuItemPadding(System.Windows.Forms.Control! element) -> System.Windows.Forms.Padding
 static ElPlus.WinForms.ElMenu.SetMenuItemHeight(System.Windows.Forms.Control! element, double value) -> void
@@ -3245,12 +3244,9 @@ static ElPlus.WinForms.ElMessage.Info(System.Windows.Forms.Control? owner, strin
 static ElPlus.WinForms.ElMessage.Show(System.Windows.Forms.Control? owner, string! text, ElPlus.WinForms.ElMessageType type = ElPlus.WinForms.ElMessageType.Info, double duration = 3000, bool showClose = false, System.Action? onClose = null) -> ElPlus.WinForms.ElMessageHandle!
 static ElPlus.WinForms.ElMessage.Success(System.Windows.Forms.Control? owner, string! text, double duration = 3000, bool showClose = false) -> ElPlus.WinForms.ElMessageHandle!
 static ElPlus.WinForms.ElMessage.Warning(System.Windows.Forms.Control? owner, string! text, double duration = 3000, bool showClose = false) -> ElPlus.WinForms.ElMessageHandle!
-static ElPlus.WinForms.ElMessageBox.Alert(System.Windows.Forms.Form! owner, string! message, string! title = "提示", string! confirmText = "确定") -> bool
 static ElPlus.WinForms.ElMessageBox.AlertAsync(System.Windows.Forms.Form! owner, string! message, string? title = null, ElPlus.WinForms.ElMessageBoxOptions? options = null) -> System.Threading.Tasks.Task<bool>!
-static ElPlus.WinForms.ElMessageBox.Confirm(System.Windows.Forms.Form! owner, string! message, string! title = "确认", string! confirmText = "确定", string! cancelText = "取消") -> bool
 static ElPlus.WinForms.ElMessageBox.ConfirmAsync(System.Windows.Forms.Form! owner, string! message, string? title = null, ElPlus.WinForms.ElMessageBoxOptions? options = null) -> System.Threading.Tasks.Task<bool>!
 static ElPlus.WinForms.ElMessageBox.ConfirmWithResultAsync(System.Windows.Forms.Form! owner, string! message, string? title = null, ElPlus.WinForms.ElMessageBoxOptions? options = null) -> System.Threading.Tasks.Task<ElPlus.WinForms.ElMessageBoxResult>!
-static ElPlus.WinForms.ElMessageBox.Prompt(System.Windows.Forms.Form! owner, string! message, string! title = "输入", string! defaultValue = "", string! confirmText = "确定", string! cancelText = "取消") -> string?
 static ElPlus.WinForms.ElMessageBox.PromptAsync(System.Windows.Forms.Form! owner, string! message, string? title = null, ElPlus.WinForms.ElMessageBoxOptions? options = null) -> System.Threading.Tasks.Task<string?>!
 static ElPlus.WinForms.ElMessageBox.PromptWithResultAsync(System.Windows.Forms.Form! owner, string! message, string? title = null, ElPlus.WinForms.ElMessageBoxOptions? options = null) -> System.Threading.Tasks.Task<ElPlus.WinForms.ElMessageBoxPromptResult!>!
 static ElPlus.WinForms.ElNotification.CloseAll(System.Windows.Forms.Control? owner = null) -> void

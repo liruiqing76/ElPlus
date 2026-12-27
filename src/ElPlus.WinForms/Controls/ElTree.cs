@@ -117,11 +117,11 @@ public class ElTree : ElControlBase
     [DefaultValue(16)]
     public int Indent { get; set; } = 16;
 
-    /// <summary>空数据提示文本，默认“暂无数据”。</summary>
-    [DefaultValue("暂无数据")]
+    /// <summary>空数据提示文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“暂无数据”）。</summary>
+    [DefaultValue("")]
     public string EmptyText
     {
-        get => _emptyText;
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.EmptyText;
         set
         {
             _emptyText = value ?? string.Empty;
@@ -129,7 +129,7 @@ public class ElTree : ElControlBase
         }
     }
 
-    private string _emptyText = "暂无数据";
+    private string _emptyText = string.Empty;
 
     /// <summary>是否显示层级连接线，默认 false。</summary>
     [DefaultValue(false)]
@@ -1102,7 +1102,7 @@ public class ElTree : ElControlBase
             {
                 ElPainter.DrawText(
                     g,
-                    "加载中...",
+                    ElWinLocale.Current.LoadingEllipsisText,
                     Rectangle.Round(new RectangleF(textLeft, rowTop, Math.Max(0, bounds.Right - textLeft - ScaleF(12f)), rowHeight)),
                     font,
                     theme.Color("TextPlaceholder"),

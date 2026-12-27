@@ -23,11 +23,11 @@ public sealed class ElDialogOptions
     /// <summary>是否显示取消按钮，默认 true；为 false 时仅显示确认按钮（用于 Alert / 提示框）。</summary>
     public bool ShowCancelButton { get; set; } = true;
 
-    /// <summary>确认按钮文本，默认“确定”。</summary>
-    public string ConfirmText { get; set; } = "确定";
+    /// <summary>确认按钮文本，默认空字符串；为空时取 <see cref="ElWinLocale"/> 对应文案（中文为“确定”）。</summary>
+    public string ConfirmText { get; set; } = string.Empty;
 
-    /// <summary>取消按钮文本，默认“取消”。</summary>
-    public string CancelText { get; set; } = "取消";
+    /// <summary>取消按钮文本，默认空字符串；为空时取 <see cref="ElWinLocale"/> 对应文案（中文为“取消”）。</summary>
+    public string CancelText { get; set; } = string.Empty;
 
     /// <summary>是否显示右上角关闭按钮，默认 true。</summary>
     public bool ShowClose { get; set; } = true;

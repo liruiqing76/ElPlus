@@ -34,9 +34,9 @@ public class ElMarkdown : Control
     private bool _suppress;
     private bool _readOnly;
     private RectangleF _dividerRect;
-    private string _editText = "编辑";
-    private string _previewText = "预览";
-    private string _splitText = "分屏";
+    private string _editText = string.Empty;
+    private string _previewText = string.Empty;
+    private string _splitText = string.Empty;
 
     /// <summary>初始化 Markdown 组件。</summary>
     public ElMarkdown()
@@ -143,10 +143,10 @@ public class ElMarkdown : Control
     }
 
     /// <summary>编辑模式按钮文案，默认「编辑」；对齐 WPF ElMarkdown.EditText。</summary>
-    [DefaultValue("编辑")]
+    [DefaultValue("")]
     public string EditText
     {
-        get => _editText;
+        get => _editText.Length > 0 ? _editText : ElWinLocale.Current.MarkdownEditText;
         set
         {
             _editText = value ?? string.Empty;
@@ -155,10 +155,10 @@ public class ElMarkdown : Control
     }
 
     /// <summary>预览模式按钮文案，默认「预览」；对齐 WPF ElMarkdown.PreviewText。</summary>
-    [DefaultValue("预览")]
+    [DefaultValue("")]
     public string PreviewText
     {
-        get => _previewText;
+        get => _previewText.Length > 0 ? _previewText : ElWinLocale.Current.MarkdownPreviewText;
         set
         {
             _previewText = value ?? string.Empty;
@@ -167,10 +167,10 @@ public class ElMarkdown : Control
     }
 
     /// <summary>分屏模式按钮文案，默认「分屏」；对齐 WPF ElMarkdown.SplitText。</summary>
-    [DefaultValue("分屏")]
+    [DefaultValue("")]
     public string SplitText
     {
-        get => _splitText;
+        get => _splitText.Length > 0 ? _splitText : ElWinLocale.Current.MarkdownSplitText;
         set
         {
             _splitText = value ?? string.Empty;
@@ -272,10 +272,10 @@ public class ElMarkdown : Control
                 PrefixLine("## ");
                 break;
             case "b":
-                WrapSelection("**", "**", "粗体");
+                WrapSelection("**", "**", ElWinLocale.Current.MarkdownBoldText);
                 break;
             case "i":
-                WrapSelection("*", "*", "斜体");
+                WrapSelection("*", "*", ElWinLocale.Current.MarkdownItalicText);
                 break;
             case "code":
                 WrapSelection("`", "`", "code");
@@ -287,7 +287,7 @@ public class ElMarkdown : Control
                 PrefixLine("- ");
                 break;
             case "link":
-                WrapSelection("[", "](https://example.com)", "链接");
+                WrapSelection("[", "](https://example.com)", ElWinLocale.Current.MarkdownLinkText);
                 break;
         }
     }
@@ -313,7 +313,7 @@ public class ElMarkdown : Control
         var font = GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular);
         var definitions = new (string Key, string Label)[]
         {
-            ("preview", _previewText), ("edit", _editText), ("split", _splitText),
+            ("preview", PreviewText), ("edit", EditText), ("split", SplitText),
             ("h1", "H1"), ("h2", "H2"), ("b", "B"), ("i", "I"),
             ("code", "</>"), ("quote", ">"), ("list", "•"), ("link", "Link"),
         };

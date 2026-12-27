@@ -217,7 +217,7 @@ public class ElRichText : Control
             return;
         }
 
-        var token = $"[图片: {label}]";
+        var token = ElWinLocale.Current.RichTextImageToken(label);
         _editor.SelectedText = token;
         var start = _editor.SelectionStart - token.Length;
         if (start < 0)

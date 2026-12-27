@@ -588,7 +588,7 @@ public class ElFormItem : Panel
         var isEmpty = IsEmpty(value);
         if (rule.Required && isEmpty)
         {
-            return rule.Message ?? $"请输入{label}";
+            return rule.Message ?? ElWinLocale.Current.FormRequiredText(label);
         }
 
         if (isEmpty)
@@ -601,17 +601,17 @@ public class ElFormItem : Panel
             var length = GetLength(value);
             if (length is null)
             {
-                return rule.Message ?? $"{label}长度不符合要求";
+                return rule.Message ?? ElWinLocale.Current.FormLengthText(label);
             }
 
             if (rule.MinLength.HasValue && length.Value < rule.MinLength.Value)
             {
-                return rule.Message ?? $"{label}长度不能少于 {rule.MinLength.Value}";
+                return rule.Message ?? ElWinLocale.Current.FormMinLengthText(label, rule.MinLength.Value);
             }
 
             if (rule.MaxLength.HasValue && length.Value > rule.MaxLength.Value)
             {
-                return rule.Message ?? $"{label}长度不能超过 {rule.MaxLength.Value}";
+                return rule.Message ?? ElWinLocale.Current.FormMaxLengthText(label, rule.MaxLength.Value);
             }
         }
 
@@ -620,7 +620,7 @@ public class ElFormItem : Panel
             var text = value as string ?? Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
             if (!Regex.IsMatch(text, rule.Pattern))
             {
-                return rule.Message ?? $"{label}格式不正确";
+                return rule.Message ?? ElWinLocale.Current.FormPatternText(label);
             }
         }
 
@@ -628,17 +628,17 @@ public class ElFormItem : Panel
         {
             if (!TryGetNumber(value, out var number))
             {
-                return rule.Message ?? $"{label}必须是数字";
+                return rule.Message ?? ElWinLocale.Current.FormNumberText(label);
             }
 
             if (rule.Min.HasValue && number < rule.Min.Value)
             {
-                return rule.Message ?? $"{label}不能小于 {rule.Min.Value}";
+                return rule.Message ?? ElWinLocale.Current.FormMinText(label, rule.Min.Value);
             }
 
             if (rule.Max.HasValue && number > rule.Max.Value)
             {
-                return rule.Message ?? $"{label}不能大于 {rule.Max.Value}";
+                return rule.Message ?? ElWinLocale.Current.FormMaxText(label, rule.Max.Value);
             }
         }
 

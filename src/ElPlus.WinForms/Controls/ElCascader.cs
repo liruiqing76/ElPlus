@@ -16,9 +16,9 @@ public class ElCascader : ElControlBase, IElWinFormControl
     private readonly List<ElCascaderOption> _options = new();
     private readonly List<List<ElCascaderOption>> _selectedPaths = new();
     private readonly StringBuilder _input = new();
-    private string _placeholder = "请选择";
+    private string _placeholder = string.Empty;
     private string _separator = " / ";
-    private string _emptyText = "无数据";
+    private string _emptyText = string.Empty;
     private string _filterText = string.Empty;
     private bool _clearable = true;
     private bool _invalid;
@@ -224,11 +224,11 @@ public class ElCascader : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>无匹配结果时显示的文本，默认“无数据”。</summary>
-    [DefaultValue("无数据")]
+    /// <summary>无匹配结果时显示的文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“无数据”）。</summary>
+    [DefaultValue("")]
     public string EmptyText
     {
-        get => _emptyText;
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.NoDataText;
         set
         {
             _emptyText = value ?? string.Empty;
@@ -251,11 +251,11 @@ public class ElCascader : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>占位文本，默认“请选择”。</summary>
-    [DefaultValue("请选择")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.SelectPlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -475,7 +475,7 @@ public class ElCascader : ElControlBase, IElWinFormControl
         var panel = new CascaderPanel(Theme, DpiScale, _options.ToList(), _selectedPaths, _multiple, _checkStrictly)
         {
             ExpandTrigger = _expandTrigger,
-            EmptyText = _emptyText,
+            EmptyText = EmptyText,
             LazyLoad = _lazyLoad,
         };
         panel.Commit += OnPanelCommit;
@@ -1033,10 +1033,10 @@ internal sealed class CascaderPanel : Control
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ElCascaderExpandTrigger ExpandTrigger { get; set; } = ElCascaderExpandTrigger.Click;
 
-    /// <summary>无匹配结果时显示的文本，默认“无数据”。</summary>
+    /// <summary>无匹配结果时显示的文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“无数据”）。</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string EmptyText { get; set; } = "无数据";
+    public string EmptyText { get; set; } = string.Empty;
 
     /// <summary>子级懒加载回调，默认 null。</summary>
     [Browsable(false)]

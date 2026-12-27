@@ -72,7 +72,7 @@ public sealed class ElTable : ElControlBase
     private bool _defaultExpandAll;
     private bool _lazy;
     private string? _rowKey;
-    private string _emptyText = "暂无数据";
+    private string _emptyText = string.Empty;
 
     private ElTableColumn? _dragColumn;
     private int _dragColumnIndex = -1;
@@ -177,11 +177,11 @@ public sealed class ElTable : ElControlBase
         set { if (_showHeader == value) return; _showHeader = value; InvalidateView(); }
     }
 
-    /// <summary>空数据提示文本，默认“暂无数据”。</summary>
+    /// <summary>空数据提示文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“暂无数据”）。</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string EmptyText
     {
-        get => _emptyText;
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.EmptyText;
         set { _emptyText = value ?? string.Empty; Invalidate(); }
     }
 
@@ -1297,7 +1297,7 @@ public sealed class ElTable : ElControlBase
 
             if (_view.Count == 0 && _emptyContent is not string)
             {
-                var label = _isLoading ? "加载中..." : _emptyText;
+                var label = _isLoading ? ElWinLocale.Current.LoadingEllipsisText : _emptyText;
                 ElPainter.DrawText(g, label, Rectangle.Round(new RectangleF(bounds.Left, bodyTop, contentWidth, bodyHeight)),
                     font, placeholderBrush.Color, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             }

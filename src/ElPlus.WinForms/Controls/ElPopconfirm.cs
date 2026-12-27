@@ -10,9 +10,9 @@ namespace ElPlus.WinForms;
 public class ElPopconfirm : Component
 {
     private Control? _target;
-    private string _title = "确定执行此操作吗？";
-    private string _confirmText = "确定";
-    private string _cancelText = "取消";
+    private string _title = string.Empty;
+    private string _confirmText = string.Empty;
+    private string _cancelText = string.Empty;
     private OverlayPlacement _placement = OverlayPlacement.Bottom;
     private bool _disabled;
     private bool _visible;
@@ -32,19 +32,19 @@ public class ElPopconfirm : Component
         Target = target;
     }
 
-    /// <summary>确认文案，默认“确定”。</summary>
-    [DefaultValue("确定")]
+    /// <summary>确认文案，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“确定”）。</summary>
+    [DefaultValue("")]
     public string ConfirmText
     {
-        get => _confirmText;
+        get => _confirmText.Length > 0 ? _confirmText : ElWinLocale.Current.ConfirmText;
         set => _confirmText = value ?? string.Empty;
     }
 
-    /// <summary>取消文案，默认“取消”。</summary>
-    [DefaultValue("取消")]
+    /// <summary>取消文案，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“取消”）。</summary>
+    [DefaultValue("")]
     public string CancelText
     {
-        get => _cancelText;
+        get => _cancelText.Length > 0 ? _cancelText : ElWinLocale.Current.CancelText;
         set => _cancelText = value ?? string.Empty;
     }
 
@@ -95,11 +95,11 @@ public class ElPopconfirm : Component
         }
     }
 
-    /// <summary>确认标题，默认“确定执行此操作吗？”。</summary>
-    [DefaultValue("确定执行此操作吗？")]
+    /// <summary>确认标题，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“确定执行此操作吗？”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.PopconfirmText;
         set => _title = value ?? string.Empty;
     }
 
@@ -242,7 +242,7 @@ public class ElPopconfirm : Component
         var titleFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, scale);
         var titleLabel = new Label
         {
-            Text = _title,
+            Text = Title,
             AutoSize = false,
             Location = new Point(0, 0),
             Size = new Size(width, (int)Math.Round(26 * scale)),
@@ -259,7 +259,7 @@ public class ElPopconfirm : Component
         var gap = (int)Math.Round(8 * scale);
         var confirm = new ElButton
         {
-            Text = _confirmText,
+            Text = ConfirmText,
             Type = _confirmButtonType,
             ControlSize = ElSize.Small,
             Location = new Point(width - buttonWidth, height - buttonHeight),
@@ -267,7 +267,7 @@ public class ElPopconfirm : Component
         };
         var cancel = new ElButton
         {
-            Text = _cancelText,
+            Text = CancelText,
             Type = _cancelButtonType,
             ControlSize = ElSize.Small,
             Location = new Point(width - buttonWidth * 2 - gap, height - buttonHeight),

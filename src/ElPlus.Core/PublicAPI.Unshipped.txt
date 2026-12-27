@@ -1,1 +1,12 @@
 #nullable enable
+ElPlus.ElLocaleData
+static ElPlus.ElLocaleData.DeDE.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.EnUS.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.EsES.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.FrFR.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.Get(string? name) -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.JaJP.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.KoKR.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static ElPlus.ElLocaleData.ZhCN.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElLocaleData.ZhTW.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!

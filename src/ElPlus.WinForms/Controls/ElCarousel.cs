@@ -399,7 +399,7 @@ public class ElCarousel : ElControlBase
         if (_items.Count == 0)
         {
             using var emptyFont = theme.CreateFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-            ElPainter.DrawText(g, "暂无内容", Rectangle.Round(contentBounds), emptyFont, theme.Color("TextPlaceholder"), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            ElPainter.DrawText(g, ElWinLocale.Current.NoContentText, Rectangle.Round(contentBounds), emptyFont, theme.Color("TextPlaceholder"), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             return;
         }
 

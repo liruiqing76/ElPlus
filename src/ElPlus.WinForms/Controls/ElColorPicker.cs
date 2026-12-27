@@ -11,7 +11,7 @@ namespace ElPlus.WinForms;
 public class ElColorPicker : ElControlBase, IElWinFormControl
 {
     private Color? _value;
-    private string _placeholder = "选择颜色";
+    private string _placeholder = string.Empty;
     private bool _clearable = true;
     private bool _invalid;
     private ColorPalettePanel? _panel;
@@ -52,11 +52,11 @@ public class ElColorPicker : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>占位文本，默认“选择颜色”。</summary>
-    [DefaultValue("选择颜色")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“选择颜色”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.ColorSelectText;
         set
         {
             _placeholder = value ?? string.Empty;
@@ -630,7 +630,7 @@ internal sealed class ColorPalettePanel : Control
         {
             ElPainter.DrawText(
                 g,
-                "吸管",
+                ElWinLocale.Current.EyedropperShortText,
                 Rectangle.Round(_eyedropperRect),
                 font,
                 _theme.Color(_hoverIndex == -3 ? "Primary" : "TextSecondary"),
@@ -639,7 +639,7 @@ internal sealed class ColorPalettePanel : Control
 
         ElPainter.DrawText(
             g,
-            "清空",
+            ElWinLocale.Current.ClearText,
             Rectangle.Round(ClearRect),
             font,
             _theme.Color(_hoverIndex == -2 ? "Danger" : "TextSecondary"),

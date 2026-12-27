@@ -32,9 +32,9 @@ public class ElTransfer : ElControlBase
     private RectangleF _rightButtonRect;
     private RectangleF _leftFilterRect;
     private RectangleF _rightFilterRect;
-    private string _titleLeft = "列表 1";
-    private string _titleRight = "列表 2";
-    private string _filterPlaceholder = "请输入搜索内容";
+    private string _titleLeft = string.Empty;
+    private string _titleRight = string.Empty;
+    private string _filterPlaceholder = string.Empty;
     private string _leftFilterText = string.Empty;
     private string _rightFilterText = string.Empty;
     private IEnumerable? _itemsSource;
@@ -159,11 +159,11 @@ public class ElTransfer : ElControlBase
     [Browsable(false)]
     public string RightCountText => $"{RightItems.Count}/{_items.Count}";
 
-    /// <summary>左侧标题，默认“列表 1”；与 <see cref="TitleLeft"/> 双向同步。</summary>
-    [DefaultValue("列表 1")]
+    /// <summary>左侧标题，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“列表 1”）；与 <see cref="TitleLeft"/> 双向同步。</summary>
+    [DefaultValue("")]
     public string LeftTitle
     {
-        get => _titleLeft;
+        get => _titleLeft.Length > 0 ? _titleLeft : ElWinLocale.Current.TransferLeftTitleText;
         set
         {
             _titleLeft = value ?? string.Empty;
@@ -171,11 +171,11 @@ public class ElTransfer : ElControlBase
         }
     }
 
-    /// <summary>右侧标题，默认“列表 2”；与 <see cref="RightTitle"/> 双向同步。</summary>
-    [DefaultValue("列表 2")]
+    /// <summary>右侧标题，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“列表 2”）；与 <see cref="RightTitle"/> 双向同步。</summary>
+    [DefaultValue("")]
     public string RightTitle
     {
-        get => _titleRight;
+        get => _titleRight.Length > 0 ? _titleRight : ElWinLocale.Current.TransferRightTitleText;
         set
         {
             _titleRight = value ?? string.Empty;
@@ -183,16 +183,16 @@ public class ElTransfer : ElControlBase
         }
     }
 
-    /// <summary>左侧标题，默认“列表 1”；保留兼容别名，等价于 <see cref="LeftTitle"/>。</summary>
-    [DefaultValue("列表 1")]
+    /// <summary>左侧标题，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“列表 1”）；保留兼容别名，等价于 <see cref="LeftTitle"/>。</summary>
+    [DefaultValue("")]
     public string TitleLeft
     {
         get => LeftTitle;
         set => LeftTitle = value;
     }
 
-    /// <summary>右侧标题，默认“列表 2”；保留兼容别名，等价于 <see cref="RightTitle"/>。</summary>
-    [DefaultValue("列表 2")]
+    /// <summary>右侧标题，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“列表 2”）；保留兼容别名，等价于 <see cref="RightTitle"/>。</summary>
+    [DefaultValue("")]
     public string TitleRight
     {
         get => RightTitle;
@@ -223,11 +223,11 @@ public class ElTransfer : ElControlBase
         }
     }
 
-    /// <summary>筛选输入框占位提示，默认“请输入搜索内容”。</summary>
-    [DefaultValue("请输入搜索内容")]
+    /// <summary>筛选输入框占位提示，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请输入搜索内容”）。</summary>
+    [DefaultValue("")]
     public string FilterPlaceholder
     {
-        get => _filterPlaceholder;
+        get => _filterPlaceholder.Length > 0 ? _filterPlaceholder : ElWinLocale.Current.TransferFilterPlaceholderText;
         set
         {
             _filterPlaceholder = value ?? string.Empty;

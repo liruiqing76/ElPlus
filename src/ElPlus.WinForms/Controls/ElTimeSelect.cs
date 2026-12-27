@@ -15,7 +15,7 @@ public class ElTimeSelect : ElControlBase, IElWinFormControl
     private TimeSpan _end = new(18, 0, 0);
     private TimeSpan _step = new(0, 30, 0);
     private string _format = "HH:mm";
-    private string _placeholder = "请选择时间";
+    private string _placeholder = string.Empty;
     private bool _clearable = true;
     private bool _invalid;
     private bool _editable = true;
@@ -106,11 +106,11 @@ public class ElTimeSelect : ElControlBase, IElWinFormControl
         }
     }
 
-    /// <summary>占位文本，默认“请选择时间”。</summary>
-    [DefaultValue("请选择时间")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 对应文案（中文为“请选择时间”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.TimePlaceholderText;
         set
         {
             _placeholder = value ?? string.Empty;

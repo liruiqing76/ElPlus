@@ -3,6 +3,32 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 评估整改 Round 1：WinForms 本地化（2026-12-27）
+
+> 来源：四维评估（易用性 / 代码规范性 / 架构合理性 / 文档完整性）结论中的 P1-1。
+
+### 新增
+
+- **Core 统一文案数据源 `ElLocaleData`**：把 WPF `ElLocale` 的 8 套语言包（`zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`）下沉到 `ElPlus.Core`（`ElPlus.ElLocaleData`），并补齐 29 个此前只存在于 WinForms 的硬编码文案键（共 99 键 × 8 语言）；`ElLocaleData.Names` / `Get(name)` 供门面与工具按标识解析。
+- **WinForms 本地化门面 `ElWinLocale`**（`ElPlus.WinForms` 命名空间）：`ZhCN` / `EnUS` / `ZhTW` / `JaJP` / `KoKR` / `FrFR` / `DeDE` / `EsES` 静态语言包、`Current`、`Changed`、`Apply(ElWinLocale)` / `Apply(string)` / `Reset()` / `FromName(string)`、`With(overrides)`、`Get(key)` / `Format(key, args)`，以及约 80 个类型化文案属性 / 格式化方法（空态、占位、按钮、日历、分页、上传、表单校验消息等）。
+- **`ElControlBase.OnLocaleChanged`**：控件构造时订阅 `ElWinLocale.Changed`、`Dispose` 时退订，语言切换自动重绘；缓存了子控件文本的控件可覆写刷新。
+- **约 25 个控件的文案接入**：`ElEmpty` / `ElSelect` / `ElCascader` / `ElTreeSelect` / `ElTable` / `ElTree` / `ElImage` / `ElPopconfirm` / `ElTour` / `ElTransfer` / `ElMarkdown` / `ElUpload` / `ElDatePicker` / `ElDateTimePicker` / `ElTimePicker` / `ElTimeSelect` / `ElColorPicker` / `ElCalendar` / `DatePanel` / `ElPagination` / `ElCarousel` / `ElChart` / `ElRichText` / `ElTabs` / `ElFormItem` / `ElMenu` / `ElMessageBox` / `ElDialogOptions` / `ElLoading` / `ImagePreviewForm` 的默认值与绘制文案统一走 `ElWinLocale.Current.*`；显式赋值仍优先。
+- 测试：新增 `ElWinLocaleTests`（8 条，含 8 语言键集合一致性守卫），WinForms 测试 302 → 310；WPF 953 条保持通过。
+
+### 变更（破坏性）
+
+- **`ElLoading.Show(target, text)`**：`text` 默认值由 `"加载中..."` 改为 `null`（`string?`），为 `null` 时取当前语言包（中文为“加载中…”）；空白字符串仍表示只显示旋转图标。源码级兼容（调用点不传参不受影响），但显式依赖默认值的反射 / 表达式树场景需注意签名变化。
+- **`ElMessageBox.Alert / Confirm / Prompt`**：`title` / `confirmText` / `cancelText` 默认值由固定中文改为 `null`，为 `null` 时取当前语言包（中文行为不变）。与 WPF 侧 M6 对 `ElMessageBoxOptions` 的改动保持同一策略。
+- **`ElDialogOptions.ConfirmText / CancelText`**：默认值由 `"确定"` / `"取消"` 改为 `string.Empty`，由 `ElDialog` 在空值时解析语言包。
+- **控件默认文案语义变化**：所有带默认中文的文案属性（`ElEmpty.Description`、`ElSelect.Placeholder` 等）默认值改为“当前语言包对应文案”，空字符串表示“未显式设置、跟随语言包”；`ElUpload.PreviewText` 例外——显式设为空字符串仍表示隐藏预览按钮（内部用 `_previewTextSet` 标记）。
+- **`ElImage.ErrorText` 默认中文**：由“图片加载失败”对齐为共享键 `el.image.error` 的“加载失败”（与 WPF 一致）。
+- **表单校验默认消息**：`ElFormItem` 未指定 `Message` 时的兜底文案改为语言包统一文案（如“{label}不能为空”“{label}长度不能少于 {n} 个字符”），与 WPF 侧一致，替换原 WinForms 专属措辞。
+- PublicAPI：`PublicAPI.Shipped.txt` 移除 `ElLoading.Show` / `ElMessageBox.Alert` / `Confirm` / `Prompt` 旧签名 4 条，`PublicAPI.Unshipped.txt` 追加新签名与 `ElWinLocale` / `ElLocaleData` 成员。
+
+### 修复
+
+- 无。
+
 ## [未发布] · P3-4 视觉基线云端闭环 + P1-3 控件 API 目录 + P4 超集图表（2026-12-26）
 
 ### 新增
