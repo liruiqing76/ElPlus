@@ -118,10 +118,10 @@
 - **任务**：[ ] `ElPlus.Demo` 打包 MSIX 上架商店（或先 winget manifest） [ ] README 放安装入口
 - **量级**：中。
 
-### P1-3 🟡 文档站控件级 API 表（第一阶段已交付）
+### P1-3 ✅ 文档站控件级 API 表（WPF + WinForms 双目录与 Demo 页索引已交付）
 
 - **任务**：[x] 每控件三段式（何时使用 / API 表 / 可交互示例），对照 Element Plus 官方文档结构 [x] API 表从 XML 文档生成（已有 GenerateDocumentationFile 基础）→ 第一阶段：`tools/ElPlus.ApiGen` 反射生成 `ElApiCatalog.g.cs`（80 控件 / 832 成员），DocsPage 三段式 + CI 生成物保鲜校验
-- **待续**：[ ] 控件 → Demo 页可交互示例的自动链接 [ ] WinForms 控件目录（复用同一生成器扩展 WinForms 反射源）
+- **第二轮（评估整改 Round 3）**：[x] `ElPlus.ApiGen` 扩展反射源，生成 WinForms 目录 `ElWinApiCatalog.g.cs`（78 控件，属性 / 事件 / 方法）；[x] 扫描两套 Demo 页面源码生成「控件 → Demo 页」索引（WPF 138 条链接 / 2 个无示例页控件，WinForms 95 条 / 1 个）；[x] WPF DocsPage 展示可点击「示例页面」链接（WrapPanel 防溢出）；[x] WinForms Demo 新增「文档 · API 目录」页（控件目录表 + 成员表 + 示例页跳转）；[x] CI 保鲜校验覆盖两个生成物
 - **量级**：中-大（可按里程碑滚动）。
 
 ### P1-4 ✅ PublicApiAnalyzer 锁定公共 API
@@ -246,7 +246,7 @@
 |---|---|---|---|
 | P1-1 | WinForms 本地化层：Core `ElLocaleData`（8 语言 × 99 键）+ `ElWinLocale` 门面 + 控件文案接入 | ✅ | 评估整改 Round 1；约 25 个控件默认值 / 绘制文案改走语言包，`ElControlBase` 订阅语言切换自动重绘 |
 | P1-2 | 拆分超大控件：`ElTable.cs`（约 3,900 行）拆 partial | ✅ | 评估整改 Round 2；拆为 `ElTable.cs` + `Rows` / `Header` / `Interaction` / `Data` / `Commands` / `Summary` 六个 partial + `ElTableRowsPanel.cs`，纯重构公共 API 不变 |
-| P1-3 | `ElPlus.ApiGen` 扩到 WinForms + 生成「控件 → Demo 页」链接索引 | ⬜ | 第一阶段只生成 WPF 控件目录 |
+| P1-3 | `ElPlus.ApiGen` 扩到 WinForms + 生成「控件 → Demo 页」链接索引 | ✅ | 评估整改 Round 3；两套 API 目录（WPF 80 / WinForms 78 控件）+ Demo 页索引（138 / 95 条链接），WPF DocsPage 与 WinForms 新增 DocsPage 消费，CI 保鲜校验覆盖两个生成物 |
 | P2-4 | net48 分支进 CI（测试工程双目标或专用 net48 测试工程） | ⬜ | 目前 CI 只构建 net48、不跑测试 |
 | P2-5 | WinForms 键盘导航补全（下拉 / 日期 / 表格类） | ⬜ | 现有键盘支持不完整 |
 | P2-6 | XML 文档覆盖机械保证（守卫测试或移除 CS1591 `NoWarn`） | ⬜ | 防止新公共 API 漏写中文文档 |
@@ -277,3 +277,4 @@
 | 2026-12-26 | P3-4 | `a8342f4`→`8bf30ee`→`96bd732`→`1bf0aa2`→`3bec51c`→`50fc721` | 云端闭环（run 51881133740 双作业全绿）：修 cp1252 编码崩溃、虚拟屏 1920×1080、WinForms 阈值 7%（文本渲染差异取舍）；WPF 116 张零漂移、WinForms 12/20 零漂移 |
 | 2026-12-27 | 评估整改 P1-1 | 见本行下方 commit | Core `ElLocaleData`（8×99 键）+ WinForms `ElWinLocale` + 约 25 个控件文案接入；WinForms 310 + WPF 953 全绿 |
 | 2026-12-27 | 评估整改 P1-2 | 见本行下方 commit | WPF `ElTable` 3,920 行拆为 7 个文件（partial + `ElTableRowsPanel`），纯重构公共 API 不变；WPF 953 全绿 |
+| 2026-12-27 | 评估整改 P1-3 | 见本行下方 commit | ApiGen 扩 WinForms（78 控件目录）+ 控件→Demo 页索引（WPF 138 / WinForms 95 条）；WPF DocsPage 示例页链接、WinForms 新增 DocsPage；CI 保鲜校验双生成物 |

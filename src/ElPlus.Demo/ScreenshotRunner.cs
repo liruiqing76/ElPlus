@@ -159,6 +159,9 @@ internal static class ScreenshotRunner
             await Task.Delay(450);
             await WaitForStableWindowSizeAsync(window);
 
+            // 导航滚动位置固定到顶部：选中靠后的导航项时 WPF 可能自动 BringIntoView，
+            // 曾出现同一步截图导航区整体上移约 1.99%（逼近 2% 阈值）的偶发漂移
+            window.NavScroll.ScrollToTop();
             Capture(window, Path.Combine(directory, step.File));
 
             if (step.Page is "overlay" or "select" or "feedback" or "datetime" or "advanced")

@@ -10,7 +10,7 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="文档站 · 控件 API 目录与 Vue → ElPlus 对照" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
-                               Text="API 目录由 XML 文档注释全量生成（tools/ElPlus.ApiGen）；Vue 模板写法到 WPF XAML 的映射与可复制的 XAML 代码片段见下方。" />
+                               Text="API 目录由 XML 文档注释全量生成（tools/ElPlus.ApiGen），并标注演示该控件的 Demo 页面（点击可直接跳转）；Vue 模板写法到 WPF XAML 的映射与可复制的 XAML 代码片段见下方。" />
 
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="控件 API 目录（何时使用 / 属性 / 事件）" />
                     <Grid Margin="0,8,0,0">
@@ -38,6 +38,10 @@
                                        TextWrapping="Wrap"
                                        Foreground="{DynamicResource ElBrushTextSecondary}"
                                        Text="何时使用：控件的一句话定位与典型场景。" />
+                            <TextBlock Text="示例页面："
+                                       Margin="0,0,0,2"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                            <WrapPanel x:Name="ApiDemoPages" Margin="0,0,0,10" />
                             <el:ElTable x:Name="ApiMemberTable" MaxHeight="330">
                                 <el:ElTable.Columns>
                                     <el:ElTableColumn Header="成员" BindingPath="Name" Width="180" />

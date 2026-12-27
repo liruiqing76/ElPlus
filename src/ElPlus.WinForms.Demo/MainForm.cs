@@ -63,6 +63,7 @@ internal sealed class MainForm : Form
         var phase8Button = CreateNavButton("phase8", "浮层 · 抽屉 / 引导", 48);
         var phase9Button = CreateNavButton("phase9", "对齐 · 步骤 / 富文本", 48);
         var chartButton = CreateNavButton("chart", "图表 · 曲线 / 仪表", 48);
+        var docsButton = CreateNavButton("docs", "文档 · API 目录", 48);
         navStack.Controls.Add(overviewButton);
         navStack.Controls.Add(controlsButton);
         navStack.Controls.Add(displayButton);
@@ -75,6 +76,7 @@ internal sealed class MainForm : Form
         navStack.Controls.Add(phase8Button);
         navStack.Controls.Add(phase9Button);
         navStack.Controls.Add(chartButton);
+        navStack.Controls.Add(docsButton);
 
         _modeLabel = new Label
         {
@@ -121,6 +123,7 @@ internal sealed class MainForm : Form
                 "phase8" => new Phase8Page(),
                 "phase9" => new Phase9StepsRichTextPage(),
                 "chart" => new ChartPage(),
+                "docs" => new DocsPage(),
                 _ => new OverviewPage(),
             };
             _pages[key] = page;

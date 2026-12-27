@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 
 namespace ElPlus.Demo.Pages;
@@ -42,6 +43,36 @@ public partial class DocsPage : UserControl
             ? "暂无类级说明（XML 文档注释未覆盖）。"
             : $"何时使用：{control.Summary}";
         ApiMemberTable.ItemsSource = control.Members;
+        PopulateDemoPages(control);
+    }
+
+    /// <summary>填充「示例页面」：每个演示该控件的 Demo 页一个可点击链接（生成数据见 <see cref="ElApiDemoPage"/>）。</summary>
+    private void PopulateDemoPages(ElApiControl control)
+    {
+        ApiDemoPages.Children.Clear();
+        if (control.DemoPages.Count == 0)
+        {
+            var empty = new TextBlock
+            {
+                Text = "暂无示例页面",
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            empty.SetResourceReference(TextBlock.ForegroundProperty, "ElBrushTextSecondary");
+            ApiDemoPages.Children.Add(empty);
+            return;
+        }
+
+        foreach (var page in control.DemoPages)
+        {
+            var link = new ElLink
+            {
+                Content = page.Title,
+                Margin = new Thickness(0, 0, 14, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            link.Click += (_, _) => (Window.GetWindow(this) as MainWindow)?.Navigate(page.Key);
+            ApiDemoPages.Children.Add(link);
+        }
     }
 
     private void OnCodeCopied(object? sender, EventArgs e) => CopyStatus.Text = "已复制到剪贴板";

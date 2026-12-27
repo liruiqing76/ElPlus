@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
 using System.Xml.Linq;
@@ -8,26 +9,37 @@ using System.Xml.Linq;
 namespace ElPlus.ApiGen;
 
 /// <summary>
-/// 控件 API 目录生成器（P1-3）：反射 ElPlus.Wpf 程序集筛出控件类（Control / Panel 派生），
-/// 结合 XML 文档注释生成 <c>src/ElPlus.Demo/Generated/ElApiCatalog.g.cs</c>，供 Demo 文档页展示控件级 API 表。
+/// 控件 API 目录生成器（P1-3）：反射 ElPlus.Wpf 与 ElPlus.WinForms 程序集筛出控件类（Control / Panel 派生），
+/// 结合 XML 文档注释生成两套 Demo 的控件 API 目录，并扫描 Demo 页面源码生成「控件 → Demo 页」索引。
+/// 产物：<c>src/ElPlus.Demo/Generated/ElApiCatalog.g.cs</c> 与 <c>src/ElPlus.WinForms.Demo/Generated/ElWinApiCatalog.g.cs</c>。
 /// 用法：dotnet run --project tools/ElPlus.ApiGen
 /// </summary>
 internal static class Program
 {
-    private static int Main(string[] args)
+    private static int Main()
     {
         var repoRoot = FindRoot();
+        var wpfCount = GenerateWpf(repoRoot);
+        var winFormsCount = GenerateWinForms(repoRoot);
+        Console.WriteLine($"已生成：WPF 目录 {wpfCount} 个控件，WinForms 目录 {winFormsCount} 个控件。");
+        return 0;
+    }
+
+    /// <summary>生成 WPF Demo 的控件 API 目录（含 Demo 页索引）。</summary>
+    private static int GenerateWpf(string repoRoot)
+    {
         var outputPath = Path.Combine(repoRoot, "src", "ElPlus.Demo", "Generated", "ElApiCatalog.g.cs");
         var xmlPath = Path.Combine(repoRoot, "src", "ElPlus.Wpf", "bin", "Release", "net9.0-windows", "ElPlus.Wpf.xml");
 
         var assembly = typeof(ElPlus.ElButton).Assembly;
         var docs = LoadDocs(xmlPath);
+        var pages = ReadWpfDemoPages(repoRoot);
 
         var controlBase = typeof(System.Windows.Controls.Control);
         var panelBase = typeof(System.Windows.Controls.Panel);
         var controls = assembly.GetTypes()
-            .Where(t => t.IsPublic && (t.Namespace == "ElPlus"))
-            .Where(t => (controlBase.IsAssignableFrom(t) || panelBase.IsAssignableFrom(t)))
+            .Where(t => t.IsPublic && t.Namespace == "ElPlus")
+            .Where(t => controlBase.IsAssignableFrom(t) || panelBase.IsAssignableFrom(t))
             .Where(t => !t.Name.EndsWith("AutomationPeer", StringComparison.Ordinal))
             .OrderBy(t => t.Name, StringComparer.Ordinal)
             .ToList();
@@ -37,11 +49,22 @@ internal static class Program
         sb.AppendLine("// 重新生成：dotnet build ElPlus.sln -c Release 后执行 dotnet run --project tools/ElPlus.ApiGen");
         sb.AppendLine("namespace ElPlus.Demo;");
         sb.AppendLine();
+        sb.AppendLine("/// <summary>Demo 页面索引条目：Demo 页面标识与导航标签。</summary>");
+        sb.AppendLine("/// <param name=\"Key\">导航键，对应 <c>MainWindow.Navigate(key)</c>。</param>");
+        sb.AppendLine("/// <param name=\"Title\">导航栏显示标签。</param>");
+        sb.AppendLine("public sealed record ElApiDemoPage(string Key, string Title);");
+        sb.AppendLine();
         sb.AppendLine("/// <summary>控件 API 目录条目：一个控件类及其公共成员的中文说明。</summary>");
-        sb.AppendLine("public sealed record ElApiControl(string Name, string Summary, IReadOnlyList<ElApiMember> Members);");
+        sb.AppendLine("/// <param name=\"Name\">控件类名。</param>");
+        sb.AppendLine("/// <param name=\"Summary\">类级中文说明（何时使用）。</param>");
+        sb.AppendLine("/// <param name=\"Members\">公共成员列表。</param>");
+        sb.AppendLine("/// <param name=\"DemoPages\">演示该控件的 Demo 页面列表。</param>");
+        sb.AppendLine("public sealed record ElApiControl(string Name, string Summary, IReadOnlyList<ElApiMember> Members, IReadOnlyList<ElApiDemoPage> DemoPages);");
         sb.AppendLine();
         sb.AppendLine("/// <summary>控件 API 成员条目。</summary>");
+        sb.AppendLine("/// <param name=\"Name\">成员名称。</param>");
         sb.AppendLine("/// <param name=\"Kind\">成员种类：属性 / 事件 / 命令。</param>");
+        sb.AppendLine("/// <param name=\"Description\">成员中文说明。</param>");
         sb.AppendLine("public sealed record ElApiMember(string Name, string Kind, string Description);");
         sb.AppendLine();
         sb.AppendLine("/// <summary>全部控件 API 目录（生成数据）。</summary>");
@@ -55,11 +78,19 @@ internal static class Program
         {
             var summary = CleanSummary(docs.TryGetValue($"T:{type.FullName}", out var s) ? s : string.Empty);
             var members = CollectMembers(type, docs);
+            var demoPages = FindDemoPages(pages, type.Name);
             sb.AppendLine($"        new(\"{Escape(type.Name)}\", \"{Escape(summary)}\", new ElApiMember[]");
             sb.AppendLine("        {");
             foreach (var m in members)
             {
                 sb.AppendLine($"            new(\"{Escape(m.Name)}\", \"{Escape(m.Kind)}\", \"{Escape(m.Description)}\"),");
+            }
+
+            sb.AppendLine("        }, new ElApiDemoPage[]");
+            sb.AppendLine("        {");
+            foreach (var page in demoPages)
+            {
+                sb.AppendLine($"            new(\"{Escape(page.Key)}\", \"{Escape(page.Title)}\"),");
             }
 
             sb.AppendLine("        }),");
@@ -68,12 +99,89 @@ internal static class Program
         sb.AppendLine("    };");
         sb.AppendLine("}");
 
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
-        File.WriteAllText(outputPath, sb.ToString(), new UTF8Encoding(false));
-        Console.WriteLine($"已生成 {outputPath}：{controls.Count} 个控件。");
-        return 0;
+        WriteIfChanged(outputPath, sb.ToString());
+        return controls.Count;
     }
 
+    /// <summary>生成 WinForms Demo 的控件 API 目录（含 Demo 页索引）。</summary>
+    private static int GenerateWinForms(string repoRoot)
+    {
+        var outputPath = Path.Combine(repoRoot, "src", "ElPlus.WinForms.Demo", "Generated", "ElWinApiCatalog.g.cs");
+        var xmlPath = Path.Combine(repoRoot, "src", "ElPlus.WinForms", "bin", "Release", "net9.0-windows", "ElPlus.WinForms.xml");
+
+        var assembly = typeof(ElPlus.WinForms.ElButton).Assembly;
+        var docs = LoadDocs(xmlPath);
+        var pages = ReadWinFormsDemoPages(repoRoot);
+
+        var controlBase = typeof(System.Windows.Forms.Control);
+        var formBase = typeof(System.Windows.Forms.Form);
+        var controls = assembly.GetTypes()
+            .Where(t => t.IsPublic && t.Namespace == "ElPlus.WinForms" && !t.IsAbstract)
+            .Where(t => controlBase.IsAssignableFrom(t) && !formBase.IsAssignableFrom(t))
+            .Where(t => !t.Name.EndsWith("AutomationPeer", StringComparison.Ordinal))
+            .OrderBy(t => t.Name, StringComparer.Ordinal)
+            .ToList();
+
+        var sb = new StringBuilder();
+        sb.AppendLine("// <auto-generated /> 由 tools/ElPlus.ApiGen 从 XML 文档注释生成，请勿手改。");
+        sb.AppendLine("// 重新生成：dotnet build ElPlus.sln -c Release 后执行 dotnet run --project tools/ElPlus.ApiGen");
+        sb.AppendLine("namespace ElPlus.WinForms.Demo;");
+        sb.AppendLine();
+        sb.AppendLine("/// <summary>Demo 页面索引条目：Demo 页面标识与导航标签。</summary>");
+        sb.AppendLine("/// <param name=\"Key\">导航键，对应 <c>MainForm.NavigateTo(key)</c>。</param>");
+        sb.AppendLine("/// <param name=\"Title\">导航栏显示标签。</param>");
+        sb.AppendLine("public sealed record ElWinApiDemoPage(string Key, string Title);");
+        sb.AppendLine();
+        sb.AppendLine("/// <summary>WinForms 控件 API 目录条目：一个控件类及其公共成员的中文说明。</summary>");
+        sb.AppendLine("/// <param name=\"Name\">控件类名。</param>");
+        sb.AppendLine("/// <param name=\"Summary\">类级中文说明（何时使用）。</param>");
+        sb.AppendLine("/// <param name=\"Members\">公共成员列表。</param>");
+        sb.AppendLine("/// <param name=\"DemoPages\">演示该控件的 Demo 页面列表。</param>");
+        sb.AppendLine("public sealed record ElWinApiControl(string Name, string Summary, IReadOnlyList<ElWinApiMember> Members, IReadOnlyList<ElWinApiDemoPage> DemoPages);");
+        sb.AppendLine();
+        sb.AppendLine("/// <summary>WinForms 控件 API 成员条目。</summary>");
+        sb.AppendLine("/// <param name=\"Name\">成员名称。</param>");
+        sb.AppendLine("/// <param name=\"Kind\">成员种类：属性 / 事件 / 方法。</param>");
+        sb.AppendLine("/// <param name=\"Description\">成员中文说明。</param>");
+        sb.AppendLine("public sealed record ElWinApiMember(string Name, string Kind, string Description);");
+        sb.AppendLine();
+        sb.AppendLine("/// <summary>全部 WinForms 控件 API 目录（生成数据）。</summary>");
+        sb.AppendLine("public static class ElWinApiCatalog");
+        sb.AppendLine("{");
+        sb.AppendLine("    /// <summary>控件列表，按名称排序。</summary>");
+        sb.AppendLine("    public static IReadOnlyList<ElWinApiControl> Controls { get; } = new ElWinApiControl[]");
+        sb.AppendLine("    {");
+
+        foreach (var type in controls)
+        {
+            var summary = CleanSummary(docs.TryGetValue($"T:{type.FullName}", out var s) ? s : string.Empty);
+            var members = CollectWinFormsMembers(type, docs);
+            var demoPages = FindDemoPages(pages, type.Name);
+            sb.AppendLine($"        new(\"{Escape(type.Name)}\", \"{Escape(summary)}\", new ElWinApiMember[]");
+            sb.AppendLine("        {");
+            foreach (var m in members)
+            {
+                sb.AppendLine($"            new(\"{Escape(m.Name)}\", \"{Escape(m.Kind)}\", \"{Escape(m.Description)}\"),");
+            }
+
+            sb.AppendLine("        }, new ElWinApiDemoPage[]");
+            sb.AppendLine("        {");
+            foreach (var page in demoPages)
+            {
+                sb.AppendLine($"            new(\"{Escape(page.Key)}\", \"{Escape(page.Title)}\"),");
+            }
+
+            sb.AppendLine("        }),");
+        }
+
+        sb.AppendLine("    };");
+        sb.AppendLine("}");
+
+        WriteIfChanged(outputPath, sb.ToString());
+        return controls.Count;
+    }
+
+    /// <summary>WPF 控件成员：依赖属性 / 路由事件 / 命令（均以公共字段形式声明）。</summary>
     private static List<(string Name, string Kind, string Description)> CollectMembers(Type type, Dictionary<string, string> docs)
     {
         var list = new List<(string, string, string)>();
@@ -109,6 +217,185 @@ internal static class Program
             .OrderBy(m => m.Item2, StringComparer.Ordinal)
             .ThenBy(m => m.Item1, StringComparer.Ordinal)
             .ToList();
+    }
+
+    /// <summary>WinForms 控件成员：公共属性 / 事件 / 方法（按 属性 → 事件 → 方法 排序）。</summary>
+    private static List<(string Name, string Kind, string Description)> CollectWinFormsMembers(Type type, Dictionary<string, string> docs)
+    {
+        var list = new List<(string Name, string Kind, string Description)>();
+        var flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+        foreach (var property in type.GetProperties(flags))
+        {
+            if (property.GetIndexParameters().Length > 0)
+            {
+                continue;
+            }
+
+            var description = docs.GetValueOrDefault($"P:{type.FullName}.{property.Name}", string.Empty);
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                list.Add((property.Name, "属性", description));
+            }
+        }
+
+        foreach (var evt in type.GetEvents(flags))
+        {
+            var description = docs.GetValueOrDefault($"E:{type.FullName}.{evt.Name}", string.Empty);
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                list.Add((evt.Name, "事件", description));
+            }
+        }
+
+        foreach (var method in type.GetMethods(flags))
+        {
+            if (method.IsSpecialName || method.IsGenericMethodDefinition)
+            {
+                continue;
+            }
+
+            var description = LookupMethodDocs(docs, type, method.Name);
+            if (description.Length > 0)
+            {
+                list.Add((method.Name, "方法", description));
+            }
+        }
+
+        return list
+            .OrderBy(m => m.Kind switch { "属性" => 0, "事件" => 1, _ => 2 })
+            .ThenBy(m => m.Name, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>查找方法文档：先精确匹配无参签名，再合并同名重载的说明。</summary>
+    private static string LookupMethodDocs(Dictionary<string, string> docs, Type type, string name)
+    {
+        var prefix = $"M:{type.FullName}.{name}";
+        if (docs.TryGetValue(prefix, out var exact))
+        {
+            return exact;
+        }
+
+        var overloads = docs
+            .Where(kv => kv.Key.StartsWith(prefix + "(", StringComparison.Ordinal))
+            .Select(kv => kv.Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        return string.Join("；", overloads);
+    }
+
+    /// <summary>Demo 页面源码：导航键、导航标签与页面源码文本（用于匹配控件名）。</summary>
+    private sealed record DemoPageSource(string Key, string Title, string Text);
+
+    /// <summary>按控件类名匹配引用它的 Demo 页面（按导航键排序）。</summary>
+    private static List<(string Key, string Title)> FindDemoPages(List<DemoPageSource> pages, string controlName)
+    {
+        var pattern = new Regex($@"\b{Regex.Escape(controlName)}\b", RegexOptions.CultureInvariant);
+        return pages
+            .Where(p => pattern.IsMatch(p.Text))
+            .OrderBy(p => p.Key, StringComparer.Ordinal)
+            .Select(p => (p.Key, p.Title))
+            .ToList();
+    }
+
+    /// <summary>读取 WPF Demo 页面：导航标签来自 MainWindow.xaml 的 RadioButton，页面类来自 MainWindow.xaml.cs 的 Navigate 分支。</summary>
+    private static List<DemoPageSource> ReadWpfDemoPages(string repoRoot)
+    {
+        var demoDir = Path.Combine(repoRoot, "src", "ElPlus.Demo");
+        var pagesDir = Path.Combine(demoDir, "Pages");
+        var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+        var xaml = File.ReadAllText(Path.Combine(demoDir, "MainWindow.xaml"));
+        foreach (Match match in Regex.Matches(xaml, "<RadioButton[^>]*?Content=\"([^\"]+)\"[^>]*?Tag=\"([^\"]+)\""))
+        {
+            labels[match.Groups[2].Value] = match.Groups[1].Value;
+        }
+
+        var pageClasses = new Dictionary<string, string>(StringComparer.Ordinal);
+        var code = File.ReadAllText(Path.Combine(demoDir, "MainWindow.xaml.cs"));
+        foreach (Match match in Regex.Matches(code, "case \"([^\"]+)\":\\s*page = (?:\\w+ = )?new (\\w+)\\(\\);"))
+        {
+            pageClasses[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        // 默认分支（概览页）不在 switch 里
+        if (!pageClasses.ContainsKey("overview"))
+        {
+            pageClasses["overview"] = "OverviewPage";
+        }
+
+        var result = new List<DemoPageSource>();
+        foreach (var (key, pageClass) in pageClasses.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            if (pageClass == "DocsPage")
+            {
+                continue; // 文档页自身不是控件示例，不参与「控件 → Demo 页」索引
+            }
+
+            var xamlPath = Path.Combine(pagesDir, pageClass + ".xaml");
+            var codePath = Path.Combine(pagesDir, pageClass + ".xaml.cs");
+            if (!File.Exists(codePath))
+            {
+                throw new InvalidOperationException($"未找到 WPF Demo 页面源码：{codePath}");
+            }
+
+            var text = File.ReadAllText(codePath) + (File.Exists(xamlPath) ? File.ReadAllText(xamlPath) : string.Empty);
+            var title = labels.GetValueOrDefault(key, pageClass);
+            result.Add(new DemoPageSource(key, title, text));
+        }
+
+        return result;
+    }
+
+    /// <summary>读取 WinForms Demo 页面：导航标签来自 MainForm 的 CreateNavButton，页面类来自 NavigateTo 分支。</summary>
+    private static List<DemoPageSource> ReadWinFormsDemoPages(string repoRoot)
+    {
+        var demoDir = Path.Combine(repoRoot, "src", "ElPlus.WinForms.Demo");
+        var pagesDir = Path.Combine(demoDir, "Pages");
+        var form = File.ReadAllText(Path.Combine(demoDir, "MainForm.cs"));
+
+        var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Match match in Regex.Matches(form, "CreateNavButton\\(\"([^\"]+)\",\\s*\"([^\"]+)\""))
+        {
+            labels[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        var pageClasses = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (Match match in Regex.Matches(form, "\"([^\"]+)\"\\s*=>\\s*new (\\w+)\\(\\)"))
+        {
+            pageClasses[match.Groups[1].Value] = match.Groups[2].Value;
+        }
+
+        if (!pageClasses.ContainsKey("overview"))
+        {
+            pageClasses["overview"] = "OverviewPage";
+        }
+
+        var result = new List<DemoPageSource>();
+        foreach (var (key, pageClass) in pageClasses.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            if (pageClass == "DocsPage")
+            {
+                continue; // 文档页自身不是控件示例，不参与「控件 → Demo 页」索引
+            }
+
+            var codePath = Path.Combine(pagesDir, pageClass + ".cs");
+            if (!File.Exists(codePath))
+            {
+                throw new InvalidOperationException($"未找到 WinForms Demo 页面源码：{codePath}");
+            }
+
+            var title = labels.GetValueOrDefault(key, pageClass);
+            result.Add(new DemoPageSource(key, title, File.ReadAllText(codePath)));
+        }
+
+        return result;
+    }
+
+    private static void WriteIfChanged(string path, string content)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, content, new UTF8Encoding(false));
     }
 
     private static Dictionary<string, string> LoadDocs(string xmlPath)

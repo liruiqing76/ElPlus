@@ -3,6 +3,26 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 评估整改 Round 3：ApiGen 扩到 WinForms + 控件 → Demo 页索引（2026-12-27）
+
+> 来源：四维评估结论中的 P1-3（文档完整性）。全部为 Demo / 工具改动，**三个库的公共 API 均未变化**。
+
+### 新增
+
+- **WinForms 控件 API 目录**：`tools/ElPlus.ApiGen` 扩展反射源到 `ElPlus.WinForms`，生成 `src/ElPlus.WinForms.Demo/Generated/ElWinApiCatalog.g.cs`（78 个控件，收录有中文 XML 文档的公共属性 / 事件 / 方法，按 属性 → 事件 → 方法 排序）。
+- **「控件 → Demo 页」链接索引**：生成器扫描两套 Demo 的页面源码与导航表（WPF `MainWindow.xaml` 的 RadioButton 标签 + `Navigate` 分支；WinForms `MainForm` 的 `CreateNavButton` + `NavigateTo` 分支），为每个控件生成演示它的 Demo 页面列表：
+  - WPF `ElApiCatalog` 80 控件共 138 条链接（`ElTableRow` / `TimelinePanel` 无示例页）；新增 `ElApiDemoPage(string Key, string Title)` 记录，`ElApiControl` 增加 `DemoPages`。
+  - WinForms `ElWinApiCatalog` 78 控件共 95 条链接（`ElChatBubble` 无示例页）；新增 `ElWinApiDemoPage` / `ElWinApiControl` / `ElWinApiMember` 记录。
+  - 文档页自身（`DocsPage`）不参与索引。
+- **WPF `DocsPage` 展示「示例页面」**：选中控件后以 `WrapPanel` 列出可点击的 `ElLink`（点击调用 `MainWindow.Navigate(key)` 跳转到对应 Demo 页），示例页多（如 `ElButton` 17 个）时自动换行。
+- **WinForms Demo 新增「文档 · API 目录」页**（`Pages/DocsPage.cs` + 侧栏导航项）：控件目录表（控件 / 何时使用）→ 选中后展示类级说明、成员表（成员 / 种类 / 说明）与示例页链接（点击 `MainForm.NavigateTo(key)` 跳转）。
+- CI「Verify API catalog freshness」步骤改为同时校验两个生成物。
+
+### 变更
+
+- **截图基线**：WPF `109-docs-light.png` / `110-docs-dark.png` 随 `DocsPage` 新行更新；WinForms 新增 `wf-25-docs-light.png` / `wf-26-docs-dark.png`（截图步骤 24 → 26 张）。
+- **截图脚本确定性修复**：导航 `ScrollViewer` 命名 `NavScroll`，每步截图前显式 `ScrollToTop()`——选中靠后导航项时 WPF 偶发自动 BringIntoView，曾导致同一步截图导航区整体上移约 1.99%（逼近 2% 阈值）。
+
 ## [未发布] · 评估整改 Round 2：拆分超大控件 ElTable（2026-12-27）
 
 > 来源：四维评估结论中的 P1-2（可维护性）。纯重构，**公共 API 不变**（PublicAPI 无任何改动）。
