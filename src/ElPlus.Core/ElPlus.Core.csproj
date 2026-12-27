@@ -10,7 +10,7 @@
     <Description>ElPlus 公共核心：与 UI 技术无关的令牌、主题、日期时间与浮层定位算法</Description>
     <Authors>ElPlus contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageTags>element-plus;tokens;theme;net9</PackageTags>
+    <PackageTags>element-plus;tokens;theme;net9;net48;netframework;dotnet-framework</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>1.0.0</Version>
   </PropertyGroup>

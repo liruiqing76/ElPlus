@@ -335,4 +335,36 @@ public class ElInputParityTests
             }
         });
     }
+
+    [Fact]
+    public void TextArea_Placeholder_ShouldSurviveTypeSwitch()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var input = new ElInput { Placeholder = "请输入内容" };
+                using var form = WinFormsTestHost.ShowOffscreen(input, 320, 160);
+
+                input.InputType = ElInputType.TextArea;
+                Assert.True(input.Editor.Multiline);
+                Assert.Equal("请输入内容", input.Editor.PlaceholderText);
+                Paint(input);
+
+                // 切回单行再切多行：占位机制随 Multiline 变化，重新挂载后仍应保留。
+                input.InputType = ElInputType.Text;
+                Assert.False(input.Editor.Multiline);
+                Assert.Equal("请输入内容", input.Editor.PlaceholderText);
+
+                input.InputType = ElInputType.TextArea;
+                Assert.Equal("请输入内容", input.Editor.PlaceholderText);
+                Paint(input);
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
 }

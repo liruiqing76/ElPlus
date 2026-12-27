@@ -1,33 +1,149 @@
-using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace ElPlus.WinForms;
 
 /// <summary>
 /// TextBox 占位文本辅助：双目标统一入口。net9 走原生 PlaceholderText 属性；
-/// net48（.NET Framework 无该属性）走 Win32 <c>EM_SETCUEBANNER</c>（单行模式下的原生占位提示）。
+/// net48（.NET Framework 无该属性）单行走 Win32 <c>EM_SETCUEBANNER</c>，
+/// 多行（TextArea）因 cue banner 不支持，改用 <see cref="NativeWindow"/> 拦截
+/// <c>WM_PAINT</c> 在控件自身绘制完成后补画灰色提示文字。
 /// </summary>
 internal static class ElTextBoxHelper
 {
 #if NETFRAMEWORK
     private const int EM_SETCUEBANNER = 0x1501;
+    private const int WM_PAINT = 0x000F;
+    private const int WM_NCDESTROY = 0x0082;
+    private const int WM_PRINTCLIENT = 0x0318;
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern bool SendMessageW(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
-#endif
 
-    /// <summary>设置占位提示文本。仅单行 TextBox 生效（cue banner 机制限制），多行时静默忽略。</summary>
+    // 键弱引用：控件释放后宿主子类化对象随之回收，不产生静态泄漏。
+    private static readonly ConditionalWeakTable<TextBox, MultilinePlaceholder> MultilineHosts = new();
+
+    /// <summary>设置占位提示文本。单行走系统 cue banner；多行走 WM_PAINT 自绘兜底。</summary>
     public static void SetPlaceholder(TextBox textBox, string? text)
     {
-#if NETFRAMEWORK
-        if (textBox is null || textBox.Multiline || !textBox.IsHandleCreated)
+        if (textBox is null)
+        {
+            return;
+        }
+
+        if (textBox.Multiline)
+        {
+            var host = MultilineHosts.GetOrCreateValue(textBox);
+            host.Attach(textBox);
+            host.Placeholder = text ?? string.Empty;
+            if (textBox.IsHandleCreated)
+            {
+                textBox.Invalidate();
+            }
+
+            return;
+        }
+
+        if (!textBox.IsHandleCreated)
         {
             return;
         }
 
         SendMessageW(textBox.Handle, EM_SETCUEBANNER, (IntPtr)1, text ?? string.Empty);
-#else
-        textBox.PlaceholderText = text ?? string.Empty;
-#endif
     }
+
+    /// <summary>多行占位宿主：先让 TextBox 正常绘制，再在空文本时叠加提示文字。</summary>
+    private sealed class MultilinePlaceholder : NativeWindow
+    {
+        private TextBox? _owner;
+
+        public string Placeholder { get; set; } = string.Empty;
+
+        public void Attach(TextBox textBox)
+        {
+            if (ReferenceEquals(_owner, textBox) && Handle != IntPtr.Zero)
+            {
+                return;
+            }
+
+            _owner = textBox;
+            if (textBox.IsHandleCreated)
+            {
+                AssignHandle(textBox.Handle);
+            }
+            else
+            {
+                textBox.HandleCreated += OnHandleCreated;
+            }
+        }
+
+        private void OnHandleCreated(object? sender, EventArgs e)
+        {
+            if (_owner is { IsHandleCreated: true } box)
+            {
+                box.HandleCreated -= OnHandleCreated;
+                if (Handle == IntPtr.Zero)
+                {
+                    AssignHandle(box.Handle);
+                }
+            }
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+
+            if (m.Msg == WM_NCDESTROY)
+            {
+                ReleaseHandle();
+                return;
+            }
+
+            if (m.Msg == WM_PRINTCLIENT)
+            {
+                // DrawToBitmap / 打印预览走 WM_PRINTCLIENT，不经过 WM_PAINT，需同样补画。
+                using var dc = Graphics.FromHdc(m.WParam);
+                DrawPlaceholder(dc);
+                return;
+            }
+
+            if (m.Msg != WM_PAINT)
+            {
+                return;
+            }
+
+            if (Placeholder.Length == 0 || _owner is not { TextLength: 0 } box || !box.IsHandleCreated)
+            {
+                return;
+            }
+
+            using var g = box.CreateGraphics();
+            DrawPlaceholder(g);
+        }
+
+        private void DrawPlaceholder(Graphics g)
+        {
+            var box = _owner;
+            if (box is null || Placeholder.Length == 0 || box.TextLength != 0 || !box.IsHandleCreated)
+            {
+                return;
+            }
+
+            var area = new Rectangle(2, 1, box.ClientSize.Width - 4, box.ClientSize.Height - 2);
+            TextRenderer.DrawText(
+                g,
+                Placeholder,
+                box.Font,
+                area,
+                SystemColors.GrayText,
+                TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+        }
+    }
+#else
+    /// <summary>设置占位提示文本（走 .NET 9 原生 PlaceholderText）。</summary>
+    public static void SetPlaceholder(TextBox textBox, string? text)
+    {
+        textBox.PlaceholderText = text ?? string.Empty;
+    }
+#endif
 }

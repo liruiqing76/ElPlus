@@ -651,6 +651,8 @@ public class ElInput : ElControlBase, IElWinFormControl
         _textBox.Multiline = _inputType == ElInputType.TextArea;
         _textBox.ScrollBars = _inputType == ElInputType.TextArea && !Autosize ? ScrollBars.Vertical : ScrollBars.None;
         _textBox.AcceptsTab = _inputType == ElInputType.TextArea;
+        // 切换类型会改变 Multiline，占位机制随之变化（net48 单行 cue banner / 多行自绘），需重新挂载。
+        ElTextBoxHelper.SetPlaceholder(_textBox, _placeholder);
     }
 
     private void LayoutEditor()

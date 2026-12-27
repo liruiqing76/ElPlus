@@ -21,6 +21,8 @@
 
 ### 修复
 
+- **net48 多行 `ElInput`（`TextArea`）占位提示静默失效**：Win32 `EM_SETCUEBANNER` 只支持单行，此前多行直接忽略。现改为 `NativeWindow` 子类化拦截 `WM_PAINT` / `WM_PRINTCLIENT`，在 TextBox 自身绘制完成后补画灰色占位（宿主按控件弱引用管理，控件销毁随 `WM_NCDESTROY` 释放）；`ElInput` 切换 `InputType` 时重新挂载占位，避免单行 → 多行切换后占位丢失。两条绘制路径均已实拍验证（屏幕 `WM_PAINT` 与 `DrawToBitmap` / `WM_PRINTCLIENT`）。
+- **README / 包元数据补 net48 说明**：README 开篇与安装区标明三库目标框架（`ElPlus.Wpf` 单目标 `net9.0-windows`；`ElPlus.Core` / `ElPlus.WinForms` 双目标含 `net48`）、WinForms 补 `dotnet add package ElPlus.WinForms` 安装命令；`ElPlus.Core` / `ElPlus.WinForms` 的 `PackageTags` 增加 `net48` / `netframework` / `dotnet-framework`，提升 .NET Framework 项目的 NuGet 发现性。
 - `tools/visual_diff.py`：英文 locale（cp1252）下中文输出抛 `UnicodeEncodeError`——脚本入口把标准流重配为 UTF-8（曾导致 CI 视觉基线作业连续 5 轮假失败：对比逻辑从未执行）。
 - `src/ElPlus.Demo/ScreenshotRunner`：截图前等待窗口尺寸收敛到 XAML 声明值（虚拟屏未就绪时窗口被钳制，实拍尺寸与基线不符）。
 

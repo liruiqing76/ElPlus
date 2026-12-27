@@ -1,10 +1,10 @@
 # ElPlus
 
 ![CI](https://github.com/liruiqing76/ElPlus/actions/workflows/ci.yml/badge.svg)
-![.NET](https://img.shields.io/badge/.NET-9.0--windows-512BD4)
+![.NET](https://img.shields.io/badge/.NET-9.0--windows%20%7C%20net48-512BD4)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依赖。**行为 / API 对齐 Element Plus，底层用 WPF / WinForms 各自的原生机制重新实现。**
+Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 / API 对齐 Element Plus，底层用 WPF / WinForms 各自的原生机制重新实现。**
 
 | WPF · Light | WPF · Dark |
 |---|---|
@@ -22,6 +22,8 @@ Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依
 | `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–6 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
 
+**目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。
+
 - WPF 侧：90 个 Element Plus 对齐控件类（按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示）
 - WinForms 侧：73 个 GDI+ 自绘控件（基础 / 展示 / 表单 / 浮层与容器 / 数据展示 / 高级输入 / 导航），共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
@@ -32,7 +34,7 @@ Element Plus 风格的 .NET 组件库，面向 .NET 9，零第三方运行时依
 
 ## 三步接入（WPF）
 
-> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.0.1` 及后续版本可直接 `dotnet add package` 安装；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
+> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.0.1` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标的版本随下一 tag 发布）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
 
 ```powershell
 dotnet add package ElPlus.Wpf
@@ -61,6 +63,10 @@ protected override void OnStartup(StartupEventArgs e)
 ```
 
 ## WinForms 快速开始
+
+```powershell
+dotnet add package ElPlus.WinForms
+```
 
 ```csharp
 using ElPlus.WinForms;   // 控件、主题、浮层都在这一个命名空间

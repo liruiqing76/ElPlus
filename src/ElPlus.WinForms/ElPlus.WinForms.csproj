@@ -11,7 +11,7 @@
     <Description>ElPlus WinForms 原生组件库：GDI+ 自绘控件、共享 ElPlus.Core 令牌与主题</Description>
     <Authors>ElPlus contributors</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageTags>winforms;element-plus;ui;controls;theme;net9</PackageTags>
+    <PackageTags>winforms;element-plus;ui;controls;theme;net9;net48;netframework;dotnet-framework</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>1.0.0</Version>
   </PropertyGroup>

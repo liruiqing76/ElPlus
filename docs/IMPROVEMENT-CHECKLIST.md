@@ -173,6 +173,7 @@
   - 选项 B（吃企业存量）：给 `ElPlus.WinForms`（含 `Core`）单边增加 `net48` 目标（预估总工期 3–5 天，测试矩阵翻倍）。
 - **量级**：评估已完成；若选 B 实施约 3–5 天。
 - **✅ 实施结果（2026-12-26，实际约 1 天）**：`ElPlus.Core` 与 `ElPlus.WinForms` 切为 `net9.0;net48` / `net9.0-windows;net48` 双目标。兼容成本实测：统一调用点替换 187 处（`ElMath.Clamp` 86 / `ElMathF` 17 / `ElGuard.ThrowIfNull` 84）、`ElSplit.SplitTrim` 收口 `TrimEntries` 4 处、`ElTextBoxHelper`（net48 走 `EM_SETCUEBANNER`）收口 `PlaceholderText` 7 处、string 新重载改写 14 处、`KeyValuePair.Deconstruct` / `ISOWeek` / `ReferenceEqualityComparer` / `AllowNull` / `UnconditionalSuppressMessage` 桥接 + PolySharp（`PrivateAssets="all"`）补 `Index` / `Range` / `IsExternalInit`；`IsAotCompatible` 仅对 net9 生效。验收：双 TFM 干净构建 0/0、301 测试全绿（net9）、24 张基线逐像素不变、nupkg 确认含 `lib/net48/` 与 `lib/net9.0/`；STANDARDS §2 已登记变更。
+- **✅ 易用性收尾（2026-12-27）**：补齐 net48 用户的可见性与可用性缺口——① README 开篇 / 安装区标明三库目标框架，WinForms 补安装命令；② 两库 `PackageTags` 增加 `net48` / `netframework` / `dotnet-framework`（NuGet 搜索可发现）；③ net48 多行 `TextArea` 占位提示（`EM_SETCUEBANNER` 不支持多行）改为 `NativeWindow` 子类化拦截 `WM_PAINT` / `WM_PRINTCLIENT` 自绘兜底，并修复 `ElInput` 单行 → 多行切换后占位丢失；屏幕与 `DrawToBitmap` 两条路径均实拍验证（277 像素差异）。
 
 ### P2-4 ➖ 范围纪律（保持，不新增）
 
