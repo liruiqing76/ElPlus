@@ -22,4 +22,9 @@
     <ProjectReference Include="..\..\tools\ElPlus.Scaffold\ElPlus.Scaffold.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 共享守卫：公共 API XML 文档覆盖检查（与 WinForms 测试工程共用同一实现） -->
+    <Compile Include="..\Shared\ElDocumentationGuard.cs" Link="Shared\ElDocumentationGuard.cs" />
+  </ItemGroup>
+
 </Project>

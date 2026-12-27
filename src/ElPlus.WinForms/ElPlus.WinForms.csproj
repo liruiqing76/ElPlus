@@ -7,6 +7,7 @@
     <RootNamespace>ElPlus.WinForms</RootNamespace>
     <AssemblyName>ElPlus.WinForms</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 豁免：保护成员 / 重写方法按惯例不逐个写文档；公共成员由 tests/Shared/ElDocumentationGuard.cs 守卫 -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>ElPlus WinForms 原生组件库：GDI+ 自绘控件、共享 ElPlus.Core 令牌与主题</Description>
     <Authors>ElPlus contributors</Authors>

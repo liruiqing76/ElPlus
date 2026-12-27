@@ -3,6 +3,25 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 评估整改 Round 5：XML 文档覆盖机械保证（2026-12-27）
+
+> 来源：四维评估结论中的 P2-6（文档完整性）。公共 API 签名未变化。
+
+### 新增
+
+- **`tests/Shared/ElDocumentationGuard.cs`（共享守卫）**：反射枚举程序集的公共类型与公共成员（属性 / 字段 / 事件 / 方法 / 构造函数），逐个到 `GenerateDocumentationFile` 产出的 `*.xml` 里查 `<member>` 条目；忽略编译器生成成员（record 的 `Equals` / `GetHashCode` / `ToString`、位置属性 getter）、枚举 `value__`、委托生成方法。net48 影子复制场景下自动回退到测试输出目录定位 XML。
+- **`DocumentationGuardTests`（两套测试工程）**：WPF 校验 `ElPlus.Wpf` + `ElPlus.Core`，WinForms 校验 `ElPlus.WinForms` + `ElPlus.Core`；新增公共 API 漏写中文文档即红。
+
+### 变更
+
+- 补齐 296 处文档缺口：`tools/ElPlus.IconGen` 为 293 个图标字段生成 `<summary>Element Plus 图标 <c>kebab-name</c> 的矢量几何。</summary>`（重新生成 `ElIcons.g.cs`）；`ElIcons` 类注释；`ElValidate.GetState / SetState` 的 XML 文档（含 `param` / `returns` / `exception`）。
+- `CS1591` 继续豁免（保护成员与重写方法不逐个写文档），文档要求改由守卫测试机械保证。
+
+### 验证
+
+- `dotnet test tests/ElPlus.Tests --filter DocumentationGuardTests`：2/2 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests --filter DocumentationGuardTests`：net9.0-windows 2/2、net48 2/2 通过。
+
 ## [未发布] · 评估整改 Round 4：net48 测试分支进 CI（2026-12-27）
 
 > 来源：四维评估结论中的 P2-4（工程完整性）。**库公共 API 未变化**，仅测试工程、内部辅助与 CI。

@@ -49,12 +49,20 @@ public static class ElValidate
         typeof(EventHandler<ElValidateRequestedEventArgs>),
         typeof(UIElement));
 
+    /// <summary>读取 <see cref="StateProperty"/> 附加属性（含从父级继承的值）。</summary>
+    /// <param name="element">要读取的元素。</param>
+    /// <returns>当前校验状态，未设置时为 <see cref="ElValidationState.None"/>。</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> 为 <c>null</c>。</exception>
     public static ElValidationState GetState(DependencyObject element)
     {
         ArgumentNullException.ThrowIfNull(element);
         return (ElValidationState)element.GetValue(StateProperty);
     }
 
+    /// <summary>设置 <see cref="StateProperty"/> 附加属性；设为 <see cref="ElValidationState.None"/> 即清除校验态样式。</summary>
+    /// <param name="element">要设置的元素。</param>
+    /// <param name="value">校验状态。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> 为 <c>null</c>。</exception>
     public static void SetState(DependencyObject element, ElValidationState value)
     {
         ArgumentNullException.ThrowIfNull(element);

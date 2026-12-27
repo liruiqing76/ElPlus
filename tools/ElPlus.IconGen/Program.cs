@@ -80,6 +80,8 @@ sb.AppendLine("{");
 
 foreach (var (name, paths) in entries)
 {
+    var raw = Path.GetFileNameWithoutExtension(files.First(f => ToPascal(Path.GetFileNameWithoutExtension(f)) == name));
+    sb.AppendLine($"    /// <summary>Element Plus 图标 <c>{raw}</c> 的矢量几何。</summary>");
     if (paths.Length == 1)
     {
         sb.AppendLine($"    public static readonly Geometry {name} = Create(\"{paths[0]}\");");

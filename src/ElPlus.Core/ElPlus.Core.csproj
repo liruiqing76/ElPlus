@@ -6,6 +6,7 @@
     <RootNamespace>ElPlus</RootNamespace>
     <AssemblyName>ElPlus.Core</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 豁免：保护成员 / 重写方法按惯例不逐个写文档；公共成员由 tests/Shared/ElDocumentationGuard.cs 守卫 -->
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>ElPlus 公共核心：与 UI 技术无关的令牌、主题、日期时间与浮层定位算法</Description>
     <Authors>ElPlus contributors</Authors>

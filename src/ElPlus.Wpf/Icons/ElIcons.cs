@@ -2,6 +2,7 @@ using System.Windows.Media;
 
 namespace ElPlus.Icons;
 
+/// <summary>Element Plus 官方图标（293 个）的矢量几何集合；各图标字段由 <c>tools/ElPlus.IconGen</c> 生成到 <c>ElIcons.g.cs</c>。</summary>
 public static partial class ElIcons
 {
     /// <summary>单个 path 的 SVG 路径数据转 WPF Geometry。</summary>

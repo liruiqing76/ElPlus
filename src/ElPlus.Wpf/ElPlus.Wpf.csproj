@@ -7,6 +7,7 @@
     <AssemblyName>ElPlus.Wpf</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- RS0041：WPF PresentationCore 的 Geometry 为可空盲区类型，仅影响 ElIcons.g.cs 的 293 个只读字段 -->
+    <!-- CS1591 豁免：保护成员 / 重写方法按惯例不逐个写文档；公共成员由 tests/Shared/ElDocumentationGuard.cs 守卫 -->
     <NoWarn>$(NoWarn);CS1591;RS0041</NoWarn>
     <Description>Element Plus 风格 WPF 组件库：设计令牌、主题、浮层系统、90 个控件类、i18n 与可访问性</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

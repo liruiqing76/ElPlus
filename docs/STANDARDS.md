@@ -27,7 +27,7 @@
 | 程序集 | `ElPlus`（库）、`ElPlus.Demo`（文档应用）、`ElPlus.Tests`（xUnit）、`ElPlus.IconGen`（构建工具） |
 | 依赖 | 库本身 **0 运行时依赖**；编译期分析器仅 `Microsoft.CodeAnalysis.PublicApiAnalyzers`（`PrivateAssets="all"`，不随包传递）；测试仅 xUnit 家族；不引入 UI 控件库/DI 容器/序列化库 |
 | 许可 | 库 MIT；图标来自 `@element-plus/icons-svg 2.3.2`（MIT），`assets/icons/LICENSE` 必须保留 |
-| 文档生成 | `GenerateDocumentationFile=true`；`CS1591` 已豁免但**实际要求所有 public 成员写中文 XML 文档** |
+| 文档生成 | `GenerateDocumentationFile=true`；`CS1591` 已豁免（保护成员 / 重写方法不逐个写文档），但**所有 public 成员必须有中文 XML 文档**——由 `tests/Shared/ElDocumentationGuard.cs` 与两套测试工程的 `DocumentationGuardTests` 机械校验（反射枚举公共成员 → 查 `*.xml` 的 `<member>` 条目，漏写即测试失败） |
 
 ---
 
@@ -463,3 +463,4 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 | 2026-12-26 | P2-3 多目标：`ElPlus.Core` 与 `ElPlus.WinForms` 增加 `net48` 目标（§2 表格同步）。兼容方式：双目标统一调用点走内部 `ElMath.Clamp` / `ElMathF` / `ElGuard.ThrowIfNull` / `ElSplit.SplitTrim`（`Compat/ElCompat.cs`，net9 下纯转发），`TextBox.PlaceholderText` 走 `ElTextBoxHelper`（net48 用 Win32 `EM_SETCUEBANNER`），attribute / Index / Range / ISOWeek 等由 PolySharp（`PrivateAssets="all"`，0 运行时依赖）与少量 `#if NETFRAMEWORK` 桥接；`IsAotCompatible` 仅对 net9 生效 | 存量 .NET Framework 企业用户需要 net48 包（AntdUI / SunnyUI 同策略）；**破坏性变更**：无（公共 API 不变，nuget 包新增 `lib/net48` 目录） |
 | 2026-12-27 | 本地化统一（评估整改 P1-1）：新增 Core `ElLocaleData`（8 语言 × 99 键，作为 WPF / WinForms 唯一文案数据源）；新增 WinForms `ElWinLocale` 门面与 `ElControlBase.OnLocaleChanged`；控件默认文案统一改为“空字符串 = 跟随当前语言包”；`ElLoading.Show` 与 `ElMessageBox.Alert / Confirm / Prompt` 的可选参数默认值改为 `null`（取语言包），`ElDialogOptions.ConfirmText / CancelText` 默认空字符串；`ElImage.ErrorText` 默认中文改为“加载失败”；`ElFormItem` 默认校验消息改为语言包统一文案 | 评估结论 P1-1：WinForms 侧中文硬编码收口，与 WPF 共用同一套 8 语言数据；**破坏性变更**：默认参数签名与默认文案语义变化（中文下行为基本不变），需固定文案时显式赋值；迁移方式见 `CHANGELOG.md` 评估整改 Round 1 |
 | 2026-12-27 | net48 分支进 CI（评估整改 P2-4）：`tests/ElPlus.WinForms.Tests` 改为 `net9.0-windows;net48` 双目标（加 PolySharp 编译期补可空性 / 现代语法）；内部 `ElTextBoxHelper.GetPlaceholder` 在 net48 下记录最近一次应用的占位文本（系统 `EM_GETCUEBANNER` 读回不可靠）；CI 拆成「net9.0-windows」「net48」两步分别跑全量测试 | 评估结论 P2-4：此前 CI 只构建 net48、不跑测试，.NET Framework 分支行为无回归保护；**破坏性变更**：无（仅测试工程与 CI，库公共 API 不变） |
+| 2026-12-27 | XML 文档覆盖机械保证（评估整改 P2-6）：新增 `tests/Shared/ElDocumentationGuard.cs`（反射枚举公共类型 / 成员 → 查 `*.xml` 的 `<member>` 条目；忽略编译器生成成员、枚举 `value__`、record 位置属性、委托方法）与两套测试工程的 `DocumentationGuardTests`；补齐 296 处缺口（`IconGen` 为 293 个图标字段生成 `<summary>`，`ElIcons` 类注释、`ElValidate.GetState / SetState` 注释）；`CS1591` 继续豁免（保护成员与重写方法不要求文档） | 评估结论 P2-6：文档覆盖从人工约定升级为 CI 门禁，新公共 API 漏写中文文档即红；**破坏性变更**：无（仅生成物注释与测试，公共 API 签名不变） |
