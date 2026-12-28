@@ -176,6 +176,7 @@ public static class ElWinApiCatalog
         {
             new("advanced", "高级 · 日期 / 上传"),
             new("ai", "AI · 提示词 / 轨迹"),
+            new("ai2", "AI · 对话 / 工具 / 差异"),
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
             new("display", "展示 · 文本 / 容器"),
@@ -326,6 +327,12 @@ public static class ElWinApiCatalog
         {
             new("chart", "图表 · 曲线 / 仪表"),
         }),
+        new("ElChatStream", "", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai2", "AI · 对话 / 工具 / 差异"),
+        }),
         new("ElCheckbox", "WinForms 原生自绘复选框，对应 Element Plus 的 el-checkbox。 支持选中、半选、禁用与文字标签（使用 Text）。", new ElWinApiMember[]
         {
             new("Border", "属性", "是否显示外层边框（边框样式复选框），默认 false；对齐 WPF ElCheckbox.Border。"),
@@ -362,6 +369,12 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("form", "表单 · 输入控件"),
+        }),
+        new("ElCitationList", "", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai2", "AI · 对话 / 工具 / 差异"),
         }),
         new("ElCollapse", "折叠面板容器，对应 Element Plus 的 el-collapse。 子项为 ElCollapseItem，支持经典多开与手风琴模式（Accordion）。", new ElWinApiMember[]
         {
@@ -501,6 +514,12 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("data", "数据 · 表格 / 树 / 步骤"),
+        }),
+        new("ElDiffView", "", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai2", "AI · 对话 / 工具 / 差异"),
         }),
         new("ElDivider", "WinForms 原生自绘分割线，对应 Element Plus 的 el-divider。 支持水平 / 垂直方向，以及水平分割线带文字与文字位置。", new ElWinApiMember[]
         {
@@ -1410,6 +1429,12 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("display", "展示 · 文本 / 容器"),
+        }),
+        new("ElToolCallCard", "", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai2", "AI · 对话 / 工具 / 差异"),
         }),
         new("ElTour", "WinForms 引导卡片，对应 Element Plus 的 el-tour。 自绘步骤卡片，支持上一步 / 下一步 / 完成 / 关闭、键盘左右与 Esc， 步骤可关联目标控件并自动贴近目标显示。", new ElWinApiMember[]
         {

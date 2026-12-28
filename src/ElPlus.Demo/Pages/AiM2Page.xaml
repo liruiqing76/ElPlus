@@ -1,0 +1,130 @@
+<UserControl x:Class="ElPlus.Demo.Pages.AiM2Page"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="https://elplus.dev/wpf">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,24">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左列：流式消息 + 引用来源 -->
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElChatStream · 流式消息列表" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="气泡靠左 / 用户靠右；IsStreaming 显示光标，IsError 展示错误与重试。" />
+
+                            <el:ElChatStream x:Name="ChatDemo"
+                                             Height="238"
+                                             RetryRequested="OnChatRetry"
+                                             Margin="0,0,0,10" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="追加消息" Click="OnAddMessage" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="完成生成" Margin="8,0,0,0" Click="OnFinishStreaming" />
+                                <TextBlock x:Name="ChatEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElCitationList · 引用来源" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="编号徽标、标题 / 域名、摘要与跳转指示；点击触发 ItemClicked。" />
+
+                            <el:ElCitationList x:Name="CitationDemo"
+                                               ItemClicked="OnCitationClicked"
+                                               Margin="0,0,0,10" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="添加引用" Click="OnAddCitation" />
+                                <TextBlock x:Name="CitationEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 右列：工具调用 + 差异审核 -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElToolCallCard · 工具调用卡片" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="入参 / 结果折叠展开，状态圆点与标签由触发器映射语义色。" />
+
+                            <el:ElToolCallCard x:Name="ToolDemo"
+                                               Margin="0,0,0,10" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="模拟完成" Click="OnCompleteTool" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="模拟失败" Margin="8,0,0,0" Click="OnFailTool" />
+                                <TextBlock x:Name="ToolEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElDiffView · 变更审核" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="新增 / 删除行高亮；逐块接受或拒绝，决定状态实时刷新。" />
+
+                            <el:ElDiffView x:Name="DiffDemo"
+                                           DecisionChanged="OnDiffDecision"
+                                           Margin="0,0,0,10" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="全部接受" Click="OnAcceptAll" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="重置审核" Margin="8,0,0,0" Click="OnResetDiff" />
+                                <TextBlock x:Name="DiffEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElChatStream Messages=&quot;{Binding Messages}&quot; AutoFollow=&quot;True&quot; RetryRequested=&quot;OnRetry&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElToolCallCard Items=&quot;{Binding Calls}&quot; /&gt;   &lt;!-- ElToolCall.IsExpanded 双向绑定展开状态 --&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElDiffView Blocks=&quot;{Binding Blocks}&quot; DecisionChanged=&quot;OnDecision&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElCitationList Items=&quot;{Binding Citations}&quot; ItemClicked=&quot;OnCitation&quot; /&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

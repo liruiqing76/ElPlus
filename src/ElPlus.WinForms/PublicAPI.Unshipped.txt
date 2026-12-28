@@ -388,3 +388,152 @@ override ElPlus.WinForms.ElReasoningTrace.OnMouseUp(System.Windows.Forms.MouseEv
 override ElPlus.WinForms.ElReasoningTrace.OnResize(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElReasoningTrace.OnThemeChanged() -> void
 override ElPlus.WinForms.ElReasoningTrace.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElCitationEventArgs
+ElPlus.WinForms.ElChatStreamMessage.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElToolCallStatus.Pending = 0 -> ElPlus.WinForms.ElToolCallStatus
+ElPlus.WinForms.ElToolCallStatus.Running = 1 -> ElPlus.WinForms.ElToolCallStatus
+ElPlus.WinForms.ElToolCallStatus.Success = 2 -> ElPlus.WinForms.ElToolCallStatus
+ElPlus.WinForms.ElDiffDecisionEventArgs
+ElPlus.WinForms.ElToolCallStatus.Error = 3 -> ElPlus.WinForms.ElToolCallStatus
+ElPlus.WinForms.ElToolCall.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElDiffLineKind.Context = 0 -> ElPlus.WinForms.ElDiffLineKind
+ElPlus.WinForms.ElDiffLineKind.Removed = 2 -> ElPlus.WinForms.ElDiffLineKind
+ElPlus.WinForms.ElDiffLineKind.Added = 1 -> ElPlus.WinForms.ElDiffLineKind
+ElPlus.WinForms.ElDiffDecision.Pending = 0 -> ElPlus.WinForms.ElDiffDecision
+ElPlus.WinForms.ElDiffDecision.Accepted = 1 -> ElPlus.WinForms.ElDiffDecision
+ElPlus.WinForms.ElDiffDecision.Rejected = 2 -> ElPlus.WinForms.ElDiffDecision
+ElPlus.WinForms.ElChatStream.RetryRequested -> System.EventHandler<ElPlus.WinForms.ElChatRetryEventArgs!>?
+ElPlus.WinForms.ElDiffBlock.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElToolCall
+ElPlus.WinForms.ElToolCallStatus
+ElPlus.WinForms.ElChatStream
+ElPlus.WinForms.ElCitationList.ItemClicked -> System.EventHandler<ElPlus.WinForms.ElCitationEventArgs!>?
+ElPlus.WinForms.ElChatStreamMessage
+ElPlus.WinForms.ElDiffLineKind
+ElPlus.WinForms.ElCitationItem
+ElPlus.WinForms.ElDiffLine
+ElPlus.WinForms.ElDiffDecision
+ElPlus.WinForms.ElChatRetryEventArgs
+ElPlus.WinForms.ElDiffView.DecisionChanged -> System.EventHandler<ElPlus.WinForms.ElDiffDecisionEventArgs!>?
+ElPlus.WinForms.ElDiffBlock
+ElPlus.WinForms.ElToolCallCard
+ElPlus.WinForms.ElCitationList
+ElPlus.WinForms.ElDiffView
+ElPlus.WinForms.ElChatStream.Messages.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElChatStreamMessage!>!
+ElPlus.WinForms.ElChatStream.AutoFollow.get -> bool
+ElPlus.WinForms.ElChatStream.ElChatStream() -> void
+ElPlus.WinForms.ElChatStream.AutoFollow.set -> void
+ElPlus.WinForms.ElChatStream.ScrollToEnd() -> void
+override ElPlus.WinForms.ElCitationList.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElCitationList.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElChatStream.OnThemeChanged() -> void
+override ElPlus.WinForms.ElChatStream.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElCitationList.OnGotFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElCitationList.OnEnabledChanged(System.EventArgs! e) -> void
+ElPlus.WinForms.ElDiffView.Blocks.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElDiffBlock!>!
+override ElPlus.WinForms.ElCitationList.OnLostFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnEnabledChanged(System.EventArgs! e) -> void
+ElPlus.WinForms.ElDiffView.Accept(ElPlus.WinForms.ElDiffBlock! block) -> bool
+ElPlus.WinForms.ElDiffView.Reject(ElPlus.WinForms.ElDiffBlock! block) -> bool
+override ElPlus.WinForms.ElCitationList.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+ElPlus.WinForms.ElDiffView.ElDiffView() -> void
+override ElPlus.WinForms.ElChatStream.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElCitationList.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnMouseLeave(System.EventArgs! e) -> void
+ElPlus.WinForms.ElCitationList.ElCitationList() -> void
+override ElPlus.WinForms.ElCitationList.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElCitationList.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElDiffView.OnThemeChanged() -> void
+override ElPlus.WinForms.ElDiffView.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElCitationList.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElChatStream.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.OnMouseLeave(System.EventArgs! e) -> void
+ElPlus.WinForms.ElCitationList.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElCitationItem!>!
+override ElPlus.WinForms.ElChatStream.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElDiffView.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElCitationList.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElCitationList.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElCitationList.OnThemeChanged() -> void
+override ElPlus.WinForms.ElCitationList.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElDiffView.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElCitationList.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+ElPlus.WinForms.ElToolCallCard.ElToolCallCard() -> void
+ElPlus.WinForms.ElToolCallCard.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElToolCall!>!
+override ElPlus.WinForms.ElToolCallCard.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElToolCallCard.OnThemeChanged() -> void
+override ElPlus.WinForms.ElToolCallCard.OnControlSizeChanged() -> void
+ElPlus.WinForms.ElCitationEventArgs.ElCitationEventArgs(ElPlus.WinForms.ElCitationItem! citation) -> void
+ElPlus.WinForms.ElCitationEventArgs.Citation.get -> ElPlus.WinForms.ElCitationItem!
+ElPlus.WinForms.ElDiffDecisionEventArgs.ElDiffDecisionEventArgs(ElPlus.WinForms.ElDiffBlock! block, ElPlus.WinForms.ElDiffDecision decision) -> void
+ElPlus.WinForms.ElDiffDecisionEventArgs.Block.get -> ElPlus.WinForms.ElDiffBlock!
+ElPlus.WinForms.ElDiffDecisionEventArgs.Decision.get -> ElPlus.WinForms.ElDiffDecision
+ElPlus.WinForms.ElDiffBlock.ElDiffBlock() -> void
+ElPlus.WinForms.ElDiffLine.ElDiffLine(ElPlus.WinForms.ElDiffLineKind kind, string! text) -> void
+ElPlus.WinForms.ElDiffLine.Kind.get -> ElPlus.WinForms.ElDiffLineKind
+ElPlus.WinForms.ElDiffLine.Text.get -> string!
+ElPlus.WinForms.ElToolCall.ElToolCall() -> void
+ElPlus.WinForms.ElChatRetryEventArgs.ElChatRetryEventArgs(ElPlus.WinForms.ElChatStreamMessage! message) -> void
+ElPlus.WinForms.ElChatRetryEventArgs.Message.get -> ElPlus.WinForms.ElChatStreamMessage!
+ElPlus.WinForms.ElChatStreamMessage.ElChatStreamMessage() -> void
+ElPlus.WinForms.ElDiffBlock.ElDiffBlock(string! title, System.Collections.Generic.IEnumerable<ElPlus.WinForms.ElDiffLine!>? lines = null) -> void
+ElPlus.WinForms.ElDiffBlock.Title.get -> string!
+ElPlus.WinForms.ElCitationItem.ElCitationItem(int index, string! title, string? domain = null, string? snippet = null, string? url = null) -> void
+ElPlus.WinForms.ElCitationItem.Index.get -> int
+ElPlus.WinForms.ElCitationItem.Title.get -> string!
+ElPlus.WinForms.ElCitationItem.Domain.get -> string?
+ElPlus.WinForms.ElCitationItem.Snippet.get -> string?
+ElPlus.WinForms.ElCitationItem.Url.get -> string?
+ElPlus.WinForms.ElDiffBlock.Title.set -> void
+ElPlus.WinForms.ElDiffBlock.Lines.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElDiffLine!>!
+ElPlus.WinForms.ElDiffBlock.Decision.get -> ElPlus.WinForms.ElDiffDecision
+ElPlus.WinForms.ElToolCall.ElToolCall(string! name, string? arguments = null, ElPlus.WinForms.ElToolCallStatus status = ElPlus.WinForms.ElToolCallStatus.Pending, string? durationText = null, string? summary = null) -> void
+ElPlus.WinForms.ElChatStreamMessage.ElChatStreamMessage(string! text, bool isUser = false, string? author = null) -> void
+ElPlus.WinForms.ElChatStreamMessage.Text.get -> string!
+ElPlus.WinForms.ElToolCall.Name.get -> string!
+ElPlus.WinForms.ElDiffBlock.Decision.set -> void
+ElPlus.WinForms.ElToolCall.Name.set -> void
+ElPlus.WinForms.ElChatStreamMessage.Text.set -> void
+ElPlus.WinForms.ElToolCall.Summary.get -> string!
+ElPlus.WinForms.ElChatStreamMessage.Author.get -> string!
+ElPlus.WinForms.ElDiffBlock.AddedCount.get -> int
+ElPlus.WinForms.ElChatStreamMessage.Author.set -> void
+ElPlus.WinForms.ElChatStreamMessage.IsUser.get -> bool
+ElPlus.WinForms.ElChatStreamMessage.IsUser.set -> void
+ElPlus.WinForms.ElToolCall.Summary.set -> void
+ElPlus.WinForms.ElToolCall.Arguments.get -> string!
+ElPlus.WinForms.ElDiffBlock.RemovedCount.get -> int
+ElPlus.WinForms.ElToolCall.Arguments.set -> void
+ElPlus.WinForms.ElToolCall.Result.get -> string?
+ElPlus.WinForms.ElChatStreamMessage.IsStreaming.get -> bool
+ElPlus.WinForms.ElDiffBlock.Summary.get -> string!
+ElPlus.WinForms.ElToolCall.Result.set -> void
+ElPlus.WinForms.ElToolCall.Status.set -> void
+ElPlus.WinForms.ElToolCall.DurationText.get -> string?
+ElPlus.WinForms.ElChatStreamMessage.IsStreaming.set -> void
+ElPlus.WinForms.ElChatStreamMessage.IsError.get -> bool
+ElPlus.WinForms.ElToolCall.DurationText.set -> void
+ElPlus.WinForms.ElChatStreamMessage.IsError.set -> void
+ElPlus.WinForms.ElChatStreamMessage.ErrorText.get -> string?
+ElPlus.WinForms.ElChatStreamMessage.ErrorText.set -> void
+ElPlus.WinForms.ElToolCall.Status.get -> ElPlus.WinForms.ElToolCallStatus
+ElPlus.WinForms.ElChatStreamMessage.DisplayText.get -> string!
+ElPlus.WinForms.ElChatStreamMessage.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.WinForms.ElToolCall.IsExpanded.get -> bool
+ElPlus.WinForms.ElToolCall.IsExpanded.set -> void
+ElPlus.WinForms.ElToolCall.SetField<T>(ref T field, T value, string? propertyName = null) -> bool

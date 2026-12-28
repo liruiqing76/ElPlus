@@ -1,0 +1,210 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElToolCallCard 默认样式：工具调用卡片列表。
+        卡片头部为双向绑定 ElToolCall.IsExpanded 的 ToggleButton，状态到标签 / 语义色的映射由 DataTemplate.Triggers 完成；
+        入参 / 结果在展开后展示，空值自动折叠；颜色与尺寸全部引用令牌。
+    -->
+
+    <Style TargetType="{x:Type el:ElToolCallCard}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElToolCallCard}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            Padding="{DynamicResource ElToolCallCardPadding}"
+                            SnapsToDevicePixels="True">
+                        <ItemsControl x:Name="PART_Items"
+                                      ItemsSource="{Binding Items, RelativeSource={RelativeSource TemplatedParent}}"
+                                      Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource ElBrushBgBase}"
+                                            BorderBrush="{DynamicResource ElBrushBorderLight}"
+                                            BorderThickness="{DynamicResource ElToolCallCardBorderWidth}"
+                                            CornerRadius="{DynamicResource ElToolCallCardRadius}"
+                                            Padding="{DynamicResource ElToolCallCardCardPadding}"
+                                            Margin="{DynamicResource ElToolCallCardItemMargin}"
+                                            SnapsToDevicePixels="True">
+                                        <StackPanel>
+                                            <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          Background="{x:Null}"
+                                                          BorderThickness="0"
+                                                          Padding="0"
+                                                          Cursor="Hand"
+                                                          FocusVisualStyle="{DynamicResource ElFocusVisual}">
+                                                <ToggleButton.Template>
+                                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                        <Border x:Name="HeaderBorder"
+                                                                Background="{x:Null}"
+                                                                CornerRadius="{DynamicResource ElToolCallCardHeaderRadius}"
+                                                                Padding="{DynamicResource ElToolCallCardHeaderPadding}">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Grid Grid.Column="0" VerticalAlignment="Center">
+                                                                    <Path x:Name="ArrowRight"
+                                                                          Data="{x:Static icons:ElIcons.CaretRight}"
+                                                                          Fill="{DynamicResource ElBrushTextSecondary}"
+                                                                          Stretch="Uniform"
+                                                                          Width="{DynamicResource ElToolCallCardArrowSize}"
+                                                                          Height="{DynamicResource ElToolCallCardArrowSize}" />
+                                                                    <Path x:Name="ArrowBottom"
+                                                                          Data="{x:Static icons:ElIcons.CaretBottom}"
+                                                                          Fill="{DynamicResource ElBrushTextSecondary}"
+                                                                          Stretch="Uniform"
+                                                                          Width="{DynamicResource ElToolCallCardArrowSize}"
+                                                                          Height="{DynamicResource ElToolCallCardArrowSize}"
+                                                                          Visibility="Collapsed" />
+                                                                </Grid>
+                                                                <TextBlock Grid.Column="1"
+                                                                           Text="{Binding Name}"
+                                                                           FontFamily="{DynamicResource ElFontFamily}"
+                                                                           FontSize="{DynamicResource ElToolCallCardNameFontSize}"
+                                                                           FontWeight="{DynamicResource ElToolCallCardNameFontWeight}"
+                                                                           Foreground="{DynamicResource ElBrushTextPrimary}"
+                                                                           Margin="{DynamicResource ElToolCallCardNameGap}"
+                                                                           VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="2"
+                                                                           Text="{Binding Summary}"
+                                                                           FontFamily="{DynamicResource ElFontFamily}"
+                                                                           FontSize="{DynamicResource ElToolCallCardSummaryFontSize}"
+                                                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                                           Margin="{DynamicResource ElToolCallCardSummaryGap}"
+                                                                           TextTrimming="CharacterEllipsis"
+                                                                           VerticalAlignment="Center" />
+                                                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center"
+                                                                            Margin="{DynamicResource ElToolCallCardStatusGap}">
+                                                                    <Ellipse x:Name="StatusDot"
+                                                                             Width="{DynamicResource ElToolCallCardStatusDotSize}"
+                                                                             Height="{DynamicResource ElToolCallCardStatusDotSize}"
+                                                                             Fill="{DynamicResource ElBrushTextPlaceholder}"
+                                                                             Margin="{DynamicResource ElToolCallCardStatusDotMargin}"
+                                                                             VerticalAlignment="Center" />
+                                                                    <TextBlock x:Name="StatusText"
+                                                                               Text="待调用"
+                                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                                               FontSize="{DynamicResource ElToolCallCardStatusFontSize}"
+                                                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                                               VerticalAlignment="Center" />
+                                                                    <TextBlock x:Name="DurationText"
+                                                                               Text="{Binding DurationText}"
+                                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                                               FontSize="{DynamicResource ElToolCallCardDurationFontSize}"
+                                                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                                                               Margin="{DynamicResource ElToolCallCardDurationGap}"
+                                                                               VerticalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsChecked" Value="True">
+                                                                <Setter TargetName="ArrowRight" Property="Visibility" Value="Collapsed" />
+                                                                <Setter TargetName="ArrowBottom" Property="Visibility" Value="Visible" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElToolCallStatus.Running}">
+                                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                                                                <Setter TargetName="StatusText" Property="Text" Value="调用中" />
+                                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElToolCallStatus.Success}">
+                                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                                                                <Setter TargetName="StatusText" Property="Text" Value="成功" />
+                                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElToolCallStatus.Error}">
+                                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                                                                <Setter TargetName="StatusText" Property="Text" Value="失败" />
+                                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DurationText}" Value="">
+                                                                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DurationText}" Value="{x:Null}">
+                                                                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </ToggleButton.Template>
+                                            </ToggleButton>
+                                            <StackPanel x:Name="Body"
+                                                        Visibility="Collapsed"
+                                                        Margin="{DynamicResource ElToolCallCardBodyMargin}">
+                                                <StackPanel x:Name="ArgumentsSection"
+                                                            Margin="{DynamicResource ElToolCallCardSectionMargin}">
+                                                    <TextBlock Text="入参"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElToolCallCardLabelFontSize}"
+                                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                               Margin="{DynamicResource ElToolCallCardLabelMargin}" />
+                                                    <Border Background="{DynamicResource ElBrushFillLight}"
+                                                            CornerRadius="{DynamicResource ElToolCallCardCodeRadius}"
+                                                            Padding="{DynamicResource ElToolCallCardCodePadding}">
+                                                        <TextBlock Text="{Binding Arguments}"
+                                                                   FontFamily="{DynamicResource ElFontFamilyMono}"
+                                                                   FontSize="{DynamicResource ElToolCallCardCodeFontSize}"
+                                                                   Foreground="{DynamicResource ElBrushTextRegular}"
+                                                                   TextWrapping="Wrap" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <StackPanel x:Name="ResultSection">
+                                                    <TextBlock Text="结果"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElToolCallCardLabelFontSize}"
+                                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                               Margin="{DynamicResource ElToolCallCardLabelMargin}" />
+                                                    <Border Background="{DynamicResource ElBrushFillLight}"
+                                                            CornerRadius="{DynamicResource ElToolCallCardCodeRadius}"
+                                                            Padding="{DynamicResource ElToolCallCardCodePadding}">
+                                                        <TextBlock Text="{Binding Result}"
+                                                                   FontFamily="{DynamicResource ElFontFamilyMono}"
+                                                                   FontSize="{DynamicResource ElToolCallCardCodeFontSize}"
+                                                                   Foreground="{DynamicResource ElBrushTextRegular}"
+                                                                   TextWrapping="Wrap" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                            <Setter TargetName="Body" Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Arguments}" Value="">
+                                            <Setter TargetName="ArgumentsSection" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Arguments}" Value="{x:Null}">
+                                            <Setter TargetName="ArgumentsSection" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Result}" Value="">
+                                            <Setter TargetName="ResultSection" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Result}" Value="{x:Null}">
+                                            <Setter TargetName="ResultSection" Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

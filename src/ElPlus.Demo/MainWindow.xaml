@@ -138,6 +138,8 @@
                                Foreground="{DynamicResource ElBrushTextSecondary}" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="AI · 提示词 / 推理轨迹" Tag="ai"
                                  GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="AI · 对话 / 工具 / 差异" Tag="ai-m2"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
                 </StackPanel>
                 </ScrollViewer>
             </DockPanel>

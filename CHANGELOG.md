@@ -3,6 +3,34 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · AI 场景组件 M2：ElChatStream / ElToolCallCard / ElDiffView / ElCitationList（2026-12-28）
+
+> 对应 `docs/AI-UI-PLAN.md` M2；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
+
+### 新增
+
+- **AI 模型**：`ElChatStreamMessage`（Text / Author / IsUser / IsStreaming / IsError / ErrorText / DisplayText 流式光标，INPC）、`ElToolCallStatus` / `ElToolCall`（Name / Summary / Arguments / Result / Status / DurationText / IsExpanded，INPC）、`ElDiffLineKind` / `ElDiffDecision` / `ElDiffLine` / `ElDiffBlock`（Title / Lines / Decision / AddedCount / RemovedCount / Summary，INPC）、`ElCitationItem`（Index ≥ 1 / Title 非空白 / Domain / Snippet / Url，trim 与空白折叠）、事件参数 `ElChatRetryEventArgs` / `ElDiffDecisionEventArgs` / `ElCitationEventArgs`。
+- **`ElChatStream`（WPF + WinForms）**：流式消息列表与气泡（用户靠右主色 / 助手靠左中性色）；`ElChatStreamMessage.DisplayText` 在 `IsStreaming` 时追加光标“▍”；失败消息展示错误说明与重试按钮，点击触发 `RetryRequested`；`AutoFollow`（默认 true）下新消息与属性变化自动滚动到底部，`ScrollToEnd()` 手动滚动；WinForms 支持滚轮 / PageUp / PageDown / Home / End / 方向键滚动。WPF 新增 `ElChatStream.xaml` 局部重试按钮样式并注册 `Foundation.xaml`。
+- **`ElToolCallCard`（WPF + WinForms）**：工具调用卡片列表；WPF 头部 ToggleButton 双向绑定 `ElToolCall.IsExpanded`，WinForms 点击头部切换并自动调整高度；入参 / 结果按空值自动折叠；状态（待调用 / 调用中 / 成功 / 失败）到标签与语义色映射（WPF 模板触发器 / WinForms 自绘）；展示耗时。
+- **`ElDiffView`（WPF + WinForms）**：差异块列表（标题、`+新增 -删除` 统计、待审核 / 已接受 / 已拒绝状态）；上下文 / 新增 / 删除行前缀与语义背景色（`SuccessLight9` / `DangerLight9`）；每块接受 / 拒绝按钮与 `Accept` / `Reject` 方法共用决定逻辑，变更触发 `DecisionChanged`；已接受块禁用接受按钮、已拒绝块禁用拒绝按钮。
+- **`ElCitationList`（WPF + WinForms）**：引用来源条目（编号徽标、标题 / 域名、摘要、↗ 指示，空域名 / 摘要自动折叠）；点击条目触发 `ItemClicked`（不自行打开 URL）；WinForms 支持鼠标点击、键盘 Up / Down / Enter / Space 激活与自动高度。
+- **组件令牌 / 样式**：`ElComponentTokens.cs` 追加 ChatStream / ToolCallCard / DiffView / CitationList 四组组件令牌；WPF 新增 `Themes/Controls/ElChatStream.xaml`、`ElToolCallCard.xaml`、`ElDiffView.xaml`、`ElCitationList.xaml` 并注册 `Foundation.xaml`；WinForms 新增 4 个原生自绘控件并登记 `PublicAPI.Unshipped.txt`。
+- **Demo**：WPF 新增 `AiM2Page`（导航「AI · 对话 / 工具 / 差异」）与截图基线 `119-ai-m2-light.png` / `120-ai-m2-dark.png`（共 120 张）；WinForms 新增 `AiM2Page`（同名导航，侧栏调整为 15 个导航按钮）与 `wf-29-ai-m2-light.png` / `wf-30-ai-m2-dark.png`（共 30 张）；ApiGen 目录刷新为 WPF 86 / WinForms 84 个控件目录项。
+- **文档与测试**：`docs/AI-UI-PLAN.md` 更新 M2 状态与交付记录；WPF `ElAiM2ControlsTests` 6 条、WinForms `ElAiM2ControlsTests` 5 条（net9.0-windows / net48 双目标）；README 控件计数更新为 WPF 96 个公开控件类 / 100 个源文件、WinForms 97 个控件源文件 / 100 个源文件。
+
+### 已知取舍
+
+- WinForms `ElChatStream` 与 `ElCitationList` 采用自绘 + 固定高度 / 自动高度策略：`ElCitationList` 默认高度随内容增长（纵向滚动仅在外部限制高度时生效）；`ElChatStream` 需宿主指定高度（默认 520×320），与现有自绘列表一致。
+- WPF 四个新样式字典的局部按钮样式（`ElChatStreamRetryButton`、`ElDiffAcceptButton`、`ElDiffRejectButton`、`ElCitationItemButton`）均定义在各自字典内，避免合并字典 `StaticResource` 引用父 `Foundation.xaml` 的样式键。
+- `ElCitationList` 只抛出 `ItemClicked`，不打开浏览器 / 文件（外部打开不落到库里）；由消费方按 `ElCitationItem.Url` 决定打开方式。
+
+### 验证
+
+- `dotnet build ElPlus.sln -warnaserror`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build`：972/972 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build`：`net9.0-windows` 349/349、`net48` 349/349 通过。
+- 视觉基线：WPF 旧图 118/118 通过（阈值 2%，容差 24）+ 2 张新 AI 基线；WinForms 旧图 28/28 通过（阈值 7%，容差 24）+ 2 张新 AI 基线；两端 `--screenshot` 退出码 0。
+
 ## [未发布] · AI 场景组件 M1：ElPromptComposer / ElReasoningTrace（2026-12-28）
 
 > 对应 `docs/AI-UI-PLAN.md` M1；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。

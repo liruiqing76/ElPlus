@@ -1,6 +1,6 @@
 # 未交付清单（BACKLOG）
 
-> 基线：v1.0 / M6 完成 + BACKLOG 全量收尾 + WPF 原生能力 + AI 场景组件 M1（2026-12-28），当前 90 个 Element Plus 对齐控件类 + 2 个 AI 场景控件（`ElPromptComposer` / `ElReasoningTrace`）+ `Native/` 原生模块（`ElWindow` / `ElSystemMessage` / `ElSystemNotification`）、WPF 966 条测试 / WinForms 344 条（双 TFM）、WPF 118 张 / WinForms 28 张截图基线；后续 AI 组件路线见 `docs/AI-UI-PLAN.md`。
+> 基线：v1.0 / M6 完成 + BACKLOG 全量收尾 + WPF 原生能力 + AI 场景组件 M1 + M2（2026-12-28），当前 90 个 Element Plus 对齐控件类 + 6 个 AI 场景控件（`ElPromptComposer` / `ElReasoningTrace` / `ElChatStream` / `ElToolCallCard` / `ElDiffView` / `ElCitationList`）+ `Native/` 原生模块（`ElWindow` / `ElSystemMessage` / `ElSystemNotification`）、WPF 972 条测试 / WinForms 349 条（双 TFM）、WPF 120 张 / WinForms 30 张截图基线；后续 AI 组件路线见 `docs/AI-UI-PLAN.md`。
 > 本清单是「还没做 / 没做全」的唯一汇总入口；与 `docs/COMPARISON.md`（已交付对照与取舍）、`docs/ROADMAP.md`（里程碑）保持同步。
 > 状态：⬜ 待排期 ｜ 🟡 部分实现 / 有取舍 ｜ ➖ 明确不做（需保留登记理由） ｜ ✅ 已完成 / 已同步。
 
@@ -89,7 +89,7 @@
 | E-01 | Demo 文档站能力 | 新增「文档 · API 与 Vue 对照」页（API 表、可复制代码块、Vue → ElPlus 映射表），并纳入 109 / 110 深色浅色截图 | ✅ |
 | E-02 | NuGet 发布 | `v1.0.1` 经 release 流水线（nuget.org Trusted Publishing / OIDC）发布成功：三库上架 nuget.org，GitHub Release 附 nupkg / snupkg，SourceLink / 符号包已生效 | ✅ |
 | E-03 | 性能基准覆盖 | 新增窗口启动、表格连续滚动帧、控件创建托管内存基准，并更新 `docs/PERFORMANCE.md`（Release 对比仍可后续补充） | ✅ |
-| E-04 | 截图基线覆盖 | 已增至 WPF 118 张 / WinForms 28 张（含 Mention / Splitter、文档页、WPF 原生页与 AI 场景页深浅主题）；全状态矩阵为持续补充项 | 🟡 |
+| E-04 | 截图基线覆盖 | 已增至 WPF 120 张 / WinForms 30 张（含 Mention / Splitter、文档页、WPF 原生页与 AI 场景 M1 / M2 页面深浅主题）；全状态矩阵为持续补充项 | 🟡 |
 | E-05 | API 冻结审计 | 已新增公共控件中文 XML 文档守卫测试并完成全量公共 API 命名 / 文档核对；`docs/MIGRATION.md` 同步 | ✅ |
 
 ## 6. 文档同步项
@@ -154,3 +154,4 @@
 | 2026-12-24 | WinForms Phase 8：浮层与辅助批次——`ElDrawer` + `ElDrawerOptions` + `ElDrawerDirection`、`ElMessageBox`（Alert / Confirm / Prompt）、`ElLoading` + `ElLoadingHandle`、`ElTour` + `ElTourStep`、`ElAffix` + `ElAffixPlacement`；Demo 浮层页与 20 张截图；WinForms 测试 79 条 |
 | 2026-12-28 | 评估整改 P2-6：WinForms 四个关键控件补 `AccessibleObject` 与 `AccessibilityNotifyClients`、新增可访问性测试；补高 DPI 变更刷新与字体缓存 DPI 键；Demo 新增高 DPI / 可访问性手工验证说明；明确 RTL 为后续排期 |
 | 2026-12-28 | AI 场景组件 M1（`docs/AI-UI-PLAN.md`）：新增 `ElPromptComposer`（多行提示词 / 附件 chip / IME 安全 Enter 提交 / 流式停止）与 `ElReasoningTrace`（可折叠步骤轨迹 / 状态语义色）及模型 `ElPromptAttachment` / `ElReasoningStepStatus` / `ElReasoningStep`（WPF + WinForms）；Demo 新增「AI 场景」页与 117 / 118、wf-27 / wf-28 截图；WPF 测试 966 条、WinForms 344 条（双 TFM）；M2 / M3 组件保留在 AI-UI-PLAN 路线图中 |
+| 2026-12-28 | AI 场景组件 M2（`docs/AI-UI-PLAN.md`）：新增 `ElChatStream`（流式消息 / 光标 / 失败重试 / 滚动跟随）、`ElToolCallCard`（工具调用入参结果折叠 / 状态耗时）、`ElDiffView`（差异行高亮 / 逐块接受拒绝）、`ElCitationList`（编号 / 域名 / 摘要 / 点击事件）及模型 `ElChatStreamMessage` / `ElToolCallStatus` / `ElToolCall` / `ElDiffLineKind` / `ElDiffDecision` / `ElDiffLine` / `ElDiffBlock` / `ElCitationItem` 与事件参数（WPF + WinForms）；Demo 新增「AI · 对话 / 工具 / 差异」页与 119 / 120、wf-29 / wf-30 截图；WPF 测试 972 条、WinForms 349 条（双 TFM）；M3 组件保留在 AI-UI-PLAN 路线图中 |

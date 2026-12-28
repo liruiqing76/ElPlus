@@ -97,6 +97,10 @@
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElWindow.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElPromptComposer.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElReasoningTrace.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElChatStream.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElToolCallCard.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElDiffView.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElCitationList.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 无底色图标按钮：输入框清除 / 密码切换 / 数字步进 / 选择器清除等模板共用 -->

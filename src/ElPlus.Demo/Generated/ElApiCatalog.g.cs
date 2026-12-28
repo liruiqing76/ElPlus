@@ -253,6 +253,12 @@ public static class ElApiCatalog
         {
             new("advanced", "级联 / 树选 / 上传"),
         }),
+        new("ElChatStream", "", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m2", "AI · 对话 / 工具 / 差异"),
+        }),
         new("ElCheckbox", "Element Plus 风格复选框。用法：<el:ElCheckbox Value=\"read\" Content=\"阅读\" />。 继承 CheckBox（保留 IsChecked / Content / 键盘 Space 切换）， 增加 Value 供 ElCheckboxGroup 收集选中值、IsIndeterminate 显示半选态； 尺寸走 Size 三档，禁用沿用 IsEnabled。", new ElApiMember[]
         {
             new("Border", "属性", "是否显示外层边框，默认 false。"),
@@ -284,6 +290,12 @@ public static class ElApiCatalog
         {
             new("choice", "选择 · Radio / Checkbox / Switch"),
             new("form", "表单 · ElForm / 校验"),
+        }),
+        new("ElCitationList", "", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m2", "AI · 对话 / 工具 / 差异"),
         }),
         new("ElCollapse", "Element Plus 风格折叠面板。用法： <el:ElCollapse><el:ElCollapseItem Header=\"标题\" Name=\"1\">内容</el:ElCollapseItem></el:ElCollapse>。 对应 Element Plus el-collapse：支持多开与手风琴（Accordion）、禁用条目、 展开集合（ExpandedNames）与 ExpandedChanged 事件。", new ElApiMember[]
         {
@@ -407,6 +419,12 @@ public static class ElApiCatalog
         {
             new("admin", "样例 · 后台管理"),
             new("feedback", "反馈 · 浮层 / 消息 / 对话框"),
+        }),
+        new("ElDiffView", "", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m2", "AI · 对话 / 工具 / 差异"),
         }),
         new("ElDivider", "Element Plus 风格分割线。用法：<el:ElDivider /> 或 <el:ElDivider ContentPosition=\"Left\">标题</el:ElDivider>。 对应 Element Plus 的 direction / content-position / border-style；Content 是线中间的文字。 线色取 BorderBrush（默认 ElBrushBorderLight），文字遮罩底色取 Background （默认 ElBrushBgBase，与页面底色一致时文字两侧的分割线会被自然断开）。", new ElApiMember[]
         {
@@ -1239,6 +1257,12 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("table", "表格 · 数据展示"),
+        }),
+        new("ElToolCallCard", "", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m2", "AI · 对话 / 工具 / 差异"),
         }),
         new("ElTooltip", "Element Plus 风格文字提示。用法：<el:ElTooltip Tip=\"更多说明\"><el:ElButton Content=\"悬停\" /></el:ElTooltip>。 对应 Element Plus 的 el-tooltip：Content 是触发元素（默认插槽）， Tip 对应 content（因 WPF Content 已表示子元素而改名）；支持 12 方位、延迟、受控 IsOpen、 Disabled、ShowArrow、Effect、Offset、Enterable、 RawContent、TriggerKeys 与四种触发方式；浮层统一走 OverlayManager，箭头方向随翻转更新。", new ElApiMember[]
         {
