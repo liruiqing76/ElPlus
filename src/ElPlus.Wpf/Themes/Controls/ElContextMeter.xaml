@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElContextMeter 默认样式：标题 + 用量 / 百分比 + 圆角进度条。
+        State（正常 / 警告 / 危险）到进度条与百分比颜色的映射由 ControlTemplate.Triggers 完成；
+        进度条为局部自绘模板（PART_Track + PART_Indicator），全部走令牌。
+    -->
+
+    <Style x:Key="ElContextMeterBar" TargetType="{x:Type ProgressBar}">
+        <Setter Property="Height" Value="{DynamicResource ElContextMeterBarHeight}" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource ElBrushFillLighter}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ProgressBar}">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="PART_Track"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElContextMeterBarRadius}" />
+                        <Border x:Name="PART_Indicator"
+                                HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}"
+                                CornerRadius="{DynamicResource ElContextMeterBarRadius}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElContextMeter}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElContextMeterBorderWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElContextMeterPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElContextMeter}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElContextMeterRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{TemplateBinding Title}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElContextMeterTitleFontSize}"
+                                           FontWeight="{DynamicResource ElContextMeterTitleFontWeight}"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{TemplateBinding DisplayText}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElContextMeterValueFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           Margin="{DynamicResource ElContextMeterValueGap}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock x:Name="PercentText"
+                                           Grid.Column="2"
+                                           Text="{TemplateBinding PercentText}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElContextMeterPercentFontSize}"
+                                           FontWeight="{DynamicResource ElContextMeterPercentFontWeight}"
+                                           Foreground="{DynamicResource ElBrushPrimary}"
+                                           Margin="{DynamicResource ElContextMeterPercentGap}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <ProgressBar x:Name="PART_Progress"
+                                         Style="{StaticResource ElContextMeterBar}"
+                                         Value="{Binding Ratio, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                         Foreground="{DynamicResource ElBrushPrimary}"
+                                         Margin="{DynamicResource ElContextMeterBarMargin}" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="State" Value="{x:Static el:ElContextMeterState.Warning}">
+                            <Setter TargetName="PART_Progress" Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+                            <Setter TargetName="PercentText" Property="Foreground" Value="{DynamicResource ElBrushWarning}" />
+                        </Trigger>
+                        <Trigger Property="State" Value="{x:Static el:ElContextMeterState.Danger}">
+                            <Setter TargetName="PART_Progress" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                            <Setter TargetName="PercentText" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

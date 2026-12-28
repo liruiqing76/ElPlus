@@ -175,6 +175,10 @@ public partial class MainWindow : Window
                     page = new AiM2Page();
                     entry = (page, "AI 场景", "ElChatStream / ElToolCallCard / ElDiffView / ElCitationList · 流式消息 / 工具调用 / 差异审核 / 引用来源");
                     break;
+                case "ai-m3":
+                    page = new AiM3Page();
+                    entry = (page, "AI 场景", "产物 / 计划 / 用量 / 模型 / 建议 / 内联操作 · 6 个 M3 AI 场景控件");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");

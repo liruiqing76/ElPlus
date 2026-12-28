@@ -1,0 +1,230 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElAgentPlan 默认样式：任务计划卡片（标题 + 摘要 + 步骤列表）。
+        步骤状态（待执行 / 执行中 / 已完成 / 失败 / 已跳过）到状态点、标签与语义色的映射全部在 DataTemplate.Triggers 中完成；
+        只有失败 / 跳过的步骤允许点击“重新执行”；颜色与尺寸全部引用令牌。
+    -->
+
+    <Style x:Key="ElAgentPlanRetryButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElAgentPlanRetryBorderWidth}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ElFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElAgentPlanRetryFontSize}" />
+        <Setter Property="Height" Value="{DynamicResource ElAgentPlanRetryHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ElAgentPlanRetryPadding}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource ElFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElAgentPlanRetryRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElAgentPlan}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElAgentPlanBorderWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElAgentPlanPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElAgentPlan}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElAgentPlanRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{TemplateBinding Title}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElAgentPlanTitleFontSize}"
+                                           FontWeight="{DynamicResource ElAgentPlanTitleFontWeight}"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock x:Name="SummaryText"
+                                           Text="{TemplateBinding Summary}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElAgentPlanSummaryFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           Margin="{DynamicResource ElAgentPlanSummaryGap}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <ItemsControl x:Name="PART_Items"
+                                          ItemsSource="{Binding Items, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Margin="{DynamicResource ElAgentPlanItemsMargin}"
+                                          Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="{DynamicResource ElAgentPlanStepMargin}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Ellipse x:Name="StatusDot"
+                                                     Grid.Column="0"
+                                                     Width="{DynamicResource ElAgentPlanStatusDotSize}"
+                                                     Height="{DynamicResource ElAgentPlanStatusDotSize}"
+                                                     Fill="{x:Null}"
+                                                     Stroke="{DynamicResource ElBrushTextPlaceholder}"
+                                                     StrokeThickness="{DynamicResource ElAgentPlanStatusDotBorderWidth}"
+                                                     Margin="{DynamicResource ElAgentPlanStatusDotMargin}"
+                                                     VerticalAlignment="Top" />
+                                            <StackPanel Grid.Column="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding Title}"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElAgentPlanStepTitleFontSize}"
+                                                               FontWeight="{DynamicResource ElAgentPlanStepTitleFontWeight}"
+                                                               Foreground="{DynamicResource ElBrushTextPrimary}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                                                Margin="{DynamicResource ElAgentPlanStatusGap}">
+                                                        <TextBlock x:Name="StatusText"
+                                                                   Text="待执行"
+                                                                   FontFamily="{DynamicResource ElFontFamily}"
+                                                                   FontSize="{DynamicResource ElAgentPlanStatusFontSize}"
+                                                                   Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock x:Name="DurationText"
+                                                                   Text="{Binding DurationText}"
+                                                                   FontFamily="{DynamicResource ElFontFamily}"
+                                                                   FontSize="{DynamicResource ElAgentPlanDurationFontSize}"
+                                                                   Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                                                   Margin="{DynamicResource ElAgentPlanDurationGap}"
+                                                                   VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <TextBlock x:Name="DetailText"
+                                                           Text="{Binding Detail}"
+                                                           FontFamily="{DynamicResource ElFontFamily}"
+                                                           FontSize="{DynamicResource ElAgentPlanDetailFontSize}"
+                                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                           Margin="{DynamicResource ElAgentPlanDetailMargin}"
+                                                           TextWrapping="Wrap" />
+                                                <StackPanel x:Name="DependsPanel" Orientation="Horizontal"
+                                                            Margin="{DynamicResource ElAgentPlanDependsMargin}">
+                                                    <TextBlock Text="依赖："
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElAgentPlanDependsFontSize}"
+                                                               Foreground="{DynamicResource ElBrushTextPlaceholder}" />
+                                                    <TextBlock Text="{Binding DependsOn}"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElAgentPlanDependsFontSize}"
+                                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button Grid.Column="2"
+                                                    Style="{StaticResource ElAgentPlanRetryButton}"
+                                                    Content="重新执行"
+                                                    Tag="retry"
+                                                    IsEnabled="{Binding IsRetryEnabled}"
+                                                    Margin="{DynamicResource ElAgentPlanRetryMargin}"
+                                                    VerticalAlignment="Top" />
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Running}">
+                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                                                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushPrimary}" />
+                                                <Setter TargetName="StatusText" Property="Text" Value="执行中" />
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Success}">
+                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                                                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
+                                                <Setter TargetName="StatusText" Property="Text" Value="已完成" />
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Error}">
+                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                                                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushDanger}" />
+                                                <Setter TargetName="StatusText" Property="Text" Value="失败" />
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Skipped}">
+                                                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushInfo}" />
+                                                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushInfo}" />
+                                                <Setter TargetName="StatusText" Property="Text" Value="已跳过" />
+                                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushInfo}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Detail}" Value="">
+                                                <Setter TargetName="DetailText" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Detail}" Value="{x:Null}">
+                                                <Setter TargetName="DetailText" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DependsOn}" Value="">
+                                                <Setter TargetName="DependsPanel" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DependsOn}" Value="{x:Null}">
+                                                <Setter TargetName="DependsPanel" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DurationText}" Value="">
+                                                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DurationText}" Value="{x:Null}">
+                                                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Summary" Value="{x:Null}">
+                            <Setter TargetName="SummaryText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Summary" Value="">
+                            <Setter TargetName="SummaryText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

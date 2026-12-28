@@ -46,6 +46,8 @@ internal static class ScreenshotRunner
             ("wf-28-ai-dark.png", "ai", "Dark"),
             ("wf-29-ai-m2-light.png", "ai2", "Light"),
             ("wf-30-ai-m2-dark.png", "ai2", "Dark"),
+            ("wf-31-ai-m3-light.png", "ai3", "Light"),
+            ("wf-32-ai-m3-dark.png", "ai3", "Dark"),
         };
 
         foreach (var (fileName, pageKey, themeName) in steps)

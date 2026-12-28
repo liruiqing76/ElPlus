@@ -1,0 +1,180 @@
+<UserControl x:Class="ElPlus.Demo.Pages.AiM3Page"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="https://elplus.dev/wpf">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,14,24,20">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左列：生成产物 + Agent 任务计划 -->
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElArtifactCard · 产物卡片" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="类型徽标（文件 / 图表 / 代码）、尺寸、预览块与下载事件。" />
+
+                            <el:ElArtifactCard x:Name="ArtifactDemo"
+                                               Kind="Chart"
+                                               Title="营收趋势.png"
+                                               Subtitle="近 12 个月 · 按季度汇总"
+                                               Preview="Q1 128  Q2 164  Q3 192  Q4 231  (+22%)"
+                                               SizeText="860 KB"
+                                               DownloadText="导出"
+                                               DownloadRequested="OnArtifactDownload"
+                                               Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="文件" Click="OnKindFile" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="图表" Margin="6,0,0,0" Click="OnKindChart" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="代码" Margin="6,0,0,0" Click="OnKindCode" />
+                                <TextBlock x:Name="ArtifactEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElAgentPlan · 任务计划" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="步骤状态语义色、依赖说明；仅失败 / 跳过步骤可重新执行。" />
+
+                            <el:ElAgentPlan x:Name="PlanDemo"
+                                            Title="发布前检查"
+                                            Summary="3 步 · 1 完成 · 1 失败"
+                                            StepRetryRequested="OnStepRetry"
+                                            Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="重试失败步骤" Click="OnRetryFailed" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="重置计划" Margin="6,0,0,0" Click="OnResetPlan" />
+                                <TextBlock x:Name="PlanEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 右列：模型选择 + 上下文用量 + 快捷建议 + 内联操作 -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElModelPicker · 模型选择器" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="点击展开浮层；SelectedModel 变化触发 SelectionChanged。" />
+
+                            <el:ElModelPicker x:Name="PickerDemo"
+                                              Title="选择模型"
+                                              Placeholder="选择模型"
+                                              SelectionChanged="OnModelChanged"
+                                              Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="切换模型" Click="OnSwitchModel" />
+                                <TextBlock x:Name="PickerEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElContextMeter · 上下文用量" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="按警告 / 危险阈值映射正常、警告与危险三态。" />
+
+                            <el:ElContextMeter x:Name="MeterDemo"
+                                               Title="上下文用量 · 会话 #42"
+                                               Limit="128000"
+                                               Used="104320"
+                                               Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="正常" Click="OnMeterNormal" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="警告" Margin="6,0,0,0" Click="OnMeterWarning" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="危险" Margin="6,0,0,0" Click="OnMeterDanger" />
+                                <TextBlock x:Name="MeterEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElSuggestionChips · 快捷建议" />
+                            <el:ElSuggestionChips x:Name="ChipsDemo"
+                                                  Header="试试这样问"
+                                                  ItemClicked="OnSuggestionClicked"
+                                                  Margin="0,6,0,0" />
+                            <TextBlock x:Name="ChipsEventText" Margin="0,2,0,0"
+                                       FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="点击 chip 触发 ItemClicked" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElInlineAiToolbar · 内联操作" />
+                            <el:ElInlineAiToolbar x:Name="ToolbarDemo"
+                                                  Label="AI"
+                                                  ActionInvoked="OnActionInvoked"
+                                                  Margin="0,6,0,0" />
+                            <TextBlock x:Name="ToolbarEventText" Margin="0,4,0,0"
+                                       FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Text="点击操作触发 ActionInvoked" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElArtifactCard Title=&quot;营收趋势.png&quot; Kind=&quot;Chart&quot; Preview=&quot;…&quot; DownloadRequested=&quot;OnDownload&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElAgentPlan Items=&quot;{Binding Steps}&quot; Title=&quot;发布前检查&quot; StepRetryRequested=&quot;OnRetry&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElContextMeter Limit=&quot;128000&quot; Used=&quot;104320&quot; Title=&quot;上下文用量&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElModelPicker Models=&quot;{Binding Models}&quot; SelectedModel=&quot;{Binding Current, Mode=TwoWay}&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElSuggestionChips Items=&quot;{Binding Suggestions}&quot; ItemClicked=&quot;OnSuggestion&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElInlineAiToolbar Actions=&quot;{Binding Actions}&quot; Label=&quot;AI&quot; ActionInvoked=&quot;OnAction&quot; /&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

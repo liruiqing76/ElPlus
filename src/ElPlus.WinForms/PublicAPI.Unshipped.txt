@@ -537,3 +537,191 @@ ElPlus.WinForms.ElChatStreamMessage.SetField<T>(ref T field, T value, string? pr
 ElPlus.WinForms.ElToolCall.IsExpanded.get -> bool
 ElPlus.WinForms.ElToolCall.IsExpanded.set -> void
 ElPlus.WinForms.ElToolCall.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.WinForms.ElAgentPlan
+ElPlus.WinForms.ElAgentPlan.ElAgentPlan() -> void
+ElPlus.WinForms.ElAgentPlan.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElAgentStep!>!
+ElPlus.WinForms.ElAgentPlan.Retry(ElPlus.WinForms.ElAgentStep! step) -> bool
+ElPlus.WinForms.ElAgentPlan.StepRetryRequested -> System.EventHandler<ElPlus.WinForms.ElAgentStepEventArgs!>?
+ElPlus.WinForms.ElAgentPlan.Summary.get -> string!
+ElPlus.WinForms.ElAgentPlan.Summary.set -> void
+ElPlus.WinForms.ElAgentPlan.Title.get -> string!
+ElPlus.WinForms.ElAgentPlan.Title.set -> void
+ElPlus.WinForms.ElAgentStep
+ElPlus.WinForms.ElAgentStep.DependsOn.get -> string?
+ElPlus.WinForms.ElAgentStep.DependsOn.set -> void
+ElPlus.WinForms.ElAgentStep.Detail.get -> string?
+ElPlus.WinForms.ElAgentStep.Detail.set -> void
+ElPlus.WinForms.ElAgentStep.DurationText.get -> string?
+ElPlus.WinForms.ElAgentStep.DurationText.set -> void
+ElPlus.WinForms.ElAgentStep.ElAgentStep() -> void
+ElPlus.WinForms.ElAgentStep.ElAgentStep(string! title, string? detail = null, ElPlus.WinForms.ElAgentStepStatus status = ElPlus.WinForms.ElAgentStepStatus.Pending, string? durationText = null, string? dependsOn = null) -> void
+ElPlus.WinForms.ElAgentStep.IsRetryEnabled.get -> bool
+ElPlus.WinForms.ElAgentStep.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElAgentStep.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.WinForms.ElAgentStep.Status.get -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentStep.Status.set -> void
+ElPlus.WinForms.ElAgentStep.Title.get -> string!
+ElPlus.WinForms.ElAgentStep.Title.set -> void
+ElPlus.WinForms.ElAgentStepEventArgs
+ElPlus.WinForms.ElAgentStepEventArgs.ElAgentStepEventArgs(ElPlus.WinForms.ElAgentStep! step) -> void
+ElPlus.WinForms.ElAgentStepEventArgs.Step.get -> ElPlus.WinForms.ElAgentStep!
+ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentStepStatus.Error = 3 -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentStepStatus.Pending = 0 -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentStepStatus.Running = 1 -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentStepStatus.Skipped = 4 -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentStepStatus.Success = 2 -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElArtifactCard
+ElPlus.WinForms.ElArtifactCard.DownloadRequested -> System.EventHandler?
+ElPlus.WinForms.ElArtifactCard.DownloadText.get -> string!
+ElPlus.WinForms.ElArtifactCard.DownloadText.set -> void
+ElPlus.WinForms.ElArtifactCard.ElArtifactCard() -> void
+ElPlus.WinForms.ElArtifactCard.Kind.get -> ElPlus.WinForms.ElArtifactKind
+ElPlus.WinForms.ElArtifactCard.Kind.set -> void
+ElPlus.WinForms.ElArtifactCard.Preview.get -> string?
+ElPlus.WinForms.ElArtifactCard.Preview.set -> void
+ElPlus.WinForms.ElArtifactCard.SizeText.get -> string?
+ElPlus.WinForms.ElArtifactCard.SizeText.set -> void
+ElPlus.WinForms.ElArtifactCard.Subtitle.get -> string?
+ElPlus.WinForms.ElArtifactCard.Subtitle.set -> void
+ElPlus.WinForms.ElArtifactCard.Title.get -> string!
+ElPlus.WinForms.ElArtifactCard.Title.set -> void
+ElPlus.WinForms.ElArtifactKind
+ElPlus.WinForms.ElArtifactKind.Chart = 1 -> ElPlus.WinForms.ElArtifactKind
+ElPlus.WinForms.ElArtifactKind.Code = 2 -> ElPlus.WinForms.ElArtifactKind
+ElPlus.WinForms.ElArtifactKind.File = 0 -> ElPlus.WinForms.ElArtifactKind
+ElPlus.WinForms.ElContextMeter
+ElPlus.WinForms.ElContextMeter.DangerThreshold.get -> double
+ElPlus.WinForms.ElContextMeter.DangerThreshold.set -> void
+ElPlus.WinForms.ElContextMeter.DisplayText.get -> string!
+ElPlus.WinForms.ElContextMeter.ElContextMeter() -> void
+ElPlus.WinForms.ElContextMeter.Limit.get -> int
+ElPlus.WinForms.ElContextMeter.Limit.set -> void
+ElPlus.WinForms.ElContextMeter.PercentText.get -> string!
+ElPlus.WinForms.ElContextMeter.Ratio.get -> double
+ElPlus.WinForms.ElContextMeter.State.get -> ElPlus.WinForms.ElContextMeterState
+ElPlus.WinForms.ElContextMeter.Title.get -> string!
+ElPlus.WinForms.ElContextMeter.Title.set -> void
+ElPlus.WinForms.ElContextMeter.Used.get -> int
+ElPlus.WinForms.ElContextMeter.Used.set -> void
+ElPlus.WinForms.ElContextMeter.WarningThreshold.get -> double
+ElPlus.WinForms.ElContextMeter.WarningThreshold.set -> void
+ElPlus.WinForms.ElContextMeterState
+ElPlus.WinForms.ElContextMeterState.Danger = 2 -> ElPlus.WinForms.ElContextMeterState
+ElPlus.WinForms.ElContextMeterState.Normal = 0 -> ElPlus.WinForms.ElContextMeterState
+ElPlus.WinForms.ElContextMeterState.Warning = 1 -> ElPlus.WinForms.ElContextMeterState
+ElPlus.WinForms.ElInlineAction
+ElPlus.WinForms.ElInlineAction.ElInlineAction(string! id, string! text) -> void
+ElPlus.WinForms.ElInlineAction.Id.get -> string!
+ElPlus.WinForms.ElInlineAction.Text.get -> string!
+ElPlus.WinForms.ElInlineActionEventArgs
+ElPlus.WinForms.ElInlineActionEventArgs.Action.get -> ElPlus.WinForms.ElInlineAction!
+ElPlus.WinForms.ElInlineActionEventArgs.ElInlineActionEventArgs(ElPlus.WinForms.ElInlineAction! action) -> void
+ElPlus.WinForms.ElInlineAiToolbar
+ElPlus.WinForms.ElInlineAiToolbar.ActionInvoked -> System.EventHandler<ElPlus.WinForms.ElInlineActionEventArgs!>?
+ElPlus.WinForms.ElInlineAiToolbar.Actions.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElInlineAction!>!
+ElPlus.WinForms.ElInlineAiToolbar.ElInlineAiToolbar() -> void
+ElPlus.WinForms.ElInlineAiToolbar.Label.get -> string!
+ElPlus.WinForms.ElInlineAiToolbar.Label.set -> void
+ElPlus.WinForms.ElModelOption
+ElPlus.WinForms.ElModelOption.Detail.get -> string?
+ElPlus.WinForms.ElModelOption.ElModelOption(string! name, string? provider = null, string? detail = null) -> void
+ElPlus.WinForms.ElModelOption.Name.get -> string!
+ElPlus.WinForms.ElModelOption.Provider.get -> string?
+ElPlus.WinForms.ElModelPicker
+ElPlus.WinForms.ElModelPicker.Close() -> void
+ElPlus.WinForms.ElModelPicker.DisplayDetail.get -> string!
+ElPlus.WinForms.ElModelPicker.DisplayText.get -> string!
+ElPlus.WinForms.ElModelPicker.ElModelPicker() -> void
+ElPlus.WinForms.ElModelPicker.HasSelection.get -> bool
+ElPlus.WinForms.ElModelPicker.IsOpen.get -> bool
+ElPlus.WinForms.ElModelPicker.IsOpen.set -> void
+ElPlus.WinForms.ElModelPicker.Models.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElModelOption!>!
+ElPlus.WinForms.ElModelPicker.Open() -> void
+ElPlus.WinForms.ElModelPicker.Placeholder.get -> string!
+ElPlus.WinForms.ElModelPicker.Placeholder.set -> void
+ElPlus.WinForms.ElModelPicker.SelectedModel.get -> ElPlus.WinForms.ElModelOption?
+ElPlus.WinForms.ElModelPicker.SelectedModel.set -> void
+ElPlus.WinForms.ElModelPicker.SelectionChanged -> System.EventHandler?
+ElPlus.WinForms.ElModelPicker.Title.get -> string!
+ElPlus.WinForms.ElModelPicker.Title.set -> void
+ElPlus.WinForms.ElModelPicker.Toggle() -> void
+ElPlus.WinForms.ElSuggestionChips
+ElPlus.WinForms.ElSuggestionChips.ElSuggestionChips() -> void
+ElPlus.WinForms.ElSuggestionChips.Header.get -> string!
+ElPlus.WinForms.ElSuggestionChips.Header.set -> void
+ElPlus.WinForms.ElSuggestionChips.ItemClicked -> System.EventHandler<ElPlus.WinForms.ElSuggestionEventArgs!>?
+ElPlus.WinForms.ElSuggestionChips.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElSuggestionItem!>!
+ElPlus.WinForms.ElSuggestionEventArgs
+ElPlus.WinForms.ElSuggestionEventArgs.ElSuggestionEventArgs(ElPlus.WinForms.ElSuggestionItem! suggestion) -> void
+ElPlus.WinForms.ElSuggestionEventArgs.Suggestion.get -> ElPlus.WinForms.ElSuggestionItem!
+ElPlus.WinForms.ElSuggestionItem
+ElPlus.WinForms.ElSuggestionItem.ElSuggestionItem(string! text, string? hint = null) -> void
+ElPlus.WinForms.ElSuggestionItem.Hint.get -> string?
+ElPlus.WinForms.ElSuggestionItem.Text.get -> string!
+override ElPlus.WinForms.ElAgentPlan.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElAgentPlan.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentPlan.OnThemeChanged() -> void
+override ElPlus.WinForms.ElAgentPlan.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElArtifactCard.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElArtifactCard.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElArtifactCard.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnGotFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnLostFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElArtifactCard.OnThemeChanged() -> void
+override ElPlus.WinForms.ElArtifactCard.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElContextMeter.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElInlineAiToolbar.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnGotFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnLostFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElInlineAiToolbar.OnThemeChanged() -> void
+override ElPlus.WinForms.ElInlineAiToolbar.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElModelPicker.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElModelPicker.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElModelPicker.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnGotFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnLostFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElModelPicker.OnThemeChanged() -> void
+override ElPlus.WinForms.ElModelPicker.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElSuggestionChips.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElSuggestionChips.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElSuggestionChips.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnGotFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnLostFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnThemeChanged() -> void
+override ElPlus.WinForms.ElSuggestionChips.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void

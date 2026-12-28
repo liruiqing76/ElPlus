@@ -39,6 +39,17 @@ public static class ElWinApiCatalog
         {
             new("phase8", "浮层 · 抽屉 / 引导"),
         }),
+        new("ElAgentPlan", "WinForms 版 Agent 任务计划卡片：标题、摘要与步骤列表（状态点、标题、状态 / 耗时、详细说明、依赖与重新执行）。 步骤状态映射到主题语义色；仅失败 / 跳过的步骤可重试，点击“重新执行”或调用 ElAgentStep 会把步骤状态置为执行中并触发 StepRetryRequested。模型属性变化通过 INotifyPropertyChanged 实时重算布局，宽度变化自动调整高度。", new ElWinApiMember[]
+        {
+            new("Items", "属性", "任务步骤集合（按顺序展示）。"),
+            new("Summary", "属性", "标题右侧的摘要文本；null 或空表示不展示。"),
+            new("Title", "属性", "卡片标题，默认“任务计划”。"),
+            new("StepRetryRequested", "事件", "步骤被请求重新执行时触发；事件参数提供对应步骤。"),
+            new("Retry", "方法", "请求重新执行指定步骤：仅当步骤属于 Items 且状态为失败或跳过时生效， 将步骤状态置为执行中并触发 StepRetryRequested。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai3", "AI · 产物 / 计划 / 用量"),
+        }),
         new("ElAlert", "WinForms 原生自绘警告提示，对应 Element Plus 的 el-alert。 支持四种类型、标题 / 描述、图标与可关闭。", new ElWinApiMember[]
         {
             new("Center", "属性", "标题与说明是否水平居中，默认 false。"),
@@ -70,6 +81,19 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("phase7", "补充 · 编辑器 / 交互"),
+        }),
+        new("ElArtifactCard", "WinForms 版 AI 产物卡片：类型徽标（文件 / 图表 / 代码）、尺寸、标题、副标题、等宽预览块与下载按钮。 控件不直接执行下载，点击按钮或按 Enter / 空格触发 DownloadRequested； 类型到徽标文本 / 语义色的映射由 ElArtifactKind 完成；宽度变化自动重算高度。", new ElWinApiMember[]
+        {
+            new("DownloadText", "属性", "下载按钮文案，默认“下载”。"),
+            new("Kind", "属性", "产物类型（文件 / 图表 / 代码），默认 File。"),
+            new("Preview", "属性", "等宽预览文本（如代码片段 / 图表摘要）；null 或空表示不展示预览块。"),
+            new("SizeText", "属性", "尺寸 / 附加信息文本（如“2.4 MB”）；null 或空表示不展示。"),
+            new("Subtitle", "属性", "副标题；null 或空表示不展示。"),
+            new("Title", "属性", "产物标题，默认“未命名产物”。"),
+            new("DownloadRequested", "事件", "点击下载按钮（或聚焦时按 Enter / 空格）触发；控件本身不执行下载动作。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai3", "AI · 产物 / 计划 / 用量"),
         }),
         new("ElAutoComplete", "WinForms 自动补全输入框，对应 Element Plus 的 el-autocomplete。 复用 ElInput 的原生文本编辑能力，支持本地候选与 FetchSuggestions 异步远程建议、 防抖、属性路径显示、首项高亮、未匹配选择等 Element Plus 语义；浮层统一经 ElWinOverlayManager 创建。", new ElWinApiMember[]
         {
@@ -177,6 +201,7 @@ public static class ElWinApiCatalog
             new("advanced", "高级 · 日期 / 上传"),
             new("ai", "AI · 提示词 / 轨迹"),
             new("ai2", "AI · 对话 / 工具 / 差异"),
+            new("ai3", "AI · 产物 / 计划 / 用量"),
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
             new("display", "展示 · 文本 / 容器"),
@@ -327,8 +352,12 @@ public static class ElWinApiCatalog
         {
             new("chart", "图表 · 曲线 / 仪表"),
         }),
-        new("ElChatStream", "", new ElWinApiMember[]
+        new("ElChatStream", "WinForms 版 AI 流式对话消息列表：自绘气泡（用户靠右主色 / 助手靠左中性色）、流式光标、失败重试与滚动跟随。 消息由 ElChatStreamMessage 描述，正文 / 流式状态 / 失败状态变化通过 INotifyPropertyChanged 实时刷新； AutoFollow 为 true 时新消息与流式增量自动滚动到底部；点击失败消息的“重试”触发 RetryRequested。", new ElWinApiMember[]
         {
+            new("AutoFollow", "属性", "是否自动跟随到最新消息，默认 true。"),
+            new("Messages", "属性", "消息集合（按展示顺序）。"),
+            new("RetryRequested", "事件", "用户点击失败消息的重试按钮时触发。"),
+            new("ScrollToEnd", "方法", "立即滚动到底部。"),
         }, new ElWinApiDemoPage[]
         {
             new("ai2", "AI · 对话 / 工具 / 差异"),
@@ -370,8 +399,10 @@ public static class ElWinApiCatalog
         {
             new("form", "表单 · 输入控件"),
         }),
-        new("ElCitationList", "", new ElWinApiMember[]
+        new("ElCitationList", "WinForms 版引用来源列表：自绘编号徽标、标题 / 域名、摘要与跳转指示。 条目不自行打开链接；鼠标点击或键盘 Enter / 空格激活条目时触发 ItemClicked。 集合变化后自动重算高度并重绘，支持纵向滚动查看超出可视区的条目。", new ElWinApiMember[]
         {
+            new("Items", "属性", "引用来源条目集合（按顺序展示）。"),
+            new("ItemClicked", "事件", "点击或键盘激活某条引用时触发；事件参数提供被点击的条目。"),
         }, new ElWinApiDemoPage[]
         {
             new("ai2", "AI · 对话 / 工具 / 差异"),
@@ -434,6 +465,21 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("advanced", "高级 · 日期 / 上传"),
+        }),
+        new("ElContextMeter", "WinForms 版 AI 上下文用量计：标题、已用量 / 上限、百分比与圆角进度条。 Used 与 Limit 变化时自动计算 Ratio、DisplayText、PercentText 与 State（按 WarningThreshold / DangerThreshold 阈值分三档）； 状态到进度条 / 百分比颜色的映射由 ElContextMeterState 完成。", new ElWinApiMember[]
+        {
+            new("DangerThreshold", "属性", "危险阈值（占上限的比例），默认 0.9；达到该值进入 Danger。"),
+            new("DisplayText", "属性", "已用量 / 上限文本（只读）；未设置上限时仅显示已用量。"),
+            new("Limit", "属性", "上限（0 表示未设置上限，此时比例为 0 且状态恒为正常）。"),
+            new("PercentText", "属性", "百分比文本（只读，如“42%”）；未设置上限时为“--”。"),
+            new("Ratio", "属性", "当前用量比例（0–1，只读）；未设置上限时为 0。"),
+            new("State", "属性", "当前用量状态（正常 / 警告 / 危险，只读）。"),
+            new("Title", "属性", "标题，默认“上下文用量”。"),
+            new("Used", "属性", "已用 token（或字符）数，默认 0；负值按 0 处理。"),
+            new("WarningThreshold", "属性", "警告阈值（占上限的比例），默认 0.75；达到该值进入 Warning。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai3", "AI · 产物 / 计划 / 用量"),
         }),
         new("ElDatePicker", "WinForms 日期选择器，对应 Element Plus 的 el-date-picker。 日历浮层经 ElWinOverlayManager 统一创建，支持月份翻页、视图下钻、禁用日期、 日期 / 日期时间 / 范围 / 月份 / 年份选择，以及扩展模式（多选日期、周、月份范围、多选年份）。", new ElWinApiMember[]
         {
@@ -515,8 +561,12 @@ public static class ElWinApiCatalog
         {
             new("data", "数据 · 表格 / 树 / 步骤"),
         }),
-        new("ElDiffView", "", new ElWinApiMember[]
+        new("ElDiffView", "WinForms 版 AI 代码 / 文本变更审核视图：自绘差异块（新增 / 删除行高亮）与逐块接受 / 拒绝按钮。 每个块由 ElDiffBlock 描述；点击模板自绘按钮或调用 ElDiffBlock / ElDiffBlock 改变决定并触发 DecisionChanged；差异块与行集合变化通过 INotifyPropertyChanged 实时重算高度与重绘。", new ElWinApiMember[]
         {
+            new("Blocks", "属性", "差异块集合（按顺序展示）。"),
+            new("DecisionChanged", "事件", "通过 ElDiffBlock 或 ElDiffBlock 改变某块决定时触发。"),
+            new("Accept", "方法", "接受指定差异块。"),
+            new("Reject", "方法", "拒绝指定差异块。"),
         }, new ElWinApiDemoPage[]
         {
             new("ai2", "AI · 对话 / 工具 / 差异"),
@@ -629,6 +679,15 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("display", "展示 · 文本 / 容器"),
+        }),
+        new("ElInlineAiToolbar", "WinForms 版内联 AI 操作条：左侧 AI 徽标 + 水平操作按钮组（如“润色 / 翻译 / 解释 / 总结”）。 鼠标点击操作按钮或聚焦后按左右方向键选择、Enter / 空格激活时触发 ActionInvoked； Label 为空自动折叠徽标；颜色与尺寸全部走主题令牌。", new ElWinApiMember[]
+        {
+            new("Actions", "属性", "内联操作集合（按顺序水平排列）。"),
+            new("Label", "属性", "左侧徽标文案，默认“AI”；null 或空表示不展示徽标。"),
+            new("ActionInvoked", "事件", "点击或键盘激活某个操作时触发；事件参数提供被触发的操作。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai3", "AI · 产物 / 计划 / 用量"),
         }),
         new("ElInput", "WinForms 原生自绘输入框：自绘外框 + 内部无边框原生 TextBox， 保留 IME、选区、剪贴板、快捷键与键盘导航能力。", new ElWinApiMember[]
         {
@@ -803,6 +862,24 @@ public static class ElWinApiCatalog
         {
             new("navigation", "导航 · 菜单 / 日历"),
         }),
+        new("ElModelPicker", "WinForms 版模型选择器：触发区展示当前模型名称与提供方 / 详情，点击或键盘打开下拉浮层选择模型。 下拉浮层只通过 ElWinOverlayManager 创建并挂接；SelectedModel 必须属于 Models 集合； 选择变化触发 SelectionChanged；模型从集合移除时自动清空选中；宽度变化与选中项详情切换自动调整高度。", new ElWinApiMember[]
+        {
+            new("DisplayDetail", "属性", "选中模型的提供方 / 详情拼接文本；无附加信息时为空字符串（只读）。"),
+            new("DisplayText", "属性", "选中模型的名称；未选中时为空字符串（只读）。"),
+            new("HasSelection", "属性", "当前是否已选中模型（只读）。"),
+            new("IsOpen", "属性", "下拉浮层是否处于打开状态；设为 true 尝试打开，设为 false 关闭。"),
+            new("Models", "属性", "可选模型集合。"),
+            new("Placeholder", "属性", "未选中任何模型时的占位文案，默认“选择模型”。"),
+            new("SelectedModel", "属性", "当前选中的模型；必须属于 Models 集合或为 null。设置变化时触发 SelectionChanged。"),
+            new("Title", "属性", "无障碍名称 / 标题，默认“选择模型”。"),
+            new("SelectionChanged", "事件", "选中的模型发生变化时触发（属性值或集合移除导致清空）。"),
+            new("Close", "方法", "关闭下拉浮层（若当前由本控件打开）。"),
+            new("Open", "方法", "打开下拉浮层；未启用、无模型、没有宿主窗体或已打开时不做任何事。"),
+            new("Toggle", "方法", "切换下拉浮层打开 / 关闭状态。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai3", "AI · 产物 / 计划 / 用量"),
+        }),
         new("ElMsgList", "WinForms 会话消息列表（P4 超集扩围）：头像 + 名称 + 最后消息预览 + 时间 + 未读徽标， 支持选中态与点击事件；颜色走主题令牌，深浅主题切换即时重绘。", new ElWinApiMember[]
         {
             new("Items", "属性", "会话条目集合；增删会自动重建条目。"),
@@ -883,8 +960,26 @@ public static class ElWinApiCatalog
         {
             new("display", "展示 · 文本 / 容器"),
         }),
-        new("ElPromptComposer", "", new ElWinApiMember[]
+        new("ElPromptComposer", "WinForms 版 AI 提示词输入器：自绘外框 + 内部多行原生 TextBox + 附件 chip + 底部状态 / 动作区。 默认 Enter 提交、Shift+Enter 换行，组合输入期间（IME）不提交；IsStreaming 为 true 时动作按钮切换为停止。 外观全部由 ElWinTheme 令牌驱动；编辑器字体经 ElTrackedFont 复用。", new ElWinApiMember[]
         {
+            new("ActionText", "属性", "动作按钮当前文案（发送文案或停止文案）。"),
+            new("Attachments", "属性", "附件集合（按添加顺序展示）。"),
+            new("CanSubmit", "属性", "是否可提交（文本非空白且未在流式中）。"),
+            new("IsActionEnabled", "属性", "动作按钮是否可用（流式中或可提交）。"),
+            new("IsStreaming", "属性", "是否正在流式输出，默认 false；为 true 时动作按钮切换为停止。"),
+            new("ModelName", "属性", "底部展示的模型名称，默认空字符串（不显示）。"),
+            new("Placeholder", "属性", "占位文案，默认空字符串。"),
+            new("SendText", "属性", "非流式状态下动作按钮的文案，默认“发送”。"),
+            new("StatusText", "属性", "底部展示的状态文本，默认空字符串（不显示）。"),
+            new("StopText", "属性", "流式状态下动作按钮的文案，默认“停止”。"),
+            new("SubmitOnEnter", "属性", "是否允许按 Enter 提交（Shift+Enter 始终换行），默认 true。"),
+            new("Text", "属性", "输入文本。"),
+            new("SendRequested", "事件", "用户请求发送时触发（按钮点击或 Enter 提交）。"),
+            new("StopRequested", "事件", "流式状态下用户请求停止时触发（按钮点击或调用 Submit）。"),
+            new("AddAttachment", "方法", "添加一个附件；名称为空白时不添加。"),
+            new("Clear", "方法", "清空输入文本与全部附件（不改变 IsStreaming 状态，也不触发发送 / 停止事件）。"),
+            new("RemoveAttachment", "方法", "移除指定附件。"),
+            new("Submit", "方法", "触发发送或停止：流式中触发 StopRequested，可提交时触发 SendRequested，否则不做任何事。"),
         }, new ElWinApiDemoPage[]
         {
             new("ai", "AI · 提示词 / 轨迹"),
@@ -951,8 +1046,14 @@ public static class ElWinApiCatalog
         {
             new("form", "表单 · 输入控件"),
         }),
-        new("ElReasoningTrace", "", new ElWinApiMember[]
+        new("ElReasoningTrace", "WinForms 版 AI 推理 / 执行轨迹：自绘可折叠头部与步骤列表。 点击头部或按 Space / Enter 切换 IsExpanded；步骤状态映射到主题语义色； 控件随展开状态与步骤内容自动调整高度，步骤属性变化通过 INotifyPropertyChanged 实时刷新。", new ElWinApiMember[]
         {
+            new("IsExpanded", "属性", "是否展开步骤列表，默认 false。"),
+            new("IsRunning", "属性", "是否正在执行，默认 false；为 true 时头部显示主色运行指示点。"),
+            new("Items", "属性", "推理 / 执行步骤集合（按顺序展示）。"),
+            new("Summary", "属性", "头部摘要（如“共 3 步 · 1.8 秒”），默认空字符串（不显示）。"),
+            new("Title", "属性", "头部标题，默认“思考过程”。"),
+            new("ExpandedChanged", "事件", "展开状态变化时触发。"),
         }, new ElWinApiDemoPage[]
         {
             new("ai", "AI · 提示词 / 轨迹"),
@@ -1170,6 +1271,15 @@ public static class ElWinApiCatalog
         {
             new("data", "数据 · 表格 / 树 / 步骤"),
             new("phase9", "对齐 · 步骤 / 富文本"),
+        }),
+        new("ElSuggestionChips", "WinForms 版 AI 快捷建议指令：可选标题与自动换行排列的 chip 列表。 鼠标点击 chip 或聚焦后按左右方向键选择、Enter / 空格激活时触发 ItemClicked； 标题为空自动折叠；集合变化、宽度变化与主题切换自动重算高度与重绘。", new ElWinApiMember[]
+        {
+            new("Header", "属性", "标题文案，默认“试试这样问”；null 或空表示不展示标题。"),
+            new("Items", "属性", "建议指令集合（按顺序展示，超出宽度自动换行）。"),
+            new("ItemClicked", "事件", "点击或键盘激活某条建议指令时触发；事件参数提供被点击的建议。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai3", "AI · 产物 / 计划 / 用量"),
         }),
         new("ElSwitch", "WinForms 原生自绘开关，对应 Element Plus 的 el-switch。 支持选中态、左右文字、禁用态与键盘 Space 切换。", new ElWinApiMember[]
         {
@@ -1430,8 +1540,9 @@ public static class ElWinApiCatalog
         {
             new("display", "展示 · 文本 / 容器"),
         }),
-        new("ElToolCallCard", "", new ElWinApiMember[]
+        new("ElToolCallCard", "WinForms 版 AI 工具调用卡片列表：每张卡片展示工具名、摘要、运行状态、耗时与可折叠的入参 / 结果。 点击卡片头部切换 IsExpanded 并自动调整控件高度；状态（待调用 / 调用中 / 成功 / 失败）映射到主题语义色； 模型属性变化通过 INotifyPropertyChanged 实时重算布局并重绘。", new ElWinApiMember[]
         {
+            new("Items", "属性", "工具调用卡片集合（按顺序展示）。"),
         }, new ElWinApiDemoPage[]
         {
             new("ai2", "AI · 对话 / 工具 / 差异"),

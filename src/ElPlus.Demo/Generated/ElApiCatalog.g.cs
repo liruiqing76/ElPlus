@@ -37,6 +37,14 @@ public static class ElApiCatalog
             new("modern", "现代 · 布局 / 富文本 / V2"),
             new("navigation", "导航 · Tabs / Steps / Menu"),
         }),
+        new("ElAgentPlan", "AI Agent 任务计划：展示标题、摘要与步骤列表（状态、耗时、依赖、说明），并支持重新执行失败或跳过的步骤。 每个步骤由 ElAgentStep 描述；模板中的“重新执行”按钮与 ElAgentStep 共用同一套逻辑： 将步骤置为执行中并触发 StepRetryRequested，由宿主重新调度该步骤。", new ElApiMember[]
+        {
+            new("Summary", "属性", "计划摘要；未设置时为空字符串。"),
+            new("Title", "属性", "计划标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m3", "AI · 产物 / 计划 / 用量"),
+        }),
         new("ElAlert", "Element Plus 风格提示条。用法：<el:ElAlert Content=\"保存成功\" Type=\"Success\" ShowIcon=\"True\" />。 对应 Element Plus 的 title / description / type / effect / closable / close-text / show-icon / center：Content 是标题，Description 是辅助说明。 点击关闭按钮时触发冒泡的 Close 事件并把自身折叠（与 Element Plus 一致）； 需要保留提示条可订阅事件后自行把 Visibility 设回 Visible。 注意：为与 Element Plus 属性同名，本类用 new 隐藏了基类 Effect（位图效果）， 这里的 Effect 是提示主题效果（Light / Dark）。", new ElApiMember[]
         {
             new("Close", "事件", "关闭按钮被点击时触发（冒泡）；随后控件自身折叠为 Collapsed。"),
@@ -60,6 +68,18 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("extras", "扩展 · Popconfirm / Anchor 等"),
+        }),
+        new("ElArtifactCard", "AI 生成产物卡片：展示文件 / 图表 / 代码产物的标题、副标题、尺寸与内容预览，并提供下载动作入口。 点击下载按钮触发 DownloadRequested；控件不自行读写文件，由消费方决定保存 / 打开方式。", new ElApiMember[]
+        {
+            new("DownloadText", "属性", "下载按钮文案。"),
+            new("Kind", "属性", "产物类型。"),
+            new("Preview", "属性", "内容预览文本；未设置时为 null。"),
+            new("SizeText", "属性", "右侧附属信息；未设置时为 null。"),
+            new("Subtitle", "属性", "副标题；未设置时为 null。"),
+            new("Title", "属性", "产物标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m3", "AI · 产物 / 计划 / 用量"),
         }),
         new("ElAutoComplete", "Element Plus 风格自动补全输入框。用法： <el:ElAutoComplete Text=\"{Binding Keyword}\" Suggestions=\"{Binding Cities}\" />。 对应 Element Plus 的 el-autocomplete：支持静态 Suggestions（按输入过滤）或异步 FetchSuggestions（带版本号防乱序）、TriggerOnFocus、清空、 键盘 Up / Down / Enter / Esc；下拉面板统一经 OverlayManager 显示并基于虚拟化列表。", new ElApiMember[]
         {
@@ -253,8 +273,9 @@ public static class ElApiCatalog
         {
             new("advanced", "级联 / 树选 / 上传"),
         }),
-        new("ElChatStream", "", new ElApiMember[]
+        new("ElChatStream", "AI 流式对话消息列表：用户气泡靠右走主色，助手气泡靠左走中性色，支持流式光标、失败重试与滚动跟随。 消息由 ElChatStreamMessage 描述，正文 / 流式状态 / 失败状态变化通过 INotifyPropertyChanged 驱动刷新； AutoFollow 为 true 时新消息与流式增量会自动滚动到底部；点击失败消息的重试按钮触发 RetryRequested。", new ElApiMember[]
         {
+            new("AutoFollow", "属性", "是否自动跟随到最新消息，默认 true。"),
         }, new ElApiDemoPage[]
         {
             new("ai-m2", "AI · 对话 / 工具 / 差异"),
@@ -291,7 +312,7 @@ public static class ElApiCatalog
             new("choice", "选择 · Radio / Checkbox / Switch"),
             new("form", "表单 · ElForm / 校验"),
         }),
-        new("ElCitationList", "", new ElApiMember[]
+        new("ElCitationList", "AI 引用来源列表：逐条展示编号、标题、域名、摘要与跳转指示；点击条目触发 ItemClicked。 控件只负责展示与事件，不会自行打开 URL；由消费方根据 Url 决定打开方式。", new ElApiMember[]
         {
         }, new ElApiDemoPage[]
         {
@@ -336,6 +357,21 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("modern", "现代 · 布局 / 富文本 / V2"),
+        }),
+        new("ElContextMeter", "AI 上下文用量计：以进度条与数值展示已用 / 上限 token 数，并按阈值切换正常 / 警告 / 危险状态。 只读派生属性 Ratio、State、DisplayText、PercentText 在 Used、Limit 与阈值变化时自动刷新；Limit 为 0 表示未设置上限。", new ElApiMember[]
+        {
+            new("DangerThreshold", "属性", "危险阈值（占比 0–1），默认 0.9。"),
+            new("DisplayText", "属性", "用量展示文本（有上限时形如“86,400 / 128,000”，无上限时仅显示已用量），只读。"),
+            new("Limit", "属性", "上限；0 表示未设置上限，默认 0。"),
+            new("PercentText", "属性", "百分比展示文本（有上限时形如“68%”，无上限时为“--”），只读。"),
+            new("Ratio", "属性", "已用占比（0–1）；未设置上限时为 0，只读。"),
+            new("State", "属性", "当前用量状态，只读。"),
+            new("Title", "属性", "标题。"),
+            new("Used", "属性", "已使用量，默认 0。"),
+            new("WarningThreshold", "属性", "警告阈值（占比 0–1），默认 0.75。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m3", "AI · 产物 / 计划 / 用量"),
         }),
         new("ElDatePicker", "Element Plus 风格日期选择器。用法： <el:ElDatePicker Type=\"Date\" Value=\"{Binding Date}\" />， 范围类型使用 Value + EndValue。 对应 Element Plus 的 type（date / datetime / daterange / datetimerange / month / year）、 disabled-date、shortcuts、clearable、editable、format； 面板由可复用的 ElDatePanel 状态机驱动（日 / 月 / 十年视图、范围选择、禁用日期）， 统一经 OverlayManager 显示；支持纯键盘操作与手工输入（非法文本回退到上一个有效值）。 「今天」统一来自可注入的 ElClock，不在控件内直接读取系统时间。", new ElApiMember[]
         {
@@ -420,7 +456,7 @@ public static class ElApiCatalog
             new("admin", "样例 · 后台管理"),
             new("feedback", "反馈 · 浮层 / 消息 / 对话框"),
         }),
-        new("ElDiffView", "", new ElApiMember[]
+        new("ElDiffView", "AI 代码 / 文本变更审核视图：按块展示差异行（新增 / 删除 / 上下文高亮），并支持逐块接受或拒绝。 每个块由 ElDiffBlock 描述；模板中的接受 / 拒绝按钮与 ElDiffBlock / ElDiffBlock 共用同一套逻辑， 决定变化时更新 Decision 并触发 DecisionChanged。", new ElApiMember[]
         {
         }, new ElApiDemoPage[]
         {
@@ -583,6 +619,13 @@ public static class ElApiCatalog
         {
             new("table", "表格 · 数据展示"),
         }),
+        new("ElInlineAiToolbar", "文本选区上的内联 AI 操作条：展示 AI 徽标与一组水平排列的快捷操作，点击触发 ActionInvoked。 控件自身只负责外观与交互，不直接定位；宿主可把它放在选区旁，或作为 OverlayManager 浮层内容展示。", new ElApiMember[]
+        {
+            new("Label", "属性", "左侧 AI 徽标文案。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m3", "AI · 产物 / 计划 / 用量"),
+        }),
         new("ElInput", "Element Plus 风格输入框。用法：<el:ElInput Text=\"{Binding Name}\" Clearable=\"True\" />。 对应 Element Plus 的 type（text / password / textarea）、clearable、show-password、 maxlength + show-word-limit、prefix-icon / suffix-icon、readonly、size、autofocus； 禁用沿用 WPF 的 IsEnabled。中文输入法组合期间不触发校验变化，组合提交后再触发。", new ElApiMember[]
         {
             new("Autofocus", "属性", "加载后是否自动聚焦，默认 false。"),
@@ -711,6 +754,19 @@ public static class ElApiCatalog
         {
             new("navigation", "导航 · Tabs / Steps / Menu"),
         }),
+        new("ElModelPicker", "AI 模型选择器：展示当前模型与提供方 / 说明，点击后经 OverlayManager 弹出模型列表。 选中模型通过 SelectedModel（双向绑定）暴露；列表支持鼠标点击与 Enter / Space 提交，Esc 或点击外部关闭。 打开的浮层宽度匹配选择器、自动上下翻转；Models 为空时不展开。", new ElApiMember[]
+        {
+            new("DisplayDetail", "属性", "当前模型的提供方 / 说明组合文本；未选中时为空字符串，只读。"),
+            new("DisplayText", "属性", "当前模型名称展示文本；未选中时为空字符串，只读。"),
+            new("HasSelection", "属性", "是否已选中模型，只读。"),
+            new("IsOpen", "属性", "下拉面板是否打开，默认 false。"),
+            new("Placeholder", "属性", "未选中模型时的占位文案，默认“选择模型”。"),
+            new("SelectedModel", "属性", "当前选中的模型，默认 null。"),
+            new("Title", "属性", "下拉面板标题，默认“选择模型”。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m3", "AI · 产物 / 计划 / 用量"),
+        }),
         new("ElPagination", "Element Plus 风格分页器。用法：<el:ElPagination Total=\"200\" PageSize=\"10\" CurrentPage=\"{Binding Page}\" />。 对应 Element Plus el-pagination：支持 Layout 组合（total / sizes / prev / pager / next / jumper）、 页码折叠（PagerCount）、单页隐藏（HideOnSinglePage）、禁用与三档尺寸。", new ElApiMember[]
         {
             new("Background", "属性", "是否为页码按钮显示背景色，默认 false。有意用 new 隐藏基类 Background（Brush）； 模板不引用基类 Background，需要外框底色请包裹 Border。"),
@@ -790,8 +846,19 @@ public static class ElApiCatalog
             new("composite", "组合 · 表单卡片"),
             new("progress", "组件 · Progress"),
         }),
-        new("ElPromptComposer", "", new ElApiMember[]
+        new("ElPromptComposer", "AI 提示词输入器：多行输入、附件标签、状态 / 模型信息与发送 / 停止动作。 默认 Enter 提交、Shift+Enter 换行（SubmitOnEnter 可关闭），忽略输入法组合中的 Enter； IsStreaming 为 true 时动作按钮切换为 StopText 并触发 StopRequested。 控件只负责状态、命令与事件，外观全部由默认样式与令牌控制。", new ElApiMember[]
         {
+            new("ActionText", "属性", "动作按钮当前文案（发送文案或停止文案），只读。"),
+            new("CanSubmit", "属性", "是否可提交（文本非空白且未在流式中），默认 false（只读）。"),
+            new("IsActionEnabled", "属性", "动作按钮是否可用（流式中或可提交），默认 false（只读）。"),
+            new("IsStreaming", "属性", "是否正在流式输出，默认 false。"),
+            new("ModelName", "属性", "底部展示的模型名称，默认空字符串（不显示）。"),
+            new("Placeholder", "属性", "占位文案，默认空字符串。"),
+            new("SendText", "属性", "非流式状态下动作按钮的文案，默认“发送”。"),
+            new("StatusText", "属性", "底部展示的状态文本，默认空字符串（不显示）。"),
+            new("StopText", "属性", "流式状态下动作按钮的文案，默认“停止”。"),
+            new("SubmitOnEnter", "属性", "是否允许按 Enter 提交（Shift+Enter 始终换行），默认 true。"),
+            new("Text", "属性", "输入文本（双向绑定默认开启），默认空字符串。"),
         }, new ElApiDemoPage[]
         {
             new("ai", "AI · 提示词 / 推理轨迹"),
@@ -845,8 +912,12 @@ public static class ElApiCatalog
             new("modern", "现代 · 布局 / 富文本 / V2"),
             new("slider-rate", "输入 · ElSlider / ElRate"),
         }),
-        new("ElReasoningTrace", "", new ElApiMember[]
+        new("ElReasoningTrace", "AI 推理 / 执行轨迹：默认折叠的头部（标题、摘要、运行中指示）与可展开的步骤列表。 每个步骤由 ElReasoningStep 描述，状态（待处理 / 进行中 / 成功 / 失败 / 跳过）在样式里映射到语义色； 点击头部或键盘 Space / Enter 切换 IsExpanded，变化时触发 ExpandedChanged。", new ElApiMember[]
         {
+            new("IsExpanded", "属性", "是否展开步骤列表，默认 false。"),
+            new("IsRunning", "属性", "是否正在执行，默认 false。"),
+            new("Summary", "属性", "头部摘要，默认空字符串（不显示）。"),
+            new("Title", "属性", "头部标题，默认“思考过程”。"),
         }, new ElApiDemoPage[]
         {
             new("ai", "AI · 提示词 / 推理轨迹"),
@@ -1076,6 +1147,13 @@ public static class ElApiCatalog
         {
             new("navigation", "导航 · Tabs / Steps / Menu"),
         }),
+        new("ElSuggestionChips", "AI 快捷建议指令组：展示标题与可换行排列的指令 chip，点击 chip 触发 ItemClicked。 每个 chip 由 ElSuggestionItem 描述；Header 为空时自动隐藏标题。", new ElApiMember[]
+        {
+            new("Header", "属性", "分组标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m3", "AI · 产物 / 计划 / 用量"),
+        }),
         new("ElSwitch", "Element Plus 风格开关。用法：<el:ElSwitch IsChecked=\"{Binding Enabled}\" ActiveText=\"开\" InactiveText=\"关\" />。 继承 ToggleButton：IsChecked 即开关状态（双向绑定默认开启），支持键盘 Space 切换； 对应 Element Plus 的 active-text / inactive-text / active-value / inactive-value / inline-prompt / loading / before-change / width / disabled / size。 颜色切换全部由模板触发器消费令牌完成，不在 C# 中处理；Width 设置后同步为轨道宽度。", new ElApiMember[]
         {
             new("ActiveIcon", "属性", "打开状态在轨道内显示的图标几何，默认 null（不显示）。"),
@@ -1258,7 +1336,7 @@ public static class ElApiCatalog
         {
             new("table", "表格 · 数据展示"),
         }),
-        new("ElToolCallCard", "", new ElApiMember[]
+        new("ElToolCallCard", "AI 工具调用卡片列表：每个 ElToolCall 展示工具名、摘要、运行状态、耗时与可折叠的入参 / 结果。 卡片头部点击（或键盘操作）双向切换 IsExpanded； 状态（待调用 / 调用中 / 成功 / 失败）到语义色与标签的映射由模板触发器完成，C# 只维护集合与模型。", new ElApiMember[]
         {
         }, new ElApiDemoPage[]
         {

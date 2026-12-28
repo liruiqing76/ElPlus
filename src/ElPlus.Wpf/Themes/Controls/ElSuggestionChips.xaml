@@ -1,0 +1,110 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElSuggestionChips 默认样式：可选标题 + 可换行排列的建议指令 chip。
+        点击 chip 通过模板按钮路由到控件 ItemClicked 事件；Header 为空自动折叠；颜色与尺寸全部引用令牌。
+    -->
+
+    <Style x:Key="ElSuggestionChipButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElSuggestionChipsChipBorderWidth}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="FontFamily" Value="{DynamicResource ElFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource ElSuggestionChipsChipFontSize}" />
+        <Setter Property="Height" Value="{DynamicResource ElSuggestionChipsChipHeight}" />
+        <Setter Property="Padding" Value="{DynamicResource ElSuggestionChipsChipPadding}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource ElFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElSuggestionChipsChipRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight7}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElSuggestionChips}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="Padding" Value="{DynamicResource ElSuggestionChipsPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElSuggestionChips}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <StackPanel>
+                            <TextBlock x:Name="HeaderText"
+                                       Text="{TemplateBinding Header}"
+                                       FontFamily="{DynamicResource ElFontFamily}"
+                                       FontSize="{DynamicResource ElSuggestionChipsHeaderFontSize}"
+                                       FontWeight="{DynamicResource ElSuggestionChipsHeaderFontWeight}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}"
+                                       Margin="{DynamicResource ElSuggestionChipsHeaderMargin}" />
+                            <ItemsControl x:Name="PART_Items"
+                                          ItemsSource="{Binding Items, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ElSuggestionChipButton}"
+                                                Tag="suggestion"
+                                                Content="{Binding Text}"
+                                                ToolTip="{Binding Hint}"
+                                                Margin="{DynamicResource ElSuggestionChipsItemMargin}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Header" Value="{x:Null}">
+                            <Setter TargetName="HeaderText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Header" Value="">
+                            <Setter TargetName="HeaderText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

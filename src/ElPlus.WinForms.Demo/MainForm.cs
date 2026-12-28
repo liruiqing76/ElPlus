@@ -45,8 +45,8 @@ internal sealed class MainForm : Form
 
         var navStack = new FlowLayoutPanel
         {
-            Location = new Point(12, 86),
-            Size = new Size(176, 596),
+            Location = new Point(12, 82),
+            Size = new Size(176, 632),
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             BackColor = Color.Transparent,
@@ -66,6 +66,7 @@ internal sealed class MainForm : Form
         var docsButton = CreateNavButton("docs", "文档 · API 目录", 48);
         var aiButton = CreateNavButton("ai", "AI · 提示词 / 轨迹", 48);
         var ai2Button = CreateNavButton("ai2", "AI · 对话 / 工具 / 差异", 48);
+        var ai3Button = CreateNavButton("ai3", "AI · 产物 / 计划 / 用量", 48);
         navStack.Controls.Add(overviewButton);
         navStack.Controls.Add(controlsButton);
         navStack.Controls.Add(displayButton);
@@ -81,18 +82,19 @@ internal sealed class MainForm : Form
         navStack.Controls.Add(docsButton);
         navStack.Controls.Add(aiButton);
         navStack.Controls.Add(ai2Button);
+        navStack.Controls.Add(ai3Button);
 
         _modeLabel = new Label
         {
             AutoSize = true,
             Font = new Font("Microsoft YaHei UI", 8.5f),
-            Location = new Point(16, 690),
+            Location = new Point(16, 720),
         };
         _themeToggle = new ElButton
         {
             Text = "切换浅色 / 深色",
             Width = 166,
-            Location = new Point(16, 718),
+            Location = new Point(16, 744),
         };
         _themeToggle.Click += (_, _) => ElWinThemeManager.ToggleMode();
 
@@ -130,6 +132,7 @@ internal sealed class MainForm : Form
                 "docs" => new DocsPage(),
                 "ai" => new AiPage(),
                 "ai2" => new AiM2Page(),
+                "ai3" => new AiM3Page(),
                 _ => new OverviewPage(),
             };
             _pages[key] = page;

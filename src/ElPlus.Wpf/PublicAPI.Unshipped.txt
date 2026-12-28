@@ -94,3 +94,286 @@ static readonly ElPlus.ElReasoningTrace.IsExpandedProperty -> System.Windows.Dep
 static readonly ElPlus.ElReasoningTrace.IsRunningProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElReasoningTrace.SummaryProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElReasoningTrace.TitleProperty -> System.Windows.DependencyProperty!
+ElPlus.ElAgentPlan
+ElPlus.ElAgentPlan.ElAgentPlan() -> void
+ElPlus.ElAgentPlan.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElAgentStep!>!
+ElPlus.ElAgentPlan.Retry(ElPlus.ElAgentStep! step) -> bool
+ElPlus.ElAgentPlan.StepRetryRequested -> System.EventHandler<ElPlus.ElAgentStepEventArgs!>?
+ElPlus.ElAgentPlan.Summary.get -> string!
+ElPlus.ElAgentPlan.Summary.set -> void
+ElPlus.ElAgentPlan.Title.get -> string!
+ElPlus.ElAgentPlan.Title.set -> void
+ElPlus.ElAgentStep
+ElPlus.ElAgentStep.DependsOn.get -> string?
+ElPlus.ElAgentStep.DependsOn.set -> void
+ElPlus.ElAgentStep.Detail.get -> string?
+ElPlus.ElAgentStep.Detail.set -> void
+ElPlus.ElAgentStep.DurationText.get -> string?
+ElPlus.ElAgentStep.DurationText.set -> void
+ElPlus.ElAgentStep.ElAgentStep() -> void
+ElPlus.ElAgentStep.ElAgentStep(string! title, string? detail = null, ElPlus.ElAgentStepStatus status = ElPlus.ElAgentStepStatus.Pending, string? durationText = null, string? dependsOn = null) -> void
+ElPlus.ElAgentStep.IsRetryEnabled.get -> bool
+ElPlus.ElAgentStep.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElAgentStep.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.ElAgentStep.Status.get -> ElPlus.ElAgentStepStatus
+ElPlus.ElAgentStep.Status.set -> void
+ElPlus.ElAgentStep.Title.get -> string!
+ElPlus.ElAgentStep.Title.set -> void
+ElPlus.ElAgentStepEventArgs
+ElPlus.ElAgentStepEventArgs.ElAgentStepEventArgs(ElPlus.ElAgentStep! step) -> void
+ElPlus.ElAgentStepEventArgs.Step.get -> ElPlus.ElAgentStep!
+ElPlus.ElAgentStepStatus
+ElPlus.ElAgentStepStatus.Error = 3 -> ElPlus.ElAgentStepStatus
+ElPlus.ElAgentStepStatus.Pending = 0 -> ElPlus.ElAgentStepStatus
+ElPlus.ElAgentStepStatus.Running = 1 -> ElPlus.ElAgentStepStatus
+ElPlus.ElAgentStepStatus.Skipped = 4 -> ElPlus.ElAgentStepStatus
+ElPlus.ElAgentStepStatus.Success = 2 -> ElPlus.ElAgentStepStatus
+ElPlus.ElArtifactCard
+ElPlus.ElArtifactCard.DownloadRequested -> System.EventHandler?
+ElPlus.ElArtifactCard.DownloadText.get -> string!
+ElPlus.ElArtifactCard.DownloadText.set -> void
+ElPlus.ElArtifactCard.ElArtifactCard() -> void
+ElPlus.ElArtifactCard.Kind.get -> ElPlus.ElArtifactKind
+ElPlus.ElArtifactCard.Kind.set -> void
+ElPlus.ElArtifactCard.Preview.get -> string?
+ElPlus.ElArtifactCard.Preview.set -> void
+ElPlus.ElArtifactCard.SizeText.get -> string?
+ElPlus.ElArtifactCard.SizeText.set -> void
+ElPlus.ElArtifactCard.Subtitle.get -> string?
+ElPlus.ElArtifactCard.Subtitle.set -> void
+ElPlus.ElArtifactCard.Title.get -> string!
+ElPlus.ElArtifactCard.Title.set -> void
+ElPlus.ElArtifactKind
+ElPlus.ElArtifactKind.Chart = 1 -> ElPlus.ElArtifactKind
+ElPlus.ElArtifactKind.Code = 2 -> ElPlus.ElArtifactKind
+ElPlus.ElArtifactKind.File = 0 -> ElPlus.ElArtifactKind
+ElPlus.ElChatRetryEventArgs
+ElPlus.ElChatRetryEventArgs.ElChatRetryEventArgs(ElPlus.ElChatStreamMessage! message) -> void
+ElPlus.ElChatRetryEventArgs.Message.get -> ElPlus.ElChatStreamMessage!
+ElPlus.ElChatStream
+ElPlus.ElChatStream.AutoFollow.get -> bool
+ElPlus.ElChatStream.AutoFollow.set -> void
+ElPlus.ElChatStream.ElChatStream() -> void
+ElPlus.ElChatStream.Messages.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElChatStreamMessage!>!
+ElPlus.ElChatStream.RetryRequested -> System.EventHandler<ElPlus.ElChatRetryEventArgs!>?
+ElPlus.ElChatStream.ScrollToEnd() -> void
+ElPlus.ElChatStreamMessage
+ElPlus.ElChatStreamMessage.Author.get -> string!
+ElPlus.ElChatStreamMessage.Author.set -> void
+ElPlus.ElChatStreamMessage.DisplayText.get -> string!
+ElPlus.ElChatStreamMessage.ElChatStreamMessage() -> void
+ElPlus.ElChatStreamMessage.ElChatStreamMessage(string! text, bool isUser = false, string? author = null) -> void
+ElPlus.ElChatStreamMessage.ErrorText.get -> string?
+ElPlus.ElChatStreamMessage.ErrorText.set -> void
+ElPlus.ElChatStreamMessage.IsError.get -> bool
+ElPlus.ElChatStreamMessage.IsError.set -> void
+ElPlus.ElChatStreamMessage.IsStreaming.get -> bool
+ElPlus.ElChatStreamMessage.IsStreaming.set -> void
+ElPlus.ElChatStreamMessage.IsUser.get -> bool
+ElPlus.ElChatStreamMessage.IsUser.set -> void
+ElPlus.ElChatStreamMessage.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElChatStreamMessage.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.ElChatStreamMessage.Text.get -> string!
+ElPlus.ElChatStreamMessage.Text.set -> void
+ElPlus.ElCitationEventArgs
+ElPlus.ElCitationEventArgs.Citation.get -> ElPlus.ElCitationItem!
+ElPlus.ElCitationEventArgs.ElCitationEventArgs(ElPlus.ElCitationItem! citation) -> void
+ElPlus.ElCitationItem
+ElPlus.ElCitationItem.Domain.get -> string?
+ElPlus.ElCitationItem.ElCitationItem(int index, string! title, string? domain = null, string? snippet = null, string? url = null) -> void
+ElPlus.ElCitationItem.Index.get -> int
+ElPlus.ElCitationItem.Snippet.get -> string?
+ElPlus.ElCitationItem.Title.get -> string!
+ElPlus.ElCitationItem.Url.get -> string?
+ElPlus.ElCitationList
+ElPlus.ElCitationList.ElCitationList() -> void
+ElPlus.ElCitationList.ItemClicked -> System.EventHandler<ElPlus.ElCitationEventArgs!>?
+ElPlus.ElCitationList.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElCitationItem!>!
+ElPlus.ElContextMeter
+ElPlus.ElContextMeter.DangerThreshold.get -> double
+ElPlus.ElContextMeter.DangerThreshold.set -> void
+ElPlus.ElContextMeter.DisplayText.get -> string!
+ElPlus.ElContextMeter.ElContextMeter() -> void
+ElPlus.ElContextMeter.Limit.get -> int
+ElPlus.ElContextMeter.Limit.set -> void
+ElPlus.ElContextMeter.PercentText.get -> string!
+ElPlus.ElContextMeter.Ratio.get -> double
+ElPlus.ElContextMeter.State.get -> ElPlus.ElContextMeterState
+ElPlus.ElContextMeter.Title.get -> string!
+ElPlus.ElContextMeter.Title.set -> void
+ElPlus.ElContextMeter.Used.get -> int
+ElPlus.ElContextMeter.Used.set -> void
+ElPlus.ElContextMeter.WarningThreshold.get -> double
+ElPlus.ElContextMeter.WarningThreshold.set -> void
+ElPlus.ElContextMeterState
+ElPlus.ElContextMeterState.Danger = 2 -> ElPlus.ElContextMeterState
+ElPlus.ElContextMeterState.Normal = 0 -> ElPlus.ElContextMeterState
+ElPlus.ElContextMeterState.Warning = 1 -> ElPlus.ElContextMeterState
+ElPlus.ElDiffBlock
+ElPlus.ElDiffBlock.AddedCount.get -> int
+ElPlus.ElDiffBlock.Decision.get -> ElPlus.ElDiffDecision
+ElPlus.ElDiffBlock.Decision.set -> void
+ElPlus.ElDiffBlock.ElDiffBlock() -> void
+ElPlus.ElDiffBlock.ElDiffBlock(string! title, System.Collections.Generic.IEnumerable<ElPlus.ElDiffLine!>? lines = null) -> void
+ElPlus.ElDiffBlock.Lines.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElDiffLine!>!
+ElPlus.ElDiffBlock.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElDiffBlock.RemovedCount.get -> int
+ElPlus.ElDiffBlock.Summary.get -> string!
+ElPlus.ElDiffBlock.Title.get -> string!
+ElPlus.ElDiffBlock.Title.set -> void
+ElPlus.ElDiffDecision
+ElPlus.ElDiffDecision.Accepted = 1 -> ElPlus.ElDiffDecision
+ElPlus.ElDiffDecision.Pending = 0 -> ElPlus.ElDiffDecision
+ElPlus.ElDiffDecision.Rejected = 2 -> ElPlus.ElDiffDecision
+ElPlus.ElDiffDecisionEventArgs
+ElPlus.ElDiffDecisionEventArgs.Block.get -> ElPlus.ElDiffBlock!
+ElPlus.ElDiffDecisionEventArgs.Decision.get -> ElPlus.ElDiffDecision
+ElPlus.ElDiffDecisionEventArgs.ElDiffDecisionEventArgs(ElPlus.ElDiffBlock! block, ElPlus.ElDiffDecision decision) -> void
+ElPlus.ElDiffLine
+ElPlus.ElDiffLine.ElDiffLine(ElPlus.ElDiffLineKind kind, string! text) -> void
+ElPlus.ElDiffLine.Kind.get -> ElPlus.ElDiffLineKind
+ElPlus.ElDiffLine.Text.get -> string!
+ElPlus.ElDiffLineKind
+ElPlus.ElDiffLineKind.Added = 1 -> ElPlus.ElDiffLineKind
+ElPlus.ElDiffLineKind.Context = 0 -> ElPlus.ElDiffLineKind
+ElPlus.ElDiffLineKind.Removed = 2 -> ElPlus.ElDiffLineKind
+ElPlus.ElDiffView
+ElPlus.ElDiffView.Accept(ElPlus.ElDiffBlock! block) -> bool
+ElPlus.ElDiffView.Blocks.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElDiffBlock!>!
+ElPlus.ElDiffView.DecisionChanged -> System.EventHandler<ElPlus.ElDiffDecisionEventArgs!>?
+ElPlus.ElDiffView.ElDiffView() -> void
+ElPlus.ElDiffView.Reject(ElPlus.ElDiffBlock! block) -> bool
+ElPlus.ElInlineAction
+ElPlus.ElInlineAction.ElInlineAction(string! id, string! text) -> void
+ElPlus.ElInlineAction.Id.get -> string!
+ElPlus.ElInlineAction.Text.get -> string!
+ElPlus.ElInlineActionEventArgs
+ElPlus.ElInlineActionEventArgs.Action.get -> ElPlus.ElInlineAction!
+ElPlus.ElInlineActionEventArgs.ElInlineActionEventArgs(ElPlus.ElInlineAction! action) -> void
+ElPlus.ElInlineAiToolbar
+ElPlus.ElInlineAiToolbar.ActionInvoked -> System.EventHandler<ElPlus.ElInlineActionEventArgs!>?
+ElPlus.ElInlineAiToolbar.Actions.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElInlineAction!>!
+ElPlus.ElInlineAiToolbar.ElInlineAiToolbar() -> void
+ElPlus.ElInlineAiToolbar.Label.get -> string!
+ElPlus.ElInlineAiToolbar.Label.set -> void
+ElPlus.ElModelOption
+ElPlus.ElModelOption.Detail.get -> string?
+ElPlus.ElModelOption.ElModelOption(string! name, string? provider = null, string? detail = null) -> void
+ElPlus.ElModelOption.Name.get -> string!
+ElPlus.ElModelOption.Provider.get -> string?
+ElPlus.ElModelPicker
+ElPlus.ElModelPicker.Close() -> void
+ElPlus.ElModelPicker.DisplayDetail.get -> string!
+ElPlus.ElModelPicker.DisplayText.get -> string!
+ElPlus.ElModelPicker.ElModelPicker() -> void
+ElPlus.ElModelPicker.HasSelection.get -> bool
+ElPlus.ElModelPicker.IsOpen.get -> bool
+ElPlus.ElModelPicker.IsOpen.set -> void
+ElPlus.ElModelPicker.Models.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElModelOption!>!
+ElPlus.ElModelPicker.Open() -> void
+ElPlus.ElModelPicker.Placeholder.get -> string!
+ElPlus.ElModelPicker.Placeholder.set -> void
+ElPlus.ElModelPicker.SelectedModel.get -> ElPlus.ElModelOption?
+ElPlus.ElModelPicker.SelectedModel.set -> void
+ElPlus.ElModelPicker.SelectionChanged -> System.EventHandler?
+ElPlus.ElModelPicker.Title.get -> string!
+ElPlus.ElModelPicker.Title.set -> void
+ElPlus.ElModelPicker.Toggle() -> void
+ElPlus.ElSuggestionChips
+ElPlus.ElSuggestionChips.ElSuggestionChips() -> void
+ElPlus.ElSuggestionChips.Header.get -> string!
+ElPlus.ElSuggestionChips.Header.set -> void
+ElPlus.ElSuggestionChips.ItemClicked -> System.EventHandler<ElPlus.ElSuggestionEventArgs!>?
+ElPlus.ElSuggestionChips.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElSuggestionItem!>!
+ElPlus.ElSuggestionEventArgs
+ElPlus.ElSuggestionEventArgs.ElSuggestionEventArgs(ElPlus.ElSuggestionItem! suggestion) -> void
+ElPlus.ElSuggestionEventArgs.Suggestion.get -> ElPlus.ElSuggestionItem!
+ElPlus.ElSuggestionItem
+ElPlus.ElSuggestionItem.ElSuggestionItem(string! text, string? hint = null) -> void
+ElPlus.ElSuggestionItem.Hint.get -> string?
+ElPlus.ElSuggestionItem.Text.get -> string!
+ElPlus.ElToolCall
+ElPlus.ElToolCall.Arguments.get -> string!
+ElPlus.ElToolCall.Arguments.set -> void
+ElPlus.ElToolCall.DurationText.get -> string?
+ElPlus.ElToolCall.DurationText.set -> void
+ElPlus.ElToolCall.ElToolCall() -> void
+ElPlus.ElToolCall.ElToolCall(string! name, string? arguments = null, ElPlus.ElToolCallStatus status = ElPlus.ElToolCallStatus.Pending, string? durationText = null, string? summary = null) -> void
+ElPlus.ElToolCall.IsExpanded.get -> bool
+ElPlus.ElToolCall.IsExpanded.set -> void
+ElPlus.ElToolCall.Name.get -> string!
+ElPlus.ElToolCall.Name.set -> void
+ElPlus.ElToolCall.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElToolCall.Result.get -> string?
+ElPlus.ElToolCall.Result.set -> void
+ElPlus.ElToolCall.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.ElToolCall.Status.get -> ElPlus.ElToolCallStatus
+ElPlus.ElToolCall.Status.set -> void
+ElPlus.ElToolCall.Summary.get -> string!
+ElPlus.ElToolCall.Summary.set -> void
+ElPlus.ElToolCallCard
+ElPlus.ElToolCallCard.ElToolCallCard() -> void
+ElPlus.ElToolCallCard.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElToolCall!>!
+ElPlus.ElToolCallStatus
+ElPlus.ElToolCallStatus.Error = 3 -> ElPlus.ElToolCallStatus
+ElPlus.ElToolCallStatus.Pending = 0 -> ElPlus.ElToolCallStatus
+ElPlus.ElToolCallStatus.Running = 1 -> ElPlus.ElToolCallStatus
+ElPlus.ElToolCallStatus.Success = 2 -> ElPlus.ElToolCallStatus
+const ElPlus.ElAgentPlan.PartBorder = "PART_Border" -> string!
+const ElPlus.ElAgentPlan.PartItems = "PART_Items" -> string!
+const ElPlus.ElArtifactCard.PartActionButton = "PART_ActionButton" -> string!
+const ElPlus.ElArtifactCard.PartBorder = "PART_Border" -> string!
+const ElPlus.ElChatStream.PartBorder = "PART_Border" -> string!
+const ElPlus.ElChatStream.PartMessages = "PART_Messages" -> string!
+const ElPlus.ElChatStream.PartScrollViewer = "PART_ScrollViewer" -> string!
+const ElPlus.ElCitationList.PartBorder = "PART_Border" -> string!
+const ElPlus.ElCitationList.PartItems = "PART_Items" -> string!
+const ElPlus.ElContextMeter.PartBorder = "PART_Border" -> string!
+const ElPlus.ElContextMeter.PartProgress = "PART_Progress" -> string!
+const ElPlus.ElDiffView.PartBlocks = "PART_Blocks" -> string!
+const ElPlus.ElDiffView.PartBorder = "PART_Border" -> string!
+const ElPlus.ElInlineAiToolbar.PartActions = "PART_Actions" -> string!
+const ElPlus.ElInlineAiToolbar.PartBorder = "PART_Border" -> string!
+const ElPlus.ElModelPicker.PartBorder = "PART_Border" -> string!
+const ElPlus.ElModelPicker.PartToggle = "PART_Toggle" -> string!
+const ElPlus.ElSuggestionChips.PartBorder = "PART_Border" -> string!
+const ElPlus.ElSuggestionChips.PartItems = "PART_Items" -> string!
+const ElPlus.ElToolCallCard.PartBorder = "PART_Border" -> string!
+const ElPlus.ElToolCallCard.PartItems = "PART_Items" -> string!
+override ElPlus.ElAgentPlan.OnApplyTemplate() -> void
+override ElPlus.ElArtifactCard.OnApplyTemplate() -> void
+override ElPlus.ElChatStream.OnApplyTemplate() -> void
+override ElPlus.ElCitationList.OnApplyTemplate() -> void
+override ElPlus.ElContextMeter.OnApplyTemplate() -> void
+override ElPlus.ElDiffView.OnApplyTemplate() -> void
+override ElPlus.ElInlineAiToolbar.OnApplyTemplate() -> void
+override ElPlus.ElModelPicker.OnApplyTemplate() -> void
+override ElPlus.ElSuggestionChips.OnApplyTemplate() -> void
+override ElPlus.ElToolCallCard.OnApplyTemplate() -> void
+static readonly ElPlus.ElAgentPlan.SummaryProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElAgentPlan.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElArtifactCard.DownloadTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElArtifactCard.KindProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElArtifactCard.PreviewProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElArtifactCard.SizeTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElArtifactCard.SubtitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElArtifactCard.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChatStream.AutoFollowProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.DangerThresholdProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.DisplayTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.LimitProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.PercentTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.RatioProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.StateProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.UsedProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMeter.WarningThresholdProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElInlineAiToolbar.LabelProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.DisplayDetailProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.DisplayTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.HasSelectionProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.IsOpenProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.PlaceholderProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.SelectedModelProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElModelPicker.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSuggestionChips.HeaderProperty -> System.Windows.DependencyProperty!

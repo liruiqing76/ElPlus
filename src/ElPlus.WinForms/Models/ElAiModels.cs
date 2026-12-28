@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
@@ -571,4 +571,285 @@ public sealed class ElCitationEventArgs : EventArgs
 
     /// <summary>被点击的引用来源。</summary>
     public ElCitationItem Citation { get; }
+}
+
+/// <summary>生成产物类型，用于 <see cref="ElArtifactCard"/>。</summary>
+public enum ElArtifactKind
+{
+    /// <summary>文件产物（文档 / 数据文件等）。</summary>
+    File,
+
+    /// <summary>图表产物。</summary>
+    Chart,
+
+    /// <summary>代码 / 配置片段产物。</summary>
+    Code,
+}
+
+/// <summary>Agent 任务计划步骤的状态，用于 <see cref="ElAgentStep"/> 与 <see cref="ElAgentPlan"/>。</summary>
+public enum ElAgentStepStatus
+{
+    /// <summary>待执行。</summary>
+    Pending,
+
+    /// <summary>执行中。</summary>
+    Running,
+
+    /// <summary>已完成。</summary>
+    Success,
+
+    /// <summary>执行失败。</summary>
+    Error,
+
+    /// <summary>已跳过。</summary>
+    Skipped,
+}
+
+/// <summary>Agent 任务计划中的单个步骤，用于 <see cref="ElAgentPlan"/>；属性变化通过 <see cref="INotifyPropertyChanged"/> 驱动刷新。</summary>
+public class ElAgentStep : INotifyPropertyChanged
+{
+    private string _title = string.Empty;
+    private string? _detail;
+    private ElAgentStepStatus _status = ElAgentStepStatus.Pending;
+    private string? _durationText;
+    private string? _dependsOn;
+
+    /// <summary>初始化空步骤。</summary>
+    public ElAgentStep()
+    {
+    }
+
+    /// <summary>初始化 Agent 任务步骤。</summary>
+    /// <param name="title">步骤标题。</param>
+    /// <param name="detail">步骤详细说明；null 表示不展示。</param>
+    /// <param name="status">初始状态，默认 <see cref="ElAgentStepStatus.Pending"/>。</param>
+    /// <param name="durationText">耗时文本（如“1.2 秒”）；null 表示不展示。</param>
+    /// <param name="dependsOn">依赖的前置步骤说明；null 表示不展示。</param>
+    public ElAgentStep(
+        string title,
+        string? detail = null,
+        ElAgentStepStatus status = ElAgentStepStatus.Pending,
+        string? durationText = null,
+        string? dependsOn = null)
+    {
+        _title = title ?? string.Empty;
+        _detail = detail;
+        _status = status;
+        _durationText = durationText;
+        _dependsOn = dependsOn;
+    }
+
+    /// <summary>属性变化时触发。</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>步骤标题，默认空字符串。</summary>
+    public string Title
+    {
+        get => _title;
+        set => SetField(ref _title, value ?? string.Empty);
+    }
+
+    /// <summary>步骤详细说明；null 表示不展示。</summary>
+    public string? Detail
+    {
+        get => _detail;
+        set => SetField(ref _detail, value);
+    }
+
+    /// <summary>步骤状态，默认 <see cref="ElAgentStepStatus.Pending"/>；变化时同步通知 <see cref="IsRetryEnabled"/>。</summary>
+    public ElAgentStepStatus Status
+    {
+        get => _status;
+        set
+        {
+            if (SetField(ref _status, value))
+            {
+                OnPropertyChanged(nameof(IsRetryEnabled));
+            }
+        }
+    }
+
+    /// <summary>耗时文本；null 表示不展示。</summary>
+    public string? DurationText
+    {
+        get => _durationText;
+        set => SetField(ref _durationText, value);
+    }
+
+    /// <summary>依赖的前置步骤说明；null 表示不展示。</summary>
+    public string? DependsOn
+    {
+        get => _dependsOn;
+        set => SetField(ref _dependsOn, value);
+    }
+
+    /// <summary>是否允许重新执行（状态为失败或跳过时为 true），只读。</summary>
+    public bool IsRetryEnabled => _status is ElAgentStepStatus.Error or ElAgentStepStatus.Skipped;
+
+    /// <summary>设置字段并在值变化时触发 <see cref="PropertyChanged"/>。</summary>
+    /// <typeparam name="T">字段类型。</typeparam>
+    /// <param name="field">字段引用。</param>
+    /// <param name="value">新值。</param>
+    /// <param name="propertyName">属性名（由编译器自动填入）。</param>
+    /// <returns>值发生变化返回 true。</returns>
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return false;
+        }
+
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    private void OnPropertyChanged(string? propertyName) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+}
+
+/// <summary>模型选项，用于 <see cref="ElModelPicker"/>；只保存展示信息，不绑定具体供应商实现。</summary>
+public sealed class ElModelOption
+{
+    /// <summary>初始化模型选项。</summary>
+    /// <param name="name">模型名称（不能为空白）。</param>
+    /// <param name="provider">提供方 / 来源；null 或空白表示不展示。</param>
+    /// <param name="detail">附加说明（如上下文长度 / 用途）；null 或空白表示不展示。</param>
+    /// <exception cref="ArgumentException"><paramref name="name"/> 为 null 或空白时抛出。</exception>
+    public ElModelOption(string name, string? provider = null, string? detail = null)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("模型名称不能为空。", nameof(name));
+        }
+
+        Name = name.Trim();
+        var trimmedProvider = provider?.Trim();
+        var trimmedDetail = detail?.Trim();
+        Provider = string.IsNullOrEmpty(trimmedProvider) ? null : trimmedProvider;
+        Detail = string.IsNullOrEmpty(trimmedDetail) ? null : trimmedDetail;
+    }
+
+    /// <summary>模型名称。</summary>
+    public string Name { get; }
+
+    /// <summary>提供方 / 来源；未设置时为 null。</summary>
+    public string? Provider { get; }
+
+    /// <summary>附加说明；未设置时为 null。</summary>
+    public string? Detail { get; }
+}
+
+/// <summary>快捷建议指令条目，用于 <see cref="ElSuggestionChips"/>。</summary>
+public sealed class ElSuggestionItem
+{
+    /// <summary>初始化快捷建议指令。</summary>
+    /// <param name="text">建议指令文案（不能为空白）。</param>
+    /// <param name="hint">悬停提示 / 补充说明；null 或空白表示不展示。</param>
+    /// <exception cref="ArgumentException"><paramref name="text"/> 为 null 或空白时抛出。</exception>
+    public ElSuggestionItem(string text, string? hint = null)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new ArgumentException("建议指令文案不能为空。", nameof(text));
+        }
+
+        Text = text.Trim();
+        var trimmedHint = hint?.Trim();
+        Hint = string.IsNullOrEmpty(trimmedHint) ? null : trimmedHint;
+    }
+
+    /// <summary>建议指令文案。</summary>
+    public string Text { get; }
+
+    /// <summary>补充说明 / 悬停提示；未设置时为 null。</summary>
+    public string? Hint { get; }
+}
+
+/// <summary>内联 AI 操作条目，用于 <see cref="ElInlineAiToolbar"/>。</summary>
+public sealed class ElInlineAction
+{
+    /// <summary>初始化内联 AI 操作。</summary>
+    /// <param name="id">操作标识（由消费方在事件中识别动作，不能为空白）。</param>
+    /// <param name="text">操作展示文案（不能为空白）。</param>
+    /// <exception cref="ArgumentException"><paramref name="id"/> 或 <paramref name="text"/> 为 null 或空白时抛出。</exception>
+    public ElInlineAction(string id, string text)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+        {
+            throw new ArgumentException("操作标识不能为空。", nameof(id));
+        }
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new ArgumentException("操作文案不能为空。", nameof(text));
+        }
+
+        Id = id.Trim();
+        Text = text.Trim();
+    }
+
+    /// <summary>操作标识。</summary>
+    public string Id { get; }
+
+    /// <summary>操作展示文案。</summary>
+    public string Text { get; }
+}
+
+/// <summary>上下文用量状态，用于 <see cref="ElContextMeter"/>。</summary>
+public enum ElContextMeterState
+{
+    /// <summary>正常（低于警告阈值或未设置上限）。</summary>
+    Normal,
+
+    /// <summary>接近上限（达到警告阈值但未达到危险阈值）。</summary>
+    Warning,
+
+    /// <summary>接近耗尽（达到危险阈值）。</summary>
+    Danger,
+}
+
+/// <summary><see cref="ElAgentPlan.StepRetryRequested"/> 的事件参数。</summary>
+public sealed class ElAgentStepEventArgs : EventArgs
+{
+    /// <summary>初始化步骤事件参数。</summary>
+    /// <param name="step">被请求重新执行的步骤。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="step"/> 为 null 时抛出。</exception>
+    public ElAgentStepEventArgs(ElAgentStep step)
+    {
+        Step = step ?? throw new ArgumentNullException(nameof(step));
+    }
+
+    /// <summary>被请求重新执行的步骤。</summary>
+    public ElAgentStep Step { get; }
+}
+
+/// <summary><see cref="ElSuggestionChips.ItemClicked"/> 的事件参数。</summary>
+public sealed class ElSuggestionEventArgs : EventArgs
+{
+    /// <summary>初始化建议点击事件参数。</summary>
+    /// <param name="suggestion">被点击的建议指令。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="suggestion"/> 为 null 时抛出。</exception>
+    public ElSuggestionEventArgs(ElSuggestionItem suggestion)
+    {
+        Suggestion = suggestion ?? throw new ArgumentNullException(nameof(suggestion));
+    }
+
+    /// <summary>被点击的建议指令。</summary>
+    public ElSuggestionItem Suggestion { get; }
+}
+
+/// <summary><see cref="ElInlineAiToolbar.ActionInvoked"/> 的事件参数。</summary>
+public sealed class ElInlineActionEventArgs : EventArgs
+{
+    /// <summary>初始化内联操作事件参数。</summary>
+    /// <param name="action">被触发的操作。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="action"/> 为 null 时抛出。</exception>
+    public ElInlineActionEventArgs(ElInlineAction action)
+    {
+        Action = action ?? throw new ArgumentNullException(nameof(action));
+    }
+
+    /// <summary>被触发的操作。</summary>
+    public ElInlineAction Action { get; }
 }

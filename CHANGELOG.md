@@ -3,6 +3,37 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · AI 场景组件 M3：ElArtifactCard / ElAgentPlan / ElContextMeter / ElModelPicker / ElSuggestionChips / ElInlineAiToolbar（2026-12-28）
+
+> 对应 `docs/AI-UI-PLAN.md` M3；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
+
+### 新增
+
+- **AI 模型**：`ElArtifactKind`（File / Chart / Code）、`ElAgentStepStatus`（Pending / Running / Success / Error / Skipped）、`ElAgentStep`（Title / Detail / Status / DurationText / DependsOn / 只读 IsRetryEnabled，实现 `INotifyPropertyChanged`，Status 变化同步通知 `IsRetryEnabled`）、`ElModelOption`（Name 非空白校验 / Provider / Detail，trim 且空白转 null）、`ElSuggestionItem`（Text 非空白校验 / Hint）、`ElInlineAction`（Id / Text 非空白校验）、`ElContextMeterState`（Normal / Warning / Danger），事件参数 `ElAgentStepEventArgs` / `ElSuggestionEventArgs` / `ElInlineActionEventArgs`（`null` 抛 `ArgumentNullException`）。
+- **`ElArtifactCard`（WPF + WinForms）**：生成产物卡片（文件 / 图表 / 代码三类徽标与语义色），Title（默认「未命名产物」）/ Subtitle / Preview / SizeText / DownloadText（默认「下载」）；空 Subtitle / Preview / SizeText 自动折叠；点击导出按钮触发 `DownloadRequested`（只抛事件，不自行打开或保存文件）。WPF 新增 `ElArtifactCard.xaml`（局部样式 `ElArtifactDownloadButton`，模板部件 `PART_Border` / `PART_ActionButton`）；WinForms 自绘支持鼠标 / Enter / Space 与自动高度。
+- **`ElAgentPlan`（WPF + WinForms）**：Agent 任务计划（Title / Summary / Items）；步骤状态五态文案与语义色映射（待执行 / 执行中 / 已完成 / 失败 / 已跳过）；Detail / DependsOn / DurationText / Summary 空值自动折叠；`Retry(step)` 仅在 Error / Skipped 时置为 Running 并触发 `StepRetryRequested`（外部步骤 / 不可重试返回 `false`，`null` 抛 `ArgumentNullException`）；模板 / 自绘重试按钮仅对可重试步骤启用。WPF 新增 `ElAgentPlan.xaml`（局部样式 `ElAgentPlanRetryButton`，模板部件 `PART_Border` / `PART_Items`）；WinForms 自绘支持点击 / 键盘重试并随内容调整高度。
+- **`ElContextMeter`（WPF + WinForms）**：上下文用量计（Title / Used / Limit / WarningThreshold 默认 `0.75` / DangerThreshold 默认 `0.9`）；只读 `Ratio` / `State` / `DisplayText` / `PercentText`（百分比按 AwayFromZero 取整后加 `%`，`Limit = 0` 时显示 `--`）；状态到进度条与百分比语义色映射（主色 / Warning / Danger）；WPF 负值由 `ValidateValueCallback` 抛 `ArgumentException`，WinForms setter 将负值 clamp 为 0；WPF 模板 `PART_Progress.Value` 绑定只读 `Ratio` 显式声明 `Mode=OneWay`（`ProgressBar.Value` 元数据默认 TwoWay），新增 `ElContextMeter.xaml`（局部样式 `ElContextMeterBar`，模板部件 `PART_Border` / `PART_Progress`）。
+- **`ElModelPicker`（WPF + WinForms）**：模型选择器；`Models` / `SelectedModel` / `Title` / `Placeholder`（默认「选择模型」）/ `IsOpen`（默认 `false`，双向绑定）/ 只读 `HasSelection` / `DisplayText` / `DisplayDetail`（`Provider · Detail` 组合）；`Open()` / `Close()` / `Toggle()` 与 `SelectionChanged`；`SelectedModel` 必须属于 `Models`（否则 `ArgumentException`），集合移除选中项或清空时同步清空选中并触发事件；空集合 / 卸载 / 禁用时忽略或关闭浮层。WPF 浮层经 `OverlayManager.Show(..., MatchTargetWidth = true)`，列表键盘 Down / Up / Enter / Space / Escape 选择与关闭，局部样式 `ElModelPickerItemTemplate` / `ElModelPickerListItem` / `ElModelPickerList` / `ElModelPickerPopupSurface` / `ElModelPickerToggleButton`（模板部件 `PART_Border` / `PART_Toggle`）；WinForms 浮层经 `ElWinOverlayManager.ShowDropdown` + 新增辅助面板 `ModelDropdownList`（悬停 / 键盘 Up / Down / Enter / Space / Escape / Home / End / 滚轮滚动，真实点击提交后关闭并还原焦点）。
+- **`ElSuggestionChips`（WPF + WinForms）**：快捷建议指令（Header 默认「试试这样问」 / Items / `ItemClicked`）；Chip 显示文案，Hint 非空时作为 ToolTip / 说明；Header 空值折叠；WPF 模板 `PART_Items` 换行排布（局部样式 `ElSuggestionChipButton`，模板部件 `PART_Border` / `PART_Items`）；WinForms 按可用宽度自动换行并随增删项调整高度，支持鼠标点击与键盘 Left / Right / Enter / Space，禁用态不触发事件。
+- **`ElInlineAiToolbar`（WPF + WinForms）**：文本选区上的内联 AI 操作条（Label 默认 `"AI"` / Actions / `ActionInvoked`）；Label 空值折叠徽标；WPF 模板 `PART_Actions`（局部样式 `ElInlineAiToolbarActionButton`，模板部件 `PART_Border` / `PART_Actions`）；WinForms 自绘操作按钮支持鼠标点击与键盘 Left / Right / Enter / Space，禁用态不触发事件。
+- **组件令牌 / 样式**：`ElComponentTokens.cs` 追加 ArtifactCard / AgentPlan / ContextMeter / ModelPicker / SuggestionChips / InlineAiToolbar 六组组件令牌；WPF 新增 6 个样式字典并注册 `Foundation.xaml`；WinForms 新增 6 个原生自绘控件、`ModelDropdownList` 辅助面板并登记 `PublicAPI.Unshipped.txt`。
+- **Demo**：WPF 新增 `AiM3Page`（导航「AI · 产物 / 计划 / 用量」）与截图基线 `121-ai-m3-light.png` / `122-ai-m3-dark.png`（共 122 张）；WinForms 新增 `AiM3Page`（同名导航，侧栏扩充为 16 个导航按钮并下移主题状态 / 切换按钮）与 `wf-31-ai-m3-light.png` / `wf-32-ai-m3-dark.png`（共 32 张，旧 30 张随侧栏布局整批重拍）；ApiGen 目录刷新为 WPF 92 / WinForms 90 个控件目录项。
+- **文档与测试**：`docs/AI-UI-PLAN.md` 更新 M3 状态与交付记录；WPF `ElAiM3ControlsTests` 7 条、WinForms `ElAiM3ControlsTests` 7 条（net9.0-windows / net48 双目标）；README 控件计数更新为 WPF 102 个公开控件类 / 106 个源文件、WinForms 103 个控件源文件 / 107 个源文件。
+
+### 已知取舍
+
+- `ElContextMeter` 负值处理双端有意不同：WPF 依赖属性校验抛 `ArgumentException`（失败即显式报错），WinForms 设值 clamp 为 0（与 WinForms 既有数值属性习惯一致）；正常非负输入两端行为完全一致。
+- WPF `ElModelPicker` 的列表模板 / 列表项 / 浮层表面 / 切换按钮样式均定义在 `ElModelPicker.xaml` 局部 `x:Key`，避免合并字典 `StaticResource` 引用父 `Foundation.xaml` 的样式键；WinForms `DropdownForm` 自带 1px 边框内边距，列表宽度为控件宽度减 2。
+- `ElArtifactCard` / `ElSuggestionChips` / `ElInlineAiToolbar` 只抛出事件（`DownloadRequested` / `ItemClicked` / `ActionInvoked`），不自行打开文件、浏览器或执行 AI 操作（外部动作不落到库里）。
+- WinForms `ElModelPicker` 浮层由 `ElWinOverlayManager.ShowDropdown` 托管，`ModelDropdownList` 作为内部辅助面板不进入公共控件 API；列表项高按当前字体测量并随 DPI / 主题字体变化。
+
+### 验证
+
+- `dotnet build ElPlus.sln -warnaserror`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj`：979/979 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 356/356、`net48` 356/356 通过。
+- 视觉基线：WPF 旧图 120/120 通过（阈值 2.00%，容差 24）+ 2 张新 M3 基线；WinForms 旧 30 张中 28 张通过、2 张因侧栏新增第 16 个导航按钮略超 7% 阈值（最大 7.895%），已用新布局整批重拍 32 张基线；两端 `--screenshot` 退出码 0；重拍复验 `tools/visual_diff.py`：WPF 122/122 通过、WinForms 32/32 通过（退出码 0）。
+
 ## [未发布] · AI 场景组件 M2：ElChatStream / ElToolCallCard / ElDiffView / ElCitationList（2026-12-28）
 
 > 对应 `docs/AI-UI-PLAN.md` M2；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
