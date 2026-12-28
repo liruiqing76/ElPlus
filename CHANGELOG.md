@@ -3,6 +3,30 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · AI 场景组件 M1：ElPromptComposer / ElReasoningTrace（2026-12-28）
+
+> 对应 `docs/AI-UI-PLAN.md` M1；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
+
+### 新增
+
+- **AI 模型**：`ElPromptAttachment`（附件名称 / 说明）、`ElReasoningStepStatus`（Pending / Running / Success / Error / Skipped）、`ElReasoningStep`（Title / Detail / Status / DurationText，实现 `INotifyPropertyChanged`）。
+- **`ElPromptComposer`（WPF + WinForms）**：多行提示词输入（WPF 模板 `TextBox` / WinForms 内部原生多行 `TextBox`）、占位文案、附件 chip（可点击 `×` 移除）、`ModelName` / `StatusText` 状态区、Enter 提交 / Shift+Enter 换行并保护 IME 组合输入、`IsStreaming` 时动作按钮切换为停止并触发 `StopRequested`；只读 `CanSubmit` / `IsActionEnabled` / `ActionText`。WPF 新增组件令牌组与 `ElPromptComposer.xaml`（注册到 `Foundation.xaml`）；WinForms 使用 `ElTrackedFont` 管理编辑器字体并自绘圆角外框 / 附件 / 底部动作区。
+- **`ElReasoningTrace`（WPF + WinForms）**：默认折叠的可展开头部（标题 / 摘要 / 运行中指示）+ 步骤列表；步骤状态到语义标签与颜色的映射（WPF XAML `DataTrigger` / WinForms 自绘）并支持模型属性变化实时刷新；`IsExpanded` 双向绑定 + `ExpandedChanged`；WinForms 随展开与内容丰富自动调整高度并支持鼠标 / Space / Enter 切换。
+- **Demo**：WPF 新增 `AiPage`（导航「AI 场景」）与截图基线 `117-ai-light.png` / `118-ai-dark.png`（共 118 张）；WinForms 新增 `AiPage` 与 `wf-27-ai-light.png` / `wf-28-ai-dark.png`（共 28 张）；ApiGen 目录刷新。
+- **文档与测试**：新增 `docs/AI-UI-PLAN.md`（M1 交付记录 + M2 / M3 路线图）；WPF `ElAiControlsTests` 6 条、WinForms `ElAiControlsTests` 6 条（net9.0-windows / net48 双目标）；README 控件计数更新为 WPF 92 个公开控件类 / 96 个源文件、WinForms 93 个控件源文件 / 96 个源文件。
+
+### 已知取舍
+
+- WinForms `ElPromptComposer` 的内部多行 `TextBox` 使用系统原生垂直滚动条（系统滚动条颜色不随主题变化），与现有 `ElInput` TextArea / `ElRichText` / `ElMarkdown` 保持一致。
+- WPF 附件移除按钮使用 `ElPromptComposer.xaml` 内的局部样式：合并字典里的模板无法用 `StaticResource` 引用位于父 `Foundation.xaml` 的样式键。
+
+### 验证
+
+- `dotnet build ElPlus.sln -warnaserror`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj --no-build`：966/966 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build`：`net9.0-windows` 344/344、`net48` 344/344 通过。
+- 视觉基线：WPF 旧图 116/116 通过（阈值 2%，容差 24）+ 2 张新 AI 基线；WinForms 旧图 26/26 通过（阈值 7%，容差 24）+ 2 张新 AI 基线；两端 `--screenshot` 退出码 0。
+
 ## [未发布] · 生产化审计整改（P1-1～P2-6，2026-12-28）
 
 > 对应 `docs/AUDIT-2026-12-27.md`；按审计清单完成全部 P1 / P2 整改并回填验证证据。

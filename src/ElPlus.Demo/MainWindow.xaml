@@ -133,6 +133,11 @@
                                Foreground="{DynamicResource ElBrushTextSecondary}" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="原生 · 窗口 / 系统消息" Tag="native"
                                  GroupName="MainNav" Checked="OnNavChecked" />
+
+                    <TextBlock Text="AI 场景" FontSize="11" FontWeight="SemiBold" Margin="12,14,0,6"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="AI · 提示词 / 推理轨迹" Tag="ai"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
                 </StackPanel>
                 </ScrollViewer>
             </DockPanel>

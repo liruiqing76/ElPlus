@@ -1,0 +1,234 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElReasoningTrace 默认样式：可折叠头部 + 步骤列表。
+        步骤状态（待处理 / 进行中 / 成功 / 失败 / 跳过）到语义色的映射全部在 DataTemplate.Triggers 中完成，
+        C# 只维护模型状态；颜色与尺寸全部引用令牌。
+    -->
+
+    <Style TargetType="{x:Type el:ElReasoningTrace}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElReasoningTraceBorderWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElReasoningTracePadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElReasoningTrace}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElReasoningTraceRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="PART_HeaderToggle"
+                                              Grid.Column="0"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                              Background="{x:Null}"
+                                              BorderThickness="0"
+                                              Padding="{DynamicResource ElReasoningTraceHeaderPadding}"
+                                              Cursor="Hand"
+                                              FocusVisualStyle="{DynamicResource ElFocusVisual}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                            <Border x:Name="headerBorder"
+                                                    Background="{x:Null}"
+                                                    CornerRadius="{DynamicResource ElReasoningTraceHeaderRadius}"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid Grid.Column="0" VerticalAlignment="Center">
+                                                        <Path x:Name="ArrowRight"
+                                                              Data="{x:Static icons:ElIcons.CaretRight}"
+                                                              Fill="{DynamicResource ElBrushTextSecondary}"
+                                                              Stretch="Uniform"
+                                                              Width="{DynamicResource ElReasoningTraceArrowSize}"
+                                                              Height="{DynamicResource ElReasoningTraceArrowSize}" />
+                                                        <Path x:Name="ArrowBottom"
+                                                              Data="{x:Static icons:ElIcons.CaretBottom}"
+                                                              Fill="{DynamicResource ElBrushTextSecondary}"
+                                                              Stretch="Uniform"
+                                                              Width="{DynamicResource ElReasoningTraceArrowSize}"
+                                                              Height="{DynamicResource ElReasoningTraceArrowSize}"
+                                                              Visibility="Collapsed" />
+                                                    </Grid>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Title, RelativeSource={RelativeSource AncestorType={x:Type el:ElReasoningTrace}}}"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElReasoningTraceTitleFontSize}"
+                                                               FontWeight="{DynamicResource ElReasoningTraceTitleFontWeight}"
+                                                               Foreground="{DynamicResource ElBrushTextPrimary}"
+                                                               Margin="{DynamicResource ElReasoningTraceTitleGap}"
+                                                               VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding Summary, RelativeSource={RelativeSource AncestorType={x:Type el:ElReasoningTrace}}}"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElReasoningTraceSummaryFontSize}"
+                                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                               Margin="{DynamicResource ElReasoningTraceSummaryGap}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="ArrowRight" Property="Visibility" Value="Collapsed" />
+                                                    <Setter TargetName="ArrowBottom" Property="Visibility" Value="Visible" />
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="headerBorder" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <Ellipse x:Name="RunningDot"
+                                         Grid.Column="1"
+                                         Width="{DynamicResource ElReasoningTraceRunningDotSize}"
+                                         Height="{DynamicResource ElReasoningTraceRunningDotSize}"
+                                         Fill="{DynamicResource ElBrushPrimary}"
+                                         Margin="{DynamicResource ElReasoningTraceRunningDotMargin}"
+                                         Visibility="Collapsed"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border x:Name="PART_Body"
+                                    Visibility="Collapsed"
+                                    Margin="{DynamicResource ElReasoningTraceBodyMargin}">
+                                <ItemsControl x:Name="PART_Steps"
+                                              ItemsSource="{Binding Items, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="{DynamicResource ElReasoningTraceStepMargin}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border x:Name="StepDot"
+                                                        Grid.Column="0"
+                                                        Width="{DynamicResource ElReasoningTraceStepDotSize}"
+                                                        Height="{DynamicResource ElReasoningTraceStepDotSize}"
+                                                        CornerRadius="{DynamicResource ElCornerRadiusCircle}"
+                                                        Background="{DynamicResource ElBrushBgBase}"
+                                                        BorderBrush="{DynamicResource ElBrushTextPlaceholder}"
+                                                        BorderThickness="{DynamicResource ElReasoningTraceStepDotBorderWidth}"
+                                                        Margin="{DynamicResource ElReasoningTraceStepDotMargin}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Top" />
+                                                <StackPanel Grid.Column="1">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0"
+                                                                   Text="{Binding Title}"
+                                                                   FontFamily="{DynamicResource ElFontFamily}"
+                                                                   FontSize="{DynamicResource ElReasoningTraceStepTitleFontSize}"
+                                                                   Foreground="{DynamicResource ElBrushTextPrimary}"
+                                                                   TextWrapping="Wrap" />
+                                                        <StackPanel Grid.Column="1"
+                                                                    Orientation="Horizontal"
+                                                                    VerticalAlignment="Top"
+                                                                    Margin="{DynamicResource ElReasoningTraceStepStatusGap}">
+                                                            <TextBlock x:Name="StatusText"
+                                                                       Text="待处理"
+                                                                       FontFamily="{DynamicResource ElFontFamily}"
+                                                                       FontSize="{DynamicResource ElReasoningTraceStepStatusFontSize}"
+                                                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                                                            <TextBlock x:Name="DurationText"
+                                                                       Text="{Binding DurationText}"
+                                                                       FontFamily="{DynamicResource ElFontFamily}"
+                                                                       FontSize="{DynamicResource ElReasoningTraceStepStatusFontSize}"
+                                                                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                                                       Margin="{DynamicResource ElReasoningTraceStepDurationGap}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                    <TextBlock x:Name="DetailText"
+                                                               Text="{Binding Detail}"
+                                                               FontFamily="{DynamicResource ElFontFamily}"
+                                                               FontSize="{DynamicResource ElReasoningTraceStepDetailFontSize}"
+                                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                               TextWrapping="Wrap"
+                                                               Margin="{DynamicResource ElReasoningTraceStepDetailGap}" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElReasoningStepStatus.Running}">
+                                                    <Setter TargetName="StepDot" Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                                                    <Setter TargetName="StepDot" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                                                    <Setter TargetName="StatusText" Property="Text" Value="进行中" />
+                                                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElReasoningStepStatus.Success}">
+                                                    <Setter TargetName="StepDot" Property="Background" Value="{DynamicResource ElBrushSuccess}" />
+                                                    <Setter TargetName="StepDot" Property="BorderBrush" Value="{DynamicResource ElBrushSuccess}" />
+                                                    <Setter TargetName="StatusText" Property="Text" Value="已完成" />
+                                                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElReasoningStepStatus.Error}">
+                                                    <Setter TargetName="StepDot" Property="Background" Value="{DynamicResource ElBrushDanger}" />
+                                                    <Setter TargetName="StepDot" Property="BorderBrush" Value="{DynamicResource ElBrushDanger}" />
+                                                    <Setter TargetName="StatusText" Property="Text" Value="失败" />
+                                                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElReasoningStepStatus.Skipped}">
+                                                    <Setter TargetName="StepDot" Property="Background" Value="{DynamicResource ElBrushInfo}" />
+                                                    <Setter TargetName="StepDot" Property="BorderBrush" Value="{DynamicResource ElBrushInfo}" />
+                                                    <Setter TargetName="StatusText" Property="Text" Value="已跳过" />
+                                                    <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushInfo}" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Detail}" Value="{x:Null}">
+                                                    <Setter TargetName="DetailText" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Detail}" Value="">
+                                                    <Setter TargetName="DetailText" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding DurationText}" Value="{x:Null}">
+                                                    <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding DurationText}" Value="">
+                                                    <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True">
+                            <Setter TargetName="PART_Body" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsRunning" Value="True">
+                            <Setter TargetName="RunningDot" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                            <Setter TargetName="PART_Border" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

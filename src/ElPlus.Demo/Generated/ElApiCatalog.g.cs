@@ -633,6 +633,7 @@ public static class ElApiCatalog
             new("Text", "属性", "输入框文本，默认空字符串。"),
         }, new ElApiDemoPage[]
         {
+            new("ai", "AI · 提示词 / 推理轨迹"),
             new("extras", "扩展 · Popconfirm / Anchor 等"),
         }),
         new("ElLink", "Element Plus 风格文字链接。用法：<el:ElLink Type=\"Primary\" Click=\"OnOpen\">查看详情</el:ElLink>。 对应 Element Plus 的 type / underline / icon / href / target / size； 禁用沿用 WPF 的 IsEnabled（对应 Element Plus 的 disabled）。 点击沿用 Button 的 Click / Command；若设置了 Href，点击后还会冒泡 RequestNavigate，由宿主决定如何打开（库内不调用浏览器 / 进程 API）。 尺寸走 Size 或祖先的 SizeProperty，三档字号 12 / 14 / 16。", new ElApiMember[]
@@ -671,6 +672,7 @@ public static class ElApiCatalog
             new("Text", "属性", "输入框文本（双向绑定默认开启），默认空字符串。"),
         }, new ElApiDemoPage[]
         {
+            new("ai", "AI · 提示词 / 推理轨迹"),
             new("extras", "扩展 · Popconfirm / Anchor 等"),
         }),
         new("ElMenu", "Element Plus 风格菜单。用法： <el:ElMenu Mode=\"Vertical\" SelectedName=\"home\"><el:ElMenuItem Name=\"home\" Title=\"首页\" /><el:ElSubMenu Title=\"系统\">…</el:ElSubMenu></el:ElMenu>。 对应 Element Plus el-menu：垂直 / 水平模式（Mode）、折叠（Collapse）、 子菜单内联展开或浮层弹出（水平与折叠模式经 OverlayManager 弹出）、 受控 / 非受控选中项（SelectedName）与手风琴（UniqueOpened）。", new ElApiMember[]
@@ -770,6 +772,12 @@ public static class ElApiCatalog
             new("composite", "组合 · 表单卡片"),
             new("progress", "组件 · Progress"),
         }),
+        new("ElPromptComposer", "", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
+            new("ai", "AI · 提示词 / 推理轨迹"),
+        }),
         new("ElRadio", "Element Plus 风格单选框。用法：<el:ElRadio Value=\"1\">选项一</el:ElRadio>。 继承 RadioButton（保留 IsChecked / Content / 键盘 Space 切换）， 增加 Value 供 ElRadioGroup 绑定选中值；尺寸走 Size 三档。 禁用沿用 IsEnabled。", new ElApiMember[]
         {
             new("Border", "属性", "是否显示外层边框，默认 false。"),
@@ -818,6 +826,12 @@ public static class ElApiCatalog
         {
             new("modern", "现代 · 布局 / 富文本 / V2"),
             new("slider-rate", "输入 · ElSlider / ElRate"),
+        }),
+        new("ElReasoningTrace", "", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
+            new("ai", "AI · 提示词 / 推理轨迹"),
         }),
         new("ElResult", "Element Plus 风格结果页。用法：<el:ElResult Icon=\"Success\" Title=\"提交成功\" SubTitle=\"订单已创建\"><el:ElButton Content=\"返回\" /></el:ElResult>。 对应 Element Plus 的 icon / title / sub-title / 默认插槽： Icon 决定大图标与语义色（Success / Warning / Info / Error）， Title / SubTitle 为空时对应行收起，Content 是底部操作区。", new ElApiMember[]
         {

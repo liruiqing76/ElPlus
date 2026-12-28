@@ -175,6 +175,7 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("advanced", "高级 · 日期 / 上传"),
+            new("ai", "AI · 提示词 / 轨迹"),
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
             new("display", "展示 · 文本 / 容器"),
@@ -691,6 +692,7 @@ public static class ElWinApiCatalog
             new("RemoveTag", "方法", "移除指定标签。"),
         }, new ElWinApiDemoPage[]
         {
+            new("ai", "AI · 提示词 / 轨迹"),
             new("form", "表单 · 输入控件"),
         }),
         new("ElLedLabel", "WinForms 原生自绘 LED 指示灯 + 文本（P4 工业小件）：圆点灯亮灭 + 状态文本，灯色默认走语义色。", new ElWinApiMember[]
@@ -748,6 +750,7 @@ public static class ElWinApiCatalog
             new("RefreshSuggestions", "方法", "按当前文本重新计算候选并刷新浮层，对齐 WPF ElMention.RefreshSuggestions。"),
         }, new ElWinApiDemoPage[]
         {
+            new("ai", "AI · 提示词 / 轨迹"),
             new("phase7", "补充 · 编辑器 / 交互"),
         }),
         new("ElMenu", "WinForms 导航菜单，对应 Element Plus 的 el-menu。 垂直模式内联展开子菜单，水平模式以经 ElWinOverlayManager 创建的浮层展示子项； 支持选中项（SelectedName）、禁用项、唯一展开与键盘导航。", new ElWinApiMember[]
@@ -861,6 +864,12 @@ public static class ElWinApiCatalog
         {
             new("display", "展示 · 文本 / 容器"),
         }),
+        new("ElPromptComposer", "", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai", "AI · 提示词 / 轨迹"),
+        }),
         new("ElRadarChart", "WinForms 原生自绘雷达图（P4 超集扩围滚动项）：N 维指标轴 + 多系列填充多边形。 网格环与维度文本取主题中性色，系列色走主题主色派生色板，深浅主题切换即时重绘。", new ElWinApiMember[]
         {
             new("Indicators", "属性", "维度指标名（按顺序均匀分布在圆周上）；修改后请调用 Invalidate 方法重绘。"),
@@ -922,6 +931,12 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("form", "表单 · 输入控件"),
+        }),
+        new("ElReasoningTrace", "", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai", "AI · 提示词 / 轨迹"),
         }),
         new("ElResult", "WinForms 原生自绘结果页，对应 Element Plus 的 el-result。 由状态图标、标题与副标题组成。", new ElWinApiMember[]
         {

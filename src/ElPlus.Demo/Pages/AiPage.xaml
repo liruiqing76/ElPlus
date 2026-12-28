@@ -1,0 +1,82 @@
+<UserControl x:Class="ElPlus.Demo.Pages.AiPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="https://elplus.dev/wpf">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,32">
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElPromptComposer · AI 提示词输入器" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
+                               Text="多行输入 + 附件 chip + 模型 / 状态信息 + 发送 / 停止动作。Enter 提交、Shift+Enter 换行（忽略输入法组合中的 Enter）；IsStreaming=True 时按钮切换为停止并触发 StopRequested。" />
+
+                    <el:ElPromptComposer x:Name="ComposerDemo"
+                                         Placeholder="描述你希望 AI 完成的任务…"
+                                         ModelName="ElPlus-AI · 预览模型"
+                                         StatusText="就绪 · Enter 发送 / Shift+Enter 换行"
+                                         SendRequested="OnSendRequested"
+                                         StopRequested="OnStopRequested"
+                                         TextChanged="OnComposerTextChanged" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Style="{StaticResource DemoButtonStyle}" Content="添加附件" Click="OnAddAttachment" />
+                        <Button Style="{StaticResource DemoButtonStyle}" Content="清空" Margin="8,0,0,0" Click="OnClearComposer" />
+                        <Button Style="{StaticResource DemoButtonStyle}" Content="切换流式状态" Margin="8,0,0,0" Click="OnToggleStreaming" />
+                        <TextBlock x:Name="ComposerEventText" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   FontSize="{DynamicResource ElFontSizeSmall}"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElReasoningTrace · 思考 / 执行轨迹" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
+                               Text="默认折叠的头部（标题 / 摘要 / 运行中指示）与可展开步骤列表；步骤状态 待处理 / 进行中 / 成功 / 失败 / 已跳过 由 XAML 触发器映射到语义色，模型通过 INotifyPropertyChanged 实时驱动刷新。" />
+
+                    <el:ElReasoningTrace x:Name="TraceDemo"
+                                         Title="思考过程"
+                                         Summary="共 5 步 · 2.6 秒"
+                                         IsExpanded="True"
+                                         IsRunning="True"
+                                         Margin="0,0,0,10" />
+                    <el:ElReasoningTrace x:Name="CollapsedTraceDemo"
+                                         Title="工具调用记录"
+                                         Summary="1 次调用 · 已折叠"
+                                         Margin="0,0,0,10" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource DemoButtonStyle}" Content="模拟下一步" Click="OnAdvanceStep" />
+                        <Button Style="{StaticResource DemoButtonStyle}" Content="重置轨迹" Margin="8,0,0,0" Click="OnResetTrace" />
+                        <TextBlock x:Name="TraceEventText" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   FontSize="{DynamicResource ElFontSizeSmall}"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElPromptComposer Placeholder=&quot;描述任务…&quot; ModelName=&quot;模型&quot; IsStreaming=&quot;{Binding IsStreaming}&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElReasoningTrace Title=&quot;思考过程&quot; Items=&quot;{Binding Steps}&quot; IsExpanded=&quot;{Binding IsOpen, Mode=TwoWay}&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;!-- 步骤：new ElReasoningStep(&quot;检索上下文&quot;, detail, ElReasoningStepStatus.Success, &quot;0.9 秒&quot;) --&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

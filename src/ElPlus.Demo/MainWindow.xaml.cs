@@ -167,6 +167,10 @@ public partial class MainWindow : Window
                     page = new NativePage();
                     entry = (page, "WPF 原生", "ElWindow / ElSystemMessage / ElSystemNotification · 独立于 OverlayManager 的 WPF / Windows 原生能力");
                     break;
+                case "ai":
+                    page = new AiPage();
+                    entry = (page, "AI 场景", "ElPromptComposer / ElReasoningTrace · 多行提示词 / 附件 / 流式停止 / 推理轨迹");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");

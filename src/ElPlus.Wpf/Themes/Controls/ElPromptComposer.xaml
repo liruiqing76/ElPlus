@@ -1,0 +1,242 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElPromptComposer 默认样式：多行提示词输入 + 附件区 + 底部状态 / 动作区。
+        所有颜色与尺寸引用令牌；发送 / 停止按钮的状态通过 DataTrigger 绑定 IsStreaming 切换语义色。
+    -->
+
+    <Style x:Key="ElPromptComposerRemoveButton" TargetType="{x:Type Button}">
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElCornerRadiusCircle}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElPromptComposer}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElPromptComposerBorderWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElPromptComposerPadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElPromptComposer}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElPromptComposerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            MinHeight="{DynamicResource ElPromptComposerMinHeight}"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <ItemsControl x:Name="PART_Attachments"
+                                          Grid.Row="0"
+                                          ItemsSource="{Binding Attachments, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Margin="{DynamicResource ElPromptComposerAttachmentPanelMargin}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource ElBrushFillLight}"
+                                                BorderBrush="{DynamicResource ElBrushBorderLight}"
+                                                BorderThickness="{DynamicResource ElPromptComposerAttachmentBorderWidth}"
+                                                CornerRadius="{DynamicResource ElPromptComposerAttachmentRadius}"
+                                                Padding="{DynamicResource ElPromptComposerAttachmentPadding}"
+                                                Margin="{DynamicResource ElPromptComposerAttachmentGap}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontFamily="{DynamicResource ElFontFamily}"
+                                                           FontSize="{DynamicResource ElPromptComposerAttachmentFontSize}"
+                                                           Foreground="{DynamicResource ElBrushTextRegular}"
+                                                           VerticalAlignment="Center" />
+                                                <Button Content="×"
+                                                        Style="{StaticResource ElPromptComposerRemoveButton}"
+                                                        Width="{DynamicResource ElPromptComposerAttachmentRemoveSize}"
+                                                        Height="{DynamicResource ElPromptComposerAttachmentRemoveSize}"
+                                                        Margin="{DynamicResource ElPromptComposerAttachmentRemoveMargin}"
+                                                        FontSize="{DynamicResource ElPromptComposerAttachmentRemoveFontSize}"
+                                                        Foreground="{DynamicResource ElBrushTextSecondary}"
+                                                        ToolTip="移除附件" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Grid Grid.Row="1">
+                                <TextBox x:Name="PART_Input"
+                                         Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True"
+                                         AcceptsTab="False"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         MinHeight="{DynamicResource ElPromptComposerInputMinHeight}"
+                                         Background="{x:Null}"
+                                         BorderThickness="0"
+                                         Padding="{DynamicResource ElPromptComposerInputPadding}"
+                                         VerticalContentAlignment="Top"
+                                         Foreground="{TemplateBinding Foreground}"
+                                         CaretBrush="{DynamicResource ElBrushTextPrimary}"
+                                         FontFamily="{DynamicResource ElFontFamily}"
+                                         FontSize="{DynamicResource ElPromptComposerInputFontSize}"
+                                         FocusVisualStyle="{x:Null}" />
+                                <TextBlock x:Name="PART_Placeholder"
+                                           Text="{Binding Placeholder, RelativeSource={RelativeSource TemplatedParent}}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElPromptComposerInputFontSize}"
+                                           Margin="{DynamicResource ElPromptComposerPlaceholderMargin}"
+                                           TextWrapping="Wrap"
+                                           Visibility="Collapsed"
+                                           IsHitTestVisible="False" />
+                            </Grid>
+
+                            <Grid Grid.Row="2" Margin="{DynamicResource ElPromptComposerFooterGap}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse x:Name="PART_StatusDot"
+                                             Width="{DynamicResource ElPromptComposerFooterDotSize}"
+                                             Height="{DynamicResource ElPromptComposerFooterDotSize}"
+                                             Fill="{DynamicResource ElBrushTextPlaceholder}"
+                                             Margin="{DynamicResource ElPromptComposerFooterDotMargin}"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding StatusText, RelativeSource={RelativeSource TemplatedParent}}"
+                                               FontFamily="{DynamicResource ElFontFamily}"
+                                               FontSize="{DynamicResource ElPromptComposerFooterFontSize}"
+                                               Foreground="{DynamicResource ElBrushTextSecondary}"
+                                               VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding ModelName, RelativeSource={RelativeSource TemplatedParent}}"
+                                               FontFamily="{DynamicResource ElFontFamily}"
+                                               FontSize="{DynamicResource ElPromptComposerFooterFontSize}"
+                                               Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                               Margin="{DynamicResource ElPromptComposerHintMargin}"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Button x:Name="PART_ActionButton"
+                                        Grid.Column="1"
+                                        Content="{Binding ActionText, RelativeSource={RelativeSource TemplatedParent}}"
+                                        IsEnabled="{Binding IsActionEnabled, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Height="{DynamicResource ElPromptComposerActionHeight}"
+                                        Padding="{DynamicResource ElPromptComposerActionPadding}"
+                                        FontSize="{DynamicResource ElPromptComposerActionFontSize}"
+                                        BorderThickness="{DynamicResource ElPromptComposerActionBorderWidth}"
+                                        Cursor="Hand"
+                                        FocusVisualStyle="{DynamicResource ElFocusVisual}">
+                                    <Button.Style>
+                                        <Style TargetType="{x:Type Button}">
+                                            <Setter Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource ElBrushWhite}" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="{DynamicResource ElPromptComposerActionRadius}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsStreaming, RelativeSource={RelativeSource AncestorType={x:Type el:ElPromptComposer}}}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource ElBrushDanger}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDanger}" />
+                                                </DataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                        <Condition Binding="{Binding IsStreaming, RelativeSource={RelativeSource AncestorType={x:Type el:ElPromptComposer}}}" Value="False" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Background" Value="{DynamicResource ElBrushPrimaryLight3}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight3}" />
+                                                </MultiDataTrigger>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                                        <Condition Binding="{Binding IsStreaming, RelativeSource={RelativeSource AncestorType={x:Type el:ElPromptComposer}}}" Value="True" />
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Background" Value="{DynamicResource ElBrushDangerLight3}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDangerLight3}" />
+                                                </MultiDataTrigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource ElBrushPrimaryDark2}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryDark2}" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                                                    <Setter Property="Cursor" Value="Arrow" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="PART_Border" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsStreaming" Value="True">
+                            <Setter TargetName="PART_StatusDot" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Border" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                            <Setter TargetName="PART_Border" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -3,3 +3,94 @@ ElPlus.ElSystemNotificationOptions.ApplicationName.get -> string!
 ElPlus.ElSystemNotificationOptions.ApplicationName.set -> void
 ElPlus.ElSystemNotificationOptions.TrayIcon.get -> System.Drawing.Icon?
 ElPlus.ElSystemNotificationOptions.TrayIcon.set -> void
+ElPlus.ElPromptAttachment
+ElPlus.ElPromptAttachment.Detail.get -> string?
+ElPlus.ElPromptAttachment.ElPromptAttachment(string! name, string? detail = null) -> void
+ElPlus.ElPromptAttachment.Name.get -> string!
+ElPlus.ElPromptComposer
+ElPlus.ElPromptComposer.ActionText.get -> string!
+ElPlus.ElPromptComposer.AddAttachment(string! name, string? detail = null) -> ElPlus.ElPromptAttachment?
+ElPlus.ElPromptComposer.Attachments.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElPromptAttachment!>!
+ElPlus.ElPromptComposer.CanSubmit.get -> bool
+ElPlus.ElPromptComposer.Clear() -> void
+ElPlus.ElPromptComposer.ElPromptComposer() -> void
+ElPlus.ElPromptComposer.IsActionEnabled.get -> bool
+ElPlus.ElPromptComposer.IsStreaming.get -> bool
+ElPlus.ElPromptComposer.IsStreaming.set -> void
+ElPlus.ElPromptComposer.ModelName.get -> string!
+ElPlus.ElPromptComposer.ModelName.set -> void
+ElPlus.ElPromptComposer.Placeholder.get -> string!
+ElPlus.ElPromptComposer.Placeholder.set -> void
+ElPlus.ElPromptComposer.RemoveAttachment(ElPlus.ElPromptAttachment? attachment) -> bool
+ElPlus.ElPromptComposer.SendRequested -> System.EventHandler?
+ElPlus.ElPromptComposer.SendText.get -> string!
+ElPlus.ElPromptComposer.SendText.set -> void
+ElPlus.ElPromptComposer.StatusText.get -> string!
+ElPlus.ElPromptComposer.StatusText.set -> void
+ElPlus.ElPromptComposer.StopRequested -> System.EventHandler?
+ElPlus.ElPromptComposer.StopText.get -> string!
+ElPlus.ElPromptComposer.StopText.set -> void
+ElPlus.ElPromptComposer.Submit() -> void
+ElPlus.ElPromptComposer.SubmitOnEnter.get -> bool
+ElPlus.ElPromptComposer.SubmitOnEnter.set -> void
+ElPlus.ElPromptComposer.Text.get -> string!
+ElPlus.ElPromptComposer.Text.set -> void
+ElPlus.ElPromptComposer.TextChanged -> System.EventHandler?
+ElPlus.ElReasoningStep
+ElPlus.ElReasoningStep.Detail.get -> string?
+ElPlus.ElReasoningStep.Detail.set -> void
+ElPlus.ElReasoningStep.DurationText.get -> string?
+ElPlus.ElReasoningStep.DurationText.set -> void
+ElPlus.ElReasoningStep.ElReasoningStep() -> void
+ElPlus.ElReasoningStep.ElReasoningStep(string! title, string? detail = null, ElPlus.ElReasoningStepStatus status = ElPlus.ElReasoningStepStatus.Pending, string? durationText = null) -> void
+ElPlus.ElReasoningStep.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElReasoningStep.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.ElReasoningStep.Status.get -> ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningStep.Status.set -> void
+ElPlus.ElReasoningStep.Title.get -> string!
+ElPlus.ElReasoningStep.Title.set -> void
+ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningStepStatus.Error = 3 -> ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningStepStatus.Pending = 0 -> ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningStepStatus.Running = 1 -> ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningStepStatus.Skipped = 4 -> ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningStepStatus.Success = 2 -> ElPlus.ElReasoningStepStatus
+ElPlus.ElReasoningTrace
+ElPlus.ElReasoningTrace.ElReasoningTrace() -> void
+ElPlus.ElReasoningTrace.ExpandedChanged -> System.EventHandler?
+ElPlus.ElReasoningTrace.IsExpanded.get -> bool
+ElPlus.ElReasoningTrace.IsExpanded.set -> void
+ElPlus.ElReasoningTrace.IsRunning.get -> bool
+ElPlus.ElReasoningTrace.IsRunning.set -> void
+ElPlus.ElReasoningTrace.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElReasoningStep!>!
+ElPlus.ElReasoningTrace.Summary.get -> string!
+ElPlus.ElReasoningTrace.Summary.set -> void
+ElPlus.ElReasoningTrace.Title.get -> string!
+ElPlus.ElReasoningTrace.Title.set -> void
+const ElPlus.ElPromptComposer.PartActionButton = "PART_ActionButton" -> string!
+const ElPlus.ElPromptComposer.PartAttachments = "PART_Attachments" -> string!
+const ElPlus.ElPromptComposer.PartBorder = "PART_Border" -> string!
+const ElPlus.ElPromptComposer.PartInput = "PART_Input" -> string!
+const ElPlus.ElPromptComposer.PartPlaceholder = "PART_Placeholder" -> string!
+const ElPlus.ElPromptComposer.PartStatusDot = "PART_StatusDot" -> string!
+const ElPlus.ElReasoningTrace.PartBody = "PART_Body" -> string!
+const ElPlus.ElReasoningTrace.PartBorder = "PART_Border" -> string!
+const ElPlus.ElReasoningTrace.PartHeaderToggle = "PART_HeaderToggle" -> string!
+const ElPlus.ElReasoningTrace.PartSteps = "PART_Steps" -> string!
+override ElPlus.ElPromptComposer.OnApplyTemplate() -> void
+override ElPlus.ElReasoningTrace.OnApplyTemplate() -> void
+static readonly ElPlus.ElPromptComposer.ActionTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.CanSubmitProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.IsActionEnabledProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.IsStreamingProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.ModelNameProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.PlaceholderProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.SendTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.StatusTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.StopTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.SubmitOnEnterProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPromptComposer.TextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElReasoningTrace.IsExpandedProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElReasoningTrace.IsRunningProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElReasoningTrace.SummaryProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElReasoningTrace.TitleProperty -> System.Windows.DependencyProperty!

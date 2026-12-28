@@ -304,3 +304,87 @@ static ElPlus.WinForms.ElWinLocale.Reset() -> void
 static ElPlus.WinForms.ElWinLocale.ZhCN.get -> ElPlus.WinForms.ElWinLocale!
 static ElPlus.WinForms.ElWinLocale.ZhTW.get -> ElPlus.WinForms.ElWinLocale!
 virtual ElPlus.WinForms.ElControlBase.OnLocaleChanged() -> void
+ElPlus.WinForms.ElPromptComposer.ActionText.get -> string!
+ElPlus.WinForms.ElPromptComposer.AddAttachment(string! name, string? detail = null) -> ElPlus.WinForms.ElPromptAttachment?
+ElPlus.WinForms.ElPromptComposer.CanSubmit.get -> bool
+ElPlus.WinForms.ElPromptComposer.Clear() -> void
+ElPlus.WinForms.ElPromptComposer.IsActionEnabled.get -> bool
+ElPlus.WinForms.ElPromptComposer.RemoveAttachment(ElPlus.WinForms.ElPromptAttachment? attachment) -> bool
+ElPlus.WinForms.ElPromptComposer.SendText.get -> string!
+ElPlus.WinForms.ElPromptComposer.SendText.set -> void
+ElPlus.WinForms.ElPromptComposer.StopText.get -> string!
+ElPlus.WinForms.ElPromptComposer.StopText.set -> void
+ElPlus.WinForms.ElPromptComposer.Submit() -> void
+override ElPlus.WinForms.ElPromptComposer.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElPromptComposer.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElPromptComposer.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPromptComposer.OnThemeChanged() -> void
+override ElPlus.WinForms.ElPromptComposer.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElPromptAttachment
+ElPlus.WinForms.ElPromptAttachment.Detail.get -> string?
+ElPlus.WinForms.ElPromptAttachment.ElPromptAttachment(string! name, string? detail = null) -> void
+ElPlus.WinForms.ElPromptAttachment.Name.get -> string!
+ElPlus.WinForms.ElPromptComposer
+ElPlus.WinForms.ElPromptComposer.Attachments.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElPromptAttachment!>!
+ElPlus.WinForms.ElPromptComposer.ElPromptComposer() -> void
+ElPlus.WinForms.ElPromptComposer.IsStreaming.get -> bool
+ElPlus.WinForms.ElPromptComposer.IsStreaming.set -> void
+ElPlus.WinForms.ElPromptComposer.ModelName.get -> string!
+ElPlus.WinForms.ElPromptComposer.ModelName.set -> void
+ElPlus.WinForms.ElPromptComposer.Placeholder.get -> string!
+ElPlus.WinForms.ElPromptComposer.Placeholder.set -> void
+ElPlus.WinForms.ElPromptComposer.SendRequested -> System.EventHandler?
+ElPlus.WinForms.ElPromptComposer.StatusText.get -> string!
+ElPlus.WinForms.ElPromptComposer.StatusText.set -> void
+ElPlus.WinForms.ElPromptComposer.StopRequested -> System.EventHandler?
+ElPlus.WinForms.ElPromptComposer.SubmitOnEnter.get -> bool
+ElPlus.WinForms.ElPromptComposer.SubmitOnEnter.set -> void
+ElPlus.WinForms.ElPromptComposer.Text.get -> string!
+ElPlus.WinForms.ElPromptComposer.Text.set -> void
+ElPlus.WinForms.ElReasoningStep
+ElPlus.WinForms.ElReasoningStep.Detail.get -> string?
+ElPlus.WinForms.ElReasoningStep.Detail.set -> void
+ElPlus.WinForms.ElReasoningStep.DurationText.get -> string?
+ElPlus.WinForms.ElReasoningStep.DurationText.set -> void
+ElPlus.WinForms.ElReasoningStep.ElReasoningStep() -> void
+ElPlus.WinForms.ElReasoningStep.ElReasoningStep(string! title, string? detail = null, ElPlus.WinForms.ElReasoningStepStatus status = ElPlus.WinForms.ElReasoningStepStatus.Pending, string? durationText = null) -> void
+ElPlus.WinForms.ElReasoningStep.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElReasoningStep.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.WinForms.ElReasoningStep.Status.get -> ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningStep.Status.set -> void
+ElPlus.WinForms.ElReasoningStep.Title.get -> string!
+ElPlus.WinForms.ElReasoningStep.Title.set -> void
+ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningStepStatus.Error = 3 -> ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningStepStatus.Pending = 0 -> ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningStepStatus.Running = 1 -> ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningStepStatus.Skipped = 4 -> ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningStepStatus.Success = 2 -> ElPlus.WinForms.ElReasoningStepStatus
+ElPlus.WinForms.ElReasoningTrace
+ElPlus.WinForms.ElReasoningTrace.ElReasoningTrace() -> void
+ElPlus.WinForms.ElReasoningTrace.ExpandedChanged -> System.EventHandler?
+ElPlus.WinForms.ElReasoningTrace.IsExpanded.get -> bool
+ElPlus.WinForms.ElReasoningTrace.IsExpanded.set -> void
+ElPlus.WinForms.ElReasoningTrace.IsRunning.get -> bool
+ElPlus.WinForms.ElReasoningTrace.IsRunning.set -> void
+ElPlus.WinForms.ElReasoningTrace.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElReasoningStep!>!
+ElPlus.WinForms.ElReasoningTrace.Summary.get -> string!
+ElPlus.WinForms.ElReasoningTrace.Summary.set -> void
+ElPlus.WinForms.ElReasoningTrace.Title.get -> string!
+ElPlus.WinForms.ElReasoningTrace.Title.set -> void
+override ElPlus.WinForms.ElReasoningTrace.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElReasoningTrace.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnThemeChanged() -> void
+override ElPlus.WinForms.ElReasoningTrace.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
