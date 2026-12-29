@@ -3,6 +3,32 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [v1.4.0] · ElPlus MCP Server（给编码 Agent 调用）（2026-12-30）
+
+> 新增独立工具工程 `tools/ElPlus.Mcp`（net9.0，stdio JSON-RPC 2.0 / Model Context Protocol）与 `tests/ElPlus.Mcp.Tests`；不修改三个运行时库，零第三方运行时依赖（仅 .NET 9 与 `System.Text.Json`，引用 `ElPlus.Core` 复用令牌 / 主题数据）。
+
+### 新增
+
+- **MCP Server（`tools/ElPlus.Mcp`）**：支持 `initialize` / `ping` / `notifications/initialized` / `tools/list` / `tools/call` / `resources/list` / `resources/read` / `prompts/list`；协议版本兼容 `2024-11-05` / `2025-03-26` / `2025-06-18`（未知回落 `2024-11-05`）；stdout 只输出单行 JSON-RPC，恰好换行分隔，诊断走 stderr；`--stdio`、`--root`、`--version`、`--list-tools`、`--help`。
+- **9 个只读工具**：`search_components`（关键词 + framework + limit 搜索双端控件目录）、`get_component`（完整成员与 Demo 页，支持省略 `El` 前缀）、`get_demo_page`（按导航 key 解析 MainWindow / MainForm 并读取 Demo 源码）、`list_themes`（8 套内置主题语义色与标量覆盖）、`list_tokens`（core / color / component 令牌，含 Light / Dark 十六进制与 `ElBrush*` / `ElColor*` 键）、`search_docs`、`read_doc`（白名单文档与 `maxChars` 截断）、`list_screenshots`、`get_screenshot`（MCP `image` base64 PNG 内容）。
+- **资源**：`elplus://catalog/wpf`、`elplus://catalog/winforms`、`elplus://themes`、`elplus://tokens`、`elplus://docs/<file>.md`、`elplus://repo/<README|AGENTS|CHANGELOG>.md`。
+- **数据同源**：WPF / WinForms 控件目录直接链接编译 `ElApiCatalog.g.cs` / `ElWinApiCatalog.g.cs`（ApiGen 生成物），CI 的 API 目录新鲜度检查同时保护 MCP 数据；未检测到仓库根目录时目录 / 主题 / 核心令牌工具仍可用，源码 / 文档 / 截图工具返回明确 `isError`。
+- **安全边界**：全部工具只读；`read_doc` 仅允许 README / AGENTS / CHANGELOG 与 `docs/*.md`，Demo 与截图限制在仓库 `src/` / `artifacts/` 白名单目录，拒绝绝对路径与 `.` / `..` 路径段。
+- **文档 / CI**：新增 `docs/MCP.md`（完整操作手册：前置条件、启动参数与退出码、ZCode / Claude Desktop / Claude Code / Cursor / VS Code / Codex 客户端配置、publish 分发、9 个工具 / 资源参考、错误码、排障、安全约束）与 `docs/MCP-INTEGRATION.md`（集成方案：架构与数据流、客户端接入矩阵、分发形态、分阶段落地路线、Agent 使用闭环、验收清单与风险对策）；README 与 AGENTS 文档入口同步；`ci.yml` 与 `release.yml` 追加 MCP 测试步骤；`ElPlus.sln` 纳入 `ElPlus.Mcp` 与 `ElPlus.Mcp.Tests`。
+
+### 已知取舍
+
+- MCP 工具工程当前为仓库内工具（`IsPackable=false`），未打包为 `dotnet tool`；客户端配置直接指向构建产物 `ElPlus.Mcp.dll` 或 `dotnet run --project tools/ElPlus.Mcp`。
+- 协议实现手写 JSON-RPC / Schema，未引入官方 MCP C# SDK，以保持零第三方依赖与离线可用；仅实现只读工具 / 资源场景所需的方法，`resources/subscribe` 与 `prompts/list` 返回空能力。
+- 依赖仓库源码 / 文档 / 截图的工具需要 `--root` 或 `ELPLUS_REPO_ROOT`（或从仓库内启动自动查找 `ElPlus.sln`）；脱离仓库时仅嵌入的 API 目录、主题与核心 / 语义令牌可用。
+
+### 验证
+
+- `dotnet build ElPlus.sln --no-incremental -warnaserror`：0 警告 0 错误（Debug）；`dotnet build ElPlus.sln -c Release --no-incremental -warnaserror`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Mcp.Tests/ElPlus.Mcp.Tests.csproj`：12/12 通过（含真实启动 `ElPlus.Mcp.dll --stdio` 集成测试）。
+- 回归：`tests/ElPlus.Tests` 1017/1017 通过（含 `StandardsGuardTests` 25 条）；`tests/ElPlus.WinForms.Tests` `net9.0-windows` 372/372、`net48` 372/372 通过。
+- ApiGen 新鲜度：`tools/ElPlus.ApiGen` 重跑后 `ElApiCatalog.g.cs` / `ElWinApiCatalog.g.cs` 无 diff（WPF 112 / WinForms 103 个控件目录项）。
+
 ## [v1.3.0] · AI 场景组件 M4：ElApprovalCard / ElTerminalView / ElAgentTree / ElMarkdown 流式增强（2026-12-30）
 
 > 对应 `docs/AI-UI-PLAN.md` M4（Human-in-the-loop 执行闭环）；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。

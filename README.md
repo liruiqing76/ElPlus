@@ -32,10 +32,11 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 - i18n（`ElLocale`：8 套内置语言包 `zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`，可自定义）与 `ElConfigScope` 局部配置作用域
 - UI 自动化（AutomationPeer）覆盖输入、选择、日期、菜单、对话框、表格、标签页、树、分页等主要控件
 - AI 场景组件（M1 + M2 + M3 + M4）：输入与过程 —— `ElPromptComposer`（多行提示词输入 / 附件 chip / IME 安全 Enter 提交 / 流式停止）与 `ElReasoningTrace`（可折叠推理与执行轨迹、步骤状态语义色）；对话与核验 —— `ElChatStream`（流式消息 / 光标 / 失败重试 / 滚动跟随）、`ElToolCallCard`（工具调用入参 / 结果折叠与状态耗时）、`ElDiffView`（差异行高亮 / 逐块接受拒绝）、`ElCitationList`（编号 / 域名 / 摘要 / 点击事件）；产物与编排 —— `ElArtifactCard`（产物卡片：文件 / 图表 / 代码预览与导出事件）、`ElAgentPlan`（Agent 步骤计划 / 依赖 / 失败重试）、`ElContextMeter`（上下文用量计 / 阈值状态）、`ElModelPicker`（模型选择浮层 / 键盘选择）、`ElSuggestionChips`（快捷建议指令 / 点击事件）、`ElInlineAiToolbar`（文本内联 AI 操作条）；审批与执行闭环 —— `ElApprovalCard`（人工审批卡片：风险徽标 / 工具参数 / 允许本次 · 始终允许 · 拒绝）、`ElTerminalView`（终端输出视图：运行状态 / 退出码 / 分块追加 / 自动滚动）、`ElAgentTree`（多 Agent 协作树：层级缩进 / 展开收起 / 五态状态点）、`ElMarkdown` 流式增强（流式光标 / 代码块语言标签与复制事件），详见 [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md)
+- MCP Server（`tools/ElPlus.Mcp`）：面向编码 Agent 的 stdio Model Context Protocol 服务端，只读暴露双端控件 API 目录、设计令牌 / 主题、规范文档、Demo 源码与视觉基线截图；零第三方运行时依赖，详见 [docs/MCP.md](docs/MCP.md)
 
 ## 三步接入（WPF）
 
-> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.3.0` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
+> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.4.0` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
 
 ```powershell
 dotnet add package ElPlus.Wpf
@@ -127,6 +128,10 @@ ElWinLocale.Reset();
 
 详见 [docs/THEMING.md](docs/THEMING.md)。
 
+## MCP Server（给编码 Agent 用）
+
+仓库内置独立的 stdio MCP 服务端 `tools/ElPlus.Mcp`，零第三方运行时依赖，提供 9 个只读工具（控件 API 搜索 / 详情、主题、令牌、文档检索 / 读取、Demo 源码、基线截图列表 / 图片）与 4 个目录 / 主题 / 令牌资源；MCP 客户端（ZCode / Claude Desktop / Claude Code / Cursor / VS Code / Codex 等）指向 `ElPlus.Mcp.dll --stdio --root <仓库根>` 即可使用。完整工具表、资源 URI、客户端配置、排障与安全约束见操作手册 [docs/MCP.md](docs/MCP.md)；客户端接入矩阵、分发形态与分阶段落地路线见集成方案 [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md)。
+
 ## 文档
 
 | 文档 | 内容 |
@@ -142,6 +147,8 @@ ElWinLocale.Reset();
 | [docs/STANDARDS.md](docs/STANDARDS.md) | 开发规范（令牌、控件、测试、依赖、变更记录） |
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Element Plus ↔ ElPlus 对照表 |
 | [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md) | AI 场景界面元素方案（M1 / M2 / M3 / M4 已交付） |
+| [docs/MCP.md](docs/MCP.md) | ElPlus MCP Server 操作手册（快速开始、客户端配置、9 个工具 / 资源参考、排障与安全约束） |
+| [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md) | ElPlus MCP Server 集成方案（架构与数据流、客户端矩阵、分发形态、分阶段路线与验收清单） |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图与里程碑 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 

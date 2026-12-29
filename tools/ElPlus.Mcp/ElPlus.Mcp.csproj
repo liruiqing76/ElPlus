@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>ElPlus.Mcp</AssemblyName>
+    <RootNamespace>ElPlus.Mcp</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- 工具工程只 expose MCP Internal 类型，公共文档由仓库 Markdown 承载；保留 no warn 以兼容项目引用生成文档 -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ElPlus.Core\ElPlus.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- API 目录直接编译 ApiGen 生成物，保证 MCP 返回的成员信息与公共 API / XML 文档同步 -->
+    <Compile Include="..\..\src\ElPlus.Demo\Generated\ElApiCatalog.g.cs" Link="Data\ElApiCatalog.g.cs" />
+    <Compile Include="..\..\src\ElPlus.WinForms.Demo\Generated\ElWinApiCatalog.g.cs" Link="Data\ElWinApiCatalog.g.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ElPlus.Mcp.Tests" />
+  </ItemGroup>
+
+</Project>

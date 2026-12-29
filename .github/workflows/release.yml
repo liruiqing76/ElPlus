@@ -78,6 +78,9 @@ jobs:
       - name: Test WinForms · net48 分支（.NET Framework 4.8）
         run: dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build -c Release -f net48
 
+      - name: Test MCP（tests/ElPlus.Mcp.Tests）
+        run: dotnet test tests/ElPlus.Mcp.Tests/ElPlus.Mcp.Tests.csproj --no-build -c Release
+
       - name: Pack（版本号取自 tag，如 v1.0.1 → 1.0.1）
         shell: bash
         run: |

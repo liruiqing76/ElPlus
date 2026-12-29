@@ -40,6 +40,8 @@ ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的�
 ```powershell
 dotnet build ElPlus.sln                                   # 必须 0 错误 0 警告
 dotnet test tests\ElPlus.Tests\ElPlus.Tests.csproj        # 全绿，含 StandardsGuardTests
+dotnet test tests\ElPlus.Mcp.Tests\ElPlus.Mcp.Tests.csproj  # MCP 协议 / 工具 / stdio 集成测试
+dotnet run  --project tools\ElPlus.Mcp -- --stdio       # 启动面向编码 Agent 的 MCP stdio 服务端
 dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus.Wpf\Icons\ElIcons.g.cs
 dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # 生成控件三件套并注册 Foundation
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
@@ -75,6 +77,8 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
 | `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
+| `tools/ElPlus.Mcp/` | 面向编码 Agent 的 stdio MCP 服务端（只读暴露 API 目录 / 令牌 / 文档 / Demo 源码 / 截图，零第三方依赖） |
+| `tests/ElPlus.Mcp.Tests/` | MCP 协议、工具、资源与 stdio 集成测试 |
 | `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 130 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
 | `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
 
@@ -87,6 +91,8 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 - **`docs/BACKLOG.md`**：未交付清单（未实现组件、能力缺口、i18n / 可访问性 / 工程待办、已实现防误判清单）
 - **`docs/IMPROVEMENT-CHECKLIST.md`**：开源对标改进检查清单（CI / NuGet / 命名空间 / 开发者体验 / WinForms 广度等，逐项验收打勾）
 - **`docs/AOT.md`**：NativeAOT 兼容验证报告与 WinForms 零反射绑定指南（`ElPlus.Core` / `ElPlus.WinForms` 均启用 `IsAotCompatible=true`）
+- **`docs/MCP.md`**：MCP Server 操作手册（快速开始、各客户端配置、9 个工具 / 资源参考、排障与安全约束）
+- **`docs/MCP-INTEGRATION.md`**：MCP Server 集成方案（架构与数据流、客户端矩阵、分发形态、分阶段落地路线与验收清单）
 - **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
 - **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）
 - `.editorconfig`：格式化与风格规则
