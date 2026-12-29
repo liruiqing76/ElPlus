@@ -188,6 +188,10 @@ public partial class MainWindow : Window
                     page = new AiM3Page();
                     entry = (page, "AI 场景", "产物 / 计划 / 用量 / 模型 / 建议 / 内联操作 · 6 个 M3 AI 场景控件");
                     break;
+                case "ai-m4":
+                    page = new AiM4Page();
+                    entry = (page, "AI 场景", "人工审批 / 终端输出 / Agent 协作树 / 流式 Markdown · Agent 工作台闭环");
+                    break;
                 default:
                     page = new OverviewPage();
                     entry = (page, "概览", "设计令牌：颜色 / 字体 / 圆角 / 阴影 / 间距");

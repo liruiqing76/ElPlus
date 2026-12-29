@@ -24,18 +24,18 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 
 **目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
-- WPF 侧：125 个公开控件类（`src/ElPlus.Wpf/Controls/` 共 120 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / 图表 / AI 场景 / 客户端提效组件 / 工业小件）
-- WinForms 侧：112 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 116 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
+- WPF 侧：128 个公开控件类（`src/ElPlus.Wpf/Controls/` 共 123 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / 图表 / AI 场景 / 客户端提效组件 / 工业小件）
+- WinForms 侧：115 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 119 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
 - 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
 - i18n（`ElLocale`：8 套内置语言包 `zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`，可自定义）与 `ElConfigScope` 局部配置作用域
 - UI 自动化（AutomationPeer）覆盖输入、选择、日期、菜单、对话框、表格、标签页、树、分页等主要控件
-- AI 场景组件（M1 + M2 + M3）：输入与过程 —— `ElPromptComposer`（多行提示词输入 / 附件 chip / IME 安全 Enter 提交 / 流式停止）与 `ElReasoningTrace`（可折叠推理与执行轨迹、步骤状态语义色）；对话与核验 —— `ElChatStream`（流式消息 / 光标 / 失败重试 / 滚动跟随）、`ElToolCallCard`（工具调用入参 / 结果折叠与状态耗时）、`ElDiffView`（差异行高亮 / 逐块接受拒绝）、`ElCitationList`（编号 / 域名 / 摘要 / 点击事件）；产物与编排 —— `ElArtifactCard`（产物卡片：文件 / 图表 / 代码预览与导出事件）、`ElAgentPlan`（Agent 步骤计划 / 依赖 / 失败重试）、`ElContextMeter`（上下文用量计 / 阈值状态）、`ElModelPicker`（模型选择浮层 / 键盘选择）、`ElSuggestionChips`（快捷建议指令 / 点击事件）、`ElInlineAiToolbar`（文本内联 AI 操作条），详见 [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md)
+- AI 场景组件（M1 + M2 + M3 + M4）：输入与过程 —— `ElPromptComposer`（多行提示词输入 / 附件 chip / IME 安全 Enter 提交 / 流式停止）与 `ElReasoningTrace`（可折叠推理与执行轨迹、步骤状态语义色）；对话与核验 —— `ElChatStream`（流式消息 / 光标 / 失败重试 / 滚动跟随）、`ElToolCallCard`（工具调用入参 / 结果折叠与状态耗时）、`ElDiffView`（差异行高亮 / 逐块接受拒绝）、`ElCitationList`（编号 / 域名 / 摘要 / 点击事件）；产物与编排 —— `ElArtifactCard`（产物卡片：文件 / 图表 / 代码预览与导出事件）、`ElAgentPlan`（Agent 步骤计划 / 依赖 / 失败重试）、`ElContextMeter`（上下文用量计 / 阈值状态）、`ElModelPicker`（模型选择浮层 / 键盘选择）、`ElSuggestionChips`（快捷建议指令 / 点击事件）、`ElInlineAiToolbar`（文本内联 AI 操作条）；审批与执行闭环 —— `ElApprovalCard`（人工审批卡片：风险徽标 / 工具参数 / 允许本次 · 始终允许 · 拒绝）、`ElTerminalView`（终端输出视图：运行状态 / 退出码 / 分块追加 / 自动滚动）、`ElAgentTree`（多 Agent 协作树：层级缩进 / 展开收起 / 五态状态点）、`ElMarkdown` 流式增强（流式光标 / 代码块语言标签与复制事件），详见 [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md)
 
 ## 三步接入（WPF）
 
-> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.2.0` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
+> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.3.0` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
 
 ```powershell
 dotnet add package ElPlus.Wpf
@@ -141,7 +141,7 @@ ElWinLocale.Reset();
 | [docs/IMPROVEMENT-CHECKLIST.md](docs/IMPROVEMENT-CHECKLIST.md) | 开源对标改进清单（CI / 分发 / 开发者体验，逐项验收打勾） |
 | [docs/STANDARDS.md](docs/STANDARDS.md) | 开发规范（令牌、控件、测试、依赖、变更记录） |
 | [docs/COMPARISON.md](docs/COMPARISON.md) | Element Plus ↔ ElPlus 对照表 |
-| [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md) | AI 场景界面元素方案（M1 / M2 / M3 已交付） |
+| [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md) | AI 场景界面元素方案（M1 / M2 / M3 / M4 已交付） |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图与里程碑 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 

@@ -150,6 +150,8 @@ internal static class ScreenshotRunner
             ("126-chart-dark.png", "chart", "Light", ElThemeMode.Dark, null, null),
             ("127-chart-industrial-light.png", "chart", "Light", ElThemeMode.Light, null, w => w.ScrollChartToIndustrial()),
             ("128-chart-industrial-dark.png", "chart", "Light", ElThemeMode.Dark, null, w => w.ScrollChartToIndustrial()),
+            ("129-ai-m4-light.png", "ai-m4", "Light", ElThemeMode.Light, null, null),
+            ("130-ai-m4-dark.png", "ai-m4", "Light", ElThemeMode.Dark, null, null),
         };
 
         foreach (var step in steps)

@@ -880,3 +880,141 @@ override ElPlus.WinForms.ElImageCropper.OnMouseMove(System.Windows.Forms.MouseEv
 override ElPlus.WinForms.ElImageCropper.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
 override ElPlus.WinForms.ElImageCropper.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
 override ElPlus.WinForms.ElImageCropper.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElAgentNode
+ElPlus.WinForms.ElAgentNode.Children.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElAgentNode!>!
+ElPlus.WinForms.ElAgentNode.Detail.get -> string?
+ElPlus.WinForms.ElAgentNode.Detail.set -> void
+ElPlus.WinForms.ElAgentNode.DurationText.get -> string?
+ElPlus.WinForms.ElAgentNode.DurationText.set -> void
+ElPlus.WinForms.ElAgentNode.ElAgentNode() -> void
+ElPlus.WinForms.ElAgentNode.ElAgentNode(string? title, string? detail = null, ElPlus.WinForms.ElAgentStepStatus status = ElPlus.WinForms.ElAgentStepStatus.Pending, string? durationText = null, bool isExpanded = true) -> void
+ElPlus.WinForms.ElAgentNode.HasChildren.get -> bool
+ElPlus.WinForms.ElAgentNode.IsExpanded.get -> bool
+ElPlus.WinForms.ElAgentNode.IsExpanded.set -> void
+ElPlus.WinForms.ElAgentNode.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElAgentNode.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.WinForms.ElAgentNode.Status.get -> ElPlus.WinForms.ElAgentStepStatus
+ElPlus.WinForms.ElAgentNode.Status.set -> void
+ElPlus.WinForms.ElAgentNode.Title.get -> string!
+ElPlus.WinForms.ElAgentNode.Title.set -> void
+ElPlus.WinForms.ElAgentTree
+ElPlus.WinForms.ElAgentTree.ElAgentTree() -> void
+ElPlus.WinForms.ElAgentTree.EmptyText.get -> string!
+ElPlus.WinForms.ElAgentTree.EmptyText.set -> void
+ElPlus.WinForms.ElAgentTree.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElAgentNode!>!
+ElPlus.WinForms.ElAgentTree.Summary.get -> string?
+ElPlus.WinForms.ElAgentTree.Summary.set -> void
+ElPlus.WinForms.ElAgentTree.Title.get -> string!
+ElPlus.WinForms.ElAgentTree.Title.set -> void
+ElPlus.WinForms.ElApprovalCard
+ElPlus.WinForms.ElApprovalCard.AllowAlways.get -> bool
+ElPlus.WinForms.ElApprovalCard.AllowAlways.set -> void
+ElPlus.WinForms.ElApprovalCard.AlwaysText.get -> string!
+ElPlus.WinForms.ElApprovalCard.AlwaysText.set -> void
+ElPlus.WinForms.ElApprovalCard.Approve() -> bool
+ElPlus.WinForms.ElApprovalCard.ApproveAlways() -> bool
+ElPlus.WinForms.ElApprovalCard.ApproveText.get -> string!
+ElPlus.WinForms.ElApprovalCard.ApproveText.set -> void
+ElPlus.WinForms.ElApprovalCard.Arguments.get -> string?
+ElPlus.WinForms.ElApprovalCard.Arguments.set -> void
+ElPlus.WinForms.ElApprovalCard.Decided -> System.EventHandler<ElPlus.WinForms.ElApprovalDecidedEventArgs!>?
+ElPlus.WinForms.ElApprovalCard.Decision.get -> ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalCard.Decision.set -> void
+ElPlus.WinForms.ElApprovalCard.Description.get -> string?
+ElPlus.WinForms.ElApprovalCard.Description.set -> void
+ElPlus.WinForms.ElApprovalCard.ElApprovalCard() -> void
+ElPlus.WinForms.ElApprovalCard.IsPending.get -> bool
+ElPlus.WinForms.ElApprovalCard.Reject() -> bool
+ElPlus.WinForms.ElApprovalCard.RejectText.get -> string!
+ElPlus.WinForms.ElApprovalCard.RejectText.set -> void
+ElPlus.WinForms.ElApprovalCard.RiskLevel.get -> ElPlus.WinForms.ElApprovalRiskLevel
+ElPlus.WinForms.ElApprovalCard.RiskLevel.set -> void
+ElPlus.WinForms.ElApprovalCard.Title.get -> string!
+ElPlus.WinForms.ElApprovalCard.Title.set -> void
+ElPlus.WinForms.ElApprovalCard.ToolName.get -> string?
+ElPlus.WinForms.ElApprovalCard.ToolName.set -> void
+ElPlus.WinForms.ElApprovalDecidedEventArgs
+ElPlus.WinForms.ElApprovalDecidedEventArgs.Decision.get -> ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalDecidedEventArgs.ElApprovalDecidedEventArgs(ElPlus.WinForms.ElApprovalDecision decision) -> void
+ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalDecision.Approved = 1 -> ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalDecision.ApprovedAlways = 2 -> ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalDecision.Pending = 0 -> ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalDecision.Rejected = 3 -> ElPlus.WinForms.ElApprovalDecision
+ElPlus.WinForms.ElApprovalRiskLevel
+ElPlus.WinForms.ElApprovalRiskLevel.High = 2 -> ElPlus.WinForms.ElApprovalRiskLevel
+ElPlus.WinForms.ElApprovalRiskLevel.Low = 0 -> ElPlus.WinForms.ElApprovalRiskLevel
+ElPlus.WinForms.ElApprovalRiskLevel.Medium = 1 -> ElPlus.WinForms.ElApprovalRiskLevel
+ElPlus.WinForms.ElMarkdown.AppendChunk(string? chunk) -> void
+ElPlus.WinForms.ElMarkdown.Clear() -> void
+ElPlus.WinForms.ElMarkdown.CodeCopied -> System.EventHandler<ElPlus.WinForms.ElMarkdownCodeEventArgs!>?
+ElPlus.WinForms.ElMarkdown.IsStreaming.get -> bool
+ElPlus.WinForms.ElMarkdown.IsStreaming.set -> void
+ElPlus.WinForms.ElMarkdownCodeEventArgs
+ElPlus.WinForms.ElMarkdownCodeEventArgs.Code.get -> string!
+ElPlus.WinForms.ElMarkdownCodeEventArgs.ElMarkdownCodeEventArgs(string! code, string? language = null) -> void
+ElPlus.WinForms.ElMarkdownCodeEventArgs.Language.get -> string?
+ElPlus.WinForms.ElTerminalLine
+ElPlus.WinForms.ElTerminalLine.ElTerminalLine() -> void
+ElPlus.WinForms.ElTerminalLine.ElTerminalLine(string? text, ElPlus.WinForms.ElTerminalLineKind kind = ElPlus.WinForms.ElTerminalLineKind.Output) -> void
+ElPlus.WinForms.ElTerminalLine.Kind.get -> ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalLine.Kind.set -> void
+ElPlus.WinForms.ElTerminalLine.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.WinForms.ElTerminalLine.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.WinForms.ElTerminalLine.Text.get -> string!
+ElPlus.WinForms.ElTerminalLine.Text.set -> void
+ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalLineKind.Command = 1 -> ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalLineKind.Error = 2 -> ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalLineKind.Info = 3 -> ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalLineKind.Output = 0 -> ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalLineKind.Success = 4 -> ElPlus.WinForms.ElTerminalLineKind
+ElPlus.WinForms.ElTerminalView
+ElPlus.WinForms.ElTerminalView.AppendChunk(string? text, ElPlus.WinForms.ElTerminalLineKind kind = ElPlus.WinForms.ElTerminalLineKind.Output) -> void
+ElPlus.WinForms.ElTerminalView.AppendLine(string? text, ElPlus.WinForms.ElTerminalLineKind kind = ElPlus.WinForms.ElTerminalLineKind.Output) -> void
+ElPlus.WinForms.ElTerminalView.AutoScroll.get -> bool
+ElPlus.WinForms.ElTerminalView.AutoScroll.set -> void
+ElPlus.WinForms.ElTerminalView.Clear() -> void
+ElPlus.WinForms.ElTerminalView.ElTerminalView() -> void
+ElPlus.WinForms.ElTerminalView.ExitCode.get -> int?
+ElPlus.WinForms.ElTerminalView.ExitCode.set -> void
+ElPlus.WinForms.ElTerminalView.IsError.get -> bool
+ElPlus.WinForms.ElTerminalView.IsRunning.get -> bool
+ElPlus.WinForms.ElTerminalView.IsRunning.set -> void
+ElPlus.WinForms.ElTerminalView.IsSuccess.get -> bool
+ElPlus.WinForms.ElTerminalView.Lines.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElTerminalLine!>!
+ElPlus.WinForms.ElTerminalView.StatusText.get -> string!
+ElPlus.WinForms.ElTerminalView.Title.get -> string!
+ElPlus.WinForms.ElTerminalView.Title.set -> void
+override ElPlus.WinForms.ElAgentTree.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElAgentTree.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElAgentTree.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnGotFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnLostFocus(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElAgentTree.OnThemeChanged() -> void
+override ElPlus.WinForms.ElAgentTree.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElApprovalCard.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElApprovalCard.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElApprovalCard.OnThemeChanged() -> void
+override ElPlus.WinForms.ElApprovalCard.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElTerminalView.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override ElPlus.WinForms.ElTerminalView.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElTerminalView.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElTerminalView.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElTerminalView.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElTerminalView.OnResize(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElTerminalView.OnThemeChanged() -> void
+override ElPlus.WinForms.ElTerminalView.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void

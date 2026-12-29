@@ -20,6 +20,8 @@ public enum ElMarkdownMode
 /// WinForms Markdown 编辑与渲染组件，对应 WPF 侧 <c>ElMarkdown</c>。
 /// 自绘工具栏 + 原生 <see cref="TextBox"/> 源码编辑 + <see cref="RichTextBox"/> 预览，
 /// 支持标题、粗体、斜体、删除线、行内代码、链接、列表、引用与代码块。
+/// 流式场景可设置 <see cref="IsStreaming"/> 并用 <see cref="AppendChunk"/> 分块追加，预览末尾会显示光标并自动滚底；
+/// 代码块以等宽字体 + 填充背景渲染并显示语言标签，点击代码块区域复制内容并触发 <see cref="CodeCopied"/>。
 /// </summary>
 public class ElMarkdown : Control
 {
@@ -28,11 +30,13 @@ public class ElMarkdown : Control
     private readonly TextBox _source;
     private readonly RichTextBox _preview;
     private readonly List<(string Key, string Label, RectangleF Rect)> _buttons = new();
+    private readonly List<CodeBlockRegion> _codeBlocks = new();
     private readonly Dictionary<(string Family, float SizeDip, FontStyle Style, bool Mono, float Dpi), Font> _fonts = new();
     private ElWinTheme _theme;
     private ElMarkdownMode _mode = ElMarkdownMode.Preview;
     private bool _suppress;
     private bool _readOnly;
+    private bool _isStreaming;
     private RectangleF _dividerRect;
     private string _editText = string.Empty;
     private string _previewText = string.Empty;
@@ -67,6 +71,7 @@ public class ElMarkdown : Control
             DetectUrls = true,
         };
         _source.TextChanged += OnSourceTextChanged;
+        _preview.MouseClick += OnPreviewMouseClick;
         Controls.Add(_source);
         Controls.Add(_preview);
         ElWinThemeManager.ThemeChanged += HandleThemeChanged;
@@ -142,6 +147,23 @@ public class ElMarkdown : Control
         set => ReadOnly = value;
     }
 
+    /// <summary>是否处于流式输出状态，默认 false；为 true 时预览末尾追加光标“▍”，并在追加 / 刷新内容时自动滚动到底部。</summary>
+    [DefaultValue(false)]
+    public bool IsStreaming
+    {
+        get => _isStreaming;
+        set
+        {
+            if (_isStreaming == value)
+            {
+                return;
+            }
+
+            _isStreaming = value;
+            RenderPreview();
+        }
+    }
+
     /// <summary>编辑模式按钮文案，默认「编辑」；对齐 WPF ElMarkdown.EditText。</summary>
     [DefaultValue("")]
     public string EditText
@@ -180,6 +202,24 @@ public class ElMarkdown : Control
 
     /// <summary>源文本变化时触发。</summary>
     public event EventHandler? SourceChanged;
+
+    /// <summary>用户点击预览中的代码块且剪贴板写入成功时触发，携带被复制的代码与语言标识；剪贴板写入失败时不触发。</summary>
+    public event EventHandler<ElMarkdownCodeEventArgs>? CodeCopied;
+
+    /// <summary>分块追加 Markdown 源文本并刷新预览；空或 null 文本忽略，流式状态下自动滚动到底部。</summary>
+    /// <param name="chunk">要追加的文本分块。</param>
+    public void AppendChunk(string? chunk)
+    {
+        if (string.IsNullOrEmpty(chunk))
+        {
+            return;
+        }
+
+        Source += chunk;
+    }
+
+    /// <summary>清空 Markdown 源文本并刷新预览。</summary>
+    public void Clear() => Source = string.Empty;
 
     /// <summary>在源码选区包裹指定前缀 / 后缀（用于工具栏插入语法）。</summary>
     /// <param name="prefix">前缀。</param>
@@ -447,8 +487,8 @@ public class ElMarkdown : Control
         }
 
         _preview.Clear();
+        _codeBlocks.Clear();
         var lines = _source.Text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
-        var inCode = false;
         var baseSize = (float)_theme.Scalar(ElTokenKeys.FontSizeBase);
         for (var i = 0; i < lines.Length; i++)
         {
@@ -456,13 +496,19 @@ public class ElMarkdown : Control
             var trimmed = line.Trim();
             if (trimmed.StartsWith("```", StringComparison.Ordinal))
             {
-                inCode = !inCode;
-                continue;
-            }
+                var info = trimmed[3..].Trim();
+                var language = info.Length == 0
+                    ? null
+                    : info.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+                var codeLines = new List<string>();
+                i++;
+                while (i < lines.Length && !lines[i].Trim().StartsWith("```", StringComparison.Ordinal))
+                {
+                    codeLines.Add(lines[i]);
+                    i++;
+                }
 
-            if (inCode)
-            {
-                AppendRun(line + "\n", baseSize - 1, FontStyle.Regular, _theme.Color("TextRegular"), true, false);
+                RenderCodeBlock(codeLines, language, baseSize);
                 continue;
             }
 
@@ -539,6 +585,55 @@ public class ElMarkdown : Control
             AppendInline(trimmed, baseSize, FontStyle.Regular, _theme.Color("TextRegular"));
             AppendRun("\n", baseSize, FontStyle.Regular, _theme.Color("TextRegular"), false, false);
         }
+
+        if (_isStreaming)
+        {
+            AppendRun("▍", baseSize, FontStyle.Regular, _theme.Color("Primary"), false, false);
+            _preview.SelectionStart = _preview.TextLength;
+            _preview.SelectionLength = 0;
+            _preview.ScrollToCaret();
+        }
+    }
+
+    private void RenderCodeBlock(List<string> codeLines, string? language, float baseSize)
+    {
+        var start = _preview.TextLength;
+        var background = _theme.Color("FillLight");
+        var headerSize = (float)_theme.Scalar(ElTokenKeys.FontSizeExtraSmall);
+        var header = string.IsNullOrEmpty(language) ? "复制" : language + " · 复制";
+        AppendRun(header + "\n", headerSize, FontStyle.Regular, _theme.Color("TextSecondary"), false, false, background);
+        var code = string.Join("\n", codeLines);
+        if (codeLines.Count > 0)
+        {
+            AppendRun(code + "\n", baseSize - 1, FontStyle.Regular, _theme.Color("TextRegular"), true, false, background);
+        }
+
+        var length = _preview.TextLength - start;
+        _codeBlocks.Add(new CodeBlockRegion(start, length, code, language));
+    }
+
+    private void OnPreviewMouseClick(object? sender, MouseEventArgs e)
+    {
+        if (!Enabled || e.Button != MouseButtons.Left || _codeBlocks.Count == 0 || _preview is null || _preview.IsDisposed)
+        {
+            return;
+        }
+
+        var index = _preview.GetCharIndexFromPosition(e.Location);
+        foreach (var block in _codeBlocks)
+        {
+            if (index < block.Start || index >= block.Start + block.Length)
+            {
+                continue;
+            }
+
+            if (ElWinCopyableText.TryCopy(block.Code))
+            {
+                CodeCopied?.Invoke(this, new ElMarkdownCodeEventArgs(block.Code, block.Language));
+            }
+
+            return;
+        }
     }
 
     private void AppendInline(string text, float size, FontStyle style, Color color)
@@ -612,13 +707,32 @@ public class ElMarkdown : Control
         }
     }
 
-    private void AppendRun(string text, float size, FontStyle style, Color color, bool mono, bool underline)
+    private void AppendRun(string text, float size, FontStyle style, Color color, bool mono, bool underline, Color? backgroundColor = null)
     {
         _preview.Select(_preview.TextLength, 0);
         _preview.SelectionFont = GetFont(size, underline ? style | FontStyle.Underline : style, mono);
         _preview.SelectionColor = color;
-        _preview.SelectionBackColor = _theme.Color("BgBase");
+        _preview.SelectionBackColor = backgroundColor ?? _theme.Color("BgBase");
         _preview.SelectedText = text;
+    }
+
+    private sealed class CodeBlockRegion
+    {
+        public CodeBlockRegion(int start, int length, string code, string? language)
+        {
+            Start = start;
+            Length = length;
+            Code = code;
+            Language = language;
+        }
+
+        public int Start { get; }
+
+        public int Length { get; }
+
+        public string Code { get; }
+
+        public string? Language { get; }
     }
 
     private Font GetFont(float sizeDip, FontStyle style, bool mono = false)
@@ -648,6 +762,11 @@ public class ElMarkdown : Control
         if (disposing)
         {
             ElWinThemeManager.ThemeChanged -= HandleThemeChanged;
+            if (_preview is not null)
+            {
+                _preview.MouseClick -= OnPreviewMouseClick;
+            }
+
             foreach (var font in _fonts.Values)
             {
                 font.Dispose();

@@ -182,6 +182,9 @@
                             <Setter TargetName="PART_ViewerHost" Property="Grid.Column" Value="2" />
                             <Setter TargetName="PART_ViewerHost" Property="Grid.ColumnSpan" Value="1" />
                         </Trigger>
+                        <Trigger Property="IsStreaming" Value="True">
+                            <Setter TargetName="PART_FormatTools" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

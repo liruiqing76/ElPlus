@@ -45,6 +45,15 @@ public static class ElApiCatalog
         {
             new("ai-m3", "AI · 产物 / 计划 / 用量"),
         }),
+        new("ElAgentTree", "AI 多 Agent / 子任务协作树：按层级展示每个 Agent 节点的状态、标题、耗时与说明，并支持展开 / 收起子节点。 节点由 ElAgentNode 描述，展开状态与 IsExpanded 双向绑定； 状态到文案与语义色的映射由数据模板触发器完成，C# 只维护集合与模型。", new ElApiMember[]
+        {
+            new("EmptyText", "属性", "无节点时的空态文案。"),
+            new("Summary", "属性", "协作树摘要；未设置或空白时为 null。"),
+            new("Title", "属性", "协作树标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m4", "AI · 审批 / 终端 / 协作树"),
+        }),
         new("ElAlert", "Element Plus 风格提示条。用法：<el:ElAlert Content=\"保存成功\" Type=\"Success\" ShowIcon=\"True\" />。 对应 Element Plus 的 title / description / type / effect / closable / close-text / show-icon / center：Content 是标题，Description 是辅助说明。 点击关闭按钮时触发冒泡的 Close 事件并把自身折叠（与 Element Plus 一致）； 需要保留提示条可订阅事件后自行把 Visibility 设回 Visible。 注意：为与 Element Plus 属性同名，本类用 new 隐藏了基类 Effect（位图效果）， 这里的 Effect 是提示主题效果（Light / Dark）。", new ElApiMember[]
         {
             new("Close", "事件", "关闭按钮被点击时触发（冒泡）；随后控件自身折叠为 Collapsed。"),
@@ -68,6 +77,22 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("extras", "扩展 · Popconfirm / Anchor 等"),
+        }),
+        new("ElApprovalCard", "AI Agent 人工审批卡片：展示待执行操作的工具名、说明、参数预览与风险等级，并让用户做出允许本次 / 始终允许 / 拒绝的决定。 控件只负责维护 Decision 状态并触发 Decided 事件，不直接执行任何操作； 风险等级与决策结果到文案 / 语义色的映射由模板触发器完成。", new ElApiMember[]
+        {
+            new("AllowAlways", "属性", "是否显示“始终允许”按钮。"),
+            new("AlwaysText", "属性", "“始终允许”按钮文案。"),
+            new("ApproveText", "属性", "“允许本次”按钮文案。"),
+            new("Arguments", "属性", "参数 / 命令预览；未设置或空白时为 null。"),
+            new("Decision", "属性", "当前决策结果。"),
+            new("Description", "属性", "操作说明；未设置或空白时为 null。"),
+            new("RejectText", "属性", "“拒绝”按钮文案。"),
+            new("RiskLevel", "属性", "风险等级。"),
+            new("Title", "属性", "审批标题。"),
+            new("ToolName", "属性", "工具标识；未设置或空白时为 null。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m4", "AI · 审批 / 终端 / 协作树"),
         }),
         new("ElArtifactCard", "AI 生成产物卡片：展示文件 / 图表 / 代码产物的标题、副标题、尺寸与内容预览，并提供下载动作入口。 点击下载按钮触发 DownloadRequested；控件不自行读写文件，由消费方决定保存 / 打开方式。", new ElApiMember[]
         {
@@ -786,16 +811,18 @@ public static class ElApiCatalog
         {
             new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
-        new("ElMarkdown", "Markdown 编辑与渲染组件，基于 WPF FlowDocument。 用法：<el:ElMarkdown Source=\"{Binding Markdown, Mode=TwoWay}\" Mode=\"Split\" />。 支持标题（# ~ ######）、段落、粗体、斜体、删除线、行内代码、链接、图片链接、无序 / 有序 / 任务列表、 引用、围栏代码块、分隔线与表格；Mode 支持预览 / 编辑 / 分屏， 编辑态工具栏可插入常用 Markdown 语法，Source 双向绑定默认开启。", new ElApiMember[]
+        new("ElMarkdown", "Markdown 编辑与渲染组件，基于 WPF FlowDocument。 用法：<el:ElMarkdown Source=\"{Binding Markdown, Mode=TwoWay}\" Mode=\"Split\" />。 支持标题（# ~ ######）、段落、粗体、斜体、删除线、行内代码、链接、图片链接、无序 / 有序 / 任务列表、 引用、围栏代码块、分隔线与表格；Mode 支持预览 / 编辑 / 分屏， 编辑态工具栏可插入常用 Markdown 语法，Source 双向绑定默认开启。 流式场景可设置 IsStreaming 并用 String 分块追加，预览末尾会显示光标并自动滚底； 围栏代码块显示语言标签与“复制”链接，复制成功触发 CodeCopied。", new ElApiMember[]
         {
             new("EditText", "属性", "编辑模式按钮文案，默认取当前语言包的「编辑」。"),
             new("IsReadOnly", "属性", "源码编辑框是否只读，默认 false。"),
+            new("IsStreaming", "属性", "是否处于流式输出状态，默认 false。"),
             new("Mode", "属性", "显示模式，默认 Preview。"),
             new("PreviewText", "属性", "预览模式按钮文案，默认取当前语言包的「预览」。"),
             new("Source", "属性", "Markdown 源文本（双向绑定默认开启），默认空字符串。"),
             new("SplitText", "属性", "分屏模式按钮文案，默认取当前语言包的「分屏」。"),
         }, new ElApiDemoPage[]
         {
+            new("ai-m4", "AI · 审批 / 终端 / 协作树"),
             new("modern", "现代 · 布局 / 富文本 / V2"),
         }),
         new("ElMention", "提及输入框，对应 Element Plus 的 el-mention。 用法：<el:ElMention Options=\"张三,李四,王五\" Placeholder=\"输入 @ 提及成员\" />。 在输入框中键入 Prefix（默认 @）后，按后续文本过滤 Options， 经 OverlayManager 在输入框下方显示候选列表；支持上下键选择、回车 / 鼠标点击插入、 Esc 或点击外部关闭。Text 双向绑定默认开启，插入后触发 Select。 默认占位文案走语言包（el.mention.placeholder），显式设置 Placeholder 优先。", new ElApiMember[]
@@ -1434,6 +1461,19 @@ public static class ElApiCatalog
             new("composite", "组合 · 表单卡片"),
             new("layout", "组件 · Space / Divider"),
             new("tag", "组件 · ElTag"),
+        }),
+        new("ElTerminalView", "AI Agent 命令 / 沙箱终端输出视图：按行展示命令、标准输出、错误、提示与成功信息，并显示运行状态与退出码。 通过 ElTerminalLineKind 追加整行、ElTerminalLineKind 追加流式分块（同类型合并到末行）； 只维护输出内容与状态，不启动任何进程。运行状态 / 退出码到状态文案与语义色的映射由模板触发器完成。", new ElApiMember[]
+        {
+            new("AutoScroll", "属性", "追加内容时是否自动滚动到底部。"),
+            new("ExitCode", "属性", "进程退出码；未退出时为 null。"),
+            new("IsError", "属性", "只读派生属性：未运行且退出码非 0。"),
+            new("IsRunning", "属性", "是否正在运行。"),
+            new("IsSuccess", "属性", "只读派生属性：未运行且退出码为 0。"),
+            new("StatusText", "属性", "只读派生状态文案。"),
+            new("Title", "属性", "终端标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("ai-m4", "AI · 审批 / 终端 / 协作树"),
         }),
         new("ElTimePicker", "Element Plus 风格时间选择器。用法：<el:ElTimePicker Value=\"{Binding Time}\" Format=\"HH:mm:ss\" />。 对应 Element Plus 的 el-time-picker：支持手工输入（HH:mm 或 HH:mm:ss，Enter 提交、非法文本回退）、 时 / 分 / 秒三列下拉面板（统一经 OverlayManager 显示）、清空与「此刻 / 确定」快捷操作。 纯键盘可完成输入：Tab 聚焦输入框 → 输入时间 → Enter 提交；或按 Down 打开面板用方向键选择。", new ElApiMember[]
         {

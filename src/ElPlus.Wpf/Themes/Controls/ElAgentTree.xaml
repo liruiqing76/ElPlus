@@ -1,0 +1,282 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons">
+
+    <!--
+        ElAgentTree 默认样式：多 Agent / 子任务协作树卡片（标题 + 摘要、层级节点、空态提示）。
+        节点状态（待执行 / 执行中 / 已完成 / 失败 / 已跳过）到状态点 / 标签 / 语义色的映射在数据模板触发器中完成；
+        TreeViewItem.IsExpanded 与 ElAgentNode.IsExpanded 双向绑定，折叠时隐藏子树；颜色与尺寸全部引用令牌。
+    -->
+
+    <Style x:Key="ElAgentTreeExpanderStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Width" Value="{DynamicResource ElAgentTreeExpanderSize}" />
+        <Setter Property="Height" Value="{DynamicResource ElAgentTreeExpanderSize}" />
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ElAgentTreeExpanderRadius}">
+                        <Grid>
+                            <Path x:Name="ArrowRight"
+                                  Data="{x:Static icons:ElIcons.CaretRight}"
+                                  Fill="{DynamicResource ElBrushTextSecondary}"
+                                  Stretch="Uniform"
+                                  Width="{DynamicResource ElAgentTreeArrowSize}"
+                                  Height="{DynamicResource ElAgentTreeArrowSize}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                            <Path x:Name="ArrowBottom"
+                                  Data="{x:Static icons:ElIcons.CaretBottom}"
+                                  Fill="{DynamicResource ElBrushTextSecondary}"
+                                  Stretch="Uniform"
+                                  Width="{DynamicResource ElAgentTreeArrowSize}"
+                                  Height="{DynamicResource ElAgentTreeArrowSize}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="ArrowRight" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ArrowBottom" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="{DynamicResource ElBrushFill}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <HierarchicalDataTemplate x:Key="ElAgentTreeItemTemplate" ItemsSource="{Binding Children}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Ellipse x:Name="StatusDot"
+                     Grid.Row="0"
+                     Grid.Column="0"
+                     Width="{DynamicResource ElAgentTreeStatusDotSize}"
+                     Height="{DynamicResource ElAgentTreeStatusDotSize}"
+                     Fill="{x:Null}"
+                     Stroke="{DynamicResource ElBrushTextPlaceholder}"
+                     StrokeThickness="{DynamicResource ElAgentTreeStatusDotBorderWidth}"
+                     VerticalAlignment="Center" />
+            <TextBlock x:Name="TitleText"
+                       Grid.Row="0"
+                       Grid.Column="1"
+                       Text="{Binding Title}"
+                       FontFamily="{DynamicResource ElFontFamily}"
+                       FontSize="{DynamicResource ElAgentTreeNodeTitleFontSize}"
+                       FontWeight="{DynamicResource ElAgentTreeNodeTitleFontWeight}"
+                       Foreground="{DynamicResource ElBrushTextPrimary}"
+                       Margin="{DynamicResource ElAgentTreeTitleGap}"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusText"
+                       Grid.Row="0"
+                       Grid.Column="2"
+                       Text="待执行"
+                       FontFamily="{DynamicResource ElFontFamily}"
+                       FontSize="{DynamicResource ElAgentTreeStatusFontSize}"
+                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                       Margin="{DynamicResource ElAgentTreeStatusGap}"
+                       VerticalAlignment="Center" />
+            <TextBlock x:Name="DurationText"
+                       Grid.Row="0"
+                       Grid.Column="3"
+                       Text="{Binding DurationText}"
+                       FontFamily="{DynamicResource ElFontFamily}"
+                       FontSize="{DynamicResource ElAgentTreeDurationFontSize}"
+                       Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                       Margin="{DynamicResource ElAgentTreeDurationGap}"
+                       VerticalAlignment="Center" />
+            <TextBlock x:Name="DetailText"
+                       Grid.Row="1"
+                       Grid.Column="1"
+                       Grid.ColumnSpan="3"
+                       Text="{Binding Detail}"
+                       FontFamily="{DynamicResource ElFontFamily}"
+                       FontSize="{DynamicResource ElAgentTreeDetailFontSize}"
+                       Foreground="{DynamicResource ElBrushTextSecondary}"
+                       Margin="{DynamicResource ElAgentTreeDetailMargin}"
+                       TextWrapping="Wrap" />
+        </Grid>
+        <HierarchicalDataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Running}">
+                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushPrimary}" />
+                <Setter TargetName="StatusText" Property="Text" Value="执行中" />
+                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Success}">
+                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushSuccess}" />
+                <Setter TargetName="StatusText" Property="Text" Value="已完成" />
+                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushSuccess}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Error}">
+                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushDanger}" />
+                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushDanger}" />
+                <Setter TargetName="StatusText" Property="Text" Value="失败" />
+                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushDanger}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Status}" Value="{x:Static el:ElAgentStepStatus.Skipped}">
+                <Setter TargetName="StatusDot" Property="Fill" Value="{DynamicResource ElBrushInfo}" />
+                <Setter TargetName="StatusDot" Property="Stroke" Value="{DynamicResource ElBrushInfo}" />
+                <Setter TargetName="StatusText" Property="Text" Value="已跳过" />
+                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource ElBrushInfo}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Detail}" Value="{x:Null}">
+                <Setter TargetName="DetailText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Detail}" Value="">
+                <Setter TargetName="DetailText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DurationText}" Value="{x:Null}">
+                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding DurationText}" Value="">
+                <Setter TargetName="DurationText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </HierarchicalDataTemplate.Triggers>
+    </HierarchicalDataTemplate>
+
+    <Style x:Key="ElAgentTreeItemStyle" TargetType="{x:Type TreeViewItem}">
+        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+        <Setter Property="Background" Value="{x:Null}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TreeViewItem}">
+                    <StackPanel>
+                        <Border x:Name="RowBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElAgentTreeRowRadius}"
+                                Padding="{DynamicResource ElAgentTreeRowPadding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleButton x:Name="Expander"
+                                              Grid.Column="0"
+                                              Style="{StaticResource ElAgentTreeExpanderStyle}"
+                                              IsChecked="{Binding IsExpanded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              Margin="{DynamicResource ElAgentTreeExpanderMargin}"
+                                              VerticalAlignment="Top" />
+                                <ContentPresenter Grid.Column="1"
+                                                  ContentSource="Header"
+                                                  HorizontalAlignment="Stretch"
+                                                  VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ItemsPresenter x:Name="ItemsHost"
+                                        Margin="{DynamicResource ElAgentTreeIndent}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="Expander" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="IsExpanded" Value="False">
+                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="{x:Type el:ElAgentTree}">
+        <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElAgentTreeBorderWidth}" />
+        <Setter Property="Padding" Value="{DynamicResource ElAgentTreePadding}" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElAgentTree}">
+                    <Border x:Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource ElAgentTreeRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            SnapsToDevicePixels="True">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="{DynamicResource ElAgentTreeHeaderMargin}">
+                                <TextBlock Text="{TemplateBinding Title}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElAgentTreeTitleFontSize}"
+                                           FontWeight="{DynamicResource ElAgentTreeTitleFontWeight}"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock x:Name="SummaryText"
+                                           Text="{TemplateBinding Summary}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElAgentTreeSummaryFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           Margin="{DynamicResource ElAgentTreeSummaryGap}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Grid>
+                                <TreeView x:Name="PART_Tree"
+                                          ItemsSource="{Binding Items, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ItemTemplate="{StaticResource ElAgentTreeItemTemplate}"
+                                          ItemContainerStyle="{StaticResource ElAgentTreeItemStyle}"
+                                          Background="{x:Null}"
+                                          BorderThickness="0"
+                                          Padding="0" />
+                                <TextBlock x:Name="EmptyTextBlock"
+                                           Text="{TemplateBinding EmptyText}"
+                                           FontFamily="{DynamicResource ElFontFamily}"
+                                           FontSize="{DynamicResource ElAgentTreeEmptyFontSize}"
+                                           Foreground="{DynamicResource ElBrushTextPlaceholder}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           Margin="{DynamicResource ElAgentTreeEmptyMargin}"
+                                           IsHitTestVisible="False"
+                                           Visibility="Collapsed" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Summary" Value="{x:Null}">
+                            <Setter TargetName="SummaryText" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding HasItems, ElementName=PART_Tree}" Value="False">
+                            <Setter TargetName="EmptyTextBlock" Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

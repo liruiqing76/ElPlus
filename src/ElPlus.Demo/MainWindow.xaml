@@ -146,6 +146,8 @@
                                  GroupName="MainNav" Checked="OnNavChecked" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="AI · 产物 / 计划 / 用量" Tag="ai-m3"
                                  GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="AI · 审批 / 终端 / 协作树" Tag="ai-m4"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
                 </StackPanel>
                 </ScrollViewer>
             </DockPanel>

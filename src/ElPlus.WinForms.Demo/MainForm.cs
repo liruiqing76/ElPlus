@@ -52,22 +52,23 @@ internal sealed class MainForm : Form
             BackColor = Color.Transparent,
         };
         var overviewButton = CreateNavButton("overview", "概览 · 主题令牌");
-        var controlsButton = CreateNavButton("controls", "控件 · Button / Input", 56);
-        var displayButton = CreateNavButton("display", "展示 · 文本 / 容器", 48);
-        var formButton = CreateNavButton("form", "表单 · 输入控件", 48);
-        var overlayButton = CreateNavButton("overlay", "反馈 · 浮层 / 容器", 48);
-        var dataButton = CreateNavButton("data", "数据 · 表格 / 树 / 步骤", 48);
-        var advancedButton = CreateNavButton("advanced", "高级 · 日期 / 上传", 48);
-        var navButton = CreateNavButton("navigation", "导航 · 菜单 / 日历", 48);
-        var phase7Button = CreateNavButton("phase7", "补充 · 编辑器 / 交互", 48);
-        var phase8Button = CreateNavButton("phase8", "浮层 · 抽屉 / 引导", 48);
-        var phase9Button = CreateNavButton("phase9", "对齐 · 步骤 / 富文本", 48);
-        var chartButton = CreateNavButton("chart", "图表 · 曲线 / 仪表", 48);
-        var docsButton = CreateNavButton("docs", "文档 · API 目录", 48);
-        var clientButton = CreateNavButton("client", "客户端 · 搜索 / 面板", 48);
-        var aiButton = CreateNavButton("ai", "AI · 提示词 / 轨迹", 48);
-        var ai2Button = CreateNavButton("ai2", "AI · 对话 / 工具 / 差异", 48);
-        var ai3Button = CreateNavButton("ai3", "AI · 产物 / 计划 / 用量", 48);
+        var controlsButton = CreateNavButton("controls", "控件 · Button / Input");
+        var displayButton = CreateNavButton("display", "展示 · 文本 / 容器");
+        var formButton = CreateNavButton("form", "表单 · 输入控件");
+        var overlayButton = CreateNavButton("overlay", "反馈 · 浮层 / 容器");
+        var dataButton = CreateNavButton("data", "数据 · 表格 / 树 / 步骤");
+        var advancedButton = CreateNavButton("advanced", "高级 · 日期 / 上传");
+        var navButton = CreateNavButton("navigation", "导航 · 菜单 / 日历");
+        var phase7Button = CreateNavButton("phase7", "补充 · 编辑器 / 交互");
+        var phase8Button = CreateNavButton("phase8", "浮层 · 抽屉 / 引导");
+        var phase9Button = CreateNavButton("phase9", "对齐 · 步骤 / 富文本");
+        var chartButton = CreateNavButton("chart", "图表 · 曲线 / 仪表");
+        var docsButton = CreateNavButton("docs", "文档 · API 目录");
+        var clientButton = CreateNavButton("client", "客户端 · 搜索 / 面板");
+        var aiButton = CreateNavButton("ai", "AI · 提示词 / 轨迹");
+        var ai2Button = CreateNavButton("ai2", "AI · 对话 / 工具 / 差异");
+        var ai3Button = CreateNavButton("ai3", "AI · 产物 / 计划 / 用量");
+        var ai4Button = CreateNavButton("ai4", "AI · 审批 / 终端 / 树");
         navStack.Controls.Add(overviewButton);
         navStack.Controls.Add(controlsButton);
         navStack.Controls.Add(displayButton);
@@ -85,6 +86,7 @@ internal sealed class MainForm : Form
         navStack.Controls.Add(aiButton);
         navStack.Controls.Add(ai2Button);
         navStack.Controls.Add(ai3Button);
+        navStack.Controls.Add(ai4Button);
 
         _modeLabel = new Label
         {
@@ -136,6 +138,7 @@ internal sealed class MainForm : Form
                 "ai" => new AiPage(),
                 "ai2" => new AiM2Page(),
                 "ai3" => new AiM3Page(),
+                "ai4" => new AiM4Page(),
                 _ => new OverviewPage(),
             };
             _pages[key] = page;
@@ -161,13 +164,14 @@ internal sealed class MainForm : Form
         }
     }
 
-    private ElButton CreateNavButton(string key, string text, int topMargin = 0)
+    private ElButton CreateNavButton(string key, string text)
     {
         var button = new ElButton
         {
             Text = text,
             Width = 176,
-            Margin = new Padding(0, topMargin == 0 ? 0 : 8, 0, 0),
+            ControlSize = ElSize.Small,
+            Margin = new Padding(0, 6, 0, 0),
         };
         button.Click += (_, _) => NavigateTo(key);
         _navButtons[key] = button;

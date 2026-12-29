@@ -1,7 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace ElPlus;
 
@@ -25,6 +27,8 @@ public enum ElMarkdownMode
 /// 支持标题（# ~ ######）、段落、粗体、斜体、删除线、行内代码、链接、图片链接、无序 / 有序 / 任务列表、
 /// 引用、围栏代码块、分隔线与表格；<see cref="Mode"/> 支持预览 / 编辑 / 分屏，
 /// 编辑态工具栏可插入常用 Markdown 语法，<see cref="Source"/> 双向绑定默认开启。
+/// 流式场景可设置 <see cref="IsStreaming"/> 并用 <see cref="AppendChunk"/> 分块追加，预览末尾会显示光标并自动滚底；
+/// 围栏代码块显示语言标签与“复制”链接，复制成功触发 <see cref="CodeCopied"/>。
 /// </para>
 /// </summary>
 [TemplatePart(Name = PartViewer, Type = typeof(FlowDocumentScrollViewer))]
@@ -92,6 +96,13 @@ public class ElMarkdown : Control
         typeof(ElMarkdown),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSourceChanged));
 
+    /// <summary>是否处于流式输出状态，默认 false；为 true 时预览末尾追加光标“▍”，隐藏编辑工具栏的格式插入按钮，并在追加内容时自动滚动到底部。</summary>
+    public static readonly DependencyProperty IsStreamingProperty = DependencyProperty.Register(
+        nameof(IsStreaming),
+        typeof(bool),
+        typeof(ElMarkdown),
+        new FrameworkPropertyMetadata(false, OnStreamingChanged));
+
     /// <summary>显示模式，默认 <see cref="ElMarkdownMode.Preview"/>。</summary>
     public static readonly DependencyProperty ModeProperty = DependencyProperty.Register(
         nameof(Mode),
@@ -143,6 +154,13 @@ public class ElMarkdown : Control
         set => SetValue(SourceProperty, value ?? string.Empty);
     }
 
+    /// <summary>是否处于流式输出状态，默认 false。</summary>
+    public bool IsStreaming
+    {
+        get => (bool)GetValue(IsStreamingProperty);
+        set => SetValue(IsStreamingProperty, value);
+    }
+
     /// <summary>显示模式，默认 <see cref="ElMarkdownMode.Preview"/>。</summary>
     public ElMarkdownMode Mode
     {
@@ -177,6 +195,28 @@ public class ElMarkdown : Control
         get => ElLocale.ReadDefaultText(this, SplitTextProperty, "el.markdown.split");
         set => SetValue(SplitTextProperty, value);
     }
+
+    /// <summary>用户点击代码块“复制”链接且剪贴板写入成功时触发，携带被复制的代码与语言标识；剪贴板写入失败时不触发。</summary>
+    public event EventHandler<ElMarkdownCodeEventArgs>? CodeCopied;
+
+    /// <summary>分块追加 Markdown 源文本并刷新预览；空或 null 文本忽略，流式状态下自动滚动到底部。</summary>
+    /// <param name="chunk">要追加的文本分块。</param>
+    public void AppendChunk(string? chunk)
+    {
+        if (string.IsNullOrEmpty(chunk))
+        {
+            return;
+        }
+
+        SetCurrentValue(SourceProperty, Source + chunk);
+        if (IsStreaming)
+        {
+            ScrollToEnd();
+        }
+    }
+
+    /// <summary>清空 Markdown 源文本并刷新预览。</summary>
+    public void Clear() => SetCurrentValue(SourceProperty, string.Empty);
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
@@ -221,6 +261,16 @@ public class ElMarkdown : Control
     private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((ElMarkdown)d).Render();
 
+    private static void OnStreamingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var markdown = (ElMarkdown)d;
+        markdown.Render();
+        if (markdown.IsStreaming)
+        {
+            markdown.ScrollToEnd();
+        }
+    }
+
     private void Render()
     {
         if (_viewer is null)
@@ -229,6 +279,60 @@ public class ElMarkdown : Control
         }
 
         _viewer.Document = BuildDocument(Source);
+        if (IsStreaming)
+        {
+            ScrollToEnd();
+        }
+    }
+
+    private void ScrollToEnd()
+    {
+        var viewer = _viewer;
+        if (viewer is null)
+        {
+            return;
+        }
+
+        viewer.Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                if (!IsStreaming)
+                {
+                    return;
+                }
+
+                FindVisualChild<ScrollViewer>(viewer)?.ScrollToEnd();
+            }),
+            DispatcherPriority.Background);
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject node) where T : DependencyObject
+    {
+        var count = VisualTreeHelper.GetChildrenCount(node);
+        for (var i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(node, i);
+            if (child is T match)
+            {
+                return match;
+            }
+
+            var nested = FindVisualChild<T>(child);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    private void CopyCode(string code, string? language)
+    {
+        if (ElCopyableText.TryCopy(code))
+        {
+            CodeCopied?.Invoke(this, new ElMarkdownCodeEventArgs(code, language));
+        }
     }
 
     private void WrapSelection(string prefix, string suffix, string placeholder)
@@ -300,6 +404,10 @@ public class ElMarkdown : Control
 
             if (trimmed.StartsWith("```", StringComparison.Ordinal))
             {
+                var info = trimmed[3..].Trim();
+                var language = info.Length == 0
+                    ? null
+                    : info.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
                 var codeLines = new List<string>();
                 index++;
                 while (index < lines.Length && !lines[index].Trim().StartsWith("```", StringComparison.Ordinal))
@@ -309,14 +417,7 @@ public class ElMarkdown : Control
                 }
 
                 index++;
-                var codeParagraph = new Paragraph
-                {
-                    FontFamily = TryFindResource("ElFontFamilyMono") as FontFamily ?? FontFamily,
-                    FontSize = ReadFontSize("ElFontSizeSmall", 13d),
-                    Margin = new Thickness(0, 4, 0, 8),
-                };
-                codeParagraph.Inlines.Add(new Run(string.Join(Environment.NewLine, codeLines)));
-                document.Blocks.Add(codeParagraph);
+                document.Blocks.Add(BuildCodeBlock(string.Join(Environment.NewLine, codeLines), language));
                 continue;
             }
 
@@ -450,7 +551,64 @@ public class ElMarkdown : Control
             index++;
         }
 
+        if (IsStreaming)
+        {
+            var cursor = new Run("▍")
+            {
+                Foreground = TryFindResource("ElBrushPrimary") as Brush,
+            };
+            if (document.Blocks.LastBlock is Paragraph last)
+            {
+                last.Inlines.Add(cursor);
+            }
+            else
+            {
+                var cursorParagraph = new Paragraph { Margin = new Thickness(0) };
+                cursorParagraph.Inlines.Add(cursor);
+                document.Blocks.Add(cursorParagraph);
+            }
+        }
+
         return document;
+    }
+
+    private Paragraph BuildCodeBlock(string code, string? language)
+    {
+        var mono = TryFindResource("ElFontFamilyMono") as FontFamily ?? FontFamily;
+        var codeParagraph = new Paragraph
+        {
+            FontFamily = mono,
+            FontSize = ReadFontSize("ElFontSizeSmall", 13d),
+            Margin = new Thickness(0, 4, 0, 8),
+        };
+
+        var headerFontSize = ReadFontSize("ElFontSizeExtraSmall", 12d);
+        if (!string.IsNullOrEmpty(language))
+        {
+            codeParagraph.Inlines.Add(new Run(language)
+            {
+                FontFamily = TryFindResource("ElFontFamily") as FontFamily ?? FontFamily,
+                FontSize = headerFontSize,
+                Foreground = TryFindResource("ElBrushTextSecondary") as Brush,
+                FontWeight = FontWeights.Medium,
+            });
+            codeParagraph.Inlines.Add(new Run("  "));
+        }
+
+        var copyLink = new Hyperlink(new Run("复制"))
+        {
+            FontFamily = TryFindResource("ElFontFamily") as FontFamily ?? FontFamily,
+            FontSize = headerFontSize,
+            Foreground = TryFindResource("ElBrushPrimary") as Brush,
+            FontWeight = FontWeights.Medium,
+            Cursor = Cursors.Hand,
+            TextDecorations = null,
+        };
+        copyLink.Click += (_, _) => CopyCode(code, language);
+        codeParagraph.Inlines.Add(copyLink);
+        codeParagraph.Inlines.Add(new LineBreak());
+        codeParagraph.Inlines.Add(new Run(code));
+        return codeParagraph;
     }
 
     private static bool IsHorizontalRule(string trimmed) =>

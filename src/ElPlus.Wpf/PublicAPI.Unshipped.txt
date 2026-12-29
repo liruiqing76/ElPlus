@@ -779,3 +779,142 @@ static readonly ElPlus.ElLedLabel.LedColorProperty -> System.Windows.DependencyP
 static readonly ElPlus.ElLedLabel.OnProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElLedLabel.TextProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElSignal.LevelProperty -> System.Windows.DependencyProperty!
+ElPlus.ElAgentNode
+ElPlus.ElAgentNode.Children.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElAgentNode!>!
+ElPlus.ElAgentNode.Detail.get -> string?
+ElPlus.ElAgentNode.Detail.set -> void
+ElPlus.ElAgentNode.DurationText.get -> string?
+ElPlus.ElAgentNode.DurationText.set -> void
+ElPlus.ElAgentNode.ElAgentNode() -> void
+ElPlus.ElAgentNode.ElAgentNode(string? title, string? detail = null, ElPlus.ElAgentStepStatus status = ElPlus.ElAgentStepStatus.Pending, string? durationText = null, bool isExpanded = true) -> void
+ElPlus.ElAgentNode.HasChildren.get -> bool
+ElPlus.ElAgentNode.IsExpanded.get -> bool
+ElPlus.ElAgentNode.IsExpanded.set -> void
+ElPlus.ElAgentNode.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElAgentNode.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.ElAgentNode.Status.get -> ElPlus.ElAgentStepStatus
+ElPlus.ElAgentNode.Status.set -> void
+ElPlus.ElAgentNode.Title.get -> string!
+ElPlus.ElAgentNode.Title.set -> void
+ElPlus.ElAgentTree
+ElPlus.ElAgentTree.ElAgentTree() -> void
+ElPlus.ElAgentTree.EmptyText.get -> string!
+ElPlus.ElAgentTree.EmptyText.set -> void
+ElPlus.ElAgentTree.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElAgentNode!>!
+ElPlus.ElAgentTree.Summary.get -> string?
+ElPlus.ElAgentTree.Summary.set -> void
+ElPlus.ElAgentTree.Title.get -> string!
+ElPlus.ElAgentTree.Title.set -> void
+ElPlus.ElApprovalCard
+ElPlus.ElApprovalCard.AllowAlways.get -> bool
+ElPlus.ElApprovalCard.AllowAlways.set -> void
+ElPlus.ElApprovalCard.AlwaysText.get -> string!
+ElPlus.ElApprovalCard.AlwaysText.set -> void
+ElPlus.ElApprovalCard.Approve() -> bool
+ElPlus.ElApprovalCard.ApproveAlways() -> bool
+ElPlus.ElApprovalCard.ApproveText.get -> string!
+ElPlus.ElApprovalCard.ApproveText.set -> void
+ElPlus.ElApprovalCard.Arguments.get -> string?
+ElPlus.ElApprovalCard.Arguments.set -> void
+ElPlus.ElApprovalCard.Decided -> System.EventHandler<ElPlus.ElApprovalDecidedEventArgs!>?
+ElPlus.ElApprovalCard.Decision.get -> ElPlus.ElApprovalDecision
+ElPlus.ElApprovalCard.Decision.set -> void
+ElPlus.ElApprovalCard.Description.get -> string?
+ElPlus.ElApprovalCard.Description.set -> void
+ElPlus.ElApprovalCard.ElApprovalCard() -> void
+ElPlus.ElApprovalCard.IsPending.get -> bool
+ElPlus.ElApprovalCard.Reject() -> bool
+ElPlus.ElApprovalCard.RejectText.get -> string!
+ElPlus.ElApprovalCard.RejectText.set -> void
+ElPlus.ElApprovalCard.RiskLevel.get -> ElPlus.ElApprovalRiskLevel
+ElPlus.ElApprovalCard.RiskLevel.set -> void
+ElPlus.ElApprovalCard.Title.get -> string!
+ElPlus.ElApprovalCard.Title.set -> void
+ElPlus.ElApprovalCard.ToolName.get -> string?
+ElPlus.ElApprovalCard.ToolName.set -> void
+ElPlus.ElApprovalDecidedEventArgs
+ElPlus.ElApprovalDecidedEventArgs.Decision.get -> ElPlus.ElApprovalDecision
+ElPlus.ElApprovalDecidedEventArgs.ElApprovalDecidedEventArgs(ElPlus.ElApprovalDecision decision) -> void
+ElPlus.ElApprovalDecision
+ElPlus.ElApprovalDecision.Approved = 1 -> ElPlus.ElApprovalDecision
+ElPlus.ElApprovalDecision.ApprovedAlways = 2 -> ElPlus.ElApprovalDecision
+ElPlus.ElApprovalDecision.Pending = 0 -> ElPlus.ElApprovalDecision
+ElPlus.ElApprovalDecision.Rejected = 3 -> ElPlus.ElApprovalDecision
+ElPlus.ElApprovalRiskLevel
+ElPlus.ElApprovalRiskLevel.High = 2 -> ElPlus.ElApprovalRiskLevel
+ElPlus.ElApprovalRiskLevel.Low = 0 -> ElPlus.ElApprovalRiskLevel
+ElPlus.ElApprovalRiskLevel.Medium = 1 -> ElPlus.ElApprovalRiskLevel
+ElPlus.ElMarkdown.AppendChunk(string? chunk) -> void
+ElPlus.ElMarkdown.Clear() -> void
+ElPlus.ElMarkdown.CodeCopied -> System.EventHandler<ElPlus.ElMarkdownCodeEventArgs!>?
+ElPlus.ElMarkdown.IsStreaming.get -> bool
+ElPlus.ElMarkdown.IsStreaming.set -> void
+ElPlus.ElMarkdownCodeEventArgs
+ElPlus.ElMarkdownCodeEventArgs.Code.get -> string!
+ElPlus.ElMarkdownCodeEventArgs.ElMarkdownCodeEventArgs(string! code, string? language = null) -> void
+ElPlus.ElMarkdownCodeEventArgs.Language.get -> string?
+ElPlus.ElTerminalLine
+ElPlus.ElTerminalLine.ElTerminalLine() -> void
+ElPlus.ElTerminalLine.ElTerminalLine(string? text, ElPlus.ElTerminalLineKind kind = ElPlus.ElTerminalLineKind.Output) -> void
+ElPlus.ElTerminalLine.Kind.get -> ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalLine.Kind.set -> void
+ElPlus.ElTerminalLine.PropertyChanged -> System.ComponentModel.PropertyChangedEventHandler?
+ElPlus.ElTerminalLine.SetField<T>(ref T field, T value, string? propertyName = null) -> bool
+ElPlus.ElTerminalLine.Text.get -> string!
+ElPlus.ElTerminalLine.Text.set -> void
+ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalLineKind.Command = 1 -> ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalLineKind.Error = 2 -> ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalLineKind.Info = 3 -> ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalLineKind.Output = 0 -> ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalLineKind.Success = 4 -> ElPlus.ElTerminalLineKind
+ElPlus.ElTerminalView
+ElPlus.ElTerminalView.AppendChunk(string? text, ElPlus.ElTerminalLineKind kind = ElPlus.ElTerminalLineKind.Output) -> void
+ElPlus.ElTerminalView.AppendLine(string? text, ElPlus.ElTerminalLineKind kind = ElPlus.ElTerminalLineKind.Output) -> void
+ElPlus.ElTerminalView.AutoScroll.get -> bool
+ElPlus.ElTerminalView.AutoScroll.set -> void
+ElPlus.ElTerminalView.Clear() -> void
+ElPlus.ElTerminalView.ElTerminalView() -> void
+ElPlus.ElTerminalView.ExitCode.get -> int?
+ElPlus.ElTerminalView.ExitCode.set -> void
+ElPlus.ElTerminalView.IsError.get -> bool
+ElPlus.ElTerminalView.IsRunning.get -> bool
+ElPlus.ElTerminalView.IsRunning.set -> void
+ElPlus.ElTerminalView.IsSuccess.get -> bool
+ElPlus.ElTerminalView.Lines.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElTerminalLine!>!
+ElPlus.ElTerminalView.StatusText.get -> string!
+ElPlus.ElTerminalView.Title.get -> string!
+ElPlus.ElTerminalView.Title.set -> void
+const ElPlus.ElAgentTree.PartBorder = "PART_Border" -> string!
+const ElPlus.ElAgentTree.PartTree = "PART_Tree" -> string!
+const ElPlus.ElApprovalCard.PartAlwaysButton = "PART_AlwaysButton" -> string!
+const ElPlus.ElApprovalCard.PartApproveButton = "PART_ApproveButton" -> string!
+const ElPlus.ElApprovalCard.PartBorder = "PART_Border" -> string!
+const ElPlus.ElApprovalCard.PartRejectButton = "PART_RejectButton" -> string!
+const ElPlus.ElTerminalView.PartBorder = "PART_Border" -> string!
+const ElPlus.ElTerminalView.PartItems = "PART_Items" -> string!
+const ElPlus.ElTerminalView.PartScroll = "PART_Scroll" -> string!
+override ElPlus.ElAgentTree.OnApplyTemplate() -> void
+override ElPlus.ElApprovalCard.OnApplyTemplate() -> void
+override ElPlus.ElTerminalView.OnApplyTemplate() -> void
+static readonly ElPlus.ElAgentTree.EmptyTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElAgentTree.SummaryProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElAgentTree.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.AllowAlwaysProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.AlwaysTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.ApproveTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.ArgumentsProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.DecisionProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.DescriptionProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.RejectTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.RiskLevelProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElApprovalCard.ToolNameProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElMarkdown.IsStreamingProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.AutoScrollProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.ExitCodeProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.IsErrorProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.IsRunningProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.IsSuccessProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.StatusTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElTerminalView.TitleProperty -> System.Windows.DependencyProperty!

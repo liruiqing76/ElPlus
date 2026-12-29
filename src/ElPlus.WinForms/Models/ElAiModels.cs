@@ -853,3 +853,255 @@ public sealed class ElInlineActionEventArgs : EventArgs
     /// <summary>被触发的操作。</summary>
     public ElInlineAction Action { get; }
 }
+
+/// <summary>审批卡片的风险等级，用于 <see cref="ElApprovalCard"/>；决定风险徽标的文案与语义色。</summary>
+public enum ElApprovalRiskLevel
+{
+    /// <summary>低风险（只读查询等）。</summary>
+    Low,
+
+    /// <summary>中风险（写入文件 / 本地修改等）。</summary>
+    Medium,
+
+    /// <summary>高风险（终端命令 / 删除 / 发布等）。</summary>
+    High,
+}
+
+/// <summary>审批卡片的决策结果，用于 <see cref="ElApprovalCard"/>。</summary>
+public enum ElApprovalDecision
+{
+    /// <summary>等待用户决定。</summary>
+    Pending,
+
+    /// <summary>仅允许本次。</summary>
+    Approved,
+
+    /// <summary>始终允许同类操作。</summary>
+    ApprovedAlways,
+
+    /// <summary>拒绝本次操作。</summary>
+    Rejected,
+}
+
+/// <summary><see cref="ElApprovalCard.Decided"/> 的事件参数。</summary>
+public sealed class ElApprovalDecidedEventArgs : EventArgs
+{
+    /// <summary>初始化审批决策事件参数。</summary>
+    /// <param name="decision">用户作出的决定，必须是 <see cref="ElApprovalDecision.Approved"/>、<see cref="ElApprovalDecision.ApprovedAlways"/> 或 <see cref="ElApprovalDecision.Rejected"/>。</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="decision"/> 不是已定义的非等待决策时抛出。</exception>
+    public ElApprovalDecidedEventArgs(ElApprovalDecision decision)
+    {
+        if (decision is not (ElApprovalDecision.Approved or ElApprovalDecision.ApprovedAlways or ElApprovalDecision.Rejected))
+        {
+            throw new ArgumentOutOfRangeException(nameof(decision), decision, "审批决定必须是 Approved / ApprovedAlways / Rejected。");
+        }
+
+        Decision = decision;
+    }
+
+    /// <summary>用户作出的决定。</summary>
+    public ElApprovalDecision Decision { get; }
+}
+
+/// <summary>终端输出行类型，用于 <see cref="ElTerminalLine"/> 与 <see cref="ElTerminalView"/>。</summary>
+public enum ElTerminalLineKind
+{
+    /// <summary>普通标准输出。</summary>
+    Output,
+
+    /// <summary>输入的命令行。</summary>
+    Command,
+
+    /// <summary>错误输出（stderr / 失败信息）。</summary>
+    Error,
+
+    /// <summary>提示 / 次要信息。</summary>
+    Info,
+
+    /// <summary>成功信息。</summary>
+    Success,
+}
+
+/// <summary>终端中的一行输出，用于 <see cref="ElTerminalView"/>；属性变化通过 <see cref="INotifyPropertyChanged"/> 驱动刷新。</summary>
+public class ElTerminalLine : INotifyPropertyChanged
+{
+    private string _text = string.Empty;
+    private ElTerminalLineKind _kind = ElTerminalLineKind.Output;
+
+    /// <summary>初始化空输出行。</summary>
+    public ElTerminalLine()
+    {
+    }
+
+    /// <summary>初始化终端输出行。</summary>
+    /// <param name="text">输出文本；null 按空字符串处理。</param>
+    /// <param name="kind">输出行类型，默认 <see cref="ElTerminalLineKind.Output"/>。</param>
+    public ElTerminalLine(string? text, ElTerminalLineKind kind = ElTerminalLineKind.Output)
+    {
+        _text = text ?? string.Empty;
+        _kind = kind;
+    }
+
+    /// <summary>属性变化时触发。</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>输出文本，默认空字符串；null 写入按空字符串处理。</summary>
+    public string Text
+    {
+        get => _text;
+        set => SetField(ref _text, value ?? string.Empty);
+    }
+
+    /// <summary>输出行类型，默认 <see cref="ElTerminalLineKind.Output"/>。</summary>
+    public ElTerminalLineKind Kind
+    {
+        get => _kind;
+        set => SetField(ref _kind, value);
+    }
+
+    /// <summary>设置字段并在值变化时触发 <see cref="PropertyChanged"/>。</summary>
+    /// <typeparam name="T">字段类型。</typeparam>
+    /// <param name="field">字段引用。</param>
+    /// <param name="value">新值。</param>
+    /// <param name="propertyName">属性名（由编译器自动填入）。</param>
+    /// <returns>值发生变化返回 true。</returns>
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return false;
+        }
+
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    private void OnPropertyChanged(string? propertyName) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+}
+
+/// <summary>协作树节点，用于 <see cref="ElAgentTree"/>；支持嵌套子节点、状态与展开收起，属性变化通过 <see cref="INotifyPropertyChanged"/> 驱动刷新。</summary>
+public class ElAgentNode : INotifyPropertyChanged
+{
+    private string _title = string.Empty;
+    private string? _detail;
+    private ElAgentStepStatus _status = ElAgentStepStatus.Pending;
+    private string? _durationText;
+    private bool _isExpanded = true;
+
+    /// <summary>初始化空节点。</summary>
+    public ElAgentNode()
+    {
+        Children.CollectionChanged += OnChildrenChanged;
+    }
+
+    /// <summary>初始化协作树节点。</summary>
+    /// <param name="title">节点标题；null 按空字符串处理。</param>
+    /// <param name="detail">节点说明；null 表示不展示。</param>
+    /// <param name="status">节点状态，默认 <see cref="ElAgentStepStatus.Pending"/>。</param>
+    /// <param name="durationText">耗时文本（如「0.8 秒」）；null 表示不展示。</param>
+    /// <param name="isExpanded">是否展开子节点，默认 true。</param>
+    public ElAgentNode(
+        string? title,
+        string? detail = null,
+        ElAgentStepStatus status = ElAgentStepStatus.Pending,
+        string? durationText = null,
+        bool isExpanded = true)
+        : this()
+    {
+        _title = title ?? string.Empty;
+        _detail = detail;
+        _status = status;
+        _durationText = durationText;
+        _isExpanded = isExpanded;
+    }
+
+    /// <summary>属性变化时触发。</summary>
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>节点标题，默认空字符串；null 写入按空字符串处理。</summary>
+    public string Title
+    {
+        get => _title;
+        set => SetField(ref _title, value ?? string.Empty);
+    }
+
+    /// <summary>节点说明；null 表示不展示。</summary>
+    public string? Detail
+    {
+        get => _detail;
+        set => SetField(ref _detail, value);
+    }
+
+    /// <summary>节点状态，默认 <see cref="ElAgentStepStatus.Pending"/>。</summary>
+    public ElAgentStepStatus Status
+    {
+        get => _status;
+        set => SetField(ref _status, value);
+    }
+
+    /// <summary>耗时文本；null 表示不展示。</summary>
+    public string? DurationText
+    {
+        get => _durationText;
+        set => SetField(ref _durationText, value);
+    }
+
+    /// <summary>是否展开子节点，默认 true。</summary>
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set => SetField(ref _isExpanded, value);
+    }
+
+    /// <summary>子节点集合（按顺序展示）。</summary>
+    public ObservableCollection<ElAgentNode> Children { get; } = new();
+
+    /// <summary>是否存在子节点，只读；<see cref="Children"/> 增删时同步通知。</summary>
+    public bool HasChildren => Children.Count > 0;
+
+    /// <summary>设置字段并在值变化时触发 <see cref="PropertyChanged"/>。</summary>
+    /// <typeparam name="T">字段类型。</typeparam>
+    /// <param name="field">字段引用。</param>
+    /// <param name="value">新值。</param>
+    /// <param name="propertyName">属性名（由编译器自动填入）。</param>
+    /// <returns>值发生变化返回 true。</returns>
+    protected bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+        {
+            return false;
+        }
+
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
+    private void OnChildrenChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        OnPropertyChanged(nameof(HasChildren));
+
+    private void OnPropertyChanged(string? propertyName) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+}
+
+/// <summary><see cref="ElMarkdown.CodeCopied"/> 的事件参数。</summary>
+public sealed class ElMarkdownCodeEventArgs : EventArgs
+{
+    /// <summary>初始化 Markdown 代码块复制事件参数。</summary>
+    /// <param name="code">被复制的代码块内容。</param>
+    /// <param name="language">代码块语言标识；null 或空白按 null 处理。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="code"/> 为 null 时抛出。</exception>
+    public ElMarkdownCodeEventArgs(string code, string? language = null)
+    {
+        Code = code ?? throw new ArgumentNullException(nameof(code));
+        Language = string.IsNullOrWhiteSpace(language) ? null : language!.Trim();
+    }
+
+    /// <summary>被复制的代码块内容。</summary>
+    public string Code { get; }
+
+    /// <summary>代码块语言标识；未声明语言时为 null。</summary>
+    public string? Language { get; }
+}

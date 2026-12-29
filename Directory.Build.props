@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
     <!-- 打包公共元数据：版本 / 作者 / 许可 / 项目链接集中在此，具体包差异在各自 csproj -->
-    <!-- 本地默认版本 1.2.0（下一版本）；正式发布由 release.yml 用 tag 覆盖 -p:Version=... -->
-    <VersionPrefix>1.2.0</VersionPrefix>
+    <!-- 本地默认版本 1.3.0（下一版本）；正式发布由 release.yml 用 tag 覆盖 -p:Version=... -->
+    <VersionPrefix>1.3.0</VersionPrefix>
     <Authors>ElPlus contributors</Authors>
     <Copyright>Copyright (c) 2026 ElPlus contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

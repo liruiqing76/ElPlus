@@ -1,0 +1,144 @@
+<UserControl x:Class="ElPlus.Demo.Pages.AiM4Page"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="https://elplus.dev/wpf">
+
+    <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,14,24,20">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左列：人工审批 + 流式 Markdown -->
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElApprovalCard · 人工审批" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="风险徽标、工具与参数、允许本次 / 始终允许 / 拒绝。" />
+
+                            <el:ElApprovalCard x:Name="ApprovalDemo"
+                                               Title="操作确认"
+                                               ToolName="run_shell"
+                                               Description="Agent 请求在本地执行构建脚本，将写入 dist/ 目录。"
+                                               Arguments="npm run build -- --mode production"
+                                               RiskLevel="High"
+                                               Decided="OnApprovalDecided"
+                                               Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="重置审批" Click="OnResetApproval" />
+                                <TextBlock x:Name="ApprovalEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElMarkdown · 流式输出与代码块复制" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="流式光标与代码块复制（语言标签 + 复制按钮）。" />
+
+                            <el:ElMarkdown x:Name="StreamDemo"
+                                           Height="196"
+                                           IsStreaming="True"
+                                           CodeCopied="OnMarkdownCodeCopied"
+                                           Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="追加片段" Click="OnAppendChunk" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="完成流式" Margin="6,0,0,0" Click="OnFinishStreaming" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="重置" Margin="6,0,0,0" Click="OnResetStream" />
+                                <TextBlock x:Name="StreamEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 右列：终端输出 + Agent 协作树 -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTerminalView · 终端输出" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="运行中 / 成功 / 失败三态；AppendChunk 合并同行。" />
+
+                            <el:ElTerminalView x:Name="TerminalDemo"
+                                               Title="终端 · 构建输出"
+                                               MinHeight="148"
+                                               MaxHeight="196"
+                                               Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="追加日志" Click="OnAppendLog" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="运行成功" Margin="6,0,0,0" Click="OnRunSuccess" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="运行失败" Margin="6,0,0,0" Click="OnRunFailed" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="清空" Margin="6,0,0,0" Click="OnClearTerminal" />
+                                <TextBlock x:Name="TerminalEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElAgentTree · Agent 协作树" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
+                                       Text="多 Agent 层级；五态状态点；IsExpanded 双向绑定。" />
+
+                            <el:ElAgentTree x:Name="TreeDemo"
+                                            Title="Agent 协作树"
+                                            Summary="主控 + 3 个子 Agent · 2 完成 · 1 运行中"
+                                            Margin="0,0,0,8" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="全部展开" Click="OnExpandAll" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="全部折叠" Margin="6,0,0,0" Click="OnCollapseAll" />
+                                <Button Style="{StaticResource DemoButtonStyle}" Content="推进状态" Margin="6,0,0,0" Click="OnAdvanceTree" />
+                                <TextBlock x:Name="TreeEventText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                           FontSize="{DynamicResource ElFontSizeSmall}"
+                                           Foreground="{DynamicResource ElBrushTextSecondary}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElApprovalCard Title=&quot;操作确认&quot; ToolName=&quot;run_shell&quot; Arguments=&quot;npm run build&quot; RiskLevel=&quot;High&quot; Decided=&quot;OnDecided&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElTerminalView Title=&quot;终端&quot; IsRunning=&quot;{Binding Running}&quot; ExitCode=&quot;{Binding Code}&quot; /&gt;   &lt;!-- AppendChunk / AppendLine / Clear --&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElAgentTree Title=&quot;Agent 协作树&quot; Summary=&quot;…&quot;&gt;   &lt;!-- Items: ElAgentNode(IsExpanded 双向绑定) --&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElMarkdown IsStreaming=&quot;True&quot; CodeCopied=&quot;OnCopied&quot; /&gt;   &lt;!-- AppendChunk(chunk) / Clear() --&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

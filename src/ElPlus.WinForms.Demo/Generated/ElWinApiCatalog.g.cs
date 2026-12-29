@@ -50,6 +50,16 @@ public static class ElWinApiCatalog
         {
             new("ai3", "AI · 产物 / 计划 / 用量"),
         }),
+        new("ElAgentTree", "WinForms 版 AI 多 Agent / 子任务协作树：按层级缩进展示每个 Agent 节点的状态点、状态标签、标题、耗时与说明。 展开 / 收起由 IsExpanded 双向驱动：折叠时隐藏子树、展开时恢复； 支持点击行切换展开状态，以及键盘 Up / Down / Left / Right / Space / Enter 操作。", new ElWinApiMember[]
+        {
+            new("EmptyText", "属性", "无节点时的空态文案，默认“暂无 Agent 节点”。"),
+            new("Items", "属性", "顶层 Agent 节点集合（按顺序展示）。"),
+            new("Summary", "属性", "协作树摘要；null 或空白表示不展示。"),
+            new("Title", "属性", "协作树标题，默认“Agent 协作树”。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai4", "AI · 审批 / 终端 / 树"),
+        }),
         new("ElAlert", "WinForms 原生自绘警告提示，对应 Element Plus 的 el-alert。 支持四种类型、标题 / 描述、图标与可关闭。", new ElWinApiMember[]
         {
             new("Center", "属性", "标题与说明是否水平居中，默认 false。"),
@@ -81,6 +91,27 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("phase7", "补充 · 编辑器 / 交互"),
+        }),
+        new("ElApprovalCard", "WinForms 版 AI Agent 人工审批卡片：展示待执行操作的工具名、说明、参数预览与风险等级， 并通过“允许本次 / 始终允许 / 拒绝”按钮让用户作出决定。 控件只维护 Decision 并触发 Decided；风险等级与决策结果到文案 / 语义色的映射 由 ElApprovalRiskLevel / ElApprovalDecision 完成，禁用状态下不响应点击。", new ElWinApiMember[]
+        {
+            new("AllowAlways", "属性", "是否显示“始终允许”按钮，默认 true。"),
+            new("AlwaysText", "属性", "“始终允许”按钮文案，默认“始终允许”。"),
+            new("ApproveText", "属性", "“允许本次”按钮文案，默认“允许本次”。"),
+            new("Arguments", "属性", "参数 / 命令预览；null 或空白表示不展示。"),
+            new("Decision", "属性", "当前决策结果，默认 Pending。"),
+            new("Description", "属性", "操作说明；null 或空白表示不展示。"),
+            new("IsPending", "属性", "是否仍处于等待决定状态（只读）；等价于 Decision 为 Pending。"),
+            new("RejectText", "属性", "“拒绝”按钮文案，默认“拒绝”。"),
+            new("RiskLevel", "属性", "风险等级，默认 Medium。"),
+            new("Title", "属性", "审批标题，默认“操作确认”。"),
+            new("ToolName", "属性", "工具标识；null 或空白表示不展示。"),
+            new("Decided", "事件", "用户作出审批决定后触发，携带新的决定。"),
+            new("Approve", "方法", "允许本次操作；仅在等待决定状态生效并返回 true，否则返回 false 且不触发事件。"),
+            new("ApproveAlways", "方法", "始终允许同类操作；仅在等待决定状态生效并返回 true，否则返回 false 且不触发事件。"),
+            new("Reject", "方法", "拒绝本次操作；仅在等待决定状态生效并返回 true，否则返回 false 且不触发事件。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai4", "AI · 审批 / 终端 / 树"),
         }),
         new("ElArtifactCard", "WinForms 版 AI 产物卡片：类型徽标（文件 / 图表 / 代码）、尺寸、标题、副标题、等宽预览块与下载按钮。 控件不直接执行下载，点击按钮或按 Enter / 空格触发 DownloadRequested； 类型到徽标文本 / 语义色的映射由 ElArtifactKind 完成；宽度变化自动重算高度。", new ElWinApiMember[]
         {
@@ -202,6 +233,7 @@ public static class ElWinApiCatalog
             new("ai", "AI · 提示词 / 轨迹"),
             new("ai2", "AI · 对话 / 工具 / 差异"),
             new("ai3", "AI · 产物 / 计划 / 用量"),
+            new("ai4", "AI · 审批 / 终端 / 树"),
             new("client", "客户端 · 搜索 / 面板"),
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
@@ -836,20 +868,25 @@ public static class ElWinApiCatalog
         {
             new("client", "客户端 · 搜索 / 面板"),
         }),
-        new("ElMarkdown", "WinForms Markdown 编辑与渲染组件，对应 WPF 侧 ElMarkdown。 自绘工具栏 + 原生 TextBox 源码编辑 + RichTextBox 预览， 支持标题、粗体、斜体、删除线、行内代码、链接、列表、引用与代码块。", new ElWinApiMember[]
+        new("ElMarkdown", "WinForms Markdown 编辑与渲染组件，对应 WPF 侧 ElMarkdown。 自绘工具栏 + 原生 TextBox 源码编辑 + RichTextBox 预览， 支持标题、粗体、斜体、删除线、行内代码、链接、列表、引用与代码块。 流式场景可设置 IsStreaming 并用 String 分块追加，预览末尾会显示光标并自动滚底； 代码块以等宽字体 + 填充背景渲染并显示语言标签，点击代码块区域复制内容并触发 CodeCopied。", new ElWinApiMember[]
         {
             new("EditText", "属性", "编辑模式按钮文案，默认「编辑」；对齐 WPF ElMarkdown.EditText。"),
             new("IsReadOnly", "属性", "源码编辑框是否只读，默认 false；ReadOnly 的 WPF 对齐别名。"),
+            new("IsStreaming", "属性", "是否处于流式输出状态，默认 false；为 true 时预览末尾追加光标“▍”，并在追加 / 刷新内容时自动滚动到底部。"),
             new("Mode", "属性", "显示模式，默认 Preview。"),
             new("PreviewText", "属性", "预览模式按钮文案，默认「预览」；对齐 WPF ElMarkdown.PreviewText。"),
             new("ReadOnly", "属性", "源码编辑框是否只读，默认 false。"),
             new("Source", "属性", "Markdown 源文本，默认空字符串。"),
             new("SplitText", "属性", "分屏模式按钮文案，默认「分屏」；对齐 WPF ElMarkdown.SplitText。"),
+            new("CodeCopied", "事件", "用户点击预览中的代码块且剪贴板写入成功时触发，携带被复制的代码与语言标识；剪贴板写入失败时不触发。"),
             new("SourceChanged", "事件", "源文本变化时触发。"),
+            new("AppendChunk", "方法", "分块追加 Markdown 源文本并刷新预览；空或 null 文本忽略，流式状态下自动滚动到底部。"),
+            new("Clear", "方法", "清空 Markdown 源文本并刷新预览。"),
             new("PrefixLine", "方法", "在当前行首插入指定前缀。"),
             new("WrapSelection", "方法", "在源码选区包裹指定前缀 / 后缀（用于工具栏插入语法）。"),
         }, new ElWinApiDemoPage[]
         {
+            new("ai4", "AI · 审批 / 终端 / 树"),
             new("phase7", "补充 · 编辑器 / 交互"),
         }),
         new("ElMention", "WinForms 提及输入框，对应 Element Plus 的 el-mention。 复用 ElInput 的文本编辑能力，输入前缀（默认 @）后经 ElWinOverlayManager 展示候选浮层，选择后插入候选文本。", new ElWinApiMember[]
@@ -1536,6 +1573,23 @@ public static class ElWinApiCatalog
         {
             new("controls", "控件 · Button / Input"),
             new("display", "展示 · 文本 / 容器"),
+        }),
+        new("ElTerminalView", "WinForms 版 AI Agent 命令 / 沙箱终端输出视图：按行展示命令、标准输出、错误、提示与成功信息， 并显示运行状态与退出码；支持滚轮与键盘（Up / Down / PageUp / PageDown / Home / End）滚动。 通过 ElTerminalLineKind 追加整行、ElTerminalLineKind 追加流式分块（同类型拼接到末行）； 只维护输出内容与状态，不启动任何进程。", new ElWinApiMember[]
+        {
+            new("AutoScroll", "属性", "追加内容时是否自动滚动到底部，默认 true。"),
+            new("ExitCode", "属性", "进程退出码，默认 null；未运行时决定状态文案与成功 / 失败语义。"),
+            new("IsError", "属性", "只读派生属性：未运行且退出码非 0。"),
+            new("IsRunning", "属性", "是否正在运行，默认 false；为 true 时状态显示“运行中”。"),
+            new("IsSuccess", "属性", "只读派生属性：未运行且退出码为 0。"),
+            new("Lines", "属性", "终端输出行集合（按追加顺序展示）。"),
+            new("StatusText", "属性", "只读派生状态文案：就绪 / 运行中 / 已完成 · 退出码 0 / 失败 · 退出码 N。"),
+            new("Title", "属性", "终端标题，默认“终端”。"),
+            new("AppendChunk", "方法", "追加流式分块：末行与 kind 相同则拼接到末行，否则新增一行；空 / null 文本忽略。"),
+            new("AppendLine", "方法", "追加一行输出。"),
+            new("Clear", "方法", "清空输出行；不改变 IsRunning 与 ExitCode。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("ai4", "AI · 审批 / 终端 / 树"),
         }),
         new("ElText", "WinForms 原生自绘文本，对应 Element Plus 的 el-text。 支持语义类型、三档字号（沿用 EffectiveSize）与单行省略。", new ElWinApiMember[]
         {

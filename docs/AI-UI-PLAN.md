@@ -1,6 +1,6 @@
 # AI 场景界面元素方案计划
 
-> 状态：M1 / M2 / M3 已交付（2026-12-28）；目标：在不破坏 ElPlus 现有令牌 / 主题 / 浮层约束的前提下，补齐 AI 交互所需的原生组件族。
+> 状态：M1 / M2 / M3 已交付（2026-12-28），M4 已交付（2026-12-29）；目标：在不破坏 ElPlus 现有令牌 / 主题 / 浮层约束的前提下，补齐 AI 交互所需的原生组件族。
 > 约束：无第三方运行时依赖；不执行 AI 生成的任意 HTML / 脚本；外观全部走令牌；WPF 与 WinForms 均以各自原生机制实现。
 
 ## 1. 目标
@@ -11,6 +11,7 @@
 - **过程**：可折叠、可逐项更新状态的推理 / 工具执行轨迹（`ElReasoningTrace`）。
 - **对话与核验（M2）**：流式对话、工具调用卡片、Diff 审核、引用来源。
 - **产物与编排（M3）**：产物卡片、Agent 计划、上下文计量、模型选择器、快捷建议指令、内联 AI 工具条。
+- **审批与执行闭环（M4）**：人工审批卡片、终端输出视图、多 Agent 协作树，以及 Markdown 流式输出与代码块复制。
 
 ## 2. 组件路线图
 
@@ -26,6 +27,10 @@
 | M3 | `ElAgentPlan` | Agent 任务计划：步骤、依赖、状态与重新执行 | 已交付（2026-12-28） |
 | M3 | `ElContextMeter` / `ElModelPicker` | 上下文用量计、模型选择器（浮层） | 已交付（2026-12-28） |
 | M3 | `ElSuggestionChips` / `ElInlineAiToolbar` | 快捷建议指令、文本选区上的内联 AI 操作条 | 已交付（2026-12-28） |
+| M4 | `ElApprovalCard` | 人工审批卡片：风险徽标 / 工具参数 / 允许本次 · 始终允许 · 拒绝 / 决策结果条 | 已交付（2026-12-29） |
+| M4 | `ElTerminalView` | 终端输出视图：按行类型着色 / 运行状态与退出码 / AppendChunk 合并 / 自动滚动 | 已交付（2026-12-29） |
+| M4 | `ElAgentTree` | 多 Agent 协作树：层级缩进 / 展开收起 / 五态状态点 / 键盘操作 | 已交付（2026-12-29） |
+| M4 | `ElMarkdown` 增强 | 流式光标 / `AppendChunk` / `Clear` / 围栏代码块语言标签与复制事件 | 已交付（2026-12-29） |
 
 ## 3. 设计原则
 
@@ -116,3 +121,48 @@
 - **Demo**：`src/ElPlus.Demo/Pages/AiM3Page.xaml(.cs)`（导航「AI · 产物 / 计划 / 用量」）与 `src/ElPlus.WinForms.Demo/Pages/AiM3Page.cs`（同名导航；侧栏扩充为 16 个导航按钮，导航区与主题按钮位置随之下移）；截图基线新增 WPF `121-ai-m3-light.png` / `122-ai-m3-dark.png`（共 122 张）与 WinForms `wf-31-ai-m3-light.png` / `wf-32-ai-m3-dark.png`（共 32 张，旧 30 张因侧栏新增导航按钮整批重拍）；ApiGen 目录刷新为 WPF 92 / WinForms 90 个控件目录项。
 - **测试**：`tests/ElPlus.Tests/ElAiM3ControlsTests.cs`（7 条：模型校验与通知、ArtifactCard 类型映射 / 折叠 / 下载与主题、AgentPlan 重试状态 / 折叠 / 主题、ContextMeter 派生状态边界 / 阈值 / 模板与主题、ModelPicker 浮层开关 / 键盘选择 / 集合同步 / 主题、SuggestionChips 点击 / 折叠 / 换行 / 主题、InlineAiToolbar 点击 / 标签折叠 / 主题）与 `tests/ElPlus.WinForms.Tests/ElAiM3ControlsTests.cs`（7 条：模型、ArtifactCard 布局 / 真实点击 / 键盘 / 主题、AgentPlan 状态视觉 / 重试按钮命中 / 真实点击 / 主题、ContextMeter 边界 / 阈值 / 小比例渲染 / 主题、ModelPicker 选择 / 浮层 / 键盘 / 真实点击提交 / 滚轮 / 主题、SuggestionChips 换行 / 点击 / 键盘 / 禁用 / 主题、InlineAiToolbar 点击 / 键盘 / 禁用 / 标签折叠 / 主题；net9.0-windows 与 net48 双目标）。
 - **验证**：`dotnet build ElPlus.sln -warnaserror` 0 警告 0 错误；WPF 测试 979/979；WinForms 测试 net9.0-windows 356/356、net48 356/356；视觉基线 WPF 旧图 120/120 通过（阈值 2.00%，容差 24）+ 2 张新基线；WinForms 旧 30 张中 28 张通过、2 张因侧栏第 16 个导航按钮超过 7% 阈值（最大 7.895%），已用新布局整批重拍 32 张基线；两端 `--screenshot` 退出码 0；重拍复验 `tools/visual_diff.py`：WPF 122/122 通过、WinForms 32/32 通过（退出码 0）。
+
+## 7. M4 设计与验收（Human-in-the-loop 执行闭环）
+
+> 背景：M1–M3 覆盖输入、过程、对话、产物与计划；M4 补齐 Agent 落地的关键后半段——**人工审批、终端执行输出、多 Agent / 子任务层级，以及 Markdown 流式渲染**。
+> 约束延续：零第三方运行时依赖；协议无关（只收模型数据、抛事件，不调用 LLM / 终端进程）；WPF / WinForms 双端同规格实现。
+
+### 7.1 公共模型与控件
+
+- **`ElApprovalCard`**（人工审批 / 工具权限确认）
+  - 模型：`ElApprovalRiskLevel`（`Low / Medium / High`）、`ElApprovalDecision`（`Pending / Approved / ApprovedAlways / Rejected`）、`ElApprovalDecidedEventArgs(ElApprovalDecision)`（构造函数校验定义值，未知值抛 `ArgumentOutOfRangeException`）。
+  - 属性：`Title`（默认「操作确认」）、`ToolName`（工具标识，空白自动折叠）、`Description`（操作说明，空白自动折叠）、`Arguments`（参数 / 命令预览，空白自动折叠）、`RiskLevel`（默认 `Medium`）、`Decision`（默认 `Pending`）、`ApproveText`（默认「允许本次」）、`AlwaysText`（默认「始终允许」）、`RejectText`（默认「拒绝」）、`AllowAlways`（默认 `true`，为 false 时隐藏「始终允许」按钮）；只读 CLR 属性 `IsPending`。
+  - 方法：`Approve()` / `ApproveAlways()` / `Reject()`；仅当 `Decision == Pending` 时把 `Decision` 置为目标值、触发 `Decided` 并返回 `true`；已决策或重复调用返回 `false`（不改变状态、不重复触发事件）。
+  - 事件：`Decided`（`ElApprovalDecidedEventArgs`，携带新的决定）。
+  - 外观映射：风险等级到徽标文案 / 语义色（低：`SuccessLight9` / `Success`；中：`WarningLight9` / `Warning`；高：`DangerLight9` / `Danger`）；待决策显示三枚操作按钮；已决策隐藏按钮并显示结果条与语义色（允许本次 / 始终允许：成功；拒绝：危险）。WPF 由 `ControlTemplate.Triggers` 完成，模板部件 `PART_Border` / `PART_ApproveButton` / `PART_AlwaysButton` / `PART_RejectButton`；WinForms 自绘并由 `GetRiskVisual` / `GetDecisionVisual` 提供相同映射，支持真实鼠标点击按钮；禁用态不触发决定。
+
+- **`ElTerminalView`**（Agent 命令 / 沙箱终端输出）
+  - 模型：`ElTerminalLineKind`（`Output / Command / Error / Info / Success`）、`ElTerminalLine`（`Text`（null 归空串）、`Kind`，实现 `INotifyPropertyChanged`，无参构造 + 可选参数构造）。
+  - 属性：`Title`（默认「终端」）、`IsRunning`（默认 `false`）、`ExitCode`（`int?`，默认 `null`）、`AutoScroll`（默认 `true`）；只读派生属性 `StatusText`（就绪 / 运行中 / 已完成 · 退出码 0 / 失败 · 退出码 N）、`IsSuccess`（非运行且退出码为 0）、`IsError`（非运行且退出码非 0）；集合 `Lines`（`ElTerminalLine`）。
+  - 方法：`AppendLine(text, kind = Output)`（新增一行）、`AppendChunk(text, kind = Output)`（与末行同类型则追加到末行 `Text`，否则新增一行；空 / null 文本忽略）、`Clear()`（清空输出行，不改变运行 / 退出码状态）。
+  - 行为：输出区域等宽字体、按行类型映射前景色（默认常规 / 命令主色 / 错误危险 / 信息次要 / 成功成功）；运行状态与退出码映射状态文案与语义色；`AutoScroll=true` 时追加内容自动滚动到底部；空输出显示「暂无输出」。WPF 模板部件 `PART_Border` / `PART_Scroll` / `PART_Items`，样式设置最小 / 最大高度令牌（宿主可覆盖）；WinForms 自绘 + 滚轮 / 键盘（Up / Down / PageUp / PageDown / Home / End）滚动，暴露 internal `ScrollOffsetLines` / `MaxScrollLines` 供测试。
+
+- **`ElAgentTree`**（多 Agent / 子任务层级）
+  - 模型：`ElAgentNode`：`Title`、`Detail`（null 表示不展示）、`Status`（复用 `ElAgentStepStatus`：`Pending / Running / Success / Error / Skipped`）、`DurationText`（null 表示不展示）、`IsExpanded`（默认 `true`）、`Children`（`ObservableCollection<ElAgentNode>`，嵌套子节点）、只读 `HasChildren`（`Children` 变化时同步通知）；实现 `INotifyPropertyChanged`，无参构造 + 可选参数构造（title / detail / status / durationText / isExpanded）。
+  - 属性：`Title`（默认「Agent 协作树」）、`Summary`（空白自动折叠）、`EmptyText`（默认「暂无 Agent 节点」）；集合 `Items`（顶层 `ElAgentNode` 集合）。
+  - 行为：树形缩进展示每个节点的状态点 / 状态标签 / 标题 / 耗时 / 说明；展开 / 收起由 `IsExpanded` 双向驱动（WPF `TreeViewItem.IsExpanded` 绑定模型，折叠时隐藏子树；WinForms 扁平化可见节点并支持点击行切换与键盘 Up / Down / Left / Right / Space / Enter）；状态色与文案复用五态映射（待执行 / 执行中 / 已完成 / 失败 / 已跳过）。WPF 模板部件 `PART_Border` / `PART_Tree`，局部样式 `ElAgentTreeItemStyle`；WinForms 暴露 internal `GetRowBounds(index)` 供真实鼠标交互测试。
+
+- **`ElMarkdown` 流式增强**（两端）
+  - 新增：`IsStreaming`（默认 `false`，流式时预览末尾追加光标「▍」；WPF 隐藏编辑工具栏的格式插入按钮）、`AppendChunk(string chunk)`（空 / null 忽略；追加到 `Source` 并刷新预览，流式时自动滚动到底部）、`Clear()`（清空 `Source`）、事件 `CodeCopied`（`ElMarkdownCodeEventArgs(Code, Language)`，`Language` 可为 `null`；构造函数对 `Code` 为 null 抛 `ArgumentNullException`）。
+  - 代码块增强：围栏代码块支持语言标签（` ```csharp ` 的 `csharp`）与复制入口；WPF 代码块段落顶部显示语言与「复制」链接（点击经剪贴板服务复制代码并触发 `CodeCopied`，复制失败不触发）；WinForms 代码块按等宽字体 + 填充背景渲染并显示语言标签，点击预览中代码块区域复制该块并触发 `CodeCopied`。
+
+### 7.2 验收标准
+
+- 与 M1–M3 一致：WPF / WinForms 均提供控件、样式 / 自绘、中文 XML 文档与 `PublicAPI.Unshipped.txt` 条目；WPF 模板装载 + 行为 + 主题切换测试；WinForms 行为 + 渲染 / 布局 + 真实鼠标 / 键盘交互测试（net9.0-windows 与 net48 双目标）。
+- Agent 工作台示例：双端 Demo 各新增 `AiM4Page`（WPF 导航「AI · 审批 / 终端 / 协作树」、WinForms 导航「AI · 审批 / 终端 / 树」）串联 `ElApprovalCard` → `ElTerminalView` → `ElAgentTree` → `ElMarkdown` 流式输出，并新增浅 / 深截图基线入库。
+- 模型校验与 `INotifyPropertyChanged` 通知；审批重复调用不重复触发；终端追加 / 截断 / 状态派生；协作树嵌套增删 / 折叠隐藏 / 展开恢复 / 键盘操作；Markdown 流式光标、分块追加、代码块复制事件。
+- `dotnet build ElPlus.sln -warnaserror` 0 警告 0 错误；两套测试串行全绿；ApiGen 目录刷新；README 计数守卫通过。
+
+### 7.3 M4 交付记录（2026-12-29）
+
+- **模型**：`src/ElPlus.Wpf/Models/ElAiModels.cs`、`src/ElPlus.WinForms/Models/ElAiModels.cs`（`ElApprovalRiskLevel`、`ElApprovalDecision`、`ElApprovalDecidedEventArgs`、`ElTerminalLineKind`、`ElTerminalLine`、`ElAgentNode`、`ElMarkdownCodeEventArgs`）。
+- **WPF**：`src/ElPlus.Wpf/Controls/ElApprovalCard.cs`、`ElTerminalView.cs`、`ElAgentTree.cs` 与 `ElMarkdown.cs` 流式 / 代码块增强 + `src/ElPlus.Wpf/Themes/Controls/ElApprovalCard.xaml`、`ElTerminalView.xaml`、`ElAgentTree.xaml`、`ElMarkdown.xaml`；组件令牌追加 ApprovalCard / TerminalView / AgentTree 三组到 `src/ElPlus.Wpf/Theme/ElComponentTokens.cs`，3 个样式字典注册到 `Foundation.xaml`；公共 API 登记到 `PublicAPI.Unshipped.txt`。`ElTerminalView` / `ElAgentTree` 空态绑定 `PART_Items.HasItems` / `PART_Tree.HasItems`，保证 `Clear()` 后占位提示恢复。
+- **WinForms**：`src/ElPlus.WinForms/Controls/ElApprovalCard.cs`、`ElTerminalView.cs`、`ElAgentTree.cs` 与 `ElMarkdown.cs` 增强（GDI+ 自绘、等宽终端滚动与键盘 / 滚轮、协作树扁平化可见行与键盘、Markdown 代码块复制与流式光标）；公共 API 登记到 `PublicAPI.Unshipped.txt`。
+- **Demo**：`src/ElPlus.Demo/Pages/AiM4Page.xaml(.cs)`（导航「AI · 审批 / 终端 / 协作树」）与 `src/ElPlus.WinForms.Demo/Pages/AiM4Page.cs`（导航「AI · 审批 / 终端 / 树」）；WinForms 侧栏导航改用 `ElSize.Small`（高 28）+ 6px 间距，使 18 个导航按钮全部可见；截图基线新增 WPF `129-ai-m4-light.png` / `130-ai-m4-dark.png`（共 130 张）与 WinForms `wf-33-ai-m4-light.png` / `wf-34-ai-m4-dark.png`（共 34 张，旧 32 张随侧栏紧凑布局整批重拍）；ApiGen 目录刷新为 WPF 112 / WinForms 103 个控件目录项。
+- **测试**：`tests/ElPlus.Tests/ElAiM4ControlsTests.cs`（6 条：模型校验与通知、ApprovalCard 模板 / 风险与决策映射 / 真实按钮点击 / 重复调用 / 可选字段折叠 / 主题、TerminalView 行类型颜色 / AppendChunk / 状态派生 / 空态恢复 / 自动滚动、AgentTree 展开折叠双向绑定 / 五态映射 / 空态 / 主题、Markdown 流式光标 / AppendChunk / 代码块复制 / Clear / 主题）与 `tests/ElPlus.WinForms.Tests/ElAiM4ControlsTests.cs`（5 条：模型、ApprovalCard 布局 / 真实鼠标点击 / 禁用 / 主题、TerminalView 状态与键盘 / 滚轮滚动 / 主题、AgentTree 可见行 / 点击与键盘 / 折叠 / 禁用 / 五态 / 主题、Markdown 流式 / 代码块真实点击复制 / Clear / 主题；net9.0-windows 与 net48 双目标）。
+- **验证**：`dotnet build ElPlus.sln --no-incremental -warnaserror`（Debug）与 `-c Release -warnaserror` 均 0 警告 0 错误；WPF 测试 1017/1017；WinForms 测试 net9.0-windows 372/372、net48 372/372；视觉基线 WPF 旧图 128/128 通过（阈值 2.00%，容差 24）+ 2 张新基线；WinForms 因侧栏紧凑布局整批重拍 34 张（wf-01–wf-34），重拍后 `tools/visual_diff.py` 34/34 通过（阈值 7.00%，容差 24）；两端 `--screenshot` 退出码 0，深浅主题新图人工目检通过。

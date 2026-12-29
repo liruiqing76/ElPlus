@@ -3,6 +3,35 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [v1.3.0] · AI 场景组件 M4：ElApprovalCard / ElTerminalView / ElAgentTree / ElMarkdown 流式增强（2026-12-30）
+
+> 对应 `docs/AI-UI-PLAN.md` M4（Human-in-the-loop 执行闭环）；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
+
+### 新增
+
+- **AI 模型**：`ElApprovalRiskLevel`（Low / Medium / High）、`ElApprovalDecision`（Pending / Approved / ApprovedAlways / Rejected）、`ElApprovalDecidedEventArgs`（构造校验定义值，未知值抛 `ArgumentOutOfRangeException`）、`ElTerminalLineKind`（Output / Command / Error / Info / Success）、`ElTerminalLine`（Text null 归空串、Kind、INPC）、`ElAgentNode`（Title / Detail / Status 复用 `ElAgentStepStatus` / DurationText / IsExpanded / Children / 只读 HasChildren，INPC，Children 变化通知 HasChildren）、`ElMarkdownCodeEventArgs(Code, Language)`（Code 为 null 抛 `ArgumentNullException`，Language trim 且空白转 null）。
+- **`ElApprovalCard`（WPF + WinForms）**：人工审批卡片；Title（默认「操作确认」）、ToolName / Description / Arguments（可选字段仅空白转 null 并折叠）、RiskLevel（默认 Medium）、Decision（默认 Pending）、ApproveText（默认「允许本次」）/ AlwaysText（默认「始终允许」）/ RejectText（默认「拒绝」）、AllowAlways（默认 true，false 时隐藏始终允许）、只读 IsPending；`Approve()` / `ApproveAlways()` / `Reject()` 仅 Pending 时生效并触发 `Decided`，重复调用返回 false 不重复触发；风险三档徽标（低 SuccessLight9 / Success、中 WarningLight9 / Warning、高 DangerLight9 / Danger）与决策结果条（允许成功 / 拒绝危险）；WPF 新增 `ElApprovalCard.xaml`（模板部件 `PART_Border` / `PART_ApproveButton` / `PART_AlwaysButton` / `PART_RejectButton`）；WinForms 自绘并暴露 internal 视觉映射与按钮命中钩子供真实鼠标测试。
+- **`ElTerminalView`（WPF + WinForms）**：终端输出视图；Title（默认「终端」）、IsRunning、ExitCode、AutoScroll（默认 true）；只读 StatusText（就绪 / 运行中 / 已完成 · 退出码 0 / 失败 · 退出码 N）、IsSuccess / IsError；Lines；`AppendLine` / `AppendChunk`（同类型末行合并、空忽略）/ `Clear`（保持运行与退出码状态）；行类型着色（Output 常规 / Command 主色 / Error 危险 / Info 次要 / Success 成功）；WPF 等宽输出区 + 空态「暂无输出」+ 自动滚动（模板部件 `PART_Border` / `PART_Scroll` / `PART_Items`）；WinForms 自绘 + 滚轮 / 键盘滚动（internal `ScrollOffsetLines` / `MaxScrollLines`）。
+- **`ElAgentTree`（WPF + WinForms）**：多 Agent 协作树；Title（默认「Agent 协作树」）、Summary（空白折叠）、EmptyText（默认「暂无 Agent 节点」）、Items（`ElAgentNode`）；层级缩进 / 展开收起由 IsExpanded 双向驱动；五态状态点与文案（待执行 TextPlaceholder、执行中 Primary、已完成 Success、失败 Danger、已跳过 Info）；WPF 新增 `ElAgentTree.xaml`（TreeView + 局部 `ElAgentTreeItemStyle`，模板部件 `PART_Border` / `PART_Tree`）；WinForms 扁平化可见节点 + 真实鼠标点击与键盘 Up / Down / Left / Right / Space / Enter（internal `ActiveRowIndex` / `VisibleRowCount` / `GetRowBounds` / `GetVisibleNode`）。
+- **`ElMarkdown` 流式增强（WPF + WinForms）**：新增 `IsStreaming`（默认 false，流式时预览末尾显示光标「▍」，WPF 隐藏格式插入工具）、`AppendChunk(chunk)`（空忽略，流式自动滚到底部）、`Clear()`、事件 `CodeCopied`；围栏代码块增加语言标签与复制入口（WPF 代码块顶部「语言 + 复制」Hyperlink；WinForms 点击预览代码块复制并触发事件，复制失败不触发）。
+- **组件令牌 / 样式**：`ElComponentTokens.cs` 追加 ApprovalCard / TerminalView / AgentTree 三组组件令牌；WPF 新增 3 个样式字典并注册 `Foundation.xaml`；WinForms 新增 3 个原生自绘控件并登记 `PublicAPI.Unshipped.txt`。
+- **Demo**：WPF 新增 `AiM4Page`（导航「AI · 审批 / 终端 / 协作树」）与截图基线 `129-ai-m4-light.png` / `130-ai-m4-dark.png`（共 130 张）；WinForms 新增 `AiM4Page`（导航「AI · 审批 / 终端 / 树」，侧栏导航改为 Small 按钮 + 6px 间距使 18 个导航按钮全部可见）与 `wf-33-ai-m4-light.png` / `wf-34-ai-m4-dark.png`（共 34 张，旧 32 张随侧栏紧凑布局整批重拍）；ApiGen 目录刷新为 WPF 112 / WinForms 103 个控件目录项。
+- **文档与测试**：`docs/AI-UI-PLAN.md` 更新 M4 状态与交付记录；WPF `ElAiM4ControlsTests` 6 条、WinForms `ElAiM4ControlsTests` 5 条（net9.0-windows / net48 双目标）；README 控件计数更新为 WPF 128 个公开控件类 / 123 个源文件、WinForms 115 个控件源文件 / 119 个源文件；`AGENTS.md` contact_sheet 基线数更新为 130。
+
+### 已知取舍
+
+- 协议无关：`ElApprovalCard` / `ElTerminalView` / `ElAgentTree` / `ElMarkdown` 只维护模型与抛事件，不执行命令、不调用 LLM、不自动打开链接或保存文件。
+- WPF `ElTerminalView` / `ElAgentTree` 空态绑定 `PART_Items.HasItems` / `PART_Tree.HasItems`，确保 `Clear()` 从有内容回到空时占位提示能恢复显示（绑定 `Lines.Count` / `Items.Count` 在清空后不会恢复）。
+- `ElApprovalCard` 的 `ToolName` / `Description` / `Arguments` 仅做空白→null 折叠，不 trim 原文；按钮文案空白回落到默认文本。
+- WinForms Demo 侧栏在新增第 18 个导航按钮后原 632px 导航区放不下最后两项（ai3 / ai4 不可见）；本轮改为 `ControlSize = ElSize.Small`（高 28）与 6px 间距使 18 个按钮全部可见，因此整批重拍 34 张 WinForms 截图基线。
+
+### 验证
+
+- `dotnet build ElPlus.sln --no-incremental -warnaserror`：0 警告 0 错误（Debug）；`dotnet build ElPlus.sln -c Release -warnaserror`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj`：1017/1017 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 372/372、`net48` 372/372 通过。
+- 视觉基线：WPF 旧图 128/128 通过（阈值 2.00%，容差 24）+ 2 张新 M4 基线；WinForms 因侧栏紧凑布局整批重拍 34 张基线（wf-01–wf-34），重拍后 `tools/visual_diff.py` 34/34 通过（阈值 7.00%，容差 24）；两端 `--screenshot` 退出码 0，深浅主题新图人工目检通过。
+
 ## [v1.2.0] · 客户端提效组件、WPF 图表与工业小件（2026-12-29）
 
 > 对应 `docs/CLIENT-COMPONENT-GAP-SDD.md`；除媒体播放器（明确排除，建议独立扩展包）外，客户端缺口全部补齐（WPF + WinForms 双端）；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。

@@ -124,6 +124,9 @@
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElSignal.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElLedLabel.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElGauge.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElApprovalCard.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElTerminalView.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElAgentTree.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 无底色图标按钮：输入框清除 / 密码切换 / 数字步进 / 选择器清除等模板共用 -->
