@@ -144,6 +144,12 @@ internal static class ScreenshotRunner
             ("120-ai-m2-dark.png", "ai-m2", "Light", ElThemeMode.Dark, null, null),
             ("121-ai-m3-light.png", "ai-m3", "Light", ElThemeMode.Light, null, null),
             ("122-ai-m3-dark.png", "ai-m3", "Light", ElThemeMode.Dark, null, null),
+            ("123-client-light.png", "client", "Light", ElThemeMode.Light, null, null),
+            ("124-client-dark.png", "client", "Light", ElThemeMode.Dark, null, null),
+            ("125-chart-light.png", "chart", "Light", ElThemeMode.Light, null, null),
+            ("126-chart-dark.png", "chart", "Light", ElThemeMode.Dark, null, null),
+            ("127-chart-industrial-light.png", "chart", "Light", ElThemeMode.Light, null, w => w.ScrollChartToIndustrial()),
+            ("128-chart-industrial-dark.png", "chart", "Light", ElThemeMode.Dark, null, w => w.ScrollChartToIndustrial()),
         };
 
         foreach (var step in steps)

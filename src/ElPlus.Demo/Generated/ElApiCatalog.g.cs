@@ -144,6 +144,15 @@ public static class ElApiCatalog
         {
             new("badge-avatar", "组件 · Badge / Avatar"),
         }),
+        new("ElBattery", "电池电量指示（工业小件）：圆角电池体 + 正极凸头 + 电量填充。 填充色随阈值变化：充足走主色、低于 WarnThreshold 走警告色、低于其一半走危险色； Charging 为 true 时走成功色并叠加闪电标记。全部外观引用主题令牌，随深浅主题自动重绘。", new ElApiMember[]
+        {
+            new("Charging", "属性", "是否充电中，默认 false。"),
+            new("Level", "属性", "电量百分比，范围 0–100，默认 0；赋值自动钳制。"),
+            new("WarnThreshold", "属性", "警告阈值（百分比），范围 1–100，默认 20。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+        }),
         new("ElBreadcrumb", "Element Plus 风格面包屑。用法： <el:ElBreadcrumb><el:ElBreadcrumbItem>首页</el:ElBreadcrumbItem><el:ElBreadcrumbItem>列表</el:ElBreadcrumbItem></el:ElBreadcrumb>。 对应 Element Plus el-breadcrumb：全局分隔符（Separator / SeparatorIcon / SeparatorTemplate） 与条目级覆盖、末项隐藏分隔符、点击条目触发 ItemClick（通过 To 透传跳转目标）。", new ElApiMember[]
         {
             new("Separator", "属性", "分隔符文本，默认 “/”。"),
@@ -171,6 +180,8 @@ public static class ElApiCatalog
             new("advanced", "级联 / 树选 / 上传"),
             new("badge-avatar", "组件 · Badge / Avatar"),
             new("card-alert", "组件 · Card / Alert"),
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
             new("components", "组件 · ElButton"),
             new("composite", "组合 · 表单卡片"),
             new("empty-result", "组件 · Empty / Result"),
@@ -273,6 +284,20 @@ public static class ElApiCatalog
         {
             new("advanced", "级联 / 树选 / 上传"),
         }),
+        new("ElChart", "直角坐标系图表：柱状 / 折线 / 面积 / 散点可混排，支持堆叠、图例、悬停提示。 用法：<el:ElChart Categories=\"{Binding Categories}\"> 并通过 Series 添加系列， 或直接设置 Categories 与 Series。系列色默认由当前主题主色派生， 深浅主题切换时控件会随令牌自动重绘。", new ElApiMember[]
+        {
+            new("Categories", "属性", "X 轴类目文本。"),
+            new("ShowGrid", "属性", "是否显示水平网格线。"),
+            new("ShowLegend", "属性", "是否显示图例。"),
+            new("ShowTooltip", "属性", "是否显示悬停提示。"),
+            new("Stacked", "属性", "柱状系列是否堆叠。"),
+            new("Title", "属性", "图表标题。"),
+            new("YAxisMax", "属性", "Y 轴上界。"),
+            new("YAxisMin", "属性", "Y 轴下界。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+        }),
         new("ElChatStream", "AI 流式对话消息列表：用户气泡靠右走主色，助手气泡靠左走中性色，支持流式光标、失败重试与滚动跟随。 消息由 ElChatStreamMessage 描述，正文 / 流式状态 / 失败状态变化通过 INotifyPropertyChanged 驱动刷新； AutoFollow 为 true 时新消息与流式增量会自动滚动到底部；点击失败消息的重试按钮触发 RetryRequested。", new ElApiMember[]
         {
             new("AutoFollow", "属性", "是否自动跟随到最新消息，默认 true。"),
@@ -350,6 +375,19 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("advanced", "级联 / 树选 / 上传"),
+        }),
+        new("ElCommandPalette", "命令面板（Ctrl+K 风格）。用法：设置 ItemsSource，面板会自动在所属窗口监听 HotKey（默认 Ctrl+K），调用 Open 也可手动打开。 支持分组展示、最近使用、搜索过滤以及键盘上下 / 翻页 / Enter / Esc 导航。", new ElApiMember[]
+        {
+            new("HotKey", "属性", "全局打开 / 关闭快捷键，默认 Ctrl+K。"),
+            new("HotKeyEnabled", "属性", "是否启用全局快捷键。"),
+            new("IsOpen", "属性", "是否打开。"),
+            new("ItemsSource", "属性", "数据源（元素类型应为 ElCommandPaletteItem）。"),
+            new("Placeholder", "属性", "占位文本。"),
+            new("Query", "属性", "搜索文本。"),
+            new("RecentLimit", "属性", "最近使用条目上限。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("ElContainer", "布局容器，对应 Element Plus 的 el-container。用法： <el:ElContainer><el:ElHeader>头部</el:ElHeader><el:ElMain>主体</el:ElMain></el:ElContainer>。 包含 ElHeader / ElFooter 时自动纵向排列，包含 ElAside 时横向排列； 也可通过 Direction 显式指定。", new ElApiMember[]
         {
@@ -583,6 +621,17 @@ public static class ElApiCatalog
             new("choice", "选择 · Radio / Checkbox / Switch"),
             new("form", "表单 · ElForm / 校验"),
         }),
+        new("ElGauge", "半圆仪表盘（工业小件）：顶部 180° 弧轨 + 高亮弧 + 指针 + 数值 / 标题文本。 当前值 Value 钳制在 0–Max；启用 WarnValue 且当前值达到阈值时 高亮弧、指针与轴心走警告色。全部外观引用主题令牌，随深浅主题自动重绘。", new ElApiMember[]
+        {
+            new("Max", "属性", "量程上限，默认 100；赋值小于 1 时取 1，并同步重新钳制 Value。"),
+            new("Title", "属性", "仪表标题；null（默认）不显示。"),
+            new("Unit", "属性", "数值单位；null（默认）不显示。"),
+            new("Value", "属性", "当前值，范围 0–Max，默认 0。"),
+            new("WarnValue", "属性", "警告阈值；null（默认）不启用告警色。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+        }),
         new("ElIcon", "Element Plus 风格图标控件。几何数据来自 ElIcons（1024 坐标系，自动等比缩放）。 用法：<el:ElIcon Data=\"{x:Static icons:ElIcons.Edit}\" />。 尺寸有两种写法，优先级从高到低： ① IconSize 显式像素值（对应 Element Plus 的 :size=\"20\"，如模板里跟随宿主字号 IconSize=\"{TemplateBinding FontSize}\"）； ② Size 三档（与其它控件同一条可继承依赖属性，取 ElIconSizeSmall/Default/Large 令牌， 默认 16，祖先的 ElSizeScope 作用域同样生效）。 颜色走 Foreground：默认值引用 ElBrushTextRegular 令牌； 放进其它控件模板时用 Foreground=\"{TemplateBinding Foreground}\" 跟随宿主配色。", new ElApiMember[]
         {
             new("Data", "属性", "图标几何数据，一般取自 ElIcons 的静态字段。"),
@@ -618,6 +667,16 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("table", "表格 · 数据展示"),
+        }),
+        new("ElImageCropper", "图片裁剪器：显示图片并按裁剪区域导出位图；支持拖拽移动、8 向缩放、宽高比锁定、 Ctrl+滚轮缩放以及放大后拖拽空白区域平移。", new ElApiMember[]
+        {
+            new("AspectRatio", "属性", "裁剪框显示宽高比（0 表示自由）。"),
+            new("CropRect", "属性", "裁剪区域（图片像素坐标）。"),
+            new("Source", "属性", "源图片。"),
+            new("Zoom", "属性", "显示缩放倍数（1–8，默认 1）。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("ElInlineAiToolbar", "文本选区上的内联 AI 操作条：展示 AI 徽标与一组水平排列的快捷操作，点击触发 ActionInvoked。 控件自身只负责外观与交互，不直接定位；宿主可把它放在选区旁，或作为 OverlayManager 浮层内容展示。", new ElApiMember[]
         {
@@ -697,6 +756,15 @@ public static class ElApiCatalog
             new("ai", "AI · 提示词 / 推理轨迹"),
             new("extras", "扩展 · Popconfirm / Anchor 等"),
         }),
+        new("ElLedLabel", "LED 指示灯 + 状态文本（工业小件）：圆点灯亮灭 + 右侧单行文本。 灯色默认走语义色（点亮为成功色、熄灭为中性填充），可用 LedColor 覆盖； 点亮时在圆点外加一圈同色半透明光晕。", new ElApiMember[]
+        {
+            new("LedColor", "属性", "灯色覆盖；null（默认）时点亮走成功色、熄灭走中性填充。"),
+            new("On", "属性", "LED 是否点亮，默认 true。"),
+            new("Text", "属性", "标签文本，默认空字符串。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+        }),
         new("ElLink", "Element Plus 风格文字链接。用法：<el:ElLink Type=\"Primary\" Click=\"OnOpen\">查看详情</el:ElLink>。 对应 Element Plus 的 type / underline / icon / href / target / size； 禁用沿用 WPF 的 IsEnabled（对应 Element Plus 的 disabled）。 点击沿用 Button 的 Click / Command；若设置了 Href，点击后还会冒泡 RequestNavigate，由宿主决定如何打开（库内不调用浏览器 / 进程 API）。 尺寸走 Size 或祖先的 SizeProperty，三档字号 12 / 14 / 16。", new ElApiMember[]
         {
             new("RequestNavigate", "事件", "点击且 Href 非空时触发；地址从发送者的 Href 属性读取。"),
@@ -709,6 +777,14 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("link", "组件 · ElLink"),
+        }),
+        new("ElListBox", "Element Plus 风格列表框。用法：<el:ElListBox ItemsSource=\"{Binding Items}\" SelectedItem=\"{Binding Selected}\" />。 基于 WPF 原生 ListBox（保留选择、键盘导航、虚拟化），提供统一令牌样式与空状态文本。", new ElApiMember[]
+        {
+            new("EmptyText", "属性", "列表为空时显示的文本，默认 \"暂无数据\"。"),
+            new("Size", "属性", "控件尺寸，对应 Element Plus 的 size；未设置（null）时继承 ElSizeScope 作用域， 最终回退到 Default。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("ElMarkdown", "Markdown 编辑与渲染组件，基于 WPF FlowDocument。 用法：<el:ElMarkdown Source=\"{Binding Markdown, Mode=TwoWay}\" Mode=\"Split\" />。 支持标题（# ~ ######）、段落、粗体、斜体、删除线、行内代码、链接、图片链接、无序 / 有序 / 任务列表、 引用、围栏代码块、分隔线与表格；Mode 支持预览 / 编辑 / 分屏， 编辑态工具栏可插入常用 Markdown 语法，Source 双向绑定默认开启。", new ElApiMember[]
         {
@@ -767,6 +843,15 @@ public static class ElApiCatalog
         {
             new("ai-m3", "AI · 产物 / 计划 / 用量"),
         }),
+        new("ElNotificationCenter", "通知中心：持久化消息列表（区别于瞬时 ElNotification）。", new ElApiMember[]
+        {
+            new("EmptyText", "属性", "空状态文本。"),
+            new("Items", "属性", "消息列表。"),
+            new("Title", "属性", "标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
+        }),
         new("ElPagination", "Element Plus 风格分页器。用法：<el:ElPagination Total=\"200\" PageSize=\"10\" CurrentPage=\"{Binding Page}\" />。 对应 Element Plus el-pagination：支持 Layout 组合（total / sizes / prev / pager / next / jumper）、 页码折叠（PagerCount）、单页隐藏（HideOnSinglePage）、禁用与三档尺寸。", new ElApiMember[]
         {
             new("Background", "属性", "是否为页码按钮显示背景色，默认 false。有意用 new 隐藏基类 Background（Brush）； 模板不引用基类 Background，需要外框底色请包裹 Border。"),
@@ -792,6 +877,32 @@ public static class ElApiCatalog
         {
             new("admin", "样例 · 后台管理"),
             new("table", "表格 · 数据展示"),
+        }),
+        new("ElPathPicker", "路径选择器。用法：<el:ElPathPicker Path=\"{Binding FilePath}\" Mode=\"OpenFile\" />。 由输入框 + 浏览按钮组成；按钮打开系统对话框并回填路径。", new ElApiMember[]
+        {
+            new("ButtonText", "属性", "按钮文本。"),
+            new("DialogTitle", "属性", "对话框标题。"),
+            new("FileName", "属性", "默认文件名。"),
+            new("Filter", "属性", "文件过滤器。"),
+            new("IsReadOnly", "属性", "是否只读。"),
+            new("Mode", "属性", "选择模式。"),
+            new("Path", "属性", "当前路径。"),
+            new("Placeholder", "属性", "输入框占位文本。"),
+            new("Size", "属性", "控件尺寸。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
+        }),
+        new("ElPieChart", "饼图 / 环形图：扇区颜色由当前主题主色派生，InnerRatio 大于 0 时渲染为环形。 用法：在 Slices 中添加 ElPieSlice，修改后调用 InvalidateVisual。", new ElApiMember[]
+        {
+            new("InnerRatio", "属性", "内半径占比（0–0.9，超出会被钳制）。"),
+            new("ShowLegend", "属性", "是否显示图例。"),
+            new("ShowPercent", "属性", "是否显示扇区百分比。"),
+            new("ShowTooltip", "属性", "是否显示悬停提示。"),
+            new("Title", "属性", "图表标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
         }),
         new("ElPopconfirm", "气泡确认框，对应 Element Plus 的 el-popconfirm。 用法：<el:ElPopconfirm Title=\"确定删除吗？\" Confirm=\"OnConfirm\"><el:ElButton Content=\"删除\" /></el:ElPopconfirm>。 继承 ElPopover：Title 作为确认提示文案，默认点击触发； 点击确认 / 取消按钮分别触发 Confirm / Cancel 并自动关闭气泡。 浮层统一经 OverlayManager 显示，样式见 Themes/Controls/ElPopconfirm.xaml。", new ElApiMember[]
         {
@@ -862,6 +973,16 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("ai", "AI · 提示词 / 推理轨迹"),
+        }),
+        new("ElRadarChart", "雷达图：N 维指标轴 + 多系列填充多边形。网格与维度文本取主题中性色，系列色由主题主色派生。 用法：设置 Indicators 并在 Series 中添加系列；修改后调用 InvalidateVisual。", new ElApiMember[]
+        {
+            new("Indicators", "属性", "维度指标名。"),
+            new("Max", "属性", "各维度量程上限（最小 1，小于 1 的值会被钳制）。"),
+            new("ShowLegend", "属性", "是否显示图例。"),
+            new("Title", "属性", "图表标题。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
         }),
         new("ElRadio", "Element Plus 风格单选框。用法：<el:ElRadio Value=\"1\">选项一</el:ElRadio>。 继承 RadioButton（保留 IsChecked / Content / 键盘 Space 切换）， 增加 Value 供 ElRadioGroup 绑定选中值；尺寸走 Size 三档。 禁用沿用 IsEnabled。", new ElApiMember[]
         {
@@ -962,6 +1083,21 @@ public static class ElApiCatalog
         {
             new("modern", "现代 · 布局 / 富文本 / V2"),
         }),
+        new("ElSearchBox", "搜索框。用法：<el:ElSearchBox Text=\"{Binding Keyword}\" Search=\"OnSearch\" />。 在 ElInput 基础上提供搜索图标、清空与回车搜索事件/命令。", new ElApiMember[]
+        {
+            new("Clearable", "属性", "是否可清空。"),
+            new("DebounceMilliseconds", "属性", "防抖毫秒数。"),
+            new("Placeholder", "属性", "占位文本。"),
+            new("SearchCommand", "属性", "搜索命令。"),
+            new("SearchCommandParameter", "属性", "搜索命令参数。"),
+            new("SearchOnEnter", "属性", "回车触发搜索。"),
+            new("SearchOnTextChanged", "属性", "文本变化触发搜索。"),
+            new("Size", "属性", "控件尺寸。"),
+            new("Text", "属性", "搜索文本。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
+        }),
         new("ElSegmented", "Element Plus 风格分段控制器。用法：<el:ElSegmented SelectedIndex=\"0\"> ... </el:ElSegmented>。 对应 Element Plus 的 options / modelValue / size / block / direction / disabled： 继承 ListBox，因此天然支持 ItemsSource、 SelectedItem / SelectedIndex / SelectedValue 与 SelectionChanged（对应 change 事件）， 也支持键盘方向键切换。子项可以是字符串 / 任意对象（自动生成 ElSegmentedItem 容器）， 也可以直接写 <el:ElSegmentedItem Content=\"日报\" /> 并用 IsEnabled=\"False\" 表示禁用项。", new ElApiMember[]
         {
             new("Block", "属性", "是否撑满可用宽度并让各段等宽，默认 false。"),
@@ -1042,6 +1178,22 @@ public static class ElApiCatalog
         {
             new("modern", "现代 · 布局 / 富文本 / V2"),
         }),
+        new("ElSidePanel", "侧栏面板：带标题、关闭按钮、内容区的轻量容器。", new ElApiMember[]
+        {
+            new("Closable", "属性", "是否可关闭。"),
+            new("HeaderExtra", "属性", "头部扩展内容。"),
+            new("IsOpen", "属性", "是否打开。"),
+            new("Title", "属性", "标题。"),
+        }, new ElApiDemoPage[]
+        {
+        }),
+        new("ElSignal", "信号强度指示（工业小件）：五根自左向右递进的圆角竖条，低于 Level 的档位点亮。", new ElApiMember[]
+        {
+            new("Level", "属性", "信号档位，范围 0–5，默认 5；赋值自动钳制。"),
+        }, new ElApiDemoPage[]
+        {
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+        }),
         new("ElSkeleton", "Element Plus 风格骨架屏容器。用法： <el:ElSkeleton Loading=\"True\" Rows=\"3\" Animated=\"True\">真实内容</el:ElSkeleton>。 对应 Element Plus 的 loading / animated / rows / count 与 template 插槽： Content 是加载完成后显示的真实内容； 加载中默认用 Rows + 1 条占位线（重复 Count 组）， 也可以用 SkeletonContent 提供自定义骨架（例如摆放 ElSkeletonItem）。 与 Element Plus 的差异：loading 在 Element Plus 默认 false 但基础示例不写也会显示骨架； 这里统一为 Loading 默认 false（有内容即显示内容），需要骨架时显式设 Loading=\"True\"。 animated 用整体透明度脉动近似 Element Plus 的渐变扫光。", new ElApiMember[]
         {
             new("Animated", "属性", "骨架是否带脉动动画，默认 false。"),
@@ -1089,6 +1241,8 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("card-alert", "组件 · Card / Alert"),
+            new("chart", "图表 · 柱 / 饼 / 雷达"),
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
             new("composite", "组合 · 表单卡片"),
             new("extras", "扩展 · Popconfirm / Anchor 等"),
             new("layout", "组件 · Space / Divider"),
@@ -1128,6 +1282,11 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("table", "表格 · 数据展示"),
+        }),
+        new("ElStatusBar", "状态栏：窗口底部状态信息容器，默认横向排列。", new ElApiMember[]
+        {
+        }, new ElApiDemoPage[]
+        {
         }),
         new("ElSteps", "Element Plus 风格步骤条。用法： <el:ElSteps Active=\"1\"><el:ElStep Title=\"填写信息\" /><el:ElStep Title=\"确认\" /></el:ElSteps>。 对应 Element Plus el-steps：按 Active 自动计算每个步骤状态 （已完成 / 进行中 / 等待，可通过 FinishStatus 与 ProcessStatus 覆盖； 显式设置了 Status 的步骤保持其显式状态，不被 Active 覆盖）， 支持水平 / 垂直方向、简化模式（Simple）、居中对齐（AlignCenter）、 步骤间距（Space）以及按状态自定义图标模板与步骤标题 / 描述模板。", new ElApiMember[]
         {
@@ -1336,6 +1495,13 @@ public static class ElApiCatalog
         {
             new("table", "表格 · 数据展示"),
         }),
+        new("ElToolBar", "工具栏：横向/纵向排列常用命令按钮与分隔区域。", new ElApiMember[]
+        {
+            new("Orientation", "属性", "排列方向。"),
+            new("Spacing", "属性", "项间距（DIP）。"),
+        }, new ElApiDemoPage[]
+        {
+        }),
         new("ElToolCallCard", "AI 工具调用卡片列表：每个 ElToolCall 展示工具名、摘要、运行状态、耗时与可折叠的入参 / 结果。 卡片头部点击（或键盘操作）双向切换 IsExpanded； 状态（待调用 / 调用中 / 成功 / 失败）到语义色与标签的映射由模板触发器完成，C# 只维护集合与模型。", new ElApiMember[]
         {
         }, new ElApiDemoPage[]
@@ -1502,6 +1668,16 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("native", "原生 · 窗口 / 系统消息"),
+        }),
+        new("ElWizard", "简易向导容器：步骤标题 + 内容 + 上一步/下一步。 Items 每项可为 string（标题）或 FrameworkElement（内容，标题取 Tag/Name）。", new ElApiMember[]
+        {
+            new("CanGoNext", "属性", "是否可下一步。"),
+            new("CanGoPrevious", "属性", "是否可上一步。"),
+            new("FinishText", "属性", "完成文本。"),
+            new("NextText", "属性", "下一步文本。"),
+        }, new ElApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("TimelinePanel", "时间线条目布局面板：纵向堆叠，并在所属 ElTimeline 开启倒序时反向排列。", new ElApiMember[]
         {

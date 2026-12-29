@@ -69,6 +69,7 @@ public class StandardsGuardTests
         ["src/ElPlus.Wpf/Theme/ElThemes.cs"] = "内置主题定义数据（含高对比度颜色覆盖）",
         ["src/ElPlus.Wpf/Models/ElColorUtil.cs"] = "颜色字符串解析 / 格式化工具",
         ["src/ElPlus.Wpf/Models/ElColorPickerMath.cs"] = "取色器 HSV / RGB 颜色空间与渐变算法",
+        ["src/ElPlus.Wpf/Theme/ElChartPalette.cs"] = "图表系列色板从主题主色派生（纯计算，无硬编码颜色字面量）",
     };
 
     [Fact]
@@ -158,6 +159,14 @@ public class StandardsGuardTests
             "ElRow",
             // 布局容器（Panel 派生）：按方向排布头部 / 侧栏 / 主体 / 尾部，没有模板与样式
             "ElContainer",
+            // 数据模型 / 事件参数：非控件，只是随控件文件放置的公共类型
+            "ElCommandPaletteItem",
+            "ElCommandPaletteExecutedEventArgs",
+            "ElNotificationItem",
+            // 图表数据模型：非控件，只是随控件文件放置的公共类型
+            "ElChartSeries",
+            "ElPieSlice",
+            "ElRadarSeries",
         };
 
         var violations = new List<string>();

@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private TreePage? _treePage;
     private NavigationPage? _navigationPage;
     private ModernPage? _modernPage;
+    private ChartPage? _chartPage;
 
     public MainWindow()
     {
@@ -155,6 +156,14 @@ public partial class MainWindow : Window
                     page = new ExtrasPage();
                     entry = (page, "补齐组件", "ElPopconfirm / ElButtonGroup / ElInputTag / ElMention / ElSplitter / ElAnchor / ElWatermark / ElTour / ElInfiniteScroll");
                     break;
+                case "client":
+                    page = new ClientPage();
+                    entry = (page, "客户端", "ElSearchBox / ElPathPicker / ElListBox / ElContextMenu / ElCommandPalette / ElNotificationCenter / ElWizard / ElImageCropper");
+                    break;
+                case "chart":
+                    page = _chartPage = new ChartPage();
+                    entry = (page, "图表", "ElChart / ElPieChart / ElRadarChart · 柱 / 折线 / 面积 / 散点 / 堆叠 / 饼 / 环 / 雷达 / 工业小件");
+                    break;
                 case "docs":
                     page = new DocsPage();
                     entry = (page, "文档", "API 表 / 可复制代码 / Vue → ElPlus 对照");
@@ -236,6 +245,9 @@ public partial class MainWindow : Window
 
     /// <summary>滚动现代演示页到底部（供截图脚本捕获富文本与 Markdown 区块）。</summary>
     public void ScrollModernToEnd() => _modernPage?.ScrollToEnd();
+
+    /// <summary>滚动到图表页的工业小件区域（供离屏截图步骤使用）。</summary>
+    public void ScrollChartToIndustrial() => _chartPage?.ScrollToIndustrial();
 
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {

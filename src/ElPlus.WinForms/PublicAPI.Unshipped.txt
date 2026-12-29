@@ -725,3 +725,158 @@ override ElPlus.WinForms.ElSuggestionChips.OnMouseUp(System.Windows.Forms.MouseE
 override ElPlus.WinForms.ElSuggestionChips.OnResize(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElSuggestionChips.OnThemeChanged() -> void
 override ElPlus.WinForms.ElSuggestionChips.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElSearchBox
+ElPlus.WinForms.ElSearchBox.Clearable.get -> bool
+ElPlus.WinForms.ElSearchBox.Clearable.set -> void
+ElPlus.WinForms.ElSearchBox.DebounceMilliseconds.get -> int
+ElPlus.WinForms.ElSearchBox.DebounceMilliseconds.set -> void
+ElPlus.WinForms.ElSearchBox.ElSearchBox() -> void
+ElPlus.WinForms.ElSearchBox.Placeholder.get -> string!
+ElPlus.WinForms.ElSearchBox.Placeholder.set -> void
+ElPlus.WinForms.ElSearchBox.RaiseSearch() -> void
+ElPlus.WinForms.ElSearchBox.Search -> System.EventHandler<string!>?
+ElPlus.WinForms.ElSearchBox.SearchOnEnter.get -> bool
+ElPlus.WinForms.ElSearchBox.SearchOnEnter.set -> void
+ElPlus.WinForms.ElSearchBox.SearchOnTextChanged.get -> bool
+ElPlus.WinForms.ElSearchBox.SearchOnTextChanged.set -> void
+override ElPlus.WinForms.ElSearchBox.Text.get -> string!
+override ElPlus.WinForms.ElSearchBox.Text.set -> void
+ElPlus.WinForms.ElPathPicker
+ElPlus.WinForms.ElPathPicker.ButtonText.get -> string!
+ElPlus.WinForms.ElPathPicker.ButtonText.set -> void
+ElPlus.WinForms.ElPathPicker.DialogTitle.get -> string!
+ElPlus.WinForms.ElPathPicker.DialogTitle.set -> void
+ElPlus.WinForms.ElPathPicker.ElPathPicker() -> void
+ElPlus.WinForms.ElPathPicker.Filter.get -> string!
+ElPlus.WinForms.ElPathPicker.Filter.set -> void
+ElPlus.WinForms.ElPathPicker.Mode.get -> ElPlus.WinForms.ElPathPickerMode
+ElPlus.WinForms.ElPathPicker.Mode.set -> void
+ElPlus.WinForms.ElPathPicker.Path.get -> string!
+ElPlus.WinForms.ElPathPicker.Path.set -> void
+ElPlus.WinForms.ElPathPicker.PathChanged -> System.EventHandler<string!>?
+ElPlus.WinForms.ElPathPicker.Placeholder.get -> string!
+ElPlus.WinForms.ElPathPicker.Placeholder.set -> void
+ElPlus.WinForms.ElPathPicker.Readonly.get -> bool
+ElPlus.WinForms.ElPathPicker.Readonly.set -> void
+ElPlus.WinForms.ElPathPickerMode
+ElPlus.WinForms.ElPathPickerMode.Folder = 2 -> ElPlus.WinForms.ElPathPickerMode
+ElPlus.WinForms.ElPathPickerMode.OpenFile = 0 -> ElPlus.WinForms.ElPathPickerMode
+ElPlus.WinForms.ElPathPickerMode.SaveFile = 1 -> ElPlus.WinForms.ElPathPickerMode
+ElPlus.WinForms.ElListBox
+ElPlus.WinForms.ElListBox.DataSource.get -> object?
+ElPlus.WinForms.ElListBox.DataSource.set -> void
+ElPlus.WinForms.ElListBox.DisplayMember.get -> string!
+ElPlus.WinForms.ElListBox.DisplayMember.set -> void
+ElPlus.WinForms.ElListBox.ElListBox() -> void
+ElPlus.WinForms.ElListBox.EmptyText.get -> string!
+ElPlus.WinForms.ElListBox.EmptyText.set -> void
+ElPlus.WinForms.ElListBox.Items.get -> System.Collections.IList!
+ElPlus.WinForms.ElListBox.SelectedIndex.get -> int
+ElPlus.WinForms.ElListBox.SelectedIndex.set -> void
+ElPlus.WinForms.ElListBox.SelectedIndexChanged -> System.EventHandler?
+ElPlus.WinForms.ElListBox.SelectedItem.get -> object?
+ElPlus.WinForms.ElListBox.SelectedItem.set -> void
+ElPlus.WinForms.ElToolBar
+ElPlus.WinForms.ElToolBar.ElToolBar() -> void
+override ElPlus.WinForms.ElToolBar.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+ElPlus.WinForms.ElStatusBar
+ElPlus.WinForms.ElStatusBar.ElStatusBar() -> void
+override ElPlus.WinForms.ElStatusBar.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+ElPlus.WinForms.ElSidePanel
+ElPlus.WinForms.ElSidePanel.Closable.get -> bool
+ElPlus.WinForms.ElSidePanel.Closable.set -> void
+ElPlus.WinForms.ElSidePanel.Closed -> System.EventHandler?
+ElPlus.WinForms.ElSidePanel.ContentHost.get -> System.Windows.Forms.Panel!
+ElPlus.WinForms.ElSidePanel.ElSidePanel() -> void
+ElPlus.WinForms.ElSidePanel.Title.get -> string!
+ElPlus.WinForms.ElSidePanel.Title.set -> void
+override ElPlus.WinForms.ElSidePanel.OnMouseClick(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElSidePanel.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSidePanel.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElSidePanel.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElSearchBox.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElPathPicker.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElListBox.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override ElPlus.WinForms.ElListBox.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+override ElPlus.WinForms.ElSearchBox.Dispose(bool disposing) -> void
+ElPlus.WinForms.ElNotificationCenter
+ElPlus.WinForms.ElNotificationCenter.Add(ElPlus.WinForms.ElNotificationItem! item) -> void
+ElPlus.WinForms.ElNotificationCenter.ClearItems() -> void
+ElPlus.WinForms.ElNotificationCenter.ElNotificationCenter() -> void
+ElPlus.WinForms.ElNotificationCenter.EmptyText.get -> string!
+ElPlus.WinForms.ElNotificationCenter.EmptyText.set -> void
+ElPlus.WinForms.ElNotificationCenter.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.WinForms.ElNotificationItem!>!
+ElPlus.WinForms.ElNotificationCenter.MarkAllRead() -> void
+ElPlus.WinForms.ElNotificationCenter.Title.get -> string!
+ElPlus.WinForms.ElNotificationCenter.Title.set -> void
+override ElPlus.WinForms.ElNotificationCenter.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElNotificationItem
+ElPlus.WinForms.ElNotificationItem.ElNotificationItem() -> void
+ElPlus.WinForms.ElNotificationItem.IsRead.get -> bool
+ElPlus.WinForms.ElNotificationItem.IsRead.set -> void
+ElPlus.WinForms.ElNotificationItem.Message.get -> string?
+ElPlus.WinForms.ElNotificationItem.Message.set -> void
+ElPlus.WinForms.ElNotificationItem.Time.get -> string?
+ElPlus.WinForms.ElNotificationItem.Time.set -> void
+ElPlus.WinForms.ElNotificationItem.Title.get -> string!
+ElPlus.WinForms.ElNotificationItem.Title.set -> void
+ElPlus.WinForms.ElCommandPalette
+ElPlus.WinForms.ElCommandPalette.ClearRecent() -> void
+ElPlus.WinForms.ElCommandPalette.ClosePanel() -> void
+ElPlus.WinForms.ElCommandPalette.ElCommandPalette() -> void
+ElPlus.WinForms.ElCommandPalette.Executed -> System.EventHandler<ElPlus.WinForms.ElCommandPaletteItem!>?
+ElPlus.WinForms.ElCommandPalette.HotKey.get -> System.Windows.Forms.Keys
+ElPlus.WinForms.ElCommandPalette.HotKey.set -> void
+ElPlus.WinForms.ElCommandPalette.HotKeyEnabled.get -> bool
+ElPlus.WinForms.ElCommandPalette.HotKeyEnabled.set -> void
+ElPlus.WinForms.ElCommandPalette.Items.get -> System.Collections.Generic.IList<ElPlus.WinForms.ElCommandPaletteItem!>!
+ElPlus.WinForms.ElCommandPalette.Open() -> void
+ElPlus.WinForms.ElCommandPalette.Query.get -> string!
+ElPlus.WinForms.ElCommandPalette.Query.set -> void
+ElPlus.WinForms.ElCommandPalette.RecentItems.get -> System.Collections.Generic.IReadOnlyList<ElPlus.WinForms.ElCommandPaletteItem!>!
+ElPlus.WinForms.ElCommandPalette.RecentLimit.get -> int
+ElPlus.WinForms.ElCommandPalette.RecentLimit.set -> void
+override ElPlus.WinForms.ElCommandPalette.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElCommandPalette.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElCommandPalette.OnHandleDestroyed(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElCommandPalette.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElCommandPalette.OnParentChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElCommandPalette.OnThemeChanged() -> void
+override ElPlus.WinForms.ElCommandPalette.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElCommandPaletteItem
+ElPlus.WinForms.ElCommandPaletteItem.CommandParameter.get -> object?
+ElPlus.WinForms.ElCommandPaletteItem.CommandParameter.set -> void
+ElPlus.WinForms.ElCommandPaletteItem.Description.get -> string?
+ElPlus.WinForms.ElCommandPaletteItem.Description.set -> void
+ElPlus.WinForms.ElCommandPaletteItem.ElCommandPaletteItem() -> void
+ElPlus.WinForms.ElCommandPaletteItem.Group.get -> string?
+ElPlus.WinForms.ElCommandPaletteItem.Group.set -> void
+ElPlus.WinForms.ElCommandPaletteItem.Shortcut.get -> string?
+ElPlus.WinForms.ElCommandPaletteItem.Shortcut.set -> void
+ElPlus.WinForms.ElCommandPaletteItem.Title.get -> string!
+ElPlus.WinForms.ElCommandPaletteItem.Title.set -> void
+ElPlus.WinForms.ElWizard
+ElPlus.WinForms.ElWizard.AddPage(System.Windows.Forms.Control! page) -> void
+ElPlus.WinForms.ElWizard.ElWizard() -> void
+ElPlus.WinForms.ElWizard.Finished -> System.EventHandler?
+ElPlus.WinForms.ElWizard.Pages.get -> System.Collections.Generic.IList<System.Windows.Forms.Control!>!
+ElPlus.WinForms.ElWizard.SelectedIndex.get -> int
+override ElPlus.WinForms.ElWizard.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElImageCropper
+ElPlus.WinForms.ElImageCropper.AspectRatio.get -> double
+ElPlus.WinForms.ElImageCropper.AspectRatio.set -> void
+ElPlus.WinForms.ElImageCropper.Crop() -> System.Drawing.Bitmap?
+ElPlus.WinForms.ElImageCropper.CropRect.get -> System.Drawing.Rectangle
+ElPlus.WinForms.ElImageCropper.CropRect.set -> void
+ElPlus.WinForms.ElImageCropper.ElImageCropper() -> void
+ElPlus.WinForms.ElImageCropper.Source.get -> System.Drawing.Image?
+ElPlus.WinForms.ElImageCropper.Source.set -> void
+ElPlus.WinForms.ElImageCropper.Zoom.get -> double
+ElPlus.WinForms.ElImageCropper.Zoom.set -> void
+override ElPlus.WinForms.ElImageCropper.OnMouseCaptureChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElImageCropper.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElImageCropper.OnMouseLeave(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElImageCropper.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElImageCropper.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElImageCropper.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElImageCropper.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void

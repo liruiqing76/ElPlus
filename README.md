@@ -24,8 +24,8 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 
 **目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
-- WPF 侧：102 个公开控件类（`src/ElPlus.Wpf/Controls/` 共 106 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / AI 场景）
-- WinForms 侧：103 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 107 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
+- WPF 侧：125 个公开控件类（`src/ElPlus.Wpf/Controls/` 共 120 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / 图表 / AI 场景 / 客户端提效组件 / 工业小件）
+- WinForms 侧：112 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 116 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
 - 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
@@ -35,7 +35,7 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 
 ## 三步接入（WPF）
 
-> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.0.1` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标的版本随下一 tag 发布）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
+> NuGet 包由 release 流水线按 tag 经 Trusted Publishing（OIDC）自动发布：`ElPlus.Core` / `ElPlus.Wpf` / `ElPlus.WinForms` 的 `1.2.0` 及后续版本可直接 `dotnet add package` 安装（含 `net48` 双目标）；也可从 [GitHub Releases](https://github.com/liruiqing76/ElPlus/releases) 手动获取 nupkg / snupkg。
 
 ```powershell
 dotnet add package ElPlus.Wpf

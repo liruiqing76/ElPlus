@@ -107,6 +107,23 @@
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElModelPicker.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElSuggestionChips.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElInlineAiToolbar.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElListBox.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElPathPicker.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElToolBar.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElStatusBar.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElSidePanel.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElSearchBox.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElCommandPalette.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElNotificationCenter.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElWizard.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElImageCropper.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElChart.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElPieChart.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElRadarChart.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElBattery.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElSignal.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElLedLabel.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElGauge.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- 无底色图标按钮：输入框清除 / 密码切换 / 数字步进 / 选择器清除等模板共用 -->

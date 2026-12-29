@@ -1,7 +1,7 @@
 namespace ElPlus;
 
 /// <summary>
-/// 内置文案语言包的原始数据（8 套语言 × 99 个键）：WPF 的 <c>ElLocale</c> 与 WinForms 的 <c>ElWinLocale</c>
+/// 内置文案语言包的原始数据（8 套语言 × 102 个键）：WPF 的 <c>ElLocale</c> 与 WinForms 的 <c>ElWinLocale</c>
 /// 都从这里取文案，保证两套实现的内置文案始终一致。自定义语言包可在任一实现上构造。
 /// </summary>
 public static class ElLocaleData
@@ -165,6 +165,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "链接",
         ["el.richText.imageToken"] = "[图片: {0}]",
         ["el.chart.series"] = "系列",
+        ["el.commandPalette.recent"] = "最近使用",
+        ["el.commandPalette.other"] = "其他",
+        ["el.commandPalette.empty"] = "没有匹配的命令",
         ["el.image.loading"] = "正在加载…",
     };
 
@@ -269,6 +272,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "Link",
         ["el.richText.imageToken"] = "[Image: {0}]",
         ["el.chart.series"] = "Series",
+        ["el.commandPalette.recent"] = "Recent",
+        ["el.commandPalette.other"] = "Other",
+        ["el.commandPalette.empty"] = "No matching commands",
         ["el.image.loading"] = "Loading…",
     };
 
@@ -373,6 +379,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "連結",
         ["el.richText.imageToken"] = "[圖片: {0}]",
         ["el.chart.series"] = "系列",
+        ["el.commandPalette.recent"] = "最近使用",
+        ["el.commandPalette.other"] = "其他",
+        ["el.commandPalette.empty"] = "沒有相符的命令",
         ["el.image.loading"] = "正在載入…",
     };
 
@@ -477,6 +486,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "リンク",
         ["el.richText.imageToken"] = "[画像: {0}]",
         ["el.chart.series"] = "系列",
+        ["el.commandPalette.recent"] = "最近使用",
+        ["el.commandPalette.other"] = "その他",
+        ["el.commandPalette.empty"] = "一致するコマンドがありません",
         ["el.image.loading"] = "読み込み中…",
     };
 
@@ -581,6 +593,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "링크",
         ["el.richText.imageToken"] = "[이미지: {0}]",
         ["el.chart.series"] = "계열",
+        ["el.commandPalette.recent"] = "최근 사용",
+        ["el.commandPalette.other"] = "기타",
+        ["el.commandPalette.empty"] = "일치하는 명령이 없습니다",
         ["el.image.loading"] = "불러오는 중…",
     };
 
@@ -685,6 +700,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "Lien",
         ["el.richText.imageToken"] = "[Image : {0}]",
         ["el.chart.series"] = "Série",
+        ["el.commandPalette.recent"] = "Récents",
+        ["el.commandPalette.other"] = "Autre",
+        ["el.commandPalette.empty"] = "Aucune commande correspondante",
         ["el.image.loading"] = "Chargement…",
     };
 
@@ -789,6 +807,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "Link",
         ["el.richText.imageToken"] = "[Bild: {0}]",
         ["el.chart.series"] = "Reihe",
+        ["el.commandPalette.recent"] = "Zuletzt verwendet",
+        ["el.commandPalette.other"] = "Sonstige",
+        ["el.commandPalette.empty"] = "Keine passenden Befehle",
         ["el.image.loading"] = "Wird geladen…",
     };
 
@@ -893,6 +914,9 @@ public static class ElLocaleData
         ["el.markdown.link"] = "Enlace",
         ["el.richText.imageToken"] = "[Imagen: {0}]",
         ["el.chart.series"] = "Serie",
+        ["el.commandPalette.recent"] = "Recientes",
+        ["el.commandPalette.other"] = "Otros",
+        ["el.commandPalette.empty"] = "No hay comandos coincidentes",
         ["el.image.loading"] = "Cargando…",
     };
 }

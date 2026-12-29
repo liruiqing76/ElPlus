@@ -3,6 +3,32 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [v1.2.0] · 客户端提效组件、WPF 图表与工业小件（2026-12-29）
+
+> 对应 `docs/CLIENT-COMPONENT-GAP-SDD.md`；除媒体播放器（明确排除，建议独立扩展包）外，客户端缺口全部补齐（WPF + WinForms 双端）；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
+
+### 新增
+
+- **客户端提效组件（WPF 11 项 / WinForms 对齐 10 项）**：`ElContextMenu`（WPF 附加属性 + `OverlayManager` 鼠标定位 + `ElContextMenuClickArgs`）、`ElListBox`、`ElPathPicker`（OpenFile / SaveFile / Folder）、`ElToolBar`、`ElStatusBar`、`ElSidePanel`、`ElSearchBox`、`ElCommandPalette`、`ElNotificationCenter`、`ElWizard`、`ElImageCropper`；同步 8 套语言包新增命令面板分组 / 最近 / 空态文案。
+- **`ElCommandPalette` 增强（WPF + WinForms）**：`HotKey`（默认 `Ctrl+K`）/ `HotKeyEnabled` / `RecentLimit` / `RecentItems` / `ClearRecent()` 与 `ElCommandPaletteItem.Group`；分组头 + 最近使用置顶 + 空态 + 搜索框键盘导航；WinForms owner-draw 分组与 Form 级全局快捷键。
+- **`ElImageCropper` 增强（WPF + WinForms）**：`AspectRatio` 比例锁定与归一、`Zoom`（1–8，Ctrl+滚轮）、选区移动、8 向手柄缩放、放大后平移、遮罩 / 手柄视觉。
+- **WPF 图表**：`ElChart`（柱 / 折线 / 面积 / 散点混排、堆叠、图例、悬停提示）、`ElPieChart`（实心饼 / 环形 / 百分比 / 悬停偏移）、`ElRadarChart`（多系列多边形）；`ElChartPaint` 共用绘制辅助与 `ElChartPalette` 主题派生色板。
+- **WPF 工业小件**：`ElBattery`（阈值 / 充电闪电）、`ElSignal`（五档信号条）、`ElLedLabel`（LED + 文本 + 光晕）、`ElGauge`（半圆仪表盘 / 告警色）。
+- **Demo / 文档 / 截图**：WPF 新增 `ChartPage`、`ClientPage` 与 `src/ElPlus.WeChatDemo` 微信风格示例；截图基线新增 `123-client-light/dark`、`125-chart-light/dark`、`127-chart-industrial-light/dark`（共 128 张）；WinForms Demo 新增客户端展示页；新增 `docs/CLIENT-COMPONENT-GAP-SDD.md`。
+- **测试**：WPF 新增 `ElChartTests` / `ElIndustrialTests` / `ElCommandPaletteTests` / `ElImageCropperTests` 等客户端组件测试；WinForms 新增 `ElClientEnhancementTests`（双 TFM）与 `ElCommandPalette` / `ElImageCropper` 增强用例。
+
+### 已知取舍
+
+- 媒体播放器未纳入核心库（依赖解码 / 播放内核，与“零第三方运行时依赖”冲突），建议单独扩展包 `ElPlus.Media`。
+- 工业小件为 WPF 自绘补齐（WinForms 原本已有同名自绘实现），尺寸 / 圆角 / 颜色全部走组件令牌。
+
+### 验证
+
+- `dotnet build ElPlus.sln -c Debug`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj`：1011/1011 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 367/367、`net48` 367/367 通过。
+- 视觉基线：WPF 128 张（含本轮新增 123–128）通过人工目检；WinForms 32 张未受本轮改动影响。
+
 ## [未发布] · AI 场景组件 M3：ElArtifactCard / ElAgentPlan / ElContextMeter / ElModelPicker / ElSuggestionChips / ElInlineAiToolbar（2026-12-28）
 
 > 对应 `docs/AI-UI-PLAN.md` M3；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。

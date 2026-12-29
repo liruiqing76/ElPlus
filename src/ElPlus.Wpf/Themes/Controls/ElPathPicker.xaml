@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <Style TargetType="{x:Type el:ElPathPicker}">
+        <Setter Property="MinWidth" Value="220" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElPathPicker}">
+                    <Grid x:Name="PART_Root">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <el:ElInput x:Name="PART_Input"
+                                    Grid.Column="0"
+                                    Text="{Binding Path, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}"
+                                    Placeholder="{TemplateBinding Placeholder}"
+                                    Readonly="{TemplateBinding IsReadOnly}"
+                                    Size="{TemplateBinding Size}" />
+                        <el:ElButton x:Name="PART_Browse"
+                                     Grid.Column="1"
+                                     Margin="{DynamicResource ElPathPickerButtonMargin}"
+                                     Content="{TemplateBinding ButtonText}"
+                                     Size="{TemplateBinding Size}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

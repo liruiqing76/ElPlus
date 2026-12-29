@@ -377,3 +377,405 @@ static readonly ElPlus.ElModelPicker.PlaceholderProperty -> System.Windows.Depen
 static readonly ElPlus.ElModelPicker.SelectedModelProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElModelPicker.TitleProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElSuggestionChips.HeaderProperty -> System.Windows.DependencyProperty!
+ElPlus.OverlayOptions.AnchorRect.get -> System.Windows.Rect?
+ElPlus.OverlayOptions.AnchorRect.set -> void
+ElPlus.ElContextMenu
+static readonly ElPlus.ElContextMenu.CommandProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMenu.ItemTemplateProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMenu.ItemsSourceProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMenu.MaxHeightProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElContextMenu.PlacementProperty -> System.Windows.DependencyProperty!
+static ElPlus.ElContextMenu.GetCommand(System.Windows.DependencyObject! element) -> System.Windows.Input.ICommand?
+static ElPlus.ElContextMenu.GetItemTemplate(System.Windows.DependencyObject! element) -> System.Windows.DataTemplate?
+static ElPlus.ElContextMenu.GetItemsSource(System.Windows.DependencyObject! element) -> System.Collections.IEnumerable?
+static ElPlus.ElContextMenu.GetMaxHeight(System.Windows.DependencyObject! element) -> double
+static ElPlus.ElContextMenu.GetPlacement(System.Windows.DependencyObject! element) -> ElPlus.OverlayPlacement
+static ElPlus.ElContextMenu.SetCommand(System.Windows.DependencyObject! element, System.Windows.Input.ICommand? value) -> void
+static ElPlus.ElContextMenu.SetItemTemplate(System.Windows.DependencyObject! element, System.Windows.DataTemplate? value) -> void
+static ElPlus.ElContextMenu.SetItemsSource(System.Windows.DependencyObject! element, System.Collections.IEnumerable? value) -> void
+static ElPlus.ElContextMenu.SetMaxHeight(System.Windows.DependencyObject! element, double value) -> void
+static ElPlus.ElContextMenu.SetPlacement(System.Windows.DependencyObject! element, ElPlus.OverlayPlacement value) -> void
+static ElPlus.ElContextMenu.Show(System.Windows.FrameworkElement! target, System.Collections.IEnumerable! items, System.Windows.Point anchorPoint, System.Windows.Input.ICommand? command = null, System.Windows.DataTemplate? itemTemplate = null) -> ElPlus.OverlayHandle?
+static readonly ElPlus.ElContextMenu.CommandParameterProperty -> System.Windows.DependencyProperty!
+static ElPlus.ElContextMenu.GetCommandParameter(System.Windows.DependencyObject! element) -> object?
+static ElPlus.ElContextMenu.SetCommandParameter(System.Windows.DependencyObject! element, object? value) -> void
+ElPlus.ElContextMenuClickArgs
+ElPlus.ElContextMenuClickArgs.Command.get -> string?
+ElPlus.ElContextMenuClickArgs.ElContextMenuClickArgs(object? item, object? parameter) -> void
+ElPlus.ElContextMenuClickArgs.Item.get -> object?
+ElPlus.ElContextMenuClickArgs.MenuItem.get -> ElPlus.ElDropdownItem?
+ElPlus.ElContextMenuClickArgs.Parameter.get -> object?
+ElPlus.ElListBox
+const ElPlus.ElListBox.PartEmpty = "PART_Empty" -> string!
+const ElPlus.ElListBox.PartRoot = "PART_Root" -> string!
+ElPlus.ElListBox.ElListBox() -> void
+ElPlus.ElListBox.EmptyText.get -> string?
+ElPlus.ElListBox.EmptyText.set -> void
+ElPlus.ElListBox.Size.get -> ElPlus.ElSize?
+ElPlus.ElListBox.Size.set -> void
+override ElPlus.ElListBox.OnApplyTemplate() -> void
+override ElPlus.ElListBox.OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs! e) -> void
+override ElPlus.ElListBox.OnItemsSourceChanged(System.Collections.IEnumerable! oldValue, System.Collections.IEnumerable! newValue) -> void
+static readonly ElPlus.ElListBox.EmptyTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElListBox.SizeProperty -> System.Windows.DependencyProperty!
+ElPlus.ElPathPicker
+ElPlus.ElPathPicker.ButtonText.get -> string!
+ElPlus.ElPathPicker.ButtonText.set -> void
+ElPlus.ElPathPicker.DialogTitle.get -> string!
+ElPlus.ElPathPicker.DialogTitle.set -> void
+ElPlus.ElPathPicker.ElPathPicker() -> void
+ElPlus.ElPathPicker.FileName.get -> string!
+ElPlus.ElPathPicker.FileName.set -> void
+ElPlus.ElPathPicker.Filter.get -> string!
+ElPlus.ElPathPicker.Filter.set -> void
+ElPlus.ElPathPicker.IsReadOnly.get -> bool
+ElPlus.ElPathPicker.IsReadOnly.set -> void
+ElPlus.ElPathPicker.Mode.get -> ElPlus.ElPathPickerMode
+ElPlus.ElPathPicker.Mode.set -> void
+ElPlus.ElPathPicker.Path.get -> string!
+ElPlus.ElPathPicker.Path.set -> void
+ElPlus.ElPathPicker.PathChanged -> System.EventHandler<string!>?
+ElPlus.ElPathPicker.Placeholder.get -> string!
+ElPlus.ElPathPicker.Placeholder.set -> void
+ElPlus.ElPathPicker.Size.get -> ElPlus.ElSize?
+ElPlus.ElPathPicker.Size.set -> void
+ElPlus.ElPathPickerMode
+ElPlus.ElPathPickerMode.Folder = 2 -> ElPlus.ElPathPickerMode
+ElPlus.ElPathPickerMode.OpenFile = 0 -> ElPlus.ElPathPickerMode
+ElPlus.ElPathPickerMode.SaveFile = 1 -> ElPlus.ElPathPickerMode
+const ElPlus.ElPathPicker.PartBrowse = "PART_Browse" -> string!
+const ElPlus.ElPathPicker.PartInput = "PART_Input" -> string!
+override ElPlus.ElPathPicker.OnApplyTemplate() -> void
+static readonly ElPlus.ElPathPicker.ButtonTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.DialogTitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.FileNameProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.FilterProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.IsReadOnlyProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.ModeProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.PathProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.PlaceholderProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPathPicker.SizeProperty -> System.Windows.DependencyProperty!
+ElPlus.ElStatusBar
+ElPlus.ElStatusBar.ElStatusBar() -> void
+ElPlus.ElToolBar
+ElPlus.ElToolBar.ElToolBar() -> void
+ElPlus.ElToolBar.Orientation.get -> System.Windows.Controls.Orientation
+ElPlus.ElToolBar.Orientation.set -> void
+ElPlus.ElToolBar.Spacing.get -> double
+ElPlus.ElToolBar.Spacing.set -> void
+static readonly ElPlus.ElToolBar.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElToolBar.SpacingProperty -> System.Windows.DependencyProperty!
+ElPlus.ElSidePanel
+ElPlus.ElSidePanel.Closable.get -> bool
+ElPlus.ElSidePanel.Closable.set -> void
+ElPlus.ElSidePanel.Closed -> System.Windows.RoutedEventHandler?
+ElPlus.ElSidePanel.ElSidePanel() -> void
+ElPlus.ElSidePanel.HeaderExtra.get -> object?
+ElPlus.ElSidePanel.HeaderExtra.set -> void
+ElPlus.ElSidePanel.IsOpen.get -> bool
+ElPlus.ElSidePanel.IsOpen.set -> void
+ElPlus.ElSidePanel.Title.get -> string!
+ElPlus.ElSidePanel.Title.set -> void
+const ElPlus.ElSidePanel.PartCloseButton = "PART_CloseButton" -> string!
+override ElPlus.ElSidePanel.OnApplyTemplate() -> void
+static readonly ElPlus.ElSidePanel.ClosableProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSidePanel.HeaderExtraProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSidePanel.IsOpenProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSidePanel.TitleProperty -> System.Windows.DependencyProperty!
+ElPlus.ElSearchBox
+ElPlus.ElSearchBox.Clearable.get -> bool
+ElPlus.ElSearchBox.Clearable.set -> void
+ElPlus.ElSearchBox.DebounceMilliseconds.get -> int
+ElPlus.ElSearchBox.DebounceMilliseconds.set -> void
+ElPlus.ElSearchBox.ElSearchBox() -> void
+ElPlus.ElSearchBox.Placeholder.get -> string!
+ElPlus.ElSearchBox.Placeholder.set -> void
+ElPlus.ElSearchBox.RaiseSearch() -> void
+ElPlus.ElSearchBox.Search -> System.EventHandler<string!>?
+ElPlus.ElSearchBox.SearchCommand.get -> System.Windows.Input.ICommand?
+ElPlus.ElSearchBox.SearchCommand.set -> void
+ElPlus.ElSearchBox.SearchCommandParameter.get -> object?
+ElPlus.ElSearchBox.SearchCommandParameter.set -> void
+ElPlus.ElSearchBox.SearchOnEnter.get -> bool
+ElPlus.ElSearchBox.SearchOnEnter.set -> void
+ElPlus.ElSearchBox.SearchOnTextChanged.get -> bool
+ElPlus.ElSearchBox.SearchOnTextChanged.set -> void
+ElPlus.ElSearchBox.Size.get -> ElPlus.ElSize?
+ElPlus.ElSearchBox.Size.set -> void
+ElPlus.ElSearchBox.Text.get -> string!
+ElPlus.ElSearchBox.Text.set -> void
+const ElPlus.ElSearchBox.PartInput = "PART_Input" -> string!
+override ElPlus.ElSearchBox.OnApplyTemplate() -> void
+static readonly ElPlus.ElSearchBox.ClearableProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.DebounceMillisecondsProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.PlaceholderProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.SearchCommandParameterProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.SearchCommandProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.SearchOnEnterProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.SearchOnTextChangedProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.SizeProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSearchBox.TextProperty -> System.Windows.DependencyProperty!
+ElPlus.ElCommandPalette
+ElPlus.ElCommandPalette.ClearRecent() -> void
+ElPlus.ElCommandPalette.Close() -> void
+ElPlus.ElCommandPalette.ElCommandPalette() -> void
+ElPlus.ElCommandPalette.Executed -> System.EventHandler<ElPlus.ElCommandPaletteExecutedEventArgs!>?
+ElPlus.ElCommandPalette.HotKey.get -> System.Windows.Input.KeyGesture?
+ElPlus.ElCommandPalette.HotKey.set -> void
+ElPlus.ElCommandPalette.HotKeyEnabled.get -> bool
+ElPlus.ElCommandPalette.HotKeyEnabled.set -> void
+ElPlus.ElCommandPalette.IsOpen.get -> bool
+ElPlus.ElCommandPalette.IsOpen.set -> void
+ElPlus.ElCommandPalette.ItemsSource.get -> System.Collections.IEnumerable?
+ElPlus.ElCommandPalette.ItemsSource.set -> void
+ElPlus.ElCommandPalette.Open() -> void
+ElPlus.ElCommandPalette.Placeholder.get -> string!
+ElPlus.ElCommandPalette.Placeholder.set -> void
+ElPlus.ElCommandPalette.Query.get -> string!
+ElPlus.ElCommandPalette.Query.set -> void
+ElPlus.ElCommandPalette.RecentItems.get -> System.Collections.Generic.IReadOnlyList<ElPlus.ElCommandPaletteItem!>!
+ElPlus.ElCommandPalette.RecentLimit.get -> int
+ElPlus.ElCommandPalette.RecentLimit.set -> void
+const ElPlus.ElCommandPalette.PartEmpty = "PART_Empty" -> string!
+const ElPlus.ElCommandPalette.PartList = "PART_List" -> string!
+const ElPlus.ElCommandPalette.PartSearch = "PART_Search" -> string!
+override ElPlus.ElCommandPalette.OnApplyTemplate() -> void
+static readonly ElPlus.ElCommandPalette.HotKeyEnabledProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElCommandPalette.HotKeyProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElCommandPalette.IsOpenProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElCommandPalette.ItemsSourceProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElCommandPalette.PlaceholderProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElCommandPalette.QueryProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElCommandPalette.RecentLimitProperty -> System.Windows.DependencyProperty!
+ElPlus.ElCommandPaletteExecutedEventArgs
+ElPlus.ElCommandPaletteExecutedEventArgs.ElCommandPaletteExecutedEventArgs(ElPlus.ElCommandPaletteItem! item) -> void
+ElPlus.ElCommandPaletteExecutedEventArgs.Item.get -> ElPlus.ElCommandPaletteItem!
+ElPlus.ElCommandPaletteItem
+ElPlus.ElCommandPaletteItem.Command.get -> System.Windows.Input.ICommand?
+ElPlus.ElCommandPaletteItem.Command.set -> void
+ElPlus.ElCommandPaletteItem.CommandParameter.get -> object?
+ElPlus.ElCommandPaletteItem.CommandParameter.set -> void
+ElPlus.ElCommandPaletteItem.Description.get -> string?
+ElPlus.ElCommandPaletteItem.Description.set -> void
+ElPlus.ElCommandPaletteItem.ElCommandPaletteItem() -> void
+ElPlus.ElCommandPaletteItem.Group.get -> string?
+ElPlus.ElCommandPaletteItem.Group.set -> void
+ElPlus.ElCommandPaletteItem.Shortcut.get -> string?
+ElPlus.ElCommandPaletteItem.Shortcut.set -> void
+ElPlus.ElCommandPaletteItem.Title.get -> string!
+ElPlus.ElCommandPaletteItem.Title.set -> void
+ElPlus.ElNotificationCenter
+ElPlus.ElNotificationCenter.Add(ElPlus.ElNotificationItem! item) -> void
+ElPlus.ElNotificationCenter.Clear() -> void
+ElPlus.ElNotificationCenter.ElNotificationCenter() -> void
+ElPlus.ElNotificationCenter.EmptyText.get -> string!
+ElPlus.ElNotificationCenter.EmptyText.set -> void
+ElPlus.ElNotificationCenter.Items.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElNotificationItem!>!
+ElPlus.ElNotificationCenter.Items.set -> void
+ElPlus.ElNotificationCenter.MarkAllRead() -> void
+ElPlus.ElNotificationCenter.Title.get -> string!
+ElPlus.ElNotificationCenter.Title.set -> void
+static readonly ElPlus.ElNotificationCenter.EmptyTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElNotificationCenter.ItemsProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElNotificationCenter.TitleProperty -> System.Windows.DependencyProperty!
+ElPlus.ElNotificationItem
+ElPlus.ElNotificationItem.ElNotificationItem() -> void
+ElPlus.ElNotificationItem.IsRead.get -> bool
+ElPlus.ElNotificationItem.IsRead.set -> void
+ElPlus.ElNotificationItem.Message.get -> string?
+ElPlus.ElNotificationItem.Message.set -> void
+ElPlus.ElNotificationItem.Time.get -> string?
+ElPlus.ElNotificationItem.Time.set -> void
+ElPlus.ElNotificationItem.Title.get -> string!
+ElPlus.ElNotificationItem.Title.set -> void
+ElPlus.ElWizard
+const ElPlus.ElWizard.PartNext = "PART_Next" -> string!
+const ElPlus.ElWizard.PartPrev = "PART_Prev" -> string!
+ElPlus.ElWizard.CanGoNext.get -> bool
+ElPlus.ElWizard.CanGoPrevious.get -> bool
+ElPlus.ElWizard.ElWizard() -> void
+ElPlus.ElWizard.FinishText.get -> string!
+ElPlus.ElWizard.FinishText.set -> void
+ElPlus.ElWizard.Finished -> System.Windows.RoutedEventHandler?
+ElPlus.ElWizard.NextText.get -> string!
+ElPlus.ElWizard.NextText.set -> void
+override ElPlus.ElWizard.OnApplyTemplate() -> void
+override ElPlus.ElWizard.OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs! e) -> void
+override ElPlus.ElWizard.OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs! e) -> void
+static readonly ElPlus.ElWizard.CanGoNextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElWizard.CanGoPreviousProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElWizard.FinishTextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElWizard.NextTextProperty -> System.Windows.DependencyProperty!
+ElPlus.ElImageCropper
+ElPlus.ElImageCropper.AspectRatio.get -> double
+ElPlus.ElImageCropper.AspectRatio.set -> void
+ElPlus.ElImageCropper.Crop() -> System.Windows.Media.Imaging.BitmapSource?
+ElPlus.ElImageCropper.CropRect.get -> System.Windows.Int32Rect
+ElPlus.ElImageCropper.CropRect.set -> void
+ElPlus.ElImageCropper.ElImageCropper() -> void
+ElPlus.ElImageCropper.Source.get -> System.Windows.Media.ImageSource?
+ElPlus.ElImageCropper.Source.set -> void
+ElPlus.ElImageCropper.Zoom.get -> double
+ElPlus.ElImageCropper.Zoom.set -> void
+static readonly ElPlus.ElImageCropper.AspectRatioProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElImageCropper.CropRectProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElImageCropper.SourceProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElImageCropper.ZoomProperty -> System.Windows.DependencyProperty!
+ElPlus.ElChart
+ElPlus.ElChart.Categories.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ElPlus.ElChart.Categories.set -> void
+ElPlus.ElChart.ElChart() -> void
+ElPlus.ElChart.HoverIndex.get -> int
+ElPlus.ElChart.Series.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElChartSeries!>!
+ElPlus.ElChart.ShowGrid.get -> bool
+ElPlus.ElChart.ShowGrid.set -> void
+ElPlus.ElChart.ShowLegend.get -> bool
+ElPlus.ElChart.ShowLegend.set -> void
+ElPlus.ElChart.ShowTooltip.get -> bool
+ElPlus.ElChart.ShowTooltip.set -> void
+ElPlus.ElChart.Stacked.get -> bool
+ElPlus.ElChart.Stacked.set -> void
+ElPlus.ElChart.Title.get -> string?
+ElPlus.ElChart.Title.set -> void
+ElPlus.ElChart.YAxisMax.get -> double?
+ElPlus.ElChart.YAxisMax.set -> void
+ElPlus.ElChart.YAxisMin.get -> double?
+ElPlus.ElChart.YAxisMin.set -> void
+ElPlus.ElChartSeries
+ElPlus.ElChartSeries.Color.get -> System.Windows.Media.Brush?
+ElPlus.ElChartSeries.Color.set -> void
+ElPlus.ElChartSeries.ElChartSeries() -> void
+ElPlus.ElChartSeries.ElChartSeries(string? name, System.Collections.Generic.IEnumerable<double>! values) -> void
+ElPlus.ElChartSeries.Kind.get -> ElPlus.ElChartSeriesKind
+ElPlus.ElChartSeries.Kind.set -> void
+ElPlus.ElChartSeries.Name.get -> string?
+ElPlus.ElChartSeries.Name.set -> void
+ElPlus.ElChartSeries.Smooth.get -> bool
+ElPlus.ElChartSeries.Smooth.set -> void
+ElPlus.ElChartSeries.Values.get -> System.Collections.Generic.IReadOnlyList<double>!
+ElPlus.ElChartSeries.Values.set -> void
+ElPlus.ElChartSeriesKind
+ElPlus.ElChartSeriesKind.Area = 2 -> ElPlus.ElChartSeriesKind
+ElPlus.ElChartSeriesKind.Bar = 0 -> ElPlus.ElChartSeriesKind
+ElPlus.ElChartSeriesKind.Line = 1 -> ElPlus.ElChartSeriesKind
+ElPlus.ElChartSeriesKind.Scatter = 3 -> ElPlus.ElChartSeriesKind
+ElPlus.ElPieChart
+ElPlus.ElPieChart.ElPieChart() -> void
+ElPlus.ElPieChart.HoverIndex.get -> int
+ElPlus.ElPieChart.InnerRatio.get -> double
+ElPlus.ElPieChart.InnerRatio.set -> void
+ElPlus.ElPieChart.ShowLegend.get -> bool
+ElPlus.ElPieChart.ShowLegend.set -> void
+ElPlus.ElPieChart.ShowPercent.get -> bool
+ElPlus.ElPieChart.ShowPercent.set -> void
+ElPlus.ElPieChart.ShowTooltip.get -> bool
+ElPlus.ElPieChart.ShowTooltip.set -> void
+ElPlus.ElPieChart.Slices.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElPieSlice!>!
+ElPlus.ElPieChart.Title.get -> string?
+ElPlus.ElPieChart.Title.set -> void
+ElPlus.ElPieSlice
+ElPlus.ElPieSlice.Color.get -> System.Windows.Media.Brush?
+ElPlus.ElPieSlice.Color.set -> void
+ElPlus.ElPieSlice.ElPieSlice() -> void
+ElPlus.ElPieSlice.ElPieSlice(string! name, double value) -> void
+ElPlus.ElPieSlice.Name.get -> string!
+ElPlus.ElPieSlice.Name.set -> void
+ElPlus.ElPieSlice.Value.get -> double
+ElPlus.ElPieSlice.Value.set -> void
+ElPlus.ElRadarChart
+ElPlus.ElRadarChart.ElRadarChart() -> void
+ElPlus.ElRadarChart.Indicators.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ElPlus.ElRadarChart.Indicators.set -> void
+ElPlus.ElRadarChart.Max.get -> double
+ElPlus.ElRadarChart.Max.set -> void
+ElPlus.ElRadarChart.Series.get -> System.Collections.ObjectModel.ObservableCollection<ElPlus.ElRadarSeries!>!
+ElPlus.ElRadarChart.ShowLegend.get -> bool
+ElPlus.ElRadarChart.ShowLegend.set -> void
+ElPlus.ElRadarChart.Title.get -> string?
+ElPlus.ElRadarChart.Title.set -> void
+ElPlus.ElRadarSeries
+ElPlus.ElRadarSeries.Color.get -> System.Windows.Media.Brush?
+ElPlus.ElRadarSeries.Color.set -> void
+ElPlus.ElRadarSeries.ElRadarSeries() -> void
+ElPlus.ElRadarSeries.ElRadarSeries(string? name, System.Collections.Generic.IEnumerable<double>! values) -> void
+ElPlus.ElRadarSeries.Name.get -> string?
+ElPlus.ElRadarSeries.Name.set -> void
+ElPlus.ElRadarSeries.Values.get -> System.Collections.Generic.IReadOnlyList<double>!
+ElPlus.ElRadarSeries.Values.set -> void
+const ElPlus.ElImageCropper.PartCropRect = "PART_CropRect" -> string!
+const ElPlus.ElImageCropper.PartImage = "PART_Image" -> string!
+const ElPlus.ElImageCropper.PartRoot = "PART_Root" -> string!
+override ElPlus.ElChart.OnMouseLeave(System.Windows.Input.MouseEventArgs! e) -> void
+override ElPlus.ElChart.OnMouseMove(System.Windows.Input.MouseEventArgs! e) -> void
+override ElPlus.ElChart.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+override ElPlus.ElImageCropper.OnApplyTemplate() -> void
+override ElPlus.ElImageCropper.OnRenderSizeChanged(System.Windows.SizeChangedInfo! sizeInfo) -> void
+override ElPlus.ElPieChart.OnMouseLeave(System.Windows.Input.MouseEventArgs! e) -> void
+override ElPlus.ElPieChart.OnMouseMove(System.Windows.Input.MouseEventArgs! e) -> void
+override ElPlus.ElPieChart.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+override ElPlus.ElRadarChart.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+static readonly ElPlus.ElChart.CategoriesProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.ShowGridProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.ShowLegendProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.ShowTooltipProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.StackedProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.YAxisMaxProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElChart.YAxisMinProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPieChart.InnerRatioProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPieChart.ShowLegendProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPieChart.ShowPercentProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPieChart.ShowTooltipProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPieChart.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElRadarChart.IndicatorsProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElRadarChart.MaxProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElRadarChart.ShowLegendProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElRadarChart.TitleProperty -> System.Windows.DependencyProperty!
+ElPlus.ElBattery
+ElPlus.ElBattery.Charging.get -> bool
+ElPlus.ElBattery.Charging.set -> void
+ElPlus.ElBattery.ElBattery() -> void
+ElPlus.ElBattery.Level.get -> double
+ElPlus.ElBattery.Level.set -> void
+ElPlus.ElBattery.WarnThreshold.get -> double
+ElPlus.ElBattery.WarnThreshold.set -> void
+ElPlus.ElGauge
+ElPlus.ElGauge.ElGauge() -> void
+ElPlus.ElGauge.Max.get -> double
+ElPlus.ElGauge.Max.set -> void
+ElPlus.ElGauge.Title.get -> string?
+ElPlus.ElGauge.Title.set -> void
+ElPlus.ElGauge.Unit.get -> string?
+ElPlus.ElGauge.Unit.set -> void
+ElPlus.ElGauge.Value.get -> double
+ElPlus.ElGauge.Value.set -> void
+ElPlus.ElGauge.WarnValue.get -> double?
+ElPlus.ElGauge.WarnValue.set -> void
+ElPlus.ElLedLabel
+ElPlus.ElLedLabel.ElLedLabel() -> void
+ElPlus.ElLedLabel.LedColor.get -> System.Windows.Media.Color?
+ElPlus.ElLedLabel.LedColor.set -> void
+ElPlus.ElLedLabel.On.get -> bool
+ElPlus.ElLedLabel.On.set -> void
+ElPlus.ElLedLabel.Text.get -> string!
+ElPlus.ElLedLabel.Text.set -> void
+ElPlus.ElSignal
+ElPlus.ElSignal.ElSignal() -> void
+ElPlus.ElSignal.Level.get -> int
+ElPlus.ElSignal.Level.set -> void
+override ElPlus.ElBattery.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+override ElPlus.ElGauge.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+override ElPlus.ElLedLabel.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+override ElPlus.ElSignal.OnRender(System.Windows.Media.DrawingContext! drawingContext) -> void
+static readonly ElPlus.ElBattery.ChargingProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElBattery.LevelProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElBattery.WarnThresholdProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElGauge.MaxProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElGauge.TitleProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElGauge.UnitProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElGauge.ValueProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElGauge.WarnValueProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElLedLabel.LedColorProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElLedLabel.OnProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElLedLabel.TextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElSignal.LevelProperty -> System.Windows.DependencyProperty!

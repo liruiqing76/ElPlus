@@ -252,16 +252,23 @@ internal sealed class OverlayLayer
         }
 
         Rect anchor;
-        try
+        if (entry.Options.AnchorRect is { } anchorRect)
         {
-            anchor = entry.Target.TransformToAncestor(_root)
-                .TransformBounds(new Rect(0, 0, entry.Target.ActualWidth, entry.Target.ActualHeight));
+            anchor = anchorRect;
         }
-        catch (InvalidOperationException)
+        else
         {
-            // 目标已不在当前窗口的可视树中
-            FinishClose(entry);
-            return;
+            try
+            {
+                anchor = entry.Target.TransformToAncestor(_root)
+                    .TransformBounds(new Rect(0, 0, entry.Target.ActualWidth, entry.Target.ActualHeight));
+            }
+            catch (InvalidOperationException)
+            {
+                // 目标已不在当前窗口的可视树中
+                FinishClose(entry);
+                return;
+            }
         }
 
         var options = entry.Options;

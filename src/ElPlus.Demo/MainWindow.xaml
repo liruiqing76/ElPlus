@@ -124,6 +124,10 @@
                                  GroupName="MainNav" Checked="OnNavChecked" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="扩展 · Popconfirm / Anchor 等" Tag="extras"
                                  GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="客户端 · 搜索 / 菜单 / 面板" Tag="client"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
+                    <RadioButton Style="{StaticResource NavItemStyle}" Content="图表 · 柱 / 饼 / 雷达" Tag="chart"
+                                 GroupName="MainNav" Checked="OnNavChecked" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="文档 · API 与 Vue 对照" Tag="docs"
                                  GroupName="MainNav" Checked="OnNavChecked" />
                     <RadioButton Style="{StaticResource NavItemStyle}" Content="现代 · 布局 / 富文本 / V2" Tag="modern"

@@ -1,0 +1,134 @@
+<UserControl x:Class="ElPlus.Demo.Pages.ChartPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:el="https://elplus.dev/wpf">
+
+    <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,14,24,20">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 左列：混排图表 + 饼图 -->
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElChart · 柱 / 折线 / 面积 / 散点混排" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="悬停显示类目参考线与提示框；系列色默认由当前主题主色派生。" />
+                            <el:ElChart x:Name="DemoMixed" Height="250" Title="近 6 个月访问量" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElPieChart · 饼图 / 环形图" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="InnerRatio 控制内半径占比（0 为实心饼，0.6 左右为环形），悬停高亮并显示占比。" />
+                            <Grid Height="230">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <el:ElPieChart x:Name="DemoPie" Grid.Column="0" Title="渠道占比" Margin="0,0,6,0" />
+                                <el:ElPieChart x:Name="DemoDonut" Grid.Column="1" InnerRatio="0.62" Title="设备占比" Margin="6,0,0,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- 右列：堆叠柱状图 + 雷达图 + 交互控制 -->
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElChart · 堆叠柱状图" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="Stacked=true 将同类型柱状系列纵向累加；可固定 YAxisMin / YAxisMax 量程。" />
+                            <el:ElChart x:Name="DemoStacked" Height="220" Stacked="True" Title="季度营收（堆叠）" />
+                            <el:ElSpace Direction="Horizontal" Alignment="Center" Margin="0,8,0,0">
+                                <el:ElButton Size="Small" Content="切换堆叠" Click="OnToggleStacked" />
+                                <el:ElButton Size="Small" Content="切换网格" Click="OnToggleGrid" />
+                            </el:ElSpace>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElRadarChart · 雷达图" />
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                                       Text="多维度指标 + 多系列填充多边形，Max 控制量程上限（默认 100）。" />
+                            <el:ElRadarChart x:Name="DemoRadar" Height="270" Title="产品能力评估" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <Border x:Name="IndustrialSection" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="工业小件 · ElBattery / ElSignal / ElLedLabel / ElGauge" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
+                               Text="电量阈值与充电闪电、五档信号条、LED 指示灯 + 文本、半圆仪表盘；原生自绘且外观全部走令牌。" />
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Margin="0,0,28,10">
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,0,0,6" Text="ElBattery（充足 / 低电 / 充电）" />
+                            <StackPanel Orientation="Horizontal">
+                                <el:ElBattery Level="86" Margin="0,0,12,0" />
+                                <el:ElBattery Level="16" Margin="0,0,12,0" />
+                                <el:ElBattery Level="55" Charging="True" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,28,10">
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,0,0,6" Text="ElSignal（5 / 3 / 1 档）" />
+                            <StackPanel Orientation="Horizontal">
+                                <el:ElSignal Level="5" Margin="0,0,12,0" />
+                                <el:ElSignal Level="3" Margin="0,0,12,0" />
+                                <el:ElSignal Level="1" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,28,10">
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,0,0,6" Text="ElLedLabel（亮 / 灭）" />
+                            <StackPanel>
+                                <el:ElLedLabel Text="运行中" On="True" Margin="0,0,0,6" />
+                                <el:ElLedLabel Text="已停止" On="False" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,0,10">
+                            <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,0,0,6" Text="ElGauge（正常 / 告警）" />
+                            <StackPanel Orientation="Horizontal">
+                                <el:ElGauge Value="62" Title="负载" Unit="%" Margin="0,0,12,0" />
+                                <el:ElGauge Value="88" WarnValue="80" Title="温度" Unit="°C" />
+                            </StackPanel>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElChart Title=&quot;访问量&quot; Categories=&quot;{Binding Categories}&quot; ShowLegend=&quot;True&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElPieChart Title=&quot;渠道占比&quot; InnerRatio=&quot;0.62&quot; ShowPercent=&quot;True&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElRadarChart Title=&quot;能力评估&quot; Indicators=&quot;{Binding Indicators}&quot; Max=&quot;100&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="// 代码侧：chart.Series.Add(new ElChartSeries(&quot;线上&quot;, new[] { 12d, 24d, 18d }) { Kind = ElChartSeriesKind.Bar });" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

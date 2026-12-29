@@ -202,6 +202,7 @@ public static class ElWinApiCatalog
             new("ai", "AI · 提示词 / 轨迹"),
             new("ai2", "AI · 对话 / 工具 / 差异"),
             new("ai3", "AI · 产物 / 计划 / 用量"),
+            new("client", "客户端 · 搜索 / 面板"),
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
             new("display", "展示 · 文本 / 容器"),
@@ -466,6 +467,22 @@ public static class ElWinApiCatalog
         {
             new("advanced", "高级 · 日期 / 上传"),
         }),
+        new("ElCommandPalette", "WinForms 命令面板：支持搜索过滤、分组展示、最近使用、键盘导航与全局快捷键（默认 Ctrl+K）。", new ElWinApiMember[]
+        {
+            new("HotKey", "属性", "全局打开 / 关闭快捷键，默认 Ctrl+K。"),
+            new("HotKeyEnabled", "属性", "是否启用全局快捷键，默认 true。"),
+            new("Items", "属性", "数据项。"),
+            new("Query", "属性", "查询文本。"),
+            new("RecentItems", "属性", "最近执行过的命令项（最新在前）。"),
+            new("RecentLimit", "属性", "最近使用列表最多保留的条目数（0 表示不记录），默认 5，范围 0–20。"),
+            new("Executed", "事件", "执行事件。"),
+            new("ClearRecent", "方法", "清空最近使用记录并刷新列表。"),
+            new("ClosePanel", "方法", "关闭面板。"),
+            new("Open", "方法", "打开面板。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
+        }),
         new("ElContextMeter", "WinForms 版 AI 上下文用量计：标题、已用量 / 上限、百分比与圆角进度条。 Used 与 Limit 变化时自动计算 Ratio、DisplayText、PercentText 与 State（按 WarningThreshold / DangerThreshold 阈值分三档）； 状态到进度条 / 百分比颜色的映射由 ElContextMeterState 完成。", new ElWinApiMember[]
         {
             new("DangerThreshold", "属性", "危险阈值（占上限的比例），默认 0.9；达到该值进入 Danger。"),
@@ -680,6 +697,17 @@ public static class ElWinApiCatalog
         {
             new("display", "展示 · 文本 / 容器"),
         }),
+        new("ElImageCropper", "图片裁剪器：按裁剪矩形导出位图；支持拖拽移动、8 向缩放、宽高比锁定、 Ctrl+滚轮缩放以及放大后拖拽空白区域平移。", new ElWinApiMember[]
+        {
+            new("AspectRatio", "属性", "裁剪框宽高比（0 表示自由，负值 / NaN 按 0 处理）。"),
+            new("CropRect", "属性", "裁剪区域（图片像素坐标）。"),
+            new("Source", "属性", "源图片。"),
+            new("Zoom", "属性", "显示缩放倍数（1–8，默认 1）；放大后可在裁剪框外拖拽平移。"),
+            new("Crop", "方法", "导出裁剪结果。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
+        }),
         new("ElInlineAiToolbar", "WinForms 版内联 AI 操作条：左侧 AI 徽标 + 水平操作按钮组（如“润色 / 翻译 / 解释 / 总结”）。 鼠标点击操作按钮或聚焦后按左右方向键选择、Enter / 空格激活时触发 ActionInvoked； Label 为空自动折叠徽标；颜色与尺寸全部走主题令牌。", new ElWinApiMember[]
         {
             new("Actions", "属性", "内联操作集合（按顺序水平排列）。"),
@@ -795,6 +823,19 @@ public static class ElWinApiCatalog
         {
             new("display", "展示 · 文本 / 容器"),
         }),
+        new("ElListBox", "主题化列表框（WinForms 首版）。", new ElWinApiMember[]
+        {
+            new("DataSource", "属性", "数据源。"),
+            new("DisplayMember", "属性", "显示成员。"),
+            new("EmptyText", "属性", "空状态文本。"),
+            new("Items", "属性", "项集合（非 DataSource 模式）。"),
+            new("SelectedIndex", "属性", "选中索引。"),
+            new("SelectedItem", "属性", "选中项。"),
+            new("SelectedIndexChanged", "事件", "选择变化事件。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
+        }),
         new("ElMarkdown", "WinForms Markdown 编辑与渲染组件，对应 WPF 侧 ElMarkdown。 自绘工具栏 + 原生 TextBox 源码编辑 + RichTextBox 预览， 支持标题、粗体、斜体、删除线、行内代码、链接、列表、引用与代码块。", new ElWinApiMember[]
         {
             new("EditText", "属性", "编辑模式按钮文案，默认「编辑」；对齐 WPF ElMarkdown.EditText。"),
@@ -889,6 +930,18 @@ public static class ElWinApiCatalog
         {
             new("chart", "图表 · 曲线 / 仪表"),
         }),
+        new("ElNotificationCenter", "WinForms 通知中心（持久列表）。", new ElWinApiMember[]
+        {
+            new("EmptyText", "属性", "空状态文本。"),
+            new("Items", "属性", "通知项集合。"),
+            new("Title", "属性", "标题。"),
+            new("Add", "方法", "添加通知。"),
+            new("ClearItems", "方法", "清空。"),
+            new("MarkAllRead", "方法", "全部标记已读。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
+        }),
         new("ElPagination", "WinForms 原生自绘分页器，对应 Element Plus 的 el-pagination。 支持上一页 / 下一页、页码与省略号、上一页禁用与总数文本，以及键盘左右切换。", new ElWinApiMember[]
         {
             new("Background", "属性", "是否为页码按钮显示背景色，默认 false；对齐 WPF ElPagination.Background。"),
@@ -928,6 +981,20 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("display", "展示 · 文本 / 容器"),
+        }),
+        new("ElPathPicker", "路径选择器：输入框 + 浏览按钮。", new ElWinApiMember[]
+        {
+            new("ButtonText", "属性", "按钮文本。"),
+            new("DialogTitle", "属性", "对话框标题。"),
+            new("Filter", "属性", "文件过滤器。"),
+            new("Mode", "属性", "选择模式。"),
+            new("Path", "属性", "当前路径。"),
+            new("Placeholder", "属性", "占位文本。"),
+            new("Readonly", "属性", "是否只读。"),
+            new("PathChanged", "事件", "路径变化事件。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
         }),
         new("ElPieChart", "WinForms 原生自绘饼图 / 环形图（P4 超集扩围）。 扇区颜色走主题主色派生色板，深浅主题切换即时重绘；InnerRatio 大于 0 时渲染为环形。", new ElWinApiMember[]
         {
@@ -1093,6 +1160,20 @@ public static class ElWinApiCatalog
             new("phase7", "补充 · 编辑器 / 交互"),
             new("phase9", "对齐 · 步骤 / 富文本"),
         }),
+        new("ElSearchBox", "搜索框：在输入框基础上提供搜索图标、清空与回车搜索事件。", new ElWinApiMember[]
+        {
+            new("Clearable", "属性", "是否可清空。"),
+            new("DebounceMilliseconds", "属性", "防抖毫秒数。"),
+            new("Placeholder", "属性", "占位文本。"),
+            new("SearchOnEnter", "属性", "回车触发搜索。"),
+            new("SearchOnTextChanged", "属性", "文本变化触发搜索。"),
+            new("Text", "属性", "搜索文本。"),
+            new("Search", "事件", "触发搜索时发生。"),
+            new("RaiseSearch", "方法", "主动触发搜索。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
+        }),
         new("ElSegmented", "WinForms 原生自绘分段控制器，对应 Element Plus 的 el-segmented。 支持选项列表、选中项切换、键盘左右方向键与禁用选项。", new ElWinApiMember[]
         {
             new("Block", "属性", "是否撑满可用宽度并让各段等宽，默认 false；为 false 时各段仍按可用宽度均分， 但控件宽度由调用方决定（不再自动取内容宽度）。"),
@@ -1170,6 +1251,16 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("form", "表单 · 输入控件"),
+        }),
+        new("ElSidePanel", "侧栏面板容器。", new ElWinApiMember[]
+        {
+            new("Closable", "属性", "是否显示关闭按钮。"),
+            new("ContentHost", "属性", "内容面板。"),
+            new("Title", "属性", "标题。"),
+            new("Closed", "事件", "关闭事件。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
         }),
         new("ElSignal", "WinForms 原生自绘信号强度指示（P4 工业小件）：五档竖条，低于 Level 的档位点亮。", new ElWinApiMember[]
         {
@@ -1253,6 +1344,12 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("navigation", "导航 · 菜单 / 日历"),
+        }),
+        new("ElStatusBar", "状态栏容器。", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
         }),
         new("ElSteps", "WinForms 原生自绘步骤条，对应 Element Plus 的 el-steps。 支持激活索引、状态推导（等待 / 进行 / 完成 / 错误 / 成功）、标题与描述。", new ElWinApiMember[]
         {
@@ -1540,6 +1637,12 @@ public static class ElWinApiCatalog
         {
             new("display", "展示 · 文本 / 容器"),
         }),
+        new("ElToolBar", "工具栏容器。", new ElWinApiMember[]
+        {
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
+        }),
         new("ElToolCallCard", "WinForms 版 AI 工具调用卡片列表：每张卡片展示工具名、摘要、运行状态、耗时与可折叠的入参 / 结果。 点击卡片头部切换 IsExpanded 并自动调整控件高度；状态（待调用 / 调用中 / 成功 / 失败）映射到主题语义色； 模型属性变化通过 INotifyPropertyChanged 实时重算布局并重绘。", new ElWinApiMember[]
         {
             new("Items", "属性", "工具调用卡片集合（按顺序展示）。"),
@@ -1777,6 +1880,16 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("display", "展示 · 文本 / 容器"),
+        }),
+        new("ElWizard", "步骤向导容器（简版）。", new ElWinApiMember[]
+        {
+            new("Pages", "属性", "步骤页集合。"),
+            new("SelectedIndex", "属性", "当前步骤索引。"),
+            new("Finished", "事件", "完成事件。"),
+            new("AddPage", "方法", "添加步骤页。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("client", "客户端 · 搜索 / 面板"),
         }),
     };
 }

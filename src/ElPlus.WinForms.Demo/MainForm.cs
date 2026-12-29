@@ -64,6 +64,7 @@ internal sealed class MainForm : Form
         var phase9Button = CreateNavButton("phase9", "对齐 · 步骤 / 富文本", 48);
         var chartButton = CreateNavButton("chart", "图表 · 曲线 / 仪表", 48);
         var docsButton = CreateNavButton("docs", "文档 · API 目录", 48);
+        var clientButton = CreateNavButton("client", "客户端 · 搜索 / 面板", 48);
         var aiButton = CreateNavButton("ai", "AI · 提示词 / 轨迹", 48);
         var ai2Button = CreateNavButton("ai2", "AI · 对话 / 工具 / 差异", 48);
         var ai3Button = CreateNavButton("ai3", "AI · 产物 / 计划 / 用量", 48);
@@ -80,6 +81,7 @@ internal sealed class MainForm : Form
         navStack.Controls.Add(phase9Button);
         navStack.Controls.Add(chartButton);
         navStack.Controls.Add(docsButton);
+        navStack.Controls.Add(clientButton);
         navStack.Controls.Add(aiButton);
         navStack.Controls.Add(ai2Button);
         navStack.Controls.Add(ai3Button);
@@ -130,6 +132,7 @@ internal sealed class MainForm : Form
                 "phase9" => new Phase9StepsRichTextPage(),
                 "chart" => new ChartPage(),
                 "docs" => new DocsPage(),
+                "client" => new ClientPage(),
                 "ai" => new AiPage(),
                 "ai2" => new AiM2Page(),
                 "ai3" => new AiM3Page(),

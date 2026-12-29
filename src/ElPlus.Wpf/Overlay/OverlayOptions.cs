@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media;
 
 namespace ElPlus;
@@ -52,6 +53,12 @@ public sealed class OverlayOptions
     /// 开启后忽略 <see cref="Placement"/>，遮罩也只覆盖目标区域。
     /// </summary>
     public bool CoverTarget { get; set; }
+
+    /// <summary>
+    /// 可选的锚点矩形覆盖（窗口内容根坐标，DIP）。设置后定位使用该矩形而不是目标元素边界，
+    /// 适用于右键菜单等“按鼠标点定位”的场景；默认 null。
+    /// </summary>
+    public Rect? AnchorRect { get; set; }
 
     /// <summary>
     /// 关闭前询问（返回 true 才关闭），供 Dialog / Drawer 的 before-close 语义使用；默认 null。

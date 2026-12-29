@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>微信桌面客户端 · ElPlus 实现原型</title>
+  <style>
+    :root {
+      --bg-app: #f5f5f5;
+      --bg-rail: #2e2e2e;
+      --bg-rail-hover: #3a3a3a;
+      --bg-list: #f7f7f7;
+      --bg-list-hover: #ebebeb;
+      --bg-list-active: #e1e1e1;
+      --bg-chat: #f5f5f5;
+      --bg-bubble-self: #95ec69;
+      --bg-bubble-peer: #ffffff;
+      --fg-primary: #1a1a1a;
+      --fg-regular: #333333;
+      --fg-secondary: #7a7a7a;
+      --fg-time: #a8a8a8;
+      --border: #e5e5e5;
+      --accent: #07c160;
+      --accent-hover: #06ad56;
+      --badge: #fa5151;
+      --radius: 4px;
+      --font: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      --transition: 0.15s ease;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: var(--font); font-size: 14px; color: var(--fg-regular); background: #d9d9d9; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    button { font: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; }
+    input { font: inherit; color: inherit; border: none; background: none; outline: none; padding: 0; margin: 0; }
+    p { margin: 0; }
+    .window { width: 1120px; height: 720px; background: var(--bg-app); border-radius: 6px; box-shadow: 0 8px 40px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.08); display: grid; grid-template-columns: 56px 260px 1fr; overflow: hidden; }
+    .rail { background: var(--bg-rail); display: flex; flex-direction: column; align-items: center; padding: 20px 0 16px; }
+    .rail-avatar { width: 36px; height: 36px; border-radius: 4px; background: #5b8fd9; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; margin-bottom: 28px; flex-shrink: 0; }
+    .rail-nav { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
+    .rail-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .rail-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: #b0b0b0; position: relative; transition: color var(--transition), background var(--transition); }
+    .rail-btn:hover { color: #e6e6e6; background: var(--bg-rail-hover); }
+    .rail-btn.active { color: var(--accent); }
+    .rail-btn svg { width: 22px; height: 22px; display: block; fill: currentColor; }
+    .rail-btn .dot { position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--badge); color: #fff; font-size: 10px; line-height: 16px; text-align: center; font-weight: 500; }
+    .list-col { background: var(--bg-list); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+    .list-header { padding: 20px 12px 10px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .search-wrap { flex: 1; min-width: 0; height: 28px; background: #eaeaea; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; gap: 6px; color: var(--fg-secondary); }
+    .search-wrap svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }
+    .search-wrap input { flex: 1; min-width: 0; font-size: 12px; color: var(--fg-regular); }
+    .search-wrap input::placeholder { color: #999; }
+    .add-btn { width: 28px; height: 28px; background: #eaeaea; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #666; flex-shrink: 0; }
+    .add-btn:hover { background: #dfdfdf; color: #333; }
+    .add-btn svg { width: 14px; height: 14px; fill: currentColor; }
+    .session-list { flex: 1; overflow-y: auto; overflow-x: hidden; }
+    .session-item { display: flex; align-items: center; gap: 10px; padding: 12px 12px; cursor: pointer; transition: background var(--transition); }
+    .session-item:hover { background: var(--bg-list-hover); }
+    .session-item.active { background: var(--bg-list-active); }
+    .avatar { width: 40px; height: 40px; border-radius: 4px; background: #c9c9c9; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; flex-shrink: 0; position: relative; }
+    .avatar .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--badge); color: #fff; font-size: 10px; line-height: 18px; text-align: center; font-weight: 500; border: 1px solid var(--bg-list); }
+    .avatar .badge.dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: -3px; right: -3px; }
+    .session-body { flex: 1; min-width: 0; }
+    .session-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .session-name { font-size: 14px; color: var(--fg-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .session-time { font-size: 11px; color: var(--fg-time); flex-shrink: 0; }
+    .session-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .session-preview { font-size: 12px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+    .chat-col { display: flex; flex-direction: column; min-width: 0; background: var(--bg-chat); }
+    .chat-header { height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--bg-chat); }
+    .chat-title { font-size: 16px; color: var(--fg-primary); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+    .chat-actions { display: flex; align-items: center; gap: 6px; color: #666; }
+    .icon-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: #666; transition: background var(--transition), color var(--transition); }
+    .icon-btn:hover { background: #e8e8e8; color: #333; }
+    .icon-btn svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+    .msg-time { align-self: center; font-size: 11px; color: #b2b2b2; padding: 2px 0; }
+    .msg-row { display: flex; align-items: flex-start; gap: 10px; max-width: 72%; }
+    .msg-row.self { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-avatar { width: 34px; height: 34px; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+    .bubble { padding: 9px 12px; border-radius: 4px; font-size: 14px; line-height: 1.6; color: #1a1a1a; position: relative; word-break: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.03); }
+    .msg-row.peer .bubble { background: var(--bg-bubble-peer); border: 1px solid #ededed; }
+    .msg-row.self .bubble { background: var(--bg-bubble-self); border: 1px solid #8ad85e; }
+    .chat-composer { border-top: 1px solid var(--border); background: var(--bg-chat); display: flex; flex-direction: column; min-height: 160px; flex-shrink: 0; }
+    .composer-toolbar { padding: 10px 16px 0; display: flex; align-items: center; gap: 14px; color: #666; }
+    .composer-toolbar .tool { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: #666; transition: color var(--transition), background var(--transition); }
+    .composer-toolbar .tool:hover { color: #333; background: #e8e8e8; }
+    .composer-toolbar .tool svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+    .composer-toolbar .spacer { flex: 1; }
+    .composer-input { flex: 1; padding: 10px 20px; font-size: 14px; line-height: 1.7; color: var(--fg-primary); overflow-y: auto; white-space: pre-wrap; outline: none; min-height: 60px; }
+    .composer-input:empty::before { content: attr(data-placeholder); color: #bfbfbf; pointer-events: none; }
+    .composer-footer { padding: 8px 20px 16px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .send-hint { font-size: 12px; color: #b2b2b2; }
+    .send-btn { min-width: 74px; height: 30px; padding: 0 16px; border-radius: 4px; background: #e9e9e9; color: #07c160; font-size: 13px; border: 1px solid #d8d8d8; transition: all var(--transition); }
+    .send-btn:hover { background: #dcdcdc; }
+    .view { display: none; height: 100%; }
+    .view.active { display: flex; flex-direction: column; min-width: 0; }
+    .contact-detail { flex: 1; display: flex; align-items: center; justify-content: center; background: #f5f5f5; }
+    .contact-card { width: 360px; text-align: center; }
+    .contact-card .big-avatar { width: 72px; height: 72px; border-radius: 6px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; font-weight: 500; }
+    .contact-card h2 { margin: 0 0 6px; font-size: 22px; color: var(--fg-primary); font-weight: 500; }
+    .contact-card .wxid { font-size: 13px; color: #999; margin-bottom: 28px; }
+    .contact-info { text-align: left; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 18px 0; margin-bottom: 28px; }
+    .contact-info-row { display: flex; padding: 8px 0; font-size: 13px; }
+    .contact-info-label { width: 72px; color: #999; flex-shrink: 0; }
+    .contact-info-value { color: #333; }
+    .contact-card .action-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; height: 36px; padding: 0 24px; background: var(--accent); color: #fff; border-radius: 4px; font-size: 14px; border: none; cursor: pointer; }
+    .contact-card .action-btn:hover { background: var(--accent-hover); }
+    .contact-list-group { padding: 8px 12px 4px; font-size: 12px; color: #999; }
+    .contact-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+    .contact-item:hover { background: var(--bg-list-hover); }
+    .contact-item.active { background: var(--bg-list-active); }
+    .contact-item .avatar { width: 36px; height: 36px; font-size: 13px; }
+    .contact-item-name { font-size: 14px; color: var(--fg-primary); }
+    .placeholder-view { flex: 1; display: flex; align-items: center; justify-content: center; background: #f5f5f5; color: #b2b2b2; font-size: 13px; }
+    .placeholder-logo { text-align: center; }
+    .placeholder-logo svg { width: 64px; height: 64px; fill: #d8d8d8; margin: 0 auto 12px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="window" id="app">
+    <aside class="rail">
+      <div class="rail-avatar" title="我">我</div>
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-nav="chat" title="聊天" aria-label="聊天">
+          <svg viewBox="0 0 24 24"><path d="M12 3C6.477 3 2 6.925 2 11.77c0 2.63 1.32 4.97 3.39 6.555-.15.97-.64 2.23-1.86 3.45a.5.5 0 0 0 .43.85c1.85-.14 3.56-.86 4.72-1.49.99.27 2.05.415 3.15.425l.17.002c5.523 0 10-3.925 10-8.77S17.523 3 12 3z"/></svg>
+          <span class="dot">3</span>
+        </button>
+        <button class="rail-btn" data-nav="contacts" title="通讯录" aria-label="通讯录">
+          <svg viewBox="0 0 24 24"><path d="M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm0 2c-2.67 0-8 1.34-8 4v1.5c0 .28.22.5.5.5h15a.5.5 0 0 0 .5-.5V18c0-2.66-5.33-4-8-4z"/></svg>
+        </button>
+        <button class="rail-btn" data-nav="favorites" title="收藏" aria-label="收藏">
+          <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v16l9-4 9 4V5a2 2 0 0 0-2-2z"/></svg>
+        </button>
+        <button class="rail-btn" data-nav="files" title="聊天文件" aria-label="聊天文件">
+          <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+        </button>
+      </nav>
+      <div class="rail-bottom">
+        <button class="rail-btn" data-nav="settings" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24"><path d="M4 7h10.5a2 2 0 0 0 3.9 0H20v2h-1.6a2 2 0 0 0-3.9 0H4V7zm0 8h1.6a2 2 0 0 0 3.9 0H20v2H9.5a2 2 0 0 0-3.9 0H4v-2z"/></svg>
+        </button>
+      </div>
+    </aside>
+    <section class="list-col">
+      <div class="list-header">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.73 13.34l4.22 4.21 1.41-1.41-4.21-4.22A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z"/></svg>
+          <input id="searchInput" type="text" placeholder="搜索" aria-label="搜索" />
+        </div>
+        <button class="add-btn" title="发起群聊" aria-label="发起群聊">
+          <svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        </button>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </section>
+    <main class="chat-col view active" id="view-chat">
+      <header class="chat-header">
+        <div class="chat-title"><span id="chatTitle">文件传输助手</span></div>
+        <div class="chat-actions">
+          <button class="icon-btn" title="更多" aria-label="更多"><svg viewBox="0 0 24 24"><path d="M5 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+        </div>
+      </header>
+      <div class="chat-messages" id="messageList"></div>
+      <footer class="chat-composer">
+        <div class="composer-toolbar">
+          <button class="tool" title="表情" aria-label="表情"><svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-3.5-6.5a.75.75 0 0 0 0 1.5 4.25 4.25 0 0 0 7 0 .75.75 0 0 0 0-1.5h-7zM8.5 9a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm7 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z"/></svg></button>
+          <button class="tool" title="发送文件" aria-label="发送文件"><svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></button>
+          <button class="tool" title="截图" aria-label="截图"><svg viewBox="0 0 24 24"><path d="M7 5 5.5 7H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-2.5L17 5H7zm5 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></button>
+          <button class="tool" title="聊天记录" aria-label="聊天记录"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h5.5a1.5 1.5 0 0 0 1.5-1.5V12a9 9 0 0 0-7-9zm-3.5 7h7v2h-7v-2zm0 4h4.5v2H8.5v-2z"/></svg></button>
+          <span class="spacer"></span>
+          <button class="tool" title="语音/视频通话" aria-label="语音视频通话"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+        </div>
+        <div class="composer-input" id="composerInput" contenteditable="true" data-placeholder="输入消息..." aria-label="输入消息"></div>
+        <div class="composer-footer">
+          <span class="send-hint">Enter 发送，Ctrl+Enter 换行</span>
+          <button class="send-btn" id="sendBtn">发送(S)</button>
+        </div>
+      </footer>
+    </main>
+    <main class="chat-col view" id="view-contacts">
+      <header class="chat-header"><div class="chat-title"><span id="contactTitle">新的朋友</span></div></header>
+      <div class="contact-detail"><div class="contact-card" id="contactCard"></div></div>
+    </main>
+    <main class="chat-col view" id="view-placeholder">
+      <header class="chat-header"><div class="chat-title"><span id="placeholderTitle">收藏</span></div></header>
+      <div class="placeholder-view">
+        <div class="placeholder-logo">
+          <svg viewBox="0 0 24 24"><path d="M12 3C6.477 3 2 6.925 2 11.77c0 2.63 1.32 4.97 3.39 6.555-.15.97-.64 2.23-1.86 3.45a.5.5 0 0 0 .43.85c1.85-.14 3.56-.86 4.72-1.49.99.27 2.05.415 3.15.425l.17.002c5.523 0 10-3.925 10-8.77S17.523 3 12 3z"/></svg>
+          <div>选择一个功能开始使用</div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var chatData = {
+        filehelper: { name: '文件传输助手', avatar: '文', color: '#5b8fd9', messages: [
+          { type: 'time', text: '10:12' }, { type: 'peer', avatar: '文', color: '#5b8fd9', text: '已收到，稍后我看一下。' },
+          { type: 'self', avatar: '我', color: '#6a9a7b', text: '这是今天整理的 ElPlus 组件清单，你先参考一下结构。' },
+          { type: 'peer', avatar: '文', color: '#5b8fd9', text: '好，我这边会按会话列表、消息气泡、输入区这三块拆。' },
+          { type: 'time', text: '10:24' }, { type: 'self', avatar: '我', color: '#6a9a7b', text: '[图片]' }
+        ]},
+        design: { name: '产品设计群', avatar: '设', color: '#7c8a6a', memberCount: 8, unread: 3, messages: [
+          { type: 'time', text: '09:40' }, { type: 'peer', avatar: '林', color: '#8a7a6a', text: '新版排版我发你了，左边导航要再窄一点。' },
+          { type: 'peer', avatar: '周', color: '#6a7f9a', text: '消息气泡圆角 4px 就够了，别太圆。' },
+          { type: 'self', avatar: '我', color: '#6a9a7b', text: '收到，我按 Windows 微信的比例调一版。' },
+          { type: 'time', text: '09:58' }, { type: 'peer', avatar: '林', color: '#8a7a6a', text: '好的，辛苦。' }
+        ]},
+        mom: { name: '妈妈', avatar: '妈', color: '#d08b6a', messages: [
+          { type: 'time', text: '昨天 18:30' }, { type: 'peer', avatar: '妈', color: '#d08b6a', text: '周末记得回家吃饭。' },
+          { type: 'self', avatar: '我', color: '#6a9a7b', text: '好，周六晚上到。' }, { type: 'peer', avatar: '妈', color: '#d08b6a', text: '路上注意安全。' }
+        ]},
+        subscription: { name: '订阅号消息', avatar: '订', color: '#e6a23c', dot: true, messages: [
+          { type: 'time', text: '昨天' }, { type: 'peer', avatar: '订', color: '#e6a23c', text: '少数派：本周值得关注的 10 个工具' },
+          { type: 'peer', avatar: '订', color: '#e6a23c', text: '极客公园：大模型桌面应用正在发生哪些变化' }
+        ]},
+        github: { name: 'GitHub 通知', avatar: 'G', color: '#24292f', muted: true, messages: [
+          { type: 'time', text: '星期二 14:02' }, { type: 'peer', avatar: 'G', color: '#24292f', text: '[CI] main 分支构建通过（#482）' },
+          { type: 'peer', avatar: 'G', color: '#24292f', text: 'ElPlus.WinForms 338 tests passed on net9.0-windows.' }
+        ]},
+        team: { name: '前端小组', avatar: '前', color: '#409eff', memberCount: 12, messages: [
+          { type: 'time', text: '星期一 16:20' }, { type: 'peer', avatar: '杰', color: '#5a8fd8', text: '组件库已经发布了 1.0.2。' },
+          { type: 'self', avatar: '我', color: '#6a9a7b', text: '收到，我更新一下依赖。' }
+        ]}
+      };
+      var contactData = {
+        newfriend: { name: '新的朋友', avatar: '新', color: '#fa9d3b', wxid: 'new-friends', region: '广东 深圳', remark: '系统功能' },
+        group: { name: '群聊', avatar: '群', color: '#07c160', wxid: 'group-chats', region: '-', remark: '系统功能' },
+        tag: { name: '标签', avatar: '标', color: '#409eff', wxid: 'tags', region: '-', remark: '系统功能' },
+        gh: { name: '公众号', avatar: '公', color: '#576b95', wxid: 'official-accounts', region: '-', remark: '系统功能' }
+      };
+      var currentNav = 'chat', currentChat = 'filehelper';
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(text) { return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      function renderMessages(chatId) {
+        var chat = chatData[chatId]; if (!chat) return;
+        $('chatTitle').textContent = chat.name + (chat.memberCount ? ' (' + chat.memberCount + ')' : '');
+        var html = '';
+        chat.messages.forEach(function (msg) {
+          if (msg.type === 'time') html += '<div class="msg-time">' + escapeHtml(msg.text) + '</div>';
+          else {
+            var self = msg.type === 'self';
+            html += '<div class="msg-row ' + (self ? 'self' : 'peer') + '"><div class="msg-avatar" style="background:' + msg.color + ';">' + escapeHtml(msg.avatar) + '</div><div class="bubble">' + escapeHtml(msg.text) + '</div></div>';
+          }
+        });
+        $('messageList').innerHTML = html; $('messageList').scrollTop = $('messageList').scrollHeight;
+      }
+      function syncRailBadge() {
+        var total = 0; Object.keys(chatData).forEach(function (id) { total += (chatData[id].unread || 0); });
+        var dot = document.querySelector('.rail-btn[data-nav="chat"] .dot'); if (!dot) return;
+        if (total > 0) { dot.style.display = ''; dot.textContent = total; } else { dot.style.display = 'none'; }
+      }
+      function setActiveSession(chatId) {
+        currentChat = chatId; var chat = chatData[chatId]; if (chat) { chat.unread = 0; chat.dot = false; }
+        document.querySelectorAll('.session-item[data-chat]').forEach(function (el) { var active = el.getAttribute('data-chat') === chatId; el.classList.toggle('active', active); if (active) { var badge = el.querySelector('.badge'); if (badge) badge.remove(); } });
+        renderMessages(chatId); syncRailBadge();
+      }
+      function showView(name) { ['chat', 'contacts', 'placeholder'].forEach(function (n) { $('view-' + n).classList.toggle('active', n === name); }); }
+      function selectContact(id) {
+        var c = contactData[id]; if (!c) return;
+        document.querySelectorAll('.contact-item[data-contact]').forEach(function (n) { n.classList.toggle('active', n.getAttribute('data-contact') === id); });
+        $('contactTitle').textContent = c.name;
+        $('contactCard').innerHTML = '<div class="big-avatar" style="background:' + c.color + ';">' + escapeHtml(c.avatar) + '</div><h2>' + escapeHtml(c.name) + '</h2><div class="wxid">微信号：' + escapeHtml(c.wxid) + '</div><div class="contact-info"><div class="contact-info-row"><span class="contact-info-label">地区</span><span class="contact-info-value">' + escapeHtml(c.region) + '</span></div><div class="contact-info-row"><span class="contact-info-label">备注</span><span class="contact-info-value">' + escapeHtml(c.remark) + '</span></div></div><button class="action-btn" id="goChatBtn">发消息</button>';
+        var go = document.getElementById('goChatBtn');
+        if (go) go.addEventListener('click', function () { switchNav('chat'); });
+      }
+      function bindContactItems() { document.querySelectorAll('.contact-item[data-contact]').forEach(function (el) { el.addEventListener('click', function () { selectContact(el.getAttribute('data-contact')); }); }); }
+      function renderContactList() {
+        var html = '<div class="contact-list-group">联系人</div>';
+        Object.keys(contactData).forEach(function (id) { var c = contactData[id]; html += '<div class="contact-item' + (id === 'newfriend' ? ' active' : '') + '" data-contact="' + id + '"><div class="avatar" style="background:' + c.color + ';">' + escapeHtml(c.avatar) + '</div><div class="contact-item-name">' + escapeHtml(c.name) + '</div></div>'; });
+        $('sessionList').innerHTML = html; bindContactItems(); selectContact('newfriend');
+      }
+      function lastTime(chat) { for (var i = chat.messages.length - 1; i >= 0; i--) { if (chat.messages[i].type === 'time') return chat.messages[i].text.replace(/ \d{2}:\d{2}/, ''); } return ''; }
+      function lastPreview(chat) { for (var i = chat.messages.length - 1; i >= 0; i--) { if (chat.messages[i].type !== 'time') return chat.messages[i].text; } return ''; }
+      function bindSessionItems() { document.querySelectorAll('.session-item[data-chat]').forEach(function (el) { el.addEventListener('click', function () { setActiveSession(el.getAttribute('data-chat')); }); }); }
+      function renderChatList() {
+        var html = ''; Object.keys(chatData).forEach(function (id) { var c = chatData[id]; var badge = c.unread ? '<span class="badge">' + c.unread + '</span>' : (c.dot ? '<span class="badge dot"></span>' : ''); html += '<div class="session-item' + (id === currentChat ? ' active' : '') + '" data-chat="' + id + '" data-name="' + escapeHtml(c.name) + '"><div class="avatar" style="background:' + c.color + ';">' + escapeHtml(c.avatar) + badge + '</div><div class="session-body"><div class="session-top"><span class="session-name">' + escapeHtml(c.name) + '</span><span class="session-time">' + escapeHtml(lastTime(c)) + '</span></div><div class="session-bottom"><span class="session-preview">' + escapeHtml(lastPreview(c)) + '</span></div></div></div>'; });
+        $('sessionList').innerHTML = html; bindSessionItems();
+      }
+      function switchNav(nav) {
+        currentNav = nav; document.querySelectorAll('.rail-btn[data-nav]').forEach(function (btn) { btn.classList.toggle('active', btn.getAttribute('data-nav') === nav); });
+        if (nav === 'chat') { renderChatList(); showView('chat'); renderMessages(currentChat); }
+        else if (nav === 'contacts') { renderContactList(); showView('contacts'); }
+        else { $('sessionList').innerHTML = '<div style="padding:24px 12px;color:#999;font-size:12px;text-align:center;">暂无内容</div>'; $('placeholderTitle').textContent = nav === 'favorites' ? '收藏' : (nav === 'files' ? '聊天文件' : '设置'); showView('placeholder'); }
+      }
+      function sendMessage() {
+        var input = $('composerInput'); var text = input.innerText.replace(/\n$/, '').trim(); if (!text) return;
+        var chat = chatData[currentChat]; if (!chat) return;
+        chat.messages.push({ type: 'self', avatar: '我', color: '#6a9a7b', text: text }); input.innerText = ''; renderMessages(currentChat);
+        var item = document.querySelector('.session-item[data-chat="' + currentChat + '"] .session-preview'); if (item) item.textContent = text;
+      }
+      document.querySelectorAll('.rail-btn[data-nav]').forEach(function (btn) { btn.addEventListener('click', function () { switchNav(btn.getAttribute('data-nav')); }); });
+      $('composerInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); sendMessage(); } if (e.key === 'Enter' && e.ctrlKey) { document.execCommand('insertLineBreak'); e.preventDefault(); } });
+      $('sendBtn').addEventListener('click', sendMessage);
+      $('searchInput').addEventListener('input', function (e) { var q = e.target.value.trim().toLowerCase(); if (currentNav !== 'chat') return; document.querySelectorAll('.session-item[data-chat]').forEach(function (el) { var name = (el.getAttribute('data-name') || '').toLowerCase(); el.style.display = !q || name.indexOf(q) >= 0 ? '' : 'none'; }); });
+      renderChatList(); renderMessages(currentChat); syncRailBadge();
+    })();
+  </script>
+</body>
+</html>
