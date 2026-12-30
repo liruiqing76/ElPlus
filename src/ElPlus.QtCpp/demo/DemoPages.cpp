@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include <QImage>
 #include <QPainter>
+#include <QScrollArea>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -17,13 +18,26 @@ class DemoPage : public ElWidget {
 public:
     DemoPage(const QString& title, const QString& subtitle) : ElWidget() {
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-        m_layout = new QVBoxLayout(this);
-        m_layout->setContentsMargins(26, 20, 26, 20);
-        m_layout->setSpacing(12);
+        auto* root = new QVBoxLayout(this);
+        root->setContentsMargins(26, 20, 26, 20);
+        root->setSpacing(12);
         auto* heading = new ElTitle(title, 3);
-        m_layout->addWidget(heading);
+        root->addWidget(heading);
         auto* sub = new ElText(subtitle);
-        m_layout->addWidget(sub);
+        root->addWidget(sub);
+
+        auto* scroll = new QScrollArea();
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setStyleSheet(QStringLiteral("QScrollArea { background: transparent; border: none; }"));
+        auto* content = new QWidget();
+        content->setStyleSheet(QStringLiteral("background: transparent;"));
+        m_layout = new QVBoxLayout(content);
+        m_layout->setContentsMargins(0, 0, 0, 10);
+        m_layout->setSpacing(12);
+        scroll->setWidget(content);
+        root->addWidget(scroll, 1);
     }
 
     QVBoxLayout* body() const { return m_layout; }
@@ -116,10 +130,11 @@ QImage makeSampleImage() {
 // ── 总览 ────────────────────────────────────────────────────────────────
 ElWidget* createOverviewPage() {
     auto* page = new DemoPage(QStringLiteral("总览"),
-                              QStringLiteral("ElPlus Qt C++ · 令牌驱动 · 原生自绘 · 118 个真实控件 · 13 页 Demo"));
+                              QStringLiteral("ElPlus Qt C++ · 令牌驱动 · 原生自绘 · 118 个真实控件 · 24 页 Demo"));
     auto makeStat = [](double value, const QString& title, const QString& suffix) {
         auto* stat = new ElStatistic(value, 0);
         stat->setSuffix(suffix);
+        stat->setMinimumHeight(40);
         return card(title, row({stat}), 0);
     };
     page->body()->addWidget(row({makeStat(118, QStringLiteral("控件覆盖"), QStringLiteral("个")),
@@ -157,17 +172,17 @@ ElWidget* createOverviewPage() {
 
     auto* groupTags = grid({
         new ElTag(QStringLiteral("基础组件")),
-        new ElTag(QStringLiteral("表单组件"), ElTagType::Success),
-        new ElTag(QStringLiteral("布局容器"), ElTagType::Info),
+        new ElTag(QStringLiteral("展示组件"), ElTagType::Success),
+        new ElTag(QStringLiteral("表单输入"), ElTagType::Info),
+        new ElTag(QStringLiteral("选择校验"), ElTagType::Warning),
+        new ElTag(QStringLiteral("布局容器")),
+        new ElTag(QStringLiteral("布局辅助"), ElTagType::Danger),
         new ElTag(QStringLiteral("数据展示"), ElTagType::Warning),
-        new ElTag(QStringLiteral("导航组件")),
+        new ElTag(QStringLiteral("树与列表"), ElTagType::Info),
+        new ElTag(QStringLiteral("导航组件"), ElTagType::Success),
+        new ElTag(QStringLiteral("菜单与通知"), ElTagType::Warning),
         new ElTag(QStringLiteral("反馈与浮层"), ElTagType::Danger),
-        new ElTag(QStringLiteral("图表与工业"), ElTagType::Warning),
-        new ElTag(QStringLiteral("文档与编辑"), ElTagType::Info),
-        new ElTag(QStringLiteral("AI · 对话"), ElTagType::Success),
-        new ElTag(QStringLiteral("AI · 卡片"), ElTagType::Warning),
-        new ElTag(QStringLiteral("主题与令牌")),
-        new ElTag(QStringLiteral("更多组件"), ElTagType::Info)}, 4, 8);
+        new ElTag(QStringLiteral("浮层与引导"), ElTagType::Info)}, 4, 8);
     auto* coverage = new ElProgress(100.0);
     coverage->setStatus(ElProgressStatus::Success);
     auto* behavior = new ElProgress(74.6);
@@ -186,26 +201,37 @@ ElWidget* createOverviewPage() {
 
     auto* pageTags = grid({
         new ElTag(QStringLiteral("总览")),
-        new ElTag(QStringLiteral("基础组件"), ElTagType::Success),
-        new ElTag(QStringLiteral("表单组件"), ElTagType::Info),
-        new ElTag(QStringLiteral("布局容器"), ElTagType::Warning),
+        new ElTag(QStringLiteral("基础组件")),
+        new ElTag(QStringLiteral("展示组件")),
+        new ElTag(QStringLiteral("表单输入")),
+        new ElTag(QStringLiteral("选择校验")),
+        new ElTag(QStringLiteral("布局容器")),
+        new ElTag(QStringLiteral("布局辅助")),
         new ElTag(QStringLiteral("数据展示")),
-        new ElTag(QStringLiteral("导航组件"), ElTagType::Success),
-        new ElTag(QStringLiteral("反馈与浮层"), ElTagType::Danger),
-        new ElTag(QStringLiteral("图表与工业"), ElTagType::Warning),
-        new ElTag(QStringLiteral("文档与编辑"), ElTagType::Info),
-        new ElTag(QStringLiteral("AI · 对话"), ElTagType::Success),
-        new ElTag(QStringLiteral("AI · 卡片"), ElTagType::Warning),
+        new ElTag(QStringLiteral("树与列表")),
+        new ElTag(QStringLiteral("导航组件")),
+        new ElTag(QStringLiteral("菜单与通知")),
+        new ElTag(QStringLiteral("反馈与浮层")),
+        new ElTag(QStringLiteral("浮层与引导")),
+        new ElTag(QStringLiteral("图表")),
+        new ElTag(QStringLiteral("工业组件")),
+        new ElTag(QStringLiteral("文档编辑")),
+        new ElTag(QStringLiteral("终端媒体")),
+        new ElTag(QStringLiteral("AI · 对话")),
+        new ElTag(QStringLiteral("AI · 推理与工具")),
+        new ElTag(QStringLiteral("AI · 卡片")),
+        new ElTag(QStringLiteral("AI · 协作")),
         new ElTag(QStringLiteral("主题与令牌")),
-        new ElTag(QStringLiteral("更多组件"), ElTagType::Info)}, 5, 8);
-    page->body()->addWidget(card(QStringLiteral("Demo 页面 · 13 页"), pageTags));
+        new ElTag(QStringLiteral("更多组件")),
+        new ElTag(QStringLiteral("更多数据组件"))}, 6, 8);
+    page->body()->addWidget(card(QStringLiteral("Demo 页面 · 24 页"), pageTags));
     return page;
 }
 
 // ── 基础组件 ─────────────────────────────────────────────────────────────
 ElWidget* createBasicPage() {
     auto* page = new DemoPage(QStringLiteral("基础组件"),
-                              QStringLiteral("按钮 / 标签 / 徽标 / 头像 / 提示 / 进度 / 骨架 / 分段"));
+                              QStringLiteral("按钮 / 标签 / 徽标 / 头像"));
     auto* buttonGrid = [&]() {
         auto* first = row({new ElButton(QStringLiteral("默认")),
                            [&] { auto* b = new ElButton(QStringLiteral("主要")); b->setButtonType(ElButtonType::Primary); return b; }(),
@@ -232,6 +258,16 @@ ElWidget* createBasicPage() {
              [&] { auto* a = new ElAvatar(QStringLiteral("QT")); a->setShape(ElAvatarShape::Square); return a; }(),
              new ElAvatar(QStringLiteral("+3"))})
     });
+    page->body()->addWidget(grid({card(QStringLiteral("按钮 Button"), buttonGrid),
+                                  card(QStringLiteral("标签 / 徽标 / 头像"), tagsAndAvatars)},
+                                 2));
+    return page;
+}
+
+// ── 展示 ────────────────────────────────────────────────────────────────
+ElWidget* createDisplayPage() {
+    auto* page = new DemoPage(QStringLiteral("展示组件"),
+                              QStringLiteral("提示 / 进度 / 骨架 / 空状态 / 结果 / 分段 / 分割线"));
     auto* alerts = column({
         [&] { auto* a = new ElAlert(QStringLiteral("成功提示"), ElAlertType::Success, nullptr); a->setDescription(QStringLiteral("数据已同步到本地。")); return a; }(),
         [&] { auto* a = new ElAlert(QStringLiteral("警告提示"), ElAlertType::Warning, nullptr); a->setClosable(true); return a; }(),
@@ -243,9 +279,7 @@ ElWidget* createBasicPage() {
              [&] { auto* p = new ElProgress(36.0, ElProgressType::Dashboard); return p; }(),
              new ElSkeleton(2)})
     });
-    page->body()->addWidget(grid({card(QStringLiteral("按钮 Button"), buttonGrid),
-                                  card(QStringLiteral("标签 / 徽标 / 头像"), tagsAndAvatars),
-                                  card(QStringLiteral("提示 Alert"), alerts),
+    page->body()->addWidget(grid({card(QStringLiteral("提示 Alert"), alerts),
                                   card(QStringLiteral("进度 / 骨架"), progressAndSkeleton)},
                                  2));
     auto* empty = new ElEmpty(QStringLiteral("暂无笔记"));
@@ -263,8 +297,8 @@ ElWidget* createBasicPage() {
 
 // ── 表单 ────────────────────────────────────────────────────────────────
 ElWidget* createFormPage() {
-    auto* page = new DemoPage(QStringLiteral("表单组件"),
-                              QStringLiteral("输入 / 数字 / 下拉 / 日期时间 / 开关 / 滑块 / 评分 / 校验"));
+    auto* page = new DemoPage(QStringLiteral("表单输入"),
+                              QStringLiteral("输入 / 数字 / 下拉 / 日期时间 / 上传 / 穿梭框"));
     auto* textInput = makeInput(QStringLiteral("ElPlus Qt C++"), QStringLiteral("请输入内容"));
     textInput->setClearable(true);
     auto* password = makeInput(QString(), QStringLiteral("密码"));
@@ -290,6 +324,25 @@ ElWidget* createFormPage() {
     auto* tagInput = new ElInputTag({QStringLiteral("Qt"), QStringLiteral("C++"), QStringLiteral("控件")});
     auto* upload = new ElUpload(QStringLiteral(".png,.pdf"));
     upload->addFile(ElUploadFile(QStringLiteral("笔记导出.pdf"), 48213));
+    auto* left = column({row({textInput, password}), textarea, row({number, select}),
+                         row({autoComplete, datePicker}), row({timePicker, colorPicker}),
+                         tagInput});
+
+    page->body()->addWidget(card(QStringLiteral("输入控件"), left));
+    auto* transfer = new ElTransfer({ElTransferItem(QStringLiteral("a"), QStringLiteral("搜索")),
+                                     ElTransferItem(QStringLiteral("b"), QStringLiteral("导出")),
+                                     ElTransferItem(QStringLiteral("c"), QStringLiteral("同步")),
+                                     ElTransferItem(QStringLiteral("d"), QStringLiteral("导入"))});
+    transfer->setValue({QStringLiteral("b")});
+    page->body()->addWidget(grid({card(QStringLiteral("上传 Upload"), upload),
+                                  card(QStringLiteral("穿梭框 Transfer"), transfer)}, 2));
+    return page;
+}
+
+// ── 选择校验 ────────────────────────────────────────────────────────────
+ElWidget* createChoicePage() {
+    auto* page = new DemoPage(QStringLiteral("选择校验"),
+                              QStringLiteral("复选 / 单选 / 开关 / 滑块 / 评分 / 表单校验 / 级联 / 树选 / 提及 / 路径 / 模型"));
     auto* cascader = new ElCascader();
     ElCascaderOption guide(QStringLiteral("指南"));
     ElCascaderOption install(QStringLiteral("安装"), QStringLiteral("install"));
@@ -310,10 +363,6 @@ ElWidget* createFormPage() {
     auto* pathPicker = new ElPathPicker(QStringLiteral("D:/code/ElPlus/artifacts"));
     auto* modelPicker = new ElModelPicker({ElModelPickerItem(QStringLiteral("el-plus-4.1"), QStringLiteral("128k")),
                                            ElModelPickerItem(QStringLiteral("el-plus-mini"), QStringLiteral("32k"))});
-    auto* left = column({row({textInput, password}), textarea, row({number, select}),
-                         row({autoComplete, datePicker}), row({timePicker, colorPicker}),
-                         tagInput});
-
     auto* checks = new ElCheckboxGroup();
     checks->add(new ElCheckbox(QStringLiteral("复选框 A"), true));
     checks->add(new ElCheckbox(QStringLiteral("复选框 B")));
@@ -335,23 +384,14 @@ ElWidget* createFormPage() {
     auto* right = column({row({checks, radios}), row({sw, slider}), rate, form,
                           row({mention, pathPicker}), row({cascader, treeSelect, modelPicker})});
 
-    page->body()->addWidget(grid({card(QStringLiteral("输入控件"), left),
-                                  card(QStringLiteral("选择与校验"), right)}, 2));
-
-    auto* transfer = new ElTransfer({ElTransferItem(QStringLiteral("a"), QStringLiteral("搜索")),
-                                     ElTransferItem(QStringLiteral("b"), QStringLiteral("导出")),
-                                     ElTransferItem(QStringLiteral("c"), QStringLiteral("同步")),
-                                     ElTransferItem(QStringLiteral("d"), QStringLiteral("导入"))});
-    transfer->setValue({QStringLiteral("b")});
-    page->body()->addWidget(grid({card(QStringLiteral("上传 Upload"), upload),
-                                  card(QStringLiteral("穿梭框 Transfer"), transfer)}, 2));
+    page->body()->addWidget(card(QStringLiteral("选择与校验"), right));
     return page;
 }
 
 // ── 布局 ────────────────────────────────────────────────────────────────
 ElWidget* createLayoutPage() {
     auto* page = new DemoPage(QStringLiteral("布局容器"),
-                              QStringLiteral("Container / Header / Aside / Main / Footer / Row / Col / Splitter"));
+                              QStringLiteral("Container / Header / Aside / Main / Footer / Row / Col"));
     auto* container = new ElContainer(ElDirection::Vertical);
     container->setFixedHeight(210);
     auto* header = new ElHeader();
@@ -375,6 +415,7 @@ ElWidget* createLayoutPage() {
         auto* col = new ElCol(span);
         auto* stat = new ElStatistic(value, 0);
         stat->setSuffix(suffix);
+        stat->setMinimumHeight(40);
         col->add(stat);
         rowCol->add(col);
     };
@@ -385,7 +426,13 @@ ElWidget* createLayoutPage() {
     addMetric(12, QStringLiteral("回收站"), 2, QStringLiteral("项"));
     page->body()->addWidget(row({card(QStringLiteral("容器布局"), container),
                                  card(QStringLiteral("栅格 Row / Col"), rowCol)}, 14, 1));
+    return page;
+}
 
+// ── 布局辅助 ────────────────────────────────────────────────────────────
+ElWidget* createLayoutAuxPage() {
+    auto* page = new DemoPage(QStringLiteral("布局辅助"),
+                              QStringLiteral("Collapse / Splitter / ToolBar / StatusBar / Scrollbar / Affix / Backtop / SidePanel"));
     auto* collapse = new ElCollapse();
     collapse->addItem(QStringLiteral("基础用法"), QStringLiteral("basic"),
                       QStringLiteral("折叠面板内容区支持文本或自定义控件。"));
@@ -443,7 +490,7 @@ ElWidget* createLayoutPage() {
 // ── 数据展示 ─────────────────────────────────────────────────────────────
 ElWidget* createDataPage() {
     auto* page = new DemoPage(QStringLiteral("数据展示"),
-                              QStringLiteral("表格 / 描述列表 / 时间线 / 树 / 列表 / 轮播 / 图片"));
+                              QStringLiteral("表格 / 描述列表 / 时间线"));
     auto* table = new ElTable(
         {ElTableColumn(QStringLiteral("标题"), QStringLiteral("title"), -1, true),
          ElTableColumn(QStringLiteral("分类"), QStringLiteral("category"), 100),
@@ -466,7 +513,13 @@ ElWidget* createDataPage() {
 
     page->body()->addWidget(row({card(QStringLiteral("表格 Table"), table),
                                  card(QStringLiteral("描述列表 / 时间线"), column({descriptions, timeline}))}, 14, 2));
+    return page;
+}
 
+// ── 树与列表 ────────────────────────────────────────────────────────────
+ElWidget* createDataListPage() {
+    auto* page = new DemoPage(QStringLiteral("树与列表"),
+                              QStringLiteral("树 / 列表 / 轮播 / 图片"));
     auto* tree = new ElTree();
     ElTreeNode root(QStringLiteral("ElPlus"), QStringLiteral("root"));
     ElTreeNode qt(QStringLiteral("Qt C++"), QStringLiteral("qt"));
@@ -506,7 +559,7 @@ ElWidget* createDataPage() {
 // ── 导航 ────────────────────────────────────────────────────────────────
 ElWidget* createNavigationPage() {
     auto* page = new DemoPage(QStringLiteral("导航组件"),
-                              QStringLiteral("标签页 / 面包屑 / 步骤条 / 分页 / 菜单 / 锚点 / 通知中心"));
+                              QStringLiteral("标签页 / 面包屑 / 步骤条 / 分页"));
     auto* tabs = new ElTabs();
     tabs->addTab(QStringLiteral("概览"), QStringLiteral("overview"),
                  row({new ElText(QStringLiteral("标签页内容区域：概览"))}));
@@ -559,6 +612,37 @@ ElWidget* createNavigationPage() {
                                      breadcrumb,
                                      pagination,
                                      steps}))}, 14, 1));
+    return page;
+}
+
+// ── 菜单与通知 ──────────────────────────────────────────────────────────
+ElWidget* createNavigationMenuPage() {
+    auto* page = new DemoPage(QStringLiteral("菜单与通知"),
+                              QStringLiteral("Menu / Anchor / NotificationCenter"));
+    auto* menu = new ElMenu();
+    menu->addItem(QStringLiteral("home"), QStringLiteral("首页"), QStringLiteral("house"));
+    menu->addItem(QStringLiteral("docs"), QStringLiteral("文档"), QStringLiteral("document"));
+    auto* sub = menu->addSubmenu(QStringLiteral("components"), QStringLiteral("组件"), QStringLiteral("menu"));
+    sub->addItem(QStringLiteral("basic"), QStringLiteral("基础组件"));
+    sub->addItem(QStringLiteral("form"), QStringLiteral("表单组件"));
+    menu->addItem(QStringLiteral("about"), QStringLiteral("关于"), QStringLiteral("info-filled"));
+    menu->setActiveIndex(QStringLiteral("docs"));
+    menu->setFixedHeight(210);
+
+    auto* anchor = new ElAnchor();
+    anchor->addLink(QStringLiteral("基础用法"), QStringLiteral("#basic"));
+    anchor->addLink(QStringLiteral("主题"), QStringLiteral("#theme"));
+    anchor->addLink(QStringLiteral("浮层"), QStringLiteral("#overlay"));
+    anchor->setActiveHref(QStringLiteral("#theme"));
+
+    auto* notes = new ElNotificationCenter();
+    notes->addNotification(ElNotificationItem(QStringLiteral("构建完成"), QStringLiteral("118 个真实控件全部通过渲染"),
+                                              QStringLiteral("10:30")));
+    notes->addNotification(ElNotificationItem(QStringLiteral("评论提醒"), QStringLiteral("有一篇笔记收到回复"),
+                                              QStringLiteral("10:12")));
+    notes->addNotification(ElNotificationItem(QStringLiteral("系统通知"), QStringLiteral("主题令牌已同步"),
+                                              QStringLiteral("09:40"), true));
+
     page->body()->addWidget(row({card(QStringLiteral("导航菜单 Menu"), menu),
                                  card(QStringLiteral("锚点 Anchor"), anchor),
                                  card(QStringLiteral("通知中心"), notes)}, 14, 1));
@@ -635,7 +719,13 @@ ElWidget* createFeedbackPage() {
 
     page->body()->addWidget(grid({openDialog, openDrawer, showMessage, showNotification,
                                   showConfirm, showLoading}, 3));
+    return page;
+}
 
+// ── 浮层与引导 ──────────────────────────────────────────────────────────
+ElWidget* createFeedbackFloatPage() {
+    auto* page = new DemoPage(QStringLiteral("浮层与引导"),
+                              QStringLiteral("Tooltip / Popover / Dropdown / Popconfirm / CommandPalette / Tour"));
     struct TriggerCell {
         ElCard* card = nullptr;
         ElButton* button = nullptr;
@@ -740,8 +830,8 @@ ElWidget* createFeedbackPage() {
 
 // ── 图表与工业组件 ───────────────────────────────────────────────────────
 ElWidget* createChartsPage() {
-    auto* page = new DemoPage(QStringLiteral("图表与工业组件"),
-                              QStringLiteral("柱状 / 折线 / 面积 / 饼图 / 雷达 / 仪表盘 / 电池 / 信号 / LED"));
+    auto* page = new DemoPage(QStringLiteral("图表"),
+                              QStringLiteral("折线 / 柱状 / 环形 / 雷达"));
     auto* chart = new ElChart();
     chart->setChartType(QStringLiteral("Line"));
     chart->setTitle(QStringLiteral("近五日活跃度"));
@@ -771,6 +861,16 @@ ElWidget* createChartsPage() {
                       ElRadarSeries(QStringLiteral("目标"), {100, 95, 90, 95, 92})});
     radar->setFixedHeight(270);
 
+    page->body()->addWidget(row({card(QStringLiteral("折线图 / 柱状图 ElChart"), chart),
+                                 card(QStringLiteral("环形图 ElPieChart"), pie)}, 14, 3));
+    page->body()->addWidget(card(QStringLiteral("雷达图 ElRadarChart"), radar));
+    return page;
+}
+
+// ── 工业组件 ────────────────────────────────────────────────────────────
+ElWidget* createIndustrialPage() {
+    auto* page = new DemoPage(QStringLiteral("工业组件"),
+                              QStringLiteral("仪表盘 / 电池 / 信号 / LED / 进度"));
     auto* gauge = new ElGauge(72, 100);
     gauge->setTitle(QStringLiteral("CPU"));
     gauge->setUnit(QStringLiteral("%"));
@@ -785,10 +885,7 @@ ElWidget* createChartsPage() {
     auto* industrial = column({row({battery, signal}), led, ledWarn,
                                new ElProgress(64.0)});
 
-    page->body()->addWidget(row({card(QStringLiteral("折线图 / 柱状图 ElChart"), chart),
-                                 card(QStringLiteral("环形图 ElPieChart"), pie)}, 14, 3));
-    page->body()->addWidget(row({card(QStringLiteral("雷达图 ElRadarChart"), radar),
-                                 card(QStringLiteral("仪表盘 ElGauge"), gauge),
+    page->body()->addWidget(row({card(QStringLiteral("仪表盘 ElGauge"), gauge),
                                  card(QStringLiteral("工业状态"), industrial)}, 14, 2));
     return page;
 }
@@ -796,7 +893,7 @@ ElWidget* createChartsPage() {
 // ── 文档与编辑 ───────────────────────────────────────────────────────────
 ElWidget* createDocumentPage() {
     auto* page = new DemoPage(QStringLiteral("文档与编辑"),
-                              QStringLiteral("Markdown / 富文本 / 终端 / 图片裁剪 / 水印"));
+                              QStringLiteral("Markdown / 富文本"));
     auto* markdown = new ElMarkdown(
         QStringLiteral("# ElPlus Qt C++\n\n"
                        "支持 **流式输出** 与 `inline code`。\n\n"
@@ -805,6 +902,15 @@ ElWidget* createDocumentPage() {
     markdown->setFixedHeight(250);
     auto* rich = new ElRichText(QStringLiteral("富文本编辑器：支持加粗、斜体、下划线、标题、列表与对齐。"));
     rich->setFixedHeight(250);
+    page->body()->addWidget(row({card(QStringLiteral("Markdown"), markdown),
+                                 card(QStringLiteral("富文本 RichText"), rich)}, 14, 1));
+    return page;
+}
+
+// ── 终端与媒体 ──────────────────────────────────────────────────────────
+ElWidget* createMediaPage() {
+    auto* page = new DemoPage(QStringLiteral("终端与媒体"),
+                              QStringLiteral("终端 / 图片裁剪 / 水印"));
     auto* terminal = new ElTerminalView(QStringLiteral("构建日志"));
     terminal->appendLine(QStringLiteral("$ cmake --build build"), QStringLiteral("input"));
     terminal->appendLine(QStringLiteral("[118/118] Linking CXX executable ElPlusQtDemo"), QStringLiteral("stdout"));
@@ -822,8 +928,6 @@ ElWidget* createDocumentPage() {
     watermark->setContent(new ElText(QStringLiteral("水印层覆盖在任意内容控件之上。")));
     watermark->setFixedHeight(180);
 
-    page->body()->addWidget(row({card(QStringLiteral("Markdown"), markdown),
-                                 card(QStringLiteral("富文本 RichText"), rich)}, 14, 1));
     page->body()->addWidget(row({card(QStringLiteral("终端 TerminalView"), terminal),
                                  card(QStringLiteral("图片裁剪 ImageCropper"), cropper),
                                  card(QStringLiteral("水印 Watermark"), watermark)}, 14, 2));
@@ -833,7 +937,7 @@ ElWidget* createDocumentPage() {
 // ── AI · 对话 ────────────────────────────────────────────────────────────
 ElWidget* createAiChatPage() {
     auto* page = new DemoPage(QStringLiteral("AI · 对话"),
-                              QStringLiteral("ChatStream / PromptComposer / ReasoningTrace / ToolCallCard / 上下文计量"));
+                              QStringLiteral("ChatStream / PromptComposer"));
     auto* stream = new ElChatStream();
     stream->addMessage(QStringLiteral("user"), QStringLiteral("帮我总结一下 ElPlus.QtCpp 的交付内容。"));
     stream->addMessage(QStringLiteral("assistant"), QStringLiteral("已完成 118 个真实控件的 Qt C++ 移植，"), QString(), QString(), true);
@@ -846,6 +950,14 @@ ElWidget* createAiChatPage() {
     composer->setText(QStringLiteral("继续完善 Demo 与截图"));
     composer->setFixedHeight(136);
 
+    page->body()->addWidget(card(QStringLiteral("流式对话 ElChatStream"), column({stream, composer})));
+    return page;
+}
+
+// ── AI · 推理与工具 ─────────────────────────────────────────────────────
+ElWidget* createAiTracePage() {
+    auto* page = new DemoPage(QStringLiteral("AI · 推理与工具"),
+                              QStringLiteral("ReasoningTrace / ToolCallCard / SuggestionChips / ContextMeter / InlineAiToolbar"));
     auto* trace = new ElReasoningTrace(QStringLiteral("思考过程"));
     trace->addStep(QStringLiteral("理解目标"), QStringLiteral("桌面端控件全覆盖"));
     trace->addStep(QStringLiteral("检查令牌"), QStringLiteral("共享 tokens.json"));
@@ -863,10 +975,7 @@ ElWidget* createAiChatPage() {
     auto* inlineBar = new ElInlineAiToolbar();
     inlineBar->setActions({QStringLiteral("润色"), QStringLiteral("翻译"), QStringLiteral("总结")});
 
-    page->body()->addWidget(row({
-        card(QStringLiteral("流式对话 ElChatStream"), column({stream, composer})),
-        card(QStringLiteral("推理与工具"), column({trace, tool, chips})),
-    }, 14, 3));
+    page->body()->addWidget(card(QStringLiteral("推理与工具"), column({trace, tool, chips})));
     page->body()->addWidget(row({card(QStringLiteral("上下文计量"), meter),
                                  card(QStringLiteral("行内 AI 工具条"), inlineBar)}, 14, 1));
     return page;
@@ -875,7 +984,7 @@ ElWidget* createAiChatPage() {
 // ── AI · 卡片 ────────────────────────────────────────────────────────────
 ElWidget* createAiCardsPage() {
     auto* page = new DemoPage(QStringLiteral("AI · 卡片"),
-                              QStringLiteral("ApprovalCard / DiffView / ArtifactCard / CitationList / AgentPlan / AgentTree"));
+                              QStringLiteral("ApprovalCard / DiffView"));
     auto* approval = new ElApprovalCard(QStringLiteral("费用报销审批"));
     approval->setDescription(QStringLiteral("提交 12 月差旅报销，共 3 笔明细。"));
     approval->setRequester(QStringLiteral("张三"));
@@ -891,6 +1000,15 @@ ElWidget* createAiCardsPage() {
                    QStringLiteral("target_link_libraries(ElPlusQt PUBLIC Qt6::Widgets Qt6::Svg)")});
     diff->setFixedHeight(220);
 
+    page->body()->addWidget(row({card(QStringLiteral("审批卡 ElApprovalCard"), approval),
+                                 card(QStringLiteral("差异对比 ElDiffView"), diff)}, 14, 1));
+    return page;
+}
+
+// ── AI · 协作 ───────────────────────────────────────────────────────────
+ElWidget* createAiAgentPage() {
+    auto* page = new DemoPage(QStringLiteral("AI · 协作"),
+                              QStringLiteral("ArtifactCard / CitationList / AgentPlan / AgentTree"));
     auto* artifact = new ElArtifactCard();
     artifact->setArtifact(QStringLiteral("验证报告"), QStringLiteral("qtcpp-report.pdf"),
                           QStringLiteral("pdf"), 245760, QStringLiteral("包含 118 控件渲染与 35 个测试函数结果"));
@@ -904,7 +1022,7 @@ ElWidget* createAiCardsPage() {
                    QStringLiteral("element-plus.org"), QStringLiteral("https://element-plus.org"))});
 
     auto* plan = new ElAgentPlan(QStringLiteral("执行计划"));
-    plan->addStep(QStringLiteral("生成页面"), QStringLiteral("构建 12 个 Demo 页面"), QStringLiteral("done"));
+    plan->addStep(QStringLiteral("生成页面"), QStringLiteral("构建 24 个 Demo 页面"), QStringLiteral("done"));
     plan->addStep(QStringLiteral("离屏截图"), QStringLiteral("浅色与深色主题"), QStringLiteral("running"));
     plan->addStep(QStringLiteral("验收"), QStringLiteral("检查令牌与守卫"), QStringLiteral("pending"));
 
@@ -915,8 +1033,6 @@ ElWidget* createAiCardsPage() {
                                 ElAgentNode(QStringLiteral("文档整理"), QStringLiteral("pending"))})});
     tree->expandAll();
 
-    page->body()->addWidget(row({card(QStringLiteral("审批卡 ElApprovalCard"), approval),
-                                 card(QStringLiteral("差异对比 ElDiffView"), diff)}, 14, 1));
     page->body()->addWidget(row({
         card(QStringLiteral("产物卡 ElArtifactCard"), artifact),
         card(QStringLiteral("引用来源 ElCitationList"), citations),
@@ -928,8 +1044,7 @@ ElWidget* createAiCardsPage() {
 // ── 更多组件 ────────────────────────────────────────────────────────────
 ElWidget* createMorePage() {
     auto* page = new DemoPage(QStringLiteral("更多组件"),
-                              QStringLiteral("Icon / Link / Paragraph / Space / ButtonGroup / SearchBox / SelectV2 / Calendar / TableV2 / TreeV2 / Wizard"));
-
+                              QStringLiteral("Icon / Link / Paragraph / Space / ButtonGroup / CheckboxButton / RadioButton / SearchBox / SelectV2 / TimeSelect / FormItem / SegmentedItem / SkeletonItem"));
     QList<QWidget*> iconWidgets;
     for (const QString& name : {QStringLiteral("house"), QStringLiteral("document"),
                                 QStringLiteral("search"), QStringLiteral("setting"),
@@ -988,7 +1103,13 @@ ElWidget* createMorePage() {
     page->body()->addWidget(grid({card(QStringLiteral("排版与图标"), typographyBody),
                                   card(QStringLiteral("表单补充"), formExtraBody),
                                   card(QStringLiteral("按钮组 / 分段项 / 骨架项"), itemsBody)}, 3));
+    return page;
+}
 
+// ── 更多数据组件 ────────────────────────────────────────────────────────
+ElWidget* createMoreDataPage() {
+    auto* page = new DemoPage(QStringLiteral("更多数据组件"),
+                              QStringLiteral("Calendar / TableV2 / TreeV2 / Wizard"));
     auto* calendar = new ElCalendar(QDate(2026, 12, 30));
     calendar->setSelectedDate(QDate(2026, 12, 30));
 
@@ -1090,17 +1211,28 @@ QList<ElWidget*> createPages() {
     QList<ElWidget*> pages = {
         createOverviewPage(),
         createBasicPage(),
+        createDisplayPage(),
         createFormPage(),
+        createChoicePage(),
         createLayoutPage(),
+        createLayoutAuxPage(),
         createDataPage(),
+        createDataListPage(),
         createNavigationPage(),
+        createNavigationMenuPage(),
         createFeedbackPage(),
+        createFeedbackFloatPage(),
         createChartsPage(),
+        createIndustrialPage(),
         createDocumentPage(),
+        createMediaPage(),
         createAiChatPage(),
+        createAiTracePage(),
         createAiCardsPage(),
+        createAiAgentPage(),
         createThemesPage(),
         createMorePage(),
+        createMoreDataPage(),
     };
     for (ElWidget* page : pages) {
         if (auto* demo = dynamic_cast<DemoPage*>(page)) demo->finish();
@@ -1112,17 +1244,28 @@ QStringList pageNames() {
     return {
         QStringLiteral("overview"),
         QStringLiteral("basic"),
+        QStringLiteral("display"),
         QStringLiteral("form"),
+        QStringLiteral("choice"),
         QStringLiteral("layout"),
+        QStringLiteral("layout-aux"),
         QStringLiteral("data"),
+        QStringLiteral("data-list"),
         QStringLiteral("navigation"),
+        QStringLiteral("navigation-menu"),
         QStringLiteral("feedback"),
+        QStringLiteral("feedback-float"),
         QStringLiteral("charts"),
+        QStringLiteral("industrial"),
         QStringLiteral("document"),
+        QStringLiteral("media"),
         QStringLiteral("ai-chat"),
+        QStringLiteral("ai-trace"),
         QStringLiteral("ai-cards"),
+        QStringLiteral("ai-agent"),
         QStringLiteral("themes"),
         QStringLiteral("more"),
+        QStringLiteral("more-data"),
     };
 }
 

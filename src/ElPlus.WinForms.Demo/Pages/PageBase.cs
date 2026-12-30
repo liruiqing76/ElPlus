@@ -10,10 +10,11 @@ internal abstract class PageBase : UserControl
     private const int DefaultCardWidth = 920;
     private readonly List<Action<ElWinTheme>> _themeHandlers = new();
     private readonly List<DemoCard> _cards = new();
-    private readonly Label _descriptionLabel;
 
     protected PageBase(string title, string description)
     {
+        PageTitle = title;
+        PageDescription = description;
         Dock = DockStyle.Fill;
         AutoScroll = true;
         BackColor = ElWinThemeManager.Current.Color("BgPage");
@@ -30,32 +31,19 @@ internal abstract class PageBase : UserControl
         };
         Body.Resize += (_, _) => UpdateCardWidths();
 
-        var titleLabel = new Label
-        {
-            Text = title,
-            AutoSize = true,
-            Font = new Font("Microsoft YaHei UI", 19f, FontStyle.Bold),
-            Margin = new Padding(0, 0, 0, 6),
-        };
-        _descriptionLabel = new Label
-        {
-            Text = description,
-            AutoSize = true,
-            MaximumSize = new Size(860, 0),
-            Font = new Font("Microsoft YaHei UI", 10f),
-            Margin = new Padding(0, 0, 0, 16),
-        };
         OnTheme(theme =>
         {
             BackColor = theme.Color("BgPage");
-            titleLabel.ForeColor = theme.Color("TextPrimary");
-            _descriptionLabel.ForeColor = theme.Color("TextSecondary");
         });
 
-        Body.Controls.Add(titleLabel);
-        Body.Controls.Add(_descriptionLabel);
         Controls.Add(Body);
     }
+
+    /// <summary>页面标题（显示在主窗口顶部栏）。</summary>
+    public string PageTitle { get; }
+
+    /// <summary>页面说明（显示在主窗口顶部栏）。</summary>
+    public string PageDescription { get; }
 
     /// <summary>正文垂直流式容器。</summary>
     protected FlowLayoutPanel Body { get; }
@@ -118,11 +106,6 @@ internal abstract class PageBase : UserControl
             ? Body.ClientSize.Width - Body.Padding.Horizontal - 4
             : DefaultCardWidth;
         width = Math.Max(520, width);
-        if (_descriptionLabel.MaximumSize.Width != width)
-        {
-            _descriptionLabel.MaximumSize = new Size(width, 0);
-        }
-
         foreach (var card in _cards)
         {
             card.SetCardWidth(width);

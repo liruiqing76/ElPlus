@@ -4,6 +4,24 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 四端 Demo 一致性与 WinForms 外壳重构（2026-12-31）
+
+> 统一 WPF / WinForms / ElQT / ElPlus.QtCpp 四端 Demo 的窗口尺寸、侧栏风格与导航粒度：窗口统一 1180×800，Qt 两端拆分分类页以对齐 WPF 菜单粒度，WinForms 外壳按 WPF 风格重做；不删除任何示例控件，无公共 API 变更。
+
+### 变更与修复
+
+- **WinForms Demo 外壳重构**：`MainForm` 改为 1180×800、224 侧栏 + 56 顶栏 + 88 底部品牌卡；侧栏按 7 组 18 个扁平 `NavItem` 分组（选中圆角底 / 悬停底 / 键盘 Enter / Space），顶栏显示页面标题与描述并提供浅色 / 深色 `ElSegmented` 切换，`PageBase` 将标题与说明移出正文由顶栏承载；所有 36 张 WinForms 截图重拍。
+- **ElPlus.QtCpp Demo 13 → 24 页**：按领域拆分为总览、基础组件、展示组件、表单输入、选择校验、布局容器、布局辅助、数据展示、树与列表、导航组件、菜单与通知、反馈与浮层、浮层与引导、图表、工业组件、文档编辑、终端与媒体、AI · 对话、AI · 推理与工具、AI · 卡片、AI · 协作、主题与令牌、更多组件、更多数据组件；侧栏加滚动区适配 24 项，窗口统一 1180×800；`DemoPage` 内容区改为 `QScrollArea` 并修复总览统计卡被压缩导致数值不显示的问题；重拍 53 张截图。
+- **ElQT Demo 7 → 14 页**：拆分为总览、基础组件、展示组件、表单控件、日期与选择、浮层反馈、数据展示、高级组件、图表文档、文档编辑、AI · 对话、AI · 卡片、布局导航、杂项辅助；侧栏宽 224，交互与截图窗口统一 1180×800；重拍 30 张截图（14 页 × 深浅 + 反馈页 Dialog 2 张）。
+- **一致性守卫**：WPF `DemoDeliveryTests` 新增四端 Demo 窗口 1180×800 校验；ElQT `test_demo.py` 增加 14 页 / 30 张 / 1180×800 尺寸断言。
+- **文档与 CI**：同步 README、AGENTS、STANDARDS、BACKLOG、COMPARISON、Qt 两端 README 与 `docs/COVERAGE-QTCPP.md` 的页数 / 截图计数；CI 截图数量门槛更新为 ElQT 30、QtCpp 53。
+
+### 测试与验证
+
+- `dotnet build ElPlus.sln --no-incremental -warnaserror`（Debug / Release）：0 警告 0 错误。
+- 测试：WPF 1076、WinForms 385 × 2（`net9.0-windows` / `net48`）、DiaryDemo 38、MCP 13、ElQT 119、QtCpp ctest 3/3（35 个测试函数）。
+- 截图基线：WPF 130 / WinForms 36 / QtCpp 53 / ElQT 30 / WeChatDemo 1；`elqt_cpp_guard.py` / `elqt_cpp_coverage.py` / `elqt_export.py` 一致性通过。
+
 ## [未发布] · 广度 / 深度 / 视觉与美观性打磨（2026-12-30）
 
 > 以截图与控件面差距为切入点做一轮打磨：WinForms Demo 与 `ElCard` 同步景深体系，补齐 `ElTransfer` 滚动与 `ElCalendar` Enter / Space，QtCpp 总览页展示真实覆盖与质量指标并加过时计数守卫，WPF Demo 品牌与版本对齐 v1.4.0；无破坏性变更。

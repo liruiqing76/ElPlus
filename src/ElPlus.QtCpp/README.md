@@ -9,7 +9,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 - 8 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent），主题是数据（`ElThemeSpec`），可原子切换
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
-- 13 页 Demo + 31 张离屏截图（深浅主题、额外主题与浮层展示）
+- 24 页 Demo + 53 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
 
 ## 目录结构
 
@@ -30,7 +30,7 @@ src/ElPlus.QtCpp/
   src/widgets/                   # 按领域拆分的控件实现
   demo/
     DemoWindow.{h,cpp}           # 左侧导航 + 页面栈 + 浅色 / 深色切换
-    DemoPages.{h,cpp}            # 13 个页面（见下）
+    DemoPages.{h,cpp}            # 24 个页面（见下）
     main.cpp                     # --screenshot <dir> 离屏截图；offscreen 下自动设置系统字体目录
   tests/
     test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
@@ -60,7 +60,7 @@ ctest --test-dir build --output-on-failure
 # 交互式运行 Demo（Windows 构建后自动 windeployqt 部署运行时，可直接双击 exe 或本目录 run-demo.bat）
 build/demo/ElPlusQtDemo.exe
 
-# 离屏截图（31 张：13 页 × 深浅 + 3 张额外主题总览 + 2 张浮层展示）
+# 离屏截图（53 张：24 页 × 深浅 + 3 张额外主题总览 + 2 张浮层展示）
 build/demo/ElPlusQtDemo.exe --screenshot ../../artifacts/qtcpp-shots
 ```
 
@@ -89,19 +89,30 @@ python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.m
 
 | 序号 | 页面 | 内容 |
 |---|---|---|
-| 01 | 总览 | 统计卡、Alert、按钮 / 标签、进度 / 分段、卡片层级 |
-| 02 | 基础组件 | Button、Tag、Badge、Avatar、Alert、Progress、Skeleton、Empty、Result、Segmented、Divider、Text |
-| 03 | 表单组件 | Input / Password / TextArea、InputNumber、Select、AutoComplete、DatePicker、TimePicker、ColorPicker、InputTag、Checkbox / Radio、Switch、Slider、Rate、Form 校验、Mention、PathPicker、Cascader、TreeSelect、ModelPicker、Upload、Transfer |
-| 04 | 布局容器 | Container / Header / Aside / Main / Footer、Row / Col、Collapse、Splitter、ToolBar、StatusBar、Scrollbar、Affix、Backtop、SidePanel |
-| 05 | 数据展示 | Table、Descriptions、Timeline、Tree、ListBox、Carousel、Image |
-| 06 | 导航组件 | Tabs、Breadcrumb、Pagination、Steps、Menu、Anchor、NotificationCenter |
-| 07 | 反馈与浮层 | Dialog、Drawer、Message、Notification、MessageBox、Loading、Tooltip、Popover、Dropdown、Popconfirm、CommandPalette、Tour |
-| 08 | 图表与工业 | ElChart、ElPieChart、ElRadarChart、ElGauge、ElBattery、ElSignal、ElLedLabel、ElProgress |
-| 09 | 文档与编辑 | Markdown、RichText、TerminalView、ImageCropper、Watermark |
-| 10 | AI · 对话 | ChatStream、PromptComposer、ReasoningTrace、ToolCallCard、SuggestionChips、ContextMeter、InlineAiToolbar |
-| 11 | AI · 卡片 | ApprovalCard、DiffView、ArtifactCard、CitationList、AgentPlan、AgentTree |
-| 12 | 主题与令牌 | 8 套内置主题切换卡 + 调色板 / 输入框 / 开关 / Alert 预览 |
-| 13 | 更多组件 | Icon、Link、Paragraph、Space、ButtonGroup、CheckboxButton、RadioButton、SearchBox、SelectV2、TimeSelect、FormItem、SegmentedItem、SkeletonItem、Calendar、TableV2、TreeV2、Wizard |
+| 01 | 总览 | 统计卡、Alert、按钮 / 标签、进度 / 分段、卡片层级、组件分组、覆盖指标与 24 页列表 |
+| 02 | 基础组件 | Button、Tag、Badge、Avatar |
+| 03 | 展示组件 | Alert、Progress、Skeleton、Empty、Result、Segmented、Divider、Text |
+| 04 | 表单输入 | Input / Password / TextArea、InputNumber、Select、AutoComplete、DatePicker、TimePicker、ColorPicker、InputTag、Upload、Transfer |
+| 05 | 选择校验 | Checkbox / Radio、Switch、Slider、Rate、Form 校验、Mention、PathPicker、Cascader、TreeSelect、ModelPicker |
+| 06 | 布局容器 | Container / Header / Aside / Main / Footer、Row / Col |
+| 07 | 布局辅助 | Collapse、Splitter、ToolBar、StatusBar、Scrollbar、Affix、Backtop、SidePanel |
+| 08 | 数据展示 | Table、Descriptions、Timeline |
+| 09 | 树与列表 | Tree、ListBox、Carousel、Image |
+| 10 | 导航组件 | Tabs、Breadcrumb、Pagination、Steps |
+| 11 | 菜单与通知 | Menu、Anchor、NotificationCenter |
+| 12 | 反馈与浮层 | Dialog、Drawer、Message、Notification、MessageBox、Loading |
+| 13 | 浮层与引导 | Tooltip、Popover、Dropdown、Popconfirm、CommandPalette、Tour |
+| 14 | 图表 | ElChart、ElPieChart、ElRadarChart |
+| 15 | 工业组件 | ElGauge、ElBattery、ElSignal、ElLedLabel、ElProgress |
+| 16 | 文档编辑 | Markdown、RichText |
+| 17 | 终端与媒体 | TerminalView、ImageCropper、Watermark |
+| 18 | AI · 对话 | ChatStream、PromptComposer |
+| 19 | AI · 推理与工具 | ReasoningTrace、ToolCallCard、SuggestionChips、ContextMeter、InlineAiToolbar |
+| 20 | AI · 卡片 | ApprovalCard、DiffView |
+| 21 | AI · 协作 | ArtifactCard、CitationList、AgentPlan、AgentTree |
+| 22 | 主题与令牌 | 8 套内置主题切换卡 + 调色板 / 输入框 / 开关 / Alert 预览 |
+| 23 | 更多组件 | Icon、Link、Paragraph、Space、ButtonGroup、CheckboxButton、RadioButton、SearchBox、SelectV2、TimeSelect、FormItem、SegmentedItem、SkeletonItem |
+| 24 | 更多数据组件 | Calendar、TableV2、TreeV2、Wizard |
 
 此外 `--screenshot` 会生成 `overlay-showcase-light/dark.png`（Dialog / MessageBox / Drawer / Popover / Popconfirm /
 Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overview-{violet,highcontrast,fluent}.png`。

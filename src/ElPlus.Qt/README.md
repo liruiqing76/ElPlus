@@ -18,7 +18,7 @@ cd src/ElPlus.Qt
 python -m elqt.demo
 # Windows 也可直接双击本目录的 run-demo.bat
 
-# 离屏截图（7 个页面浅色 / 深色各一张 + 反馈页 Dialog 2 张 = 16 张）
+# 离屏截图（14 个页面浅色 / 深色各一张 + 反馈页 Dialog 2 张 = 30 张）
 python -m elqt.demo --screenshot artifacts/qt-shots
 python -m elqt.demo --screenshot artifacts/qt-shots-all --all-themes   # 8 套主题全量
 
@@ -49,6 +49,27 @@ layout.addWidget(ElTag("标签", tag_type="Success"))
 win.show()
 sys.exit(app.exec())
 ```
+
+## Demo 页面
+
+Demo 窗口统一为 1180×800（与 WPF / WinForms / QtCpp 一致），左侧 14 页导航：
+
+| 序号 | 页面 | 内容 |
+|---|---|---|
+| 01 | 总览 | 统计卡、Alert、14 页列表、覆盖与验证指标 |
+| 02 | 基础组件 | Button、Tag、Badge、Avatar |
+| 03 | 展示组件 | Alert、Progress、Segmented、Skeleton、Statistic、Divider、Link、Empty、Icon |
+| 04 | 表单控件 | Form 校验、Input / Password、InputNumber、Select、Checkbox / Radio、Switch |
+| 05 | 日期与选择 | Slider、Rate、AutoComplete、DatePicker / TimePicker / TimeSelect / Calendar |
+| 06 | 浮层反馈 | Dialog / Drawer / Message / Notification / MessageBox / Loading、Tooltip / Popover / Dropdown / Popconfirm、Alert 预览 |
+| 07 | 数据展示 | Table、Descriptions、Timeline、Tabs、Pagination、Steps、Breadcrumb |
+| 08 | 高级组件 | Cascader、TreeSelect、ColorPicker、InputTag、Transfer、Upload、Battery / Signal / LedLabel / Gauge |
+| 09 | 图表文档 | Chart、PieChart、RadarChart |
+| 10 | 文档编辑 | Markdown、RichText |
+| 11 | AI · 对话 | ChatStream、PromptComposer |
+| 12 | AI · 卡片 | ReasoningTrace、ToolCallCard、DiffView、CitationList、AgentPlan、ArtifactCard、ApprovalCard、AgentTree、ContextMeter、ModelPicker、SuggestionChips、InlineAiToolbar、TerminalView |
+| 13 | 布局导航 | ToolBar、StatusBar、Wizard、Splitter、SearchBox、PathPicker、SidePanel |
+| 14 | 杂项辅助 | ListBox、NotificationCenter、Watermark、ImageCropper、Scrollbar |
 
 ## 与 ElPlus 共享数据（禁止手工漂移）
 

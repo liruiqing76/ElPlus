@@ -104,7 +104,7 @@ void renderOverlayShowcase(const QString& directory, const QString& theme) {
     tooltip->deleteLater();
 
     auto* notification = new ElNotification(QStringLiteral("通知 Notification"),
-                                            QStringLiteral("后台任务已完成，共生成 24 张截图。"),
+                                            QStringLiteral("后台任务已完成，共生成 53 张截图。"),
                                             ElMessageType::Success, 0);
     paste(notification, QPoint(1150, 560), QSize(420, 96), true);
     notification->deleteLater();
@@ -120,7 +120,7 @@ void renderOverlayShowcase(const QString& directory, const QString& theme) {
 int captureScreenshots(const QString& directory) {
     QDir().mkpath(directory);
     DemoWindow window;
-    window.resize(1380, 880);
+    window.resize(1180, 800);
     window.show();
     qApp->processEvents();
 
@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
     }
 
     DemoWindow window;
-    window.resize(1380, 880);
+    window.resize(1180, 800);
     window.show();
     return app.exec();
 }

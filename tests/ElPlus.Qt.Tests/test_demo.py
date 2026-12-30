@@ -10,7 +10,7 @@ import _bootstrap as boot
 
 app = boot.get_app()
 
-from PySide6.QtWidgets import QWidget
+from PySide6.QtGui import QImage
 
 from elqt import ElBuiltInThemes, ElTheme
 from elqt.demo.app import DemoWindow, build_all_pages, run
@@ -28,8 +28,27 @@ class DemoAppTests(unittest.TestCase):
 
     def test_build_all_pages(self):
         pages = build_all_pages()
+        self.assertEqual(len(pages), 14)
         keys = [key for key, _ in pages]
-        self.assertEqual(keys, ["overview", "form", "feedback", "advanced", "charts", "ai", "misc"])
+        self.assertEqual(
+            keys,
+            [
+                "overview",
+                "basic",
+                "display",
+                "form",
+                "datetime",
+                "feedback",
+                "data",
+                "advanced",
+                "charts",
+                "document",
+                "ai",
+                "ai-cards",
+                "layout",
+                "misc",
+            ],
+        )
         for key, page in pages:
             page.resize(1000, 760)
             page.show()
@@ -42,6 +61,7 @@ class DemoAppTests(unittest.TestCase):
 
     def test_demo_window_theme_switching(self):
         window = DemoWindow({})
+        self.assertEqual((window.width(), window.height()), (1180, 800))
         window.resize(1000, 720)
         window.show()
         boot.process_events(app)
@@ -67,16 +87,18 @@ class DemoAppTests(unittest.TestCase):
             code = run(["--screenshot", tmp])
             self.assertEqual(code, 0)
             files = sorted(Path(tmp).glob("*.png"))
-            self.assertEqual(len(files), 16)
+            self.assertEqual(len(files), 30)
             for path in files:
                 self.assertGreater(path.stat().st_size, 1000, path.name)
+                image = QImage(str(path))
+                self.assertEqual((image.width(), image.height()), (1180, 800), path.name)
             names = {p.name for p in files}
             self.assertIn("01-overview-light.png", names)
             self.assertIn("01-overview-dark.png", names)
-            self.assertIn("03-feedback-dialog-light.png", names)
-            self.assertIn("05-charts-light.png", names)
-            self.assertIn("06-ai-dark.png", names)
-            self.assertIn("07-misc-light.png", names)
+            self.assertIn("06-feedback-dialog-light.png", names)
+            self.assertIn("09-charts-light.png", names)
+            self.assertIn("11-ai-dark.png", names)
+            self.assertIn("14-misc-light.png", names)
         # 截图流程会切换主题，恢复默认
         ElTheme.apply("Light")
 

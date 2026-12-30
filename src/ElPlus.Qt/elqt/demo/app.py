@@ -93,14 +93,74 @@ class Page(ElWidget):
         painter.fillRect(self.rect(), to_qcolor(self.color("BgPage")))
 
 
-def build_basic_page(actions: dict | None = None) -> Page:
+def build_overview_page() -> Page:
     page = Page()
-    page.add(ElTitle("ElQT 基础组件", level=2))
+    page.add(ElTitle("ElPlus Qt · ElQT", level=2))
     page.add(
         ElParagraph(
-            "ElQT 是 ElPlus 的 Qt（PySide6）实现：令牌、主题、图标与语言包全部由 ElPlus 源数据导出，"
-            "控件视觉只引用语义令牌，切换主题自动重绘。"
+            "PySide6 自绘 · 与 WPF / WinForms / QtCpp 同源令牌 / 主题 / 图标 / 语言包 · "
+            "118 个真实控件 · 14 页 Demo"
         )
+    )
+
+    card = page.add_section("概览统计")
+    row = ElRow(gutter=12)
+    for value, title, suffix in [
+        (118, "控件覆盖", " 个"),
+        (8, "内置主题", " 套"),
+        (8, "语言包", " 种"),
+        (293, "图标", " 枚"),
+    ]:
+        col = ElCol(6)
+        stat = ElStatistic(value, title=title, precision=0, suffix=suffix)
+        stat.setMinimumHeight(72)
+        col.add(stat)
+        row.add(col)
+    card.add(row)
+
+    page.add(ElAlert("与 WPF / WinForms / QtCpp 同源", alert_type="Info", description="复用 tokens.json / locales.json / icons.json，无需重复定义外观。"))
+    page.add(ElAlert("视觉体系已就绪", alert_type="Success", description="分级阴影、高光与内阴影令牌均在共享 token 数据中定义，深浅主题自动切换。"))
+
+    pages_card = page.add_section("Demo 页面 · 14 页")
+    tags = ElSpace(wrap=True)
+    for label in [
+        "总览",
+        "基础组件",
+        "展示组件",
+        "表单控件",
+        "日期与选择",
+        "浮层反馈",
+        "数据展示",
+        "高级组件",
+        "图表文档",
+        "文档编辑",
+        "AI · 对话",
+        "AI · 卡片",
+        "布局导航",
+        "杂项辅助",
+    ]:
+        tags.add(ElTag(label))
+    pages_card.add(tags)
+
+    quality_card = page.add_section("覆盖与验证")
+    quality_row = ElRow(gutter=12)
+    for value, title, suffix in [(100.0, "控件覆盖", " %"), (74.6, "行为覆盖", " %")]:
+        col = ElCol(6)
+        stat = ElStatistic(value, title=title, precision=1, suffix=suffix)
+        stat.setMinimumHeight(72)
+        col.add(stat)
+        quality_row.add(col)
+    quality_card.add(quality_row)
+    quality_card.add(ElProgress(100, progress_type="Line", status="Success"))
+    quality_card.add(ElText("共享数据 · 8 语言 × 193 键 / 293 图标"))
+    return page
+
+
+def build_basic_page(actions: dict | None = None) -> Page:
+    page = Page()
+    page.add(ElTitle("基础组件", level=2))
+    page.add(
+        ElParagraph("按钮 / 标签 / 徽标 / 头像")
     )
 
     card = page.add_section("按钮 Button")
@@ -162,7 +222,11 @@ def build_basic_page(actions: dict | None = None) -> Page:
     row.add_widget(ElAvatar(icon="user", shape="Circle"))
     row.add_widget(ElAvatar(icon="setting", shape="Square"))
     tag_card.add(row)
-
+    return page
+def build_display_page() -> Page:
+    page = Page()
+    page.add(ElTitle("展示组件", level=2))
+    page.add(ElParagraph("提示 / 进度 / 分段 / 骨架 / 统计 / 分割线 / 链接 / 空状态 / 图标"))
     feedback_card = page.add_section("反馈展示")
     feedback_card.add(ElAlert("这是一条信息提示", alert_type="Info", description="支持标题、描述与可关闭操作。"))
     feedback_card.add(ElAlert("操作成功", alert_type="Success", effect="Light", show_icon=True))
@@ -260,7 +324,10 @@ def build_form_page() -> Page:
     form.add_field("gender", "性别", gender)
     form.add_field("notify", "通知", ElSwitch(model["notify"], active_text="开", inactive_text="关"))
     page.add(form)
-
+    return page
+def build_datetime_page() -> Page:
+    page = Page()
+    page.add(ElTitle("日期与选择", level=2))
     card = page.add_section("选择与评分")
     row = ElHBox()
     slider = ElSlider(45, show_stops=True)
@@ -353,10 +420,9 @@ def _build_anchored_overlays(tip_btn, pop_btn, dd_btn, pc_btn) -> None:
     popconfirm.bind_trigger(pc_btn, "Click")
 
 
-def build_advanced_page() -> Page:
+def build_data_page() -> Page:
     page = Page()
-    page.add(ElTitle("高级组件", level=2))
-
+    page.add(ElTitle("数据与导航", level=2))
     # 数据展示
     try:
         from ..widgets.data_display import ElDescriptions, ElTable, ElTimeline
@@ -419,7 +485,12 @@ def build_advanced_page() -> Page:
         card.add(breadcrumb)
     except Exception as exc:
         _log_build_error("高级组件-导航", exc)
+    return page
 
+
+def build_advanced_page() -> Page:
+    page = Page()
+    page.add(ElTitle("高级组件", level=2))
     # 高级输入
     try:
         from ..widgets.inputs_extra import ElCascader, ElColorPicker, ElInputTag, ElTransfer, ElTreeSelect, ElUpload
@@ -481,10 +552,10 @@ def build_advanced_page() -> Page:
 
 
 
-def build_charts_docs_page() -> Page:
+def build_charts_page() -> Page:
     page = Page()
     page.add(ElTitle("图表与文档", level=2))
-
+    page.add(ElParagraph("折线 / 柱状 / 饼图 / 雷达图"))
     try:
         from ..widgets.charts import ElChart, ElPieChart, ElRadarChart
 
@@ -526,7 +597,13 @@ def build_charts_docs_page() -> Page:
         card.add(row)
     except Exception as exc:
         _log_build_error("图表与文档-图表", exc)
+    return page
 
+
+def build_document_page() -> Page:
+    page = Page()
+    page.add(ElTitle("文档与编辑", level=2))
+    page.add(ElParagraph("Markdown / 富文本"))
     try:
         from ..widgets.document import ElMarkdown, ElRichText
 
@@ -588,6 +665,32 @@ def build_ai_page() -> Page:
         )
         composer.setMinimumHeight(130)
         card.add(composer)
+
+    except Exception as exc:
+        _log_build_error("AI 场景组件-对话", exc)
+    return page
+
+
+def build_ai_cards_page() -> Page:
+    page = Page()
+    page.add(ElTitle("AI · 推理与卡片", level=2))
+    page.add(ElParagraph("推理轨迹 / 工具调用 / 差异 / 引用 / 计划 / 产物 / 审批 / 代理树 / 上下文 / 模型 / 终端"))
+    try:
+        from ..widgets.ai_widgets import (
+            ElAgentPlan,
+            ElAgentTree,
+            ElApprovalCard,
+            ElArtifactCard,
+            ElCitationList,
+            ElContextMeter,
+            ElDiffView,
+            ElInlineAiToolbar,
+            ElModelPicker,
+            ElReasoningTrace,
+            ElSuggestionChips,
+            ElTerminalView,
+            ElToolCallCard,
+        )
 
         card = page.add_section("推理、工具调用与差异")
         row = ElHBox()
@@ -693,26 +796,21 @@ def build_ai_page() -> Page:
         terminal.setMinimumHeight(140)
         card.add(terminal)
     except Exception as exc:
-        _log_build_error("AI 场景组件", exc)
+        _log_build_error("AI 场景组件-卡片", exc)
     return page
 
 
-def build_misc_page() -> Page:
+def build_layout_page() -> Page:
     page = Page()
-    page.add(ElTitle("杂项与辅助组件", level=2))
+    page.add(ElTitle("布局与导航", level=2))
     try:
-        from ..widgets.image_cropper import ElImageCropper
         from ..widgets.misc import (
-            ElListBox,
-            ElNotificationCenter,
             ElPathPicker,
-            ElScrollbar,
             ElSearchBox,
             ElSidePanel,
             ElSplitter,
             ElStatusBar,
             ElToolBar,
-            ElWatermark,
             ElWizard,
         )
 
@@ -748,6 +846,22 @@ def build_misc_page() -> Page:
         side.add(ElText("侧边面板内容"))
         side.setMinimumHeight(120)
         card.add(side)
+    except Exception as exc:
+        _log_build_error("布局与导航", exc)
+    return page
+
+
+def build_misc_page() -> Page:
+    page = Page()
+    page.add(ElTitle("杂项与辅助组件", level=2))
+    try:
+        from ..widgets.image_cropper import ElImageCropper
+        from ..widgets.misc import (
+            ElListBox,
+            ElNotificationCenter,
+            ElScrollbar,
+            ElWatermark,
+        )
 
         card = page.add_section("列表与通知中心")
         row = ElHBox()
@@ -792,28 +906,23 @@ def build_misc_page() -> Page:
 
 def build_all_pages(actions: dict | None = None, window=None) -> list[tuple[str, Page]]:
     """构建全部演示页面：``[(key, page), ...]``。"""
-    pages: list[tuple[str, Page]] = []
-
-    basic = build_basic_page(actions)
-    form = build_form_page()
-    feedback = build_feedback_page(actions)
-    advanced = build_advanced_page()
-    charts = build_charts_docs_page()
-    ai = build_ai_page()
-    misc = build_misc_page()
-    pages.extend(
-        [
-            ("overview", basic),
-            ("form", form),
-            ("feedback", feedback),
-            ("advanced", advanced),
-            ("charts", charts),
-            ("ai", ai),
-            ("misc", misc),
-        ]
-    )
+    pages: list[tuple[str, Page]] = [
+        ("overview", build_overview_page()),
+        ("basic", build_basic_page(actions)),
+        ("display", build_display_page()),
+        ("form", build_form_page()),
+        ("datetime", build_datetime_page()),
+        ("feedback", build_feedback_page(actions)),
+        ("data", build_data_page()),
+        ("advanced", build_advanced_page()),
+        ("charts", build_charts_page()),
+        ("document", build_document_page()),
+        ("ai", build_ai_page()),
+        ("ai-cards", build_ai_cards_page()),
+        ("layout", build_layout_page()),
+        ("misc", build_misc_page()),
+    ]
     return pages
-
 
 class DemoWindow(ElWidget):
     """演示主窗口：顶部工具栏 + 页面切换 + 可滚动内容区。"""
@@ -960,17 +1069,24 @@ class _NavRail(ElWidget):
         self.selected_changed = ElSignal()
         self._keys = list(keys)
         self._labels = {
-            "overview": ("基础组件", "grid"),
+            "overview": ("总览", "grid"),
+            "basic": ("基础组件", "grid"),
+            "display": ("展示组件", "view"),
             "form": ("表单控件", "edit"),
+            "datetime": ("日期与选择", "clock"),
             "feedback": ("浮层反馈", "message"),
+            "data": ("数据展示", "data-analysis"),
             "advanced": ("高级组件", "operation"),
             "charts": ("图表文档", "data-analysis"),
-            "ai": ("AI 场景", "magic-stick"),
+            "document": ("文档编辑", "document"),
+            "ai": ("AI · 对话", "magic-stick"),
+            "ai-cards": ("AI · 卡片", "magic-stick"),
+            "layout": ("布局导航", "menu"),
             "misc": ("杂项辅助", "tools"),
         }
         self._selected = self._keys[0]
         self._rects: list[tuple[str, object]] = []
-        self.setFixedWidth(188)
+        self.setFixedWidth(224)
 
     def set_selected(self, key: str) -> None:
         self._selected = key
@@ -1086,7 +1202,7 @@ def run(argv: list[str] | None = None) -> int:
         out_dir = Path(args.screenshot)
         out_dir.mkdir(parents=True, exist_ok=True)
         window = DemoWindow(_default_actions(None))
-        window.resize(1180, 860)
+        window.resize(1180, 800)
         window.show()
         app.processEvents()
         themes = [t.name for t in ElBuiltInThemes.all()] if args.all_themes else ["Light", "Dark"]

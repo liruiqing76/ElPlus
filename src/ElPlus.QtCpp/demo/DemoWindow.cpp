@@ -3,6 +3,7 @@
 
 #include <QHBoxLayout>
 #include <QPainter>
+#include <QScrollArea>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -14,7 +15,7 @@ namespace {
 class DemoSideBar : public ElWidget {
 public:
     explicit DemoSideBar(QWidget* parent = nullptr) : ElWidget(parent) {
-        setFixedWidth(232);
+        setFixedWidth(224);
         setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
         auto* layout = new QVBoxLayout(this);
         layout->setContentsMargins(18, 20, 18, 18);
@@ -22,7 +23,7 @@ public:
 
         auto* title = new ElTitle(QStringLiteral("ElPlus Qt"), 3);
         layout->addWidget(title);
-        auto* subtitle = new ElText(QStringLiteral("C++ 组件库 · 118 控件"));
+        auto* subtitle = new ElText(QStringLiteral("C++ 组件库 · 118 控件 · 24 页"));
         subtitle->setTextType(ElTextType::Primary);
         subtitle->setBold(true);
         layout->addWidget(subtitle);
@@ -31,17 +32,24 @@ public:
         m_menu->setMode(QStringLiteral("vertical"));
         const QStringList names = DemoPages::pageNames();
         const QStringList labels = {
-            QStringLiteral("总览"), QStringLiteral("基础组件"), QStringLiteral("表单组件"),
-            QStringLiteral("布局容器"), QStringLiteral("数据展示"), QStringLiteral("导航组件"),
-            QStringLiteral("反馈与浮层"), QStringLiteral("图表与工业"), QStringLiteral("文档与编辑"),
-            QStringLiteral("AI · 对话"), QStringLiteral("AI · 卡片"), QStringLiteral("主题与令牌"),
-            QStringLiteral("更多组件")};
+            QStringLiteral("总览"), QStringLiteral("基础组件"), QStringLiteral("展示组件"),
+            QStringLiteral("表单输入"), QStringLiteral("选择校验"), QStringLiteral("布局容器"),
+            QStringLiteral("布局辅助"), QStringLiteral("数据展示"), QStringLiteral("树与列表"),
+            QStringLiteral("导航组件"), QStringLiteral("菜单与通知"), QStringLiteral("反馈与浮层"),
+            QStringLiteral("浮层与引导"), QStringLiteral("图表"), QStringLiteral("工业组件"),
+            QStringLiteral("文档编辑"), QStringLiteral("终端与媒体"), QStringLiteral("AI · 对话"),
+            QStringLiteral("AI · 推理与工具"), QStringLiteral("AI · 卡片"), QStringLiteral("AI · 协作"),
+            QStringLiteral("主题与令牌"), QStringLiteral("更多组件"), QStringLiteral("更多数据组件")};
         for (int i = 0; i < names.size() && i < labels.size(); ++i) {
             m_menu->addItem(QString::number(i), labels.at(i));
         }
         m_menu->setActiveIndex(QStringLiteral("0"));
-        layout->addWidget(m_menu);
-        layout->addStretch(1);
+        auto* scroll = new QScrollArea();
+        scroll->setWidgetResizable(true);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setWidget(m_menu);
+        layout->addWidget(scroll, 1);
 
         auto* themeRow = new QWidget();
         auto* themeLayout = new QHBoxLayout(themeRow);

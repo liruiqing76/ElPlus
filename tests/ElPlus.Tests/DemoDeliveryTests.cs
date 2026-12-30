@@ -90,6 +90,25 @@ public class DemoDeliveryTests
         Assert.Contains("(\"wf-36-client-dark.png\", \"client\", \"Dark\")", text);
     }
 
+    [Fact]
+    public void FourEndDemoWindows_ShouldShareUnified1180x800Size()
+    {
+        var wpf = File.ReadAllText(Path.Combine(Root, "src", "ElPlus.Demo", "MainWindow.xaml"));
+        Assert.Contains("Width=\"1180\" Height=\"800\"", wpf);
+
+        var winForms = File.ReadAllText(Path.Combine(Root, "src", "ElPlus.WinForms.Demo", "MainForm.cs"));
+        Assert.Contains("Width = 1180;", winForms);
+        Assert.Contains("Height = 800;", winForms);
+
+        var qtCpp = File.ReadAllText(Path.Combine(Root, "src", "ElPlus.QtCpp", "demo", "main.cpp"));
+        Assert.Contains("window.resize(1180, 800);", qtCpp);
+        Assert.DoesNotContain("1380, 880", qtCpp);
+
+        var elqt = File.ReadAllText(Path.Combine(Root, "src", "ElPlus.Qt", "elqt", "demo", "app.py"));
+        Assert.Contains("self.resize(1180, 800)", elqt);
+        Assert.Contains("window.resize(1180, 800)", elqt);
+    }
+
     private static string FindRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

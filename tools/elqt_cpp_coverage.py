@@ -143,7 +143,7 @@ def main() -> int:
     lines.append("- ElPlus.QtCpp 为 Qt 6 C++17 原生自绘实现，令牌 / 语言 / 图标数据复用 `src/ElPlus.Qt/elqt/data`（由 `tools/elqt_export.py` 导出）。")
     lines.append("- 对照控件按基类判定真实控件（118 个），与 WPF / Python ElQT 口径一致；`ElHeader`、`ElInput`、`ElSidePanel` 等均为真实控件并已纳入统计与渲染测试。")
     lines.append("- “同名类 / 枚举”反映类型存在与渲染覆盖；行为覆盖见 `行为测试引用` 列，不等同于逐属性行为等价。")
-    lines.append("- Demo 共 13 页（`src/ElPlus.QtCpp/demo/DemoPages.cpp`），另有独立浮层展示图（`overlay-showcase-*`）。")
+    lines.append("- Demo 共 24 页（`src/ElPlus.QtCpp/demo/DemoPages.cpp`），另有独立浮层展示图（`overlay-showcase-*`）。")
     lines.append("- 复现验证：`dotnet` 与 CMake 说明见 `src/ElPlus.QtCpp/README.md`。")
     lines.append("")
 

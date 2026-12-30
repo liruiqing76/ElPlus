@@ -1,29 +1,93 @@
+using System.ComponentModel;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using ElPlus.WinForms.Demo.Pages;
 
 namespace ElPlus.WinForms.Demo;
 
 internal sealed class MainForm : Form
 {
+    private const int SidebarWidth = 224;
+    private const int HeaderHeight = 56;
+    private const int FooterHeight = 88;
+
+    private static readonly (string Group, (string Key, string Text)[] Items)[] NavGroups =
+    {
+        ("基础", new[]
+        {
+            ("overview", "概览 · 设计令牌"),
+            ("controls", "控件 · Button / Input"),
+            ("display", "展示 · 文本 / 容器"),
+        }),
+        ("表单 · M2", new[]
+        {
+            ("form", "输入 · 表单 / 校验"),
+        }),
+        ("浮层与反馈 · M3", new[]
+        {
+            ("overlay", "浮层 · 消息 / 对话框"),
+        }),
+        ("数据与导航 · M5", new[]
+        {
+            ("data", "数据 · 表格 / 树 / 步骤"),
+            ("navigation", "导航 · 菜单 / 日历"),
+        }),
+        ("高级录入 · M4", new[]
+        {
+            ("advanced", "日期 / 上传 / 穿梭框"),
+            ("phase7", "补充 · 编辑器 / 交互"),
+            ("phase8", "浮层 · 抽屉 / 引导"),
+            ("phase9", "对齐 · 步骤 / 富文本"),
+        }),
+        ("交付与扩展 · M6", new[]
+        {
+            ("chart", "图表 · 曲线 / 仪表"),
+            ("docs", "文档 · API 目录"),
+            ("client", "客户端 · 搜索 / 面板"),
+        }),
+        ("AI 场景", new[]
+        {
+            ("ai", "AI · 提示词 / 轨迹"),
+            ("ai2", "AI · 对话 / 工具 / 差异"),
+            ("ai3", "AI · 产物 / 计划 / 用量"),
+            ("ai4", "AI · 审批 / 终端 / 树"),
+        }),
+    };
+
     private readonly Panel _sidebar;
+    private readonly Panel _rightHost;
     private readonly Panel _content;
+    private readonly Panel _header;
+    private readonly Panel _brandHeader;
+    private readonly Panel _footer;
     private readonly Label _brandTitle;
     private readonly Label _brandSubtitle;
+    private readonly Label _pageTitle;
+    private readonly Label _pageSubtitle;
+    private readonly Label _footerTitle;
+    private readonly Label _footerDesc;
     private readonly Label _modeLabel;
-    private readonly ElButton _themeToggle;
+    private readonly ElSegmented _themeSegment;
+    private readonly FlowLayoutPanel _navStack;
+    private readonly List<Label> _navGroupLabels = new();
     private readonly Font _brandTitleFont;
     private readonly Font _brandSubtitleFont;
     private readonly Font _brandMarkFont;
+    private readonly Font _pageTitleFont;
+    private readonly Font _pageSubtitleFont;
+    private readonly Font _footerTitleFont;
+    private readonly Font _footerSubtitleFont;
     private readonly Dictionary<string, PageBase> _pages = new();
-    private readonly Dictionary<string, ElButton> _navButtons = new();
+    private readonly Dictionary<string, NavItem> _navItems = new();
     private PageBase? _currentPage;
+    private bool _syncingThemeSegment;
 
     public MainForm()
     {
-        Text = "ElPlus.WinForms Demo";
-        Width = 1100;
-        Height = 840;
-        MinimumSize = new Size(900, 600);
+        Text = "ElPlus · WinForms 组件库";
+        Width = 1180;
+        Height = 800;
+        MinimumSize = new Size(1020, 680);
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Microsoft YaHei UI", 9.5f);
         DoubleBuffered = true;
@@ -31,16 +95,26 @@ internal sealed class MainForm : Form
         _brandTitleFont = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold);
         _brandSubtitleFont = new Font("Microsoft YaHei UI", 8.5f);
         _brandMarkFont = new Font("Microsoft YaHei UI", 14f, FontStyle.Bold);
+        _pageTitleFont = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold);
+        _pageSubtitleFont = new Font("Microsoft YaHei UI", 8.5f);
+        _footerTitleFont = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold);
+        _footerSubtitleFont = new Font("Microsoft YaHei UI", 8f);
 
-        _sidebar = new Panel { Dock = DockStyle.Left, Width = 200, Padding = new Padding(14, 16, 14, 14) };
+        _sidebar = new Panel { Dock = DockStyle.Left, Width = SidebarWidth };
         _sidebar.Paint += (_, e) =>
         {
             var theme = ElWinThemeManager.ResolveFor(_sidebar);
             using var pen = new Pen(theme.Color("BorderLighter"));
             e.Graphics.DrawLine(pen, _sidebar.Width - 1, 0, _sidebar.Width - 1, _sidebar.Height);
-            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            var mark = new RectangleF(16, 18, 34, 34);
-            ElPainter.FillRounded(e.Graphics, mark, 10f, theme.Color("Primary"));
+        };
+
+        _brandHeader = new Panel { Dock = DockStyle.Top, Height = 76 };
+        _brandHeader.Paint += (_, e) =>
+        {
+            var theme = ElWinThemeManager.ResolveFor(_brandHeader);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var mark = new RectangleF(18, 20, 32, 32);
+            ElPainter.FillRounded(e.Graphics, mark, 9f, theme.Color("Primary"));
             ElPainter.DrawText(
                 e.Graphics,
                 "E",
@@ -49,91 +123,146 @@ internal sealed class MainForm : Form
                 theme.Color("White"),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         };
-        _content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0) };
-
         _brandTitle = new Label
         {
             Text = "ElPlus",
             AutoSize = true,
             Font = _brandTitleFont,
-            Location = new Point(58, 17),
+            Location = new Point(60, 16),
         };
         _brandSubtitle = new Label
         {
             Text = "WinForms · v1.4.0",
             AutoSize = true,
             Font = _brandSubtitleFont,
-            Location = new Point(58, 41),
+            Location = new Point(60, 41),
         };
+        _brandHeader.Controls.Add(_brandTitle);
+        _brandHeader.Controls.Add(_brandSubtitle);
 
+        _navItems.Clear();
         var navStack = new FlowLayoutPanel
         {
-            Location = new Point(12, 78),
-            Size = new Size(176, 630),
+            Dock = DockStyle.Fill,
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
-            BackColor = Color.Transparent,
+            AutoScroll = true,
+            Padding = new Padding(12, 4, 8, 12),
         };
-        var overviewButton = CreateNavButton("overview", "概览 · 主题令牌");
-        var controlsButton = CreateNavButton("controls", "控件 · Button / Input");
-        var displayButton = CreateNavButton("display", "展示 · 文本 / 容器");
-        var formButton = CreateNavButton("form", "表单 · 输入控件");
-        var overlayButton = CreateNavButton("overlay", "反馈 · 浮层 / 容器");
-        var dataButton = CreateNavButton("data", "数据 · 表格 / 树 / 步骤");
-        var advancedButton = CreateNavButton("advanced", "高级 · 日期 / 上传");
-        var navButton = CreateNavButton("navigation", "导航 · 菜单 / 日历");
-        var phase7Button = CreateNavButton("phase7", "补充 · 编辑器 / 交互");
-        var phase8Button = CreateNavButton("phase8", "浮层 · 抽屉 / 引导");
-        var phase9Button = CreateNavButton("phase9", "对齐 · 步骤 / 富文本");
-        var chartButton = CreateNavButton("chart", "图表 · 曲线 / 仪表");
-        var docsButton = CreateNavButton("docs", "文档 · API 目录");
-        var clientButton = CreateNavButton("client", "客户端 · 搜索 / 面板");
-        var aiButton = CreateNavButton("ai", "AI · 提示词 / 轨迹");
-        var ai2Button = CreateNavButton("ai2", "AI · 对话 / 工具 / 差异");
-        var ai3Button = CreateNavButton("ai3", "AI · 产物 / 计划 / 用量");
-        var ai4Button = CreateNavButton("ai4", "AI · 审批 / 终端 / 树");
-        navStack.Controls.Add(overviewButton);
-        navStack.Controls.Add(controlsButton);
-        navStack.Controls.Add(displayButton);
-        navStack.Controls.Add(formButton);
-        navStack.Controls.Add(overlayButton);
-        navStack.Controls.Add(dataButton);
-        navStack.Controls.Add(advancedButton);
-        navStack.Controls.Add(navButton);
-        navStack.Controls.Add(phase7Button);
-        navStack.Controls.Add(phase8Button);
-        navStack.Controls.Add(phase9Button);
-        navStack.Controls.Add(chartButton);
-        navStack.Controls.Add(docsButton);
-        navStack.Controls.Add(clientButton);
-        navStack.Controls.Add(aiButton);
-        navStack.Controls.Add(ai2Button);
-        navStack.Controls.Add(ai3Button);
-        navStack.Controls.Add(ai4Button);
+        _navStack = navStack;
+        foreach (var (group, items) in NavGroups)
+        {
+            var groupLabel = new Label
+            {
+                Text = group,
+                AutoSize = true,
+                Font = _brandSubtitleFont,
+                Margin = new Padding(8, 10, 0, 4),
+            };
+            _navGroupLabels.Add(groupLabel);
+            navStack.Controls.Add(groupLabel);
+            foreach (var (key, text) in items)
+            {
+                var item = new NavItem(key, text)
+                {
+                    Width = 180,
+                    Margin = new Padding(0, 0, 0, 2),
+                };
+                item.Clicked += (_, _) => NavigateTo(item.Key);
+                _navItems[key] = item;
+                navStack.Controls.Add(item);
+            }
+        }
 
+        _footer = new Panel { Dock = DockStyle.Bottom, Height = FooterHeight };
+        _footer.Paint += (_, e) =>
+        {
+            var theme = ElWinThemeManager.ResolveFor(_footer);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            var card = new RectangleF(14, 6, Math.Max(0, _footer.Width - 28), _footer.Height - 12);
+            ElPainter.FillRounded(e.Graphics, card, 8f, theme.Color("FillLight"));
+        };
+        _footerTitle = new Label
+        {
+            Text = "v1.4.0 · 全端组件库",
+            AutoSize = true,
+            Font = _footerTitleFont,
+            Location = new Point(26, 16),
+        };
+        _footerDesc = new Label
+        {
+            Text = "118 控件 · 8 主题 · 8 语言",
+            AutoSize = true,
+            Font = _footerSubtitleFont,
+            Location = new Point(26, 36),
+        };
         _modeLabel = new Label
         {
             AutoSize = true,
-            Font = new Font("Microsoft YaHei UI", 8.5f),
-            Location = new Point(16, 720),
+            Font = _footerSubtitleFont,
+            Location = new Point(26, 53),
         };
-        _themeToggle = new ElButton
-        {
-            Text = "切换浅色 / 深色",
-            Width = 166,
-            Location = new Point(16, 744),
-        };
-        _themeToggle.Click += (_, _) => ElWinThemeManager.ToggleMode();
+        _footer.Controls.Add(_footerTitle);
+        _footer.Controls.Add(_footerDesc);
+        _footer.Controls.Add(_modeLabel);
 
-        _sidebar.Controls.Add(_brandTitle);
-        _sidebar.Controls.Add(_brandSubtitle);
         _sidebar.Controls.Add(navStack);
-        _sidebar.Controls.Add(_modeLabel);
-        _sidebar.Controls.Add(_themeToggle);
+        _sidebar.Controls.Add(_footer);
+        _sidebar.Controls.Add(_brandHeader);
 
-        Controls.Add(_content);
+        _rightHost = new Panel { Dock = DockStyle.Fill };
+        _header = new Panel { Dock = DockStyle.Top, Height = HeaderHeight };
+        _header.Paint += (_, e) =>
+        {
+            var theme = ElWinThemeManager.ResolveFor(_header);
+            using var pen = new Pen(theme.Color("BorderLighter"));
+            e.Graphics.DrawLine(pen, 0, _header.Height - 1, _header.Width, _header.Height - 1);
+        };
+        _pageTitle = new Label
+        {
+            AutoSize = false,
+            AutoEllipsis = true,
+            Font = _pageTitleFont,
+            Location = new Point(24, 9),
+            Height = 22,
+        };
+        _pageSubtitle = new Label
+        {
+            AutoSize = false,
+            AutoEllipsis = true,
+            Font = _pageSubtitleFont,
+            Location = new Point(24, 31),
+            Height = 18,
+        };
+        _themeSegment = new ElSegmented
+        {
+            Width = 120,
+            Height = 30,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+        };
+        _themeSegment.Items.Add(new ElOption("浅色"));
+        _themeSegment.Items.Add(new ElOption("深色"));
+        _themeSegment.SelectedIndex = ElWinThemeManager.Current.Mode == ElThemeMode.Light ? 0 : 1;
+        _themeSegment.SelectedIndexChanged += (_, _) =>
+        {
+            if (!_syncingThemeSegment)
+            {
+                ElWinThemeManager.SetMode(_themeSegment.SelectedIndex == 1 ? ElThemeMode.Dark : ElThemeMode.Light);
+            }
+        };
+        _header.Controls.Add(_pageTitle);
+        _header.Controls.Add(_pageSubtitle);
+        _header.Controls.Add(_themeSegment);
+        _header.Resize += (_, _) => LayoutHeader();
+        _header.Layout += (_, _) => LayoutHeader();
+
+        _content = new Panel { Dock = DockStyle.Fill };
+        _rightHost.Controls.Add(_content);
+        _rightHost.Controls.Add(_header);
+        Controls.Add(_rightHost);
         Controls.Add(_sidebar);
 
+        LayoutHeader();
         ElWinThemeManager.ThemeChanged += OnThemeChanged;
         ApplyTheme(ElWinThemeManager.Current);
         NavigateTo("overview");
@@ -181,24 +310,26 @@ internal sealed class MainForm : Form
         page.ApplyTheme(ElWinThemeManager.Current);
         (_currentPage as OverviewPage)?.RefreshThemeLabel();
 
-        foreach (var (navKey, button) in _navButtons)
+        _pageTitle.Text = page.PageTitle;
+        _pageSubtitle.Text = page.PageDescription;
+        foreach (var (navKey, item) in _navItems)
         {
-            button.Type = navKey == key ? ElButtonType.Primary : ElButtonType.Default;
+            item.Selected = navKey == key;
         }
     }
 
-    private ElButton CreateNavButton(string key, string text)
+    private void LayoutHeader()
     {
-        var button = new ElButton
+        if (_header is null || _pageTitle is null || _pageSubtitle is null || _themeSegment is null)
         {
-            Text = text,
-            Width = 176,
-            ControlSize = ElSize.Small,
-            Margin = new Padding(0, 6, 0, 0),
-        };
-        button.Click += (_, _) => NavigateTo(key);
-        _navButtons[key] = button;
-        return button;
+            return;
+        }
+
+        var segmentLeft = Math.Max(24, _header.ClientSize.Width - _themeSegment.Width - 24);
+        _themeSegment.Location = new Point(segmentLeft, (_header.Height - _themeSegment.Height) / 2);
+        var textWidth = Math.Max(120, segmentLeft - 24 - 16);
+        _pageTitle.Width = textWidth;
+        _pageSubtitle.Width = textWidth;
     }
 
     private void OnThemeChanged(object? sender, EventArgs e)
@@ -218,12 +349,46 @@ internal sealed class MainForm : Form
         BackColor = theme.Color("BgPage");
         ForeColor = theme.Color("TextRegular");
         _sidebar.BackColor = theme.Color("BgBase");
+        _brandHeader.BackColor = theme.Color("BgBase");
+        _footer.BackColor = theme.Color("BgBase");
+        _navStack.BackColor = theme.Color("BgBase");
+        _rightHost.BackColor = theme.Color("BgPage");
         _content.BackColor = theme.Color("BgPage");
+        _header.BackColor = theme.Color("BgBase");
         _brandTitle.ForeColor = theme.Color("TextPrimary");
+        _brandTitle.BackColor = theme.Color("BgBase");
         _brandSubtitle.ForeColor = theme.Color("TextSecondary");
+        _brandSubtitle.BackColor = theme.Color("BgBase");
+        _pageTitle.ForeColor = theme.Color("TextPrimary");
+        _pageTitle.BackColor = theme.Color("BgBase");
+        _pageSubtitle.ForeColor = theme.Color("TextSecondary");
+        _pageSubtitle.BackColor = theme.Color("BgBase");
+        _footerTitle.ForeColor = theme.Color("TextPrimary");
+        _footerTitle.BackColor = theme.Color("FillLight");
+        _footerDesc.ForeColor = theme.Color("TextSecondary");
+        _footerDesc.BackColor = theme.Color("FillLight");
         _modeLabel.ForeColor = theme.Color("TextSecondary");
+        _modeLabel.BackColor = theme.Color("FillLight");
         _modeLabel.Text = $"主题：{theme.Name} · {(theme.Mode == ElThemeMode.Light ? "浅色" : "深色")}模式";
+        foreach (var groupLabel in _navGroupLabels)
+        {
+            groupLabel.ForeColor = theme.Color("TextSecondary");
+            groupLabel.BackColor = theme.Color("BgBase");
+        }
+        _syncingThemeSegment = true;
+        try
+        {
+            _themeSegment.SelectedIndex = theme.Mode == ElThemeMode.Light ? 0 : 1;
+        }
+        finally
+        {
+            _syncingThemeSegment = false;
+        }
+
         _sidebar.Invalidate(true);
+        _brandHeader.Invalidate(true);
+        _footer.Invalidate(true);
+        _header.Invalidate(true);
         _content.Invalidate(true);
     }
 
@@ -235,8 +400,114 @@ internal sealed class MainForm : Form
             _brandTitleFont.Dispose();
             _brandSubtitleFont.Dispose();
             _brandMarkFont.Dispose();
+            _pageTitleFont.Dispose();
+            _pageSubtitleFont.Dispose();
+            _footerTitleFont.Dispose();
+            _footerSubtitleFont.Dispose();
         }
 
         base.Dispose(disposing);
+    }
+
+    /// <summary>侧栏扁平导航项：选中态使用 PrimaryLight9 圆角底，悬停使用 FillLight。</summary>
+    private sealed class NavItem : Control
+    {
+        private bool _hover;
+        private bool _selected;
+
+        public NavItem(string key, string text)
+        {
+            Key = key;
+            Text = text;
+            SetStyle(
+                ControlStyles.UserPaint |
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw |
+                ControlStyles.Selectable,
+                true);
+            Height = 34;
+            TabStop = false;
+            Cursor = Cursors.Hand;
+            AccessibleName = text;
+        }
+
+        public string Key { get; }
+
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public bool Selected
+        {
+            get => _selected;
+            set
+            {
+                if (_selected != value)
+                {
+                    _selected = value;
+                    Invalidate();
+                }
+            }
+        }
+
+        public event EventHandler? Clicked;
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            var theme = ElWinThemeManager.ResolveFor(this);
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var bounds = new RectangleF(0, 0, Width - 1, Height - 1);
+            if (_selected)
+            {
+                ElPainter.FillRounded(g, bounds, 6f, theme.Color("PrimaryLight9"));
+            }
+            else if (_hover)
+            {
+                ElPainter.FillRounded(g, bounds, 6f, theme.Color("FillLight"));
+            }
+
+            var color = _selected ? theme.Color("Primary") : theme.Color("TextRegular");
+            ElPainter.DrawText(
+                g,
+                Text,
+                new Rectangle(12, 0, Math.Max(0, Width - 18), Height),
+                Font,
+                color,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _hover = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hover = false;
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (e.Button == MouseButtons.Left && ClientRectangle.Contains(e.Location))
+            {
+                Clicked?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode is Keys.Enter or Keys.Space)
+            {
+                e.Handled = true;
+                Clicked?.Invoke(this, EventArgs.Empty);
+            }
+        }
     }
 }
