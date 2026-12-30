@@ -40,8 +40,6 @@ class ElProgress(ElWidget):
     )
     show_text = el_property("show_text", True, normalizer=bool)
     striped = el_property("striped", False, normalizer=bool)
-    striped_flow = el_property("striped_flow", False, normalizer=bool)
-    duration = el_property("duration", None, normalizer=lambda v: None if v is None else float(v))
     format = el_property("format", None)
 
     def __init__(
@@ -96,6 +94,27 @@ class ElProgress(ElWidget):
         self._sync_timer()
         self.update()
 
+    @property
+    def striped_flow(self) -> bool:
+        """是否启用流动条纹动画；运行期切换会同步启停动画定时器。"""
+        return self._striped_flow
+
+    @striped_flow.setter
+    def striped_flow(self, value: bool) -> None:
+        self._striped_flow = bool(value)
+        self._sync_timer()
+        self._refresh()
+
+    @property
+    def duration(self):
+        """条纹流动一圈的周期（秒）；``None`` 时使用 ``ElProgressStripeDuration`` 令牌。"""
+        return self._duration
+
+    @duration.setter
+    def duration(self, value) -> None:
+        self._duration = None if value is None else float(value)
+        self._refresh()
+
     def _sync_timer(self) -> None:
         if self._indeterminate or self._striped_flow:
             if not self._timer.isActive():
@@ -105,7 +124,14 @@ class ElProgress(ElWidget):
             self._phase = 0.0
 
     def _tick(self) -> None:
-        self._phase = (self._phase + 0.016) % 1.0
+        step = 0.016
+        if self._striped_flow:
+            if self._duration is not None and self._duration > 0:
+                cycle = self._duration
+            else:
+                cycle = max(0.001, float(self.token("ElProgressStripeDuration")))
+            step = 0.016 / cycle
+        self._phase = (self._phase + step) % 1.0
         self.update()
 
     def _value_color(self) -> ElColor:
@@ -230,11 +256,11 @@ class ElProgress(ElWidget):
 
     def _paint_stripes(self, painter, fill_path, fill_rect, bar_height) -> None:
         stripe = float(self.token("ElProgressStripeSize"))
-        duration = self._duration if self._duration and self._duration > 0 else 2.0
         offset = (self._phase * stripe * 2.0) if self._striped_flow else 0.0
         painter.save()
         painter.setClipPath(fill_path)
-        pen = QPen(to_qcolor(ElColor(255, 255, 255, 255).with_alpha(70)))
+        alpha = int(round(float(self.token("ElProgressStripeOpacity")) * 255))
+        pen = QPen(to_qcolor(self.color("White").with_alpha(alpha)))
         pen.setWidthF(stripe)
         painter.setPen(pen)
         span = fill_rect.width() + bar_height * 2 + stripe * 2

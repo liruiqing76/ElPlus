@@ -242,15 +242,15 @@ public class ElPieChart : ElControlBase
         var x = ElMath.Clamp(_pickCenter.X + ScaleF(14f), bounds.Left, Math.Max(bounds.Left, bounds.Right - width));
         var y = ElMath.Clamp(_pickCenter.Y - height - ScaleF(8f), bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
         var rect = new RectangleF(x, y, width, height);
-        ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgContainer"));
+        ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgOverlay"));
         ElPainter.DrawRounded(g, rect, ScaleF(4f), theme.Color("Border"), 1f);
         ElPainter.DrawText(g, text, Rectangle.Round(new RectangleF(x + ScaleF(8f), y + ScaleF(5f), width - ScaleF(16f), height - ScaleF(10f))),
             font, theme.Color("TextRegular"),
             TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
     }
 
-    /// <summary>鼠标命中测试：按距离与角度定位扇区索引，环外或实心饼圆心外返回 -1。</summary>
-    private int HitTestSliceIndex(int mouseX, int mouseY)
+    /// <summary>鼠标命中测试：按距离与角度定位扇区索引，环外或实心饼圆心外返回 -1（internal 供同程序集测试与交互复用）。</summary>
+    internal int HitTestSliceIndex(int mouseX, int mouseY)
     {
         if (_pickTotal <= 0d || _pickRadius <= 0f)
         {
@@ -288,11 +288,19 @@ public class ElPieChart : ElControlBase
         return -1;
     }
 
+    /// <summary>渲染缓存的圆心（供测试定位扇区命中）。</summary>
+    internal PointF PickCenter => _pickCenter;
+
     /// <inheritdoc />
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        var index = HitTestSliceIndex(e.X, e.Y);
+        UpdateHover(HitTestSliceIndex(e.X, e.Y));
+    }
+
+    /// <summary>更新悬停扇区（鼠标移动与测试共用同一入口）。</summary>
+    internal void UpdateHover(int index)
+    {
         if (index != _hoverIndex)
         {
             _hoverIndex = index;

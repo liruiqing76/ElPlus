@@ -32,27 +32,43 @@ public class ElNotificationCenter : Control
         nameof(Items), typeof(ObservableCollection<ElNotificationItem>), typeof(ElNotificationCenter),
         new FrameworkPropertyMetadata(null));
 
-    /// <summary>标题。</summary>
+    /// <summary>标题；默认取 <see cref="ElLocale"/> 文案（中文为“通知中心”）。</summary>
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(ElNotificationCenter),
         new FrameworkPropertyMetadata("通知中心"));
 
-    /// <summary>空状态文本。</summary>
+    /// <summary>空状态文本；默认取 <see cref="ElLocale"/> 文案（中文为“暂无通知”）。</summary>
     public static readonly DependencyProperty EmptyTextProperty = DependencyProperty.Register(
         nameof(EmptyText), typeof(string), typeof(ElNotificationCenter),
         new FrameworkPropertyMetadata("暂无通知"));
 
     /// <summary>消息列表。</summary>
     public ObservableCollection<ElNotificationItem> Items { get => (ObservableCollection<ElNotificationItem>)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
-    /// <summary>标题。</summary>
-    public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
-    /// <summary>空状态文本。</summary>
-    public string EmptyText { get => (string)GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value); }
+    /// <summary>标题，默认取 <see cref="ElLocale"/> 文案（中文为“通知中心”）。</summary>
+    public string Title
+    {
+        get => ElLocale.ReadDefaultText(this, TitleProperty, "el.notification.title");
+        set => SetValue(TitleProperty, value);
+    }
+    /// <summary>空状态文本，默认取 <see cref="ElLocale"/> 文案（中文为“暂无通知”）。</summary>
+    public string EmptyText
+    {
+        get => ElLocale.ReadDefaultText(this, EmptyTextProperty, "el.notification.empty");
+        set => SetValue(EmptyTextProperty, value);
+    }
 
     /// <summary>创建默认空列表。</summary>
     public ElNotificationCenter()
     {
         SetCurrentValue(ItemsProperty, new ObservableCollection<ElNotificationItem>());
+    }
+
+    /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        ElLocale.ApplyDefaultText(this, TitleProperty, "el.notification.title");
+        ElLocale.ApplyDefaultText(this, EmptyTextProperty, "el.notification.empty");
     }
 
     /// <summary>添加通知。</summary>

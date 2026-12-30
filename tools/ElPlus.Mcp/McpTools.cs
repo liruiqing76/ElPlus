@@ -137,6 +137,11 @@ internal sealed class McpTools
         {
             return McpJson.ErrorResult(ex.Message);
         }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[elplus-mcp] 工具 {name} 执行失败: {ex}");
+            return McpJson.ErrorResult($"工具 {name} 执行失败: {ex.Message}");
+        }
     }
 
     private JsonObject ToolSearchComponents(JsonObject arguments)

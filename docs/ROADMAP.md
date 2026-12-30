@@ -24,6 +24,21 @@
 
 ---
 
+## 1.1 1.0 之后（v1.1–v1.4+，2026-12-28 起）
+
+> 1.0 之后不再按 M 编号里程碑推进，改为按版本批次发布；历史 M0–M6 详述保留在下文，最新状态以 `CHANGELOG.md` 与 `docs/BACKLOG.md` 为准。
+
+| 版本 | 日期 | 主要内容 | 状态 |
+|---|---|---|---|
+| v1.0.1 | 2026-12-26 | WinForms 原生重写 Phase 0–8、WPF 原生能力（`Native/`）、富文本 / Markdown、BACKLOG 全量收尾、视觉基线云端闭环 | ✅ 已发布 |
+| v1.1.0 | 2026-12-28 | AI 场景组件 M1/M2/M3、生产化审计整改 P1-1～P2-6、WinForms 键盘导航 / XML 文档守卫 / net48 CI / ApiGen / 本地化 | ✅ 已发布 |
+| v1.2.0 | 2026-12-29 | 客户端提效组件（WPF + WinForms 10 个）、WPF 图表（ElChart / ElPieChart / ElRadarChart）、工业小件（ElBattery / ElSignal / ElLedLabel / ElGauge）、WeChatDemo 示例 | ✅ 已发布 |
+| v1.3.0 | 2026-12-30 | AI 场景组件 M4（`ElApprovalCard` / `ElTerminalView` / `ElAgentTree` / `ElMarkdown` 流式增强） | ✅ 已发布 |
+| v1.4.0 | 2026-12-30 | ElPlus MCP Server（只读 stdio，9 工具 + 资源）、MCP 测试与操作手册 | ✅ 已发布 |
+| 未发布 | 2026-12-30 | DiaryDemo 与富文本工具栏、WPF 景深视觉体系、ElQT（PySide6）、ElPlus.QtCpp（Qt 6 C++17）、代码审核整改（见 `docs/AUDIT-FIX-SDD.md`） | 🚧 进行中 |
+
+---
+
 ## 2. 里程碑详述
 
 ### M0 · v0.1 地基（已完成）

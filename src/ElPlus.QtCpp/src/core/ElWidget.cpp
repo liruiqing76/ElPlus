@@ -117,7 +117,10 @@ void ElWidget::paintFocusRing(QPainter* painter, const QRectF& rect, double radi
     if (width <= 0) {
         return;
     }
-    paintBorder(painter, rect.adjusted(-2, -2, 2, 2), primary.withAlpha(120), width, radius + 2);
+    const double margin = tokenThickness(QStringLiteral("ElFocusRingMargin")).left;
+    const int alpha = qRound(tokenNumber(QStringLiteral("ElFocusRingAlpha")));
+    paintBorder(painter, rect.adjusted(margin, margin, -margin, -margin),
+                primary.withAlpha(alpha), width, radius - margin);
 }
 
 } // namespace ElPlus

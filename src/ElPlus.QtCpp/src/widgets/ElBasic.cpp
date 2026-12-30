@@ -196,7 +196,6 @@ void ElButton::paintContent(QPainter* painter) {
     paintSurface(painter, rect, surface.bg, surface.border, borderWidth, radius, shadow,
                  (disabled || m_textButton) ? 0.0 : highlight, pressed);
 
-    const ElThickness padding = tokenThickness(QStringLiteral("ElButtonPadding%1").arg(suffix));
     const int weight = qRound(scalarToken(this, QStringLiteral("ElButtonFontWeight")));
     const QFont font = makeFont(QStringLiteral("ElButtonFontSize%1").arg(suffix), weight);
     const double iconSize = font.pixelSize();
@@ -1518,11 +1517,16 @@ void ElProgress::paintContent(QPainter* painter) {
         const double radius = tokenNumber(QStringLiteral("ElProgressRadius"));
         paintBox(painter, trackRect, color(QStringLiteral("Fill")), kTransparent, 0, radius);
         const double fillW = trackRect.width() * m_percentage / 100.0;
-        if (fillW > 0) {
+        if (m_indeterminate) {
+            const double segW = qMax(radius * 2.0, trackRect.width() * 0.3);
+            const double segX = trackRect.left() + (trackRect.width() - segW) / 2.0;
+            paintBox(painter, QRectF(segX, trackRect.top(), segW, trackRect.height()),
+                     fg, kTransparent, 0, radius);
+        } else if (fillW > 0) {
             paintBox(painter, QRectF(trackRect.left(), trackRect.top(), fillW, trackRect.height()),
                      fg, kTransparent, 0, radius);
         }
-        if (m_showText) {
+        if (m_showText && !m_indeterminate) {
             if (m_textInside) {
                 drawText(painter, trackRect, displayText(), font, color(QStringLiteral("White")),
                          int(Qt::AlignCenter));
@@ -1554,8 +1558,13 @@ void ElProgress::paintContent(QPainter* painter) {
     valuePen.setWidthF(m_strokeWidth);
     valuePen.setCapStyle(Qt::RoundCap);
     painter->setPen(valuePen);
-    painter->drawArc(arcRect, qRound(startAngle * 16), qRound(spanAngle * m_percentage / 100.0 * 16));
-    if (m_showText) {
+    if (m_indeterminate) {
+        painter->drawArc(arcRect, qRound((startAngle + spanAngle * 0.375) * 16),
+                         qRound(spanAngle * 0.25 * 16));
+    } else {
+        painter->drawArc(arcRect, qRound(startAngle * 16), qRound(spanAngle * m_percentage / 100.0 * 16));
+    }
+    if (m_showText && !m_indeterminate) {
         const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElProgressCircleFontSize")));
         drawText(painter, circleRect, displayText(), font, color(QStringLiteral("TextPrimary")),
                  int(Qt::AlignCenter));

@@ -461,7 +461,7 @@ public partial class ElDatePicker
 
     private IReadOnlyList<ElDateCell> BuildCellsFor(ElDatePanel panel)
     {
-        var cells = panel.BuildCells();
+        var cells = panel.BuildCells(month => ElLocale.For(this).Format("el.calendar.month", month));
         if (!UsesExtendedPanel)
         {
             return cells;

@@ -1,8 +1,6 @@
 using System.Runtime.CompilerServices;
-// <summary>
 // net48 多目标兼容层（P2-3）：attribute 桥接（IsExternalInit / CallerArgumentExpression）。
 // ElMath / ElMathF / ElGuard 复用 ElPlus.Core 的定义（InternalsVisibleTo 已对 WinForms 开放 internal）。
-// </summary>
 
 #if NETFRAMEWORK
 // C# 11 CallerArgumentExpression 在 net48 缺少特性定义，手写桥接

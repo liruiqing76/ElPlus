@@ -147,7 +147,11 @@ public class ElRadarChart : Control
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => ElTheme.Changed -= OnThemeChanged;
 
-    private void OnThemeChanged(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        ElChartPaint.InvalidateCache(this);
+        InvalidateVisual();
+    }
 
     private Rect GetContentBounds()
     {
@@ -186,8 +190,8 @@ public class ElRadarChart : Control
         var textBrush = ElChartPaint.Brush(this, "ElBrushTextSecondary");
         var gridStroke = ElChartPaint.TokenDouble(this, "ElChartGridStroke", 1d);
         var axisStroke = ElChartPaint.TokenDouble(this, "ElChartAxisStroke", 1d);
-        Pen? gridPen = gridBrush != null && gridStroke > 0d ? new Pen(gridBrush, gridStroke) : null;
-        Pen? axisPen = axisBrush != null && axisStroke > 0d ? new Pen(axisBrush, axisStroke) : null;
+        var gridPen = ElChartPaint.GetPen(this, gridBrush, gridStroke);
+        var axisPen = ElChartPaint.GetPen(this, axisBrush, axisStroke);
 
         // 网格环（同心多边形）与轴线
         var ringCount = Math.Max(1, (int)Math.Round(ElChartPaint.TokenDouble(this, "ElChartRadarRingCount", 4d)));
@@ -250,7 +254,7 @@ public class ElRadarChart : Control
             dc.Pop();
             if (stroke > 0d)
             {
-                dc.DrawGeometry(null, new Pen(color, stroke), geometry);
+                dc.DrawGeometry(null, ElChartPaint.GetPen(this, color, stroke), geometry);
             }
         }
 

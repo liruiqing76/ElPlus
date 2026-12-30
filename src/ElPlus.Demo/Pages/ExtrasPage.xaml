@@ -152,6 +152,36 @@
                 </StackPanel>
             </ContentControl>
 
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElPopconfirm Title=&quot;确定删除这条记录吗？&quot; Confirm=&quot;OnConfirm&quot;&gt;&lt;el:ElButton Type=&quot;Danger&quot; Content=&quot;删除&quot; /&gt;&lt;/el:ElPopconfirm&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElButtonGroup&gt;&lt;el:ElButton Content=&quot;上一步&quot; /&gt;&lt;el:ElButton Type=&quot;Primary&quot; Content=&quot;保存&quot; /&gt;&lt;/el:ElButtonGroup&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElInputTag MaxCount=&quot;5&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElMention Placeholder=&quot;输入 @ 提及成员&quot; Select=&quot;OnMentionSelect&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElSplitter MinFirst=&quot;80&quot; MinSecond=&quot;80&quot;&gt;&lt;el:ElSplitter.First&gt;…&lt;/el:ElSplitter.First&gt;&lt;el:ElSplitter.Second&gt;…&lt;/el:ElSplitter.Second&gt;&lt;/el:ElSplitter&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;ScrollViewer el:ElInfiniteScroll.IsEnabled=&quot;True&quot; el:ElInfiniteScroll.Distance=&quot;40&quot;&gt;…&lt;/ScrollViewer&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

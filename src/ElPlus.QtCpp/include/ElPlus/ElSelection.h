@@ -7,6 +7,7 @@
 #include <QStringList>
 
 class QBoxLayout;
+class QLineEdit;
 
 namespace ElPlus {
 
@@ -209,11 +210,16 @@ protected:
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+    void onThemeChanged() override;
 
 private:
     QRectF trackRect() const;
     double ratio() const;
     void setValueFromPosition(double x);
+    void syncInput();
+    void layoutInput();
+    void commitInput();
 
     int m_value = 0;
     int m_minimum = 0;
@@ -221,6 +227,7 @@ private:
     int m_step = 1;
     bool m_showInput = false;
     bool m_dragging = false;
+    QPointer<QLineEdit> m_input;
 };
 
 /** @brief 评分（对应 ElRate）。 */

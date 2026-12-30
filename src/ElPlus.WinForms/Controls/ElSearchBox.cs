@@ -10,6 +10,7 @@ public class ElSearchBox : ElControlBase
 {
     private readonly ElInput _input;
     private readonly System.Windows.Forms.Timer _debounceTimer = new();
+    private string _placeholder = string.Empty;
 
     /// <summary>初始化搜索框。</summary>
     public ElSearchBox()
@@ -18,7 +19,7 @@ public class ElSearchBox : ElControlBase
         _input = new ElInput
         {
             Dock = DockStyle.Fill,
-            Placeholder = "搜索",
+            Placeholder = ElWinLocale.Current.Get("el.common.search"),
             Clearable = true,
         };
         _input.TextChanged += (_, _) =>
@@ -68,13 +69,17 @@ public class ElSearchBox : ElControlBase
         set => _input.Text = value ?? string.Empty;
     }
 
-    /// <summary>占位文本。</summary>
-    [DefaultValue("搜索")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 文案（中文为“搜索”）。</summary>
+    [DefaultValue("")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Placeholder
     {
-        get => _input.Placeholder;
-        set => _input.Placeholder = value ?? string.Empty;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.Get("el.common.search");
+        set
+        {
+            _placeholder = value ?? string.Empty;
+            _input.Placeholder = Placeholder;
+        }
     }
 
     /// <summary>是否可清空。</summary>
@@ -104,6 +109,13 @@ public class ElSearchBox : ElControlBase
     public void RaiseSearch()
     {
         Search?.Invoke(this, Text ?? string.Empty);
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        _input.Placeholder = Placeholder;
     }
 
     /// <inheritdoc />

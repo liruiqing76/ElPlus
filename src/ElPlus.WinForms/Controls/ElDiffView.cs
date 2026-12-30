@@ -106,6 +106,14 @@ public class ElDiffView : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
@@ -212,6 +220,9 @@ public class ElDiffView : ElControlBase
         Invalidate();
     }
 
+/// <summary>已订阅属性变更的差异块数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribed.Count;
+
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
@@ -221,7 +232,7 @@ public class ElDiffView : ElControlBase
             var emptyFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
-                "暂无变更",
+                ElWinLocale.Current.Get("el.ai.diff.empty"),
                 Rectangle.Round(bounds),
                 emptyFont,
                 theme.Color("TextPlaceholder"),
@@ -312,8 +323,8 @@ public class ElDiffView : ElControlBase
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
 
-            DrawActionButton(g, theme, layout.AcceptRect, "接受", true, block, radius, smallFont);
-            DrawActionButton(g, theme, layout.RejectRect, "拒绝", false, block, radius, smallFont);
+            DrawActionButton(g, theme, layout.AcceptRect, ElWinLocale.Current.Get("el.ai.diff.accept"), true, block, radius, smallFont);
+            DrawActionButton(g, theme, layout.RejectRect, ElWinLocale.Current.Get("el.ai.diff.reject"), false, block, radius, smallFont);
         }
     }
 
@@ -418,8 +429,8 @@ public class ElDiffView : ElControlBase
         var lineHeight = monoFont.Height + ScaleF(LinePaddingYDip * 2f);
         var buttonHeight = ScaleF(ActionHeightDip);
         var actionFont = smallFont;
-        var acceptTextWidth = TextRenderer.MeasureText("接受", actionFont).Width;
-        var rejectTextWidth = TextRenderer.MeasureText("拒绝", actionFont).Width;
+        var acceptTextWidth = TextRenderer.MeasureText(ElWinLocale.Current.Get("el.ai.diff.accept"), actionFont).Width;
+        var rejectTextWidth = TextRenderer.MeasureText(ElWinLocale.Current.Get("el.ai.diff.reject"), actionFont).Width;
         var actionPadX = ScaleF(ActionPaddingXDip);
         var acceptWidth = Math.Max(ScaleF(ActionMinWidthDip), acceptTextWidth + actionPadX * 2f);
         var rejectWidth = Math.Max(ScaleF(ActionMinWidthDip), rejectTextWidth + actionPadX * 2f);
@@ -483,9 +494,9 @@ public class ElDiffView : ElControlBase
 
     internal static (string Label, Color Color) GetDecisionVisual(ElWinTheme theme, ElDiffDecision decision) => decision switch
     {
-        ElDiffDecision.Accepted => ("已接受", theme.Color("Success")),
-        ElDiffDecision.Rejected => ("已拒绝", theme.Color("Danger")),
-        _ => ("待审核", theme.Color("TextSecondary")),
+        ElDiffDecision.Accepted => (ElWinLocale.Current.Get("el.ai.diff.accepted"), theme.Color("Success")),
+        ElDiffDecision.Rejected => (ElWinLocale.Current.Get("el.ai.diff.rejected"), theme.Color("Danger")),
+        _ => (ElWinLocale.Current.Get("el.ai.diff.pending"), theme.Color("TextSecondary")),
     };
 
     private void UpdatePreferredHeight()
@@ -620,4 +631,20 @@ public class ElDiffView : ElControlBase
 
         public RectangleF Rect { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _blocks.CollectionChanged -= OnBlocksChanged;
+            foreach (var item in _subscribed)
+            {
+                item.PropertyChanged -= OnBlockPropertyChanged;
+            }
+
+            _subscribed.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

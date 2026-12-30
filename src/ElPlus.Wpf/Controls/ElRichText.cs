@@ -1048,6 +1048,10 @@ public class ElRichText : Control
         SyncTextFromEditor();
     }
 
+    /// <summary>供测试触发颜色下拉命令，避免反射私有处理器。</summary>
+    internal void TriggerColorCommand(ElDropdownItem item) =>
+        OnColorCommand(_colorDropdown, new ElDropdownCommandEventArgs(item));
+
     private void OnColorCommand(object? sender, ElDropdownCommandEventArgs e)
     {
         if (_editor is null || IsReadOnly || string.IsNullOrEmpty(e.Command)
@@ -1075,7 +1079,10 @@ public class ElRichText : Control
         string? url;
         try
         {
-            url = await ElMessageBox.PromptAsync("请输入链接地址", "插入链接");
+            var locale = ElLocale.For(this);
+            url = await ElMessageBox.PromptAsync(
+                locale.Get("el.richText.linkPrompt"),
+                locale.Get("el.richText.linkTitle"));
         }
         catch (Exception)
         {
@@ -1102,7 +1109,7 @@ public class ElRichText : Control
 
         var dialog = new OpenFileDialog
         {
-            Filter = "图片文件|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp;*.tif;*.tiff|所有文件|*.*",
+            Filter = ElLocale.For(this).Get("el.richText.imageFilter"),
             Multiselect = false,
         };
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)

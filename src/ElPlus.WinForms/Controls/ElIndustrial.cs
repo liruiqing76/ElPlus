@@ -238,7 +238,7 @@ public class ElLedLabel : ElControlBase
 
 /// <summary>
 /// WinForms 原生自绘仪表盘（P4 工业小件）：半圆弧 + 指针 + 当前值文本。
-/// 超过 <see cref="WarnValue"/> 后弧色与指针走警告色。
+/// 达到或超过 <see cref="WarnValue"/> 后弧色与指针走警告色。
 /// </summary>
 public class ElGauge : ElControlBase
 {
@@ -280,7 +280,7 @@ public class ElGauge : ElControlBase
         }
     }
 
-    /// <summary>警告阈值；null（默认）不启用告警色。超过后弧与指针走警告色。</summary>
+    /// <summary>警告阈值；null（默认）不启用告警色。达到或超过后弧与指针走警告色。</summary>
     [Browsable(false)]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double? WarnValue

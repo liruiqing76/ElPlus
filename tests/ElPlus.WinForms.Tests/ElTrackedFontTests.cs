@@ -26,15 +26,32 @@ public class ElTrackedFontTests
     }
 
     [Fact]
-    public void ElWinTheme_GetFont_ShouldCachePerThemeInstance()
+    public void ElWinTheme_GetFont_ShouldCacheAndKeepSharedFontAliveAcrossThemes()
     {
-        var theme = ElWinThemeManager.Current;
-        var first = theme.GetFont(14f, FontStyle.Regular, 1f);
-        var second = theme.GetFont(14f, FontStyle.Regular, 1f);
-        Assert.Same(first, second);
+        var spec = ElWinThemeManager.CurrentSpec;
+        var a = new ElWinTheme(spec);
+        var first = a.GetFont(37.5f, FontStyle.Regular, 1f);
+        Assert.Same(first, a.GetFont(37.5f, FontStyle.Regular, 1f));
 
-        var other = new ElWinTheme(ElWinThemeManager.CurrentSpec);
-        Assert.NotSame(first, other.GetFont(14f, FontStyle.Regular, 1f));
+        // 同字体参数跨主题共享实例并引用计数：释放旧主题不得让新主题仍引用的字体失效
+        var b = new ElWinTheme(spec);
+        var shared = b.GetFont(37.5f, FontStyle.Regular, 1f);
+        Assert.Same(first, shared);
+        a.Dispose();
+        Assert.Equal(37.5f, shared.Size);
+        _ = shared.Height;
+
+        b.Dispose();
+        var c = new ElWinTheme(spec);
+        try
+        {
+            var fresh = c.GetFont(37.5f, FontStyle.Regular, 1f);
+            Assert.NotSame(first, fresh);
+        }
+        finally
+        {
+            c.Dispose();
+        }
     }
 
     [Fact]

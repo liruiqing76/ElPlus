@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import weakref
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QFontMetricsF, QGuiApplication, QPainter, QPen, QPolygonF, QRegion
 from PySide6.QtWidgets import QSizePolicy, QWidget
@@ -22,28 +23,59 @@ from .widget_base import ElWidget, el_property, init_paint
 
 
 class ElOverlayManager:
-    """浮层管理器：统一登记 / 关闭所有弹出浮层（对应 WPF ``OverlayManager``）。"""
+    """浮层管理器：统一登记 / 关闭所有活动浮层（对应 WPF ``OverlayManager``）。
 
-    _popups: list["ElOverlay"] = []
+    登记对象包括 ``ElOverlay``（Popup 类弹层）以及挂在宿主窗口上的反馈浮层
+    （Dialog / Drawer / MessageBox / Message / Notification / Loading）。
+    管理器在浮层打开期间持有强引用，关闭或底层 QObject 销毁时自动注销。
+    """
+
+    _popups: list[object] = []
 
     @classmethod
-    def register(cls, overlay: "ElOverlay") -> None:
-        if overlay not in cls._popups:
-            cls._popups.append(overlay)
+    def register(cls, overlay: object) -> None:
+        if any(item is overlay for item in cls._popups):
+            return
+        cls._popups.append(overlay)
+        cls._bind_destroyed(overlay)
 
     @classmethod
-    def unregister(cls, overlay: "ElOverlay") -> None:
-        if overlay in cls._popups:
-            cls._popups.remove(overlay)
+    def _bind_destroyed(cls, overlay: object) -> None:
+        if getattr(overlay, "_elqt_overlay_manager_bound", False):
+            return
+        destroyed = getattr(overlay, "destroyed", None)
+        if destroyed is None:
+            return
+        try:
+            overlay._elqt_overlay_manager_bound = True
+            ref = weakref.ref(overlay)
+
+            def _on_destroyed(*_args, ref=ref):
+                target = ref()
+                if target is not None:
+                    cls.unregister(target)
+
+            destroyed.connect(_on_destroyed)
+        except (AttributeError, RuntimeError, TypeError):
+            pass
+
+    @classmethod
+    def unregister(cls, overlay: object) -> None:
+        cls._popups = [item for item in cls._popups if item is not overlay]
 
     @classmethod
     def close_all(cls) -> None:
-        """关闭所有已打开的弹出浮层。"""
+        """关闭所有已打开的浮层并清空登记表。"""
         for overlay in list(cls._popups):
-            overlay.close_overlay()
+            close = getattr(overlay, "close_overlay", None)
+            if callable(close):
+                close()
+            else:
+                cls.unregister(overlay)
 
     @classmethod
-    def active_overlays(cls) -> list["ElOverlay"]:
+    def active_overlays(cls) -> list[object]:
+        """返回当前活动浮层列表的副本。"""
         return list(cls._popups)
 
 
@@ -60,8 +92,9 @@ class ElOverlay(ElWidget):
         placement: ElOverlayPlacement | str = "Bottom",
         offset: float = 10.0,
         show_arrow: bool = False,
+        parent=None,
     ) -> None:
-        super().__init__(None)
+        super().__init__(parent)
         self.setWindowFlags(
             Qt.WindowType.Popup
             | Qt.WindowType.FramelessWindowHint
@@ -419,6 +452,7 @@ class ElTooltip(ElOverlay):
             placement=placement,
             offset=float(ElTheme.token("ElTooltipOffset")),
             show_arrow=show_arrow,
+            parent=parent,
         )
         self._padding_token = "ElTooltipPadding"
         self._radius_token = "ElTooltipRadius"
@@ -517,6 +551,7 @@ class ElPopover(ElOverlay):
             placement=placement,
             offset=float(ElTheme.token("ElPopoverOffset")),
             show_arrow=show_arrow,
+            parent=parent,
         )
         self._padding_token = "ElPopoverPadding"
         self._radius_token = "ElPopoverRadius"
@@ -758,6 +793,7 @@ class ElDropdown(ElOverlay):
             placement=placement,
             offset=float(ElTheme.token("ElDropdownOffset")),
             show_arrow=False,
+            parent=parent,
         )
         self._padding_token = "ElDropdownMenuPadding"
         self._radius_token = "ElPopupRadius"
@@ -952,6 +988,7 @@ class ElPopconfirm(ElOverlay):
             placement=placement,
             offset=float(ElTheme.token("ElPopoverOffset")),
             show_arrow=True,
+            parent=parent,
         )
         self._padding_token = "ElPopoverPadding"
         self._radius_token = "ElPopoverRadius"

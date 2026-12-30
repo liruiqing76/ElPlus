@@ -86,6 +86,14 @@ public class ElToolCallCard : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
@@ -149,6 +157,9 @@ public class ElToolCallCard : ElControlBase
         Invalidate();
     }
 
+/// <summary>已订阅属性变更的工具调用数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribed.Count;
+
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
@@ -158,7 +169,7 @@ public class ElToolCallCard : ElControlBase
             var emptyFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
-                "暂无工具调用",
+                ElWinLocale.Current.Get("el.ai.tool.empty"),
                 Rectangle.Round(bounds),
                 emptyFont,
                 theme.Color("TextPlaceholder"),
@@ -259,10 +270,10 @@ public class ElToolCallCard : ElControlBase
 
     internal static (string Label, Color Color) GetStatusVisual(ElWinTheme theme, ElToolCallStatus status) => status switch
     {
-        ElToolCallStatus.Running => ("调用中", theme.Color("Primary")),
-        ElToolCallStatus.Success => ("成功", theme.Color("Success")),
-        ElToolCallStatus.Error => ("失败", theme.Color("Danger")),
-        _ => ("待调用", theme.Color("TextPlaceholder")),
+        ElToolCallStatus.Running => (ElWinLocale.Current.Get("el.ai.tool.running"), theme.Color("Primary")),
+        ElToolCallStatus.Success => (ElWinLocale.Current.Get("el.ai.tool.success"), theme.Color("Success")),
+        ElToolCallStatus.Error => (ElWinLocale.Current.Get("el.ai.step.error"), theme.Color("Danger")),
+        _ => (ElWinLocale.Current.Get("el.ai.tool.pending"), theme.Color("TextPlaceholder")),
     };
 
     private List<ToolCallLayout> BuildLayouts(ElWinTheme theme)
@@ -305,8 +316,8 @@ public class ElToolCallCard : ElControlBase
                 var bodyRight = outerPad + cardWidth - ScaleF(BodyPaddingXDip);
                 var bodyWidth = Math.Max(1f, bodyRight - bodyLeft);
                 var bodyY = y + headerHeight;
-                AddSection(sections, "入参", call.Arguments, bodyLeft, bodyWidth, ref bodyY, smallFont, codeFont, theme);
-                AddSection(sections, "结果", call.Result, bodyLeft, bodyWidth, ref bodyY, smallFont, codeFont, theme);
+                AddSection(sections, ElWinLocale.Current.Get("el.common.arguments"), call.Arguments, bodyLeft, bodyWidth, ref bodyY, smallFont, codeFont, theme);
+                AddSection(sections, ElWinLocale.Current.Get("el.common.result"), call.Result, bodyLeft, bodyWidth, ref bodyY, smallFont, codeFont, theme);
                 height = bodyY + ScaleF(BodyBottomDip) - y;
             }
 
@@ -517,4 +528,20 @@ public class ElToolCallCard : ElControlBase
 
         public RectangleF TextRect { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _items.CollectionChanged -= OnItemsChanged;
+            foreach (var item in _subscribed)
+            {
+                item.PropertyChanged -= OnItemPropertyChanged;
+            }
+
+            _subscribed.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

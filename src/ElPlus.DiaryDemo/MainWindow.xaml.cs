@@ -666,8 +666,9 @@ public partial class MainWindow : ElWindow
         {
             url = await ElMessageBox.PromptAsync("请输入图片地址（http / https）", "插入远程图片");
         }
-        catch (Exception)
+        catch (InvalidOperationException)
         {
+            ElMessage.Warning("无法显示输入框");
             return;
         }
 

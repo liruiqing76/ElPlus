@@ -11,14 +11,14 @@
 | `ElPlus.Core` | `net9.0` | `net48` | 与 UI 无关的核心；NuGet 按目标框架自动选取 `lib/net9.0` / `lib/net48` |
 | `ElPlus.WinForms` | `net9.0-windows` | `net48` | GDI+ 自绘控件；0 运行时依赖，不引入任何第三方包 |
 | `ElPlus.Wpf` | `net9.0-windows` | — | WPF 仅支持 .NET 9 |
-| `tests/ElPlus.WinForms.Tests` | `net9.0-windows` | `net48` | 同一套 312 条 STA 测试在 CI 两个分支各跑一遍 |
+| `tests/ElPlus.WinForms.Tests` | `net9.0-windows` | `net48` | 同一套 381 条 STA 测试在 CI 两个分支各跑一遍 |
 
 ## 2. 行为差异与限制
 
 | 能力 | net9 行为 | net48 行为 | 影响与规避 |
 |---|---|---|---|
 | `TextBox` 占位提示（单行） | 原生 `TextBox.PlaceholderText` | Win32 `EM_SETCUEBANNER`（`ElTextBoxHelper`） | 系统 cue banner **需要应用 manifest 启用 ComCtl32 v6 视觉样式**（WinForms 默认模板自带）；无 manifest 的旧应用不显示单行占位。规避：补 `app.manifest`，或改用多行 `TextArea`（走自绘兜底），或自行绘制 |
-| `TextBox` 占位提示（多行 / `TextArea`） | 原生 `PlaceholderText` | `NativeWindow` 子类化拦截 `WM_PAINT` / `WM_PRINTCLIENT`，空文本时叠加灰色提示文字 | 系统 cue banner 不支持多行；自绘路径在屏幕与 `DrawToBitmap` 两条路径均有效。颜色取系统 `SystemColors.GrayText` |
+| `TextBox` 占位提示（多行 / `TextArea`） | 原生 `PlaceholderText` | `NativeWindow` 子类化拦截 `WM_PAINT` / `WM_PRINTCLIENT`，空文本时叠加灰色提示文字 | 系统 cue banner 不支持多行；自绘路径在屏幕与 `DrawToBitmap` 两条路径均有效。颜色取当前主题 `TextPlaceholder` 令牌（`ElWinThemeManager.ResolveFor(box).Color("TextPlaceholder")`） |
 | 占位文本读取（内部 `ElTextBoxHelper.GetPlaceholder`） | 读原生属性 | 记录最近一次应用的文本 | net48 的 `EM_GETCUEBANNER` 在无 manifest 的宿主（如测试进程）返回失败，故不依赖系统读回；仅用于测试 / 诊断，不参与绘制 |
 | ISO 周数 / ISO 周年（`ElDateEngine`） | `System.Globalization.ISOWeek` | `Compat/ElCompat.cs` 内的桥接实现（同一算法：以包含周四的年份为准） | 行为一致；桥接实现仅 net48 编译，不影响 net9 |
 | 字符串比较 / 拆分辅助 | 直接调用 BCL | 统一走内部 `ElSplit.SplitTrim`、`ElMath.Clamp` / `ElMathF`、`ElGuard.ThrowIfNull`（net9 下纯转发） | 语义一致；调用点不出现 `#if` |
@@ -40,10 +40,10 @@
 # 构建 net48 测试分支（0 警告 0 错误）
 dotnet build tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj -f net48
 
-# 运行 net48 全量测试（312 条）
+# 运行 net48 全量测试（381 条）
 dotnet test tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj -f net48
 
-# 运行 net9 全量测试（312 条）
+# 运行 net9 全量测试（381 条）
 dotnet test tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj -f net9.0-windows
 ```
 

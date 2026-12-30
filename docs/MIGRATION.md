@@ -85,11 +85,11 @@ await ElMessageBox.ConfirmAsync("Delete?", "Confirm"); // 按钮自动显示 OK 
 - `ElDialogAutomationPeer` 实现 `IWindowProvider`；
 - `FocusVisual` 使用 `ElFocusRingThickness` / `ElFocusRingMargin` 等令牌；`HighContrast` 主题提供浅 / 深两套高对比中性色。
 
-## 6. 已知限制（1.0 登记）
+## 6. 1.0 时点已知限制（历史登记；后续已补齐项以 `docs/BACKLOG.md` 为准）
 
-- `ElCarousel` 为固定间隔切换，无过渡动画；
-- `ElAffix` 仅支持相对目标滚动容器顶部偏移；
+- `ElCarousel` 1.0 时点为固定间隔切换、无过渡动画（后续已补令牌化淡入过渡）；
+- `ElAffix` 1.0 时点仅支持相对目标滚动容器顶部偏移（后续已支持 Top / Bottom）；
 - `ElTree` 单条 `Nodes.Add` 会同步重建可见列表，大批量（数千条）逐条添加建议改用绑定数据源或一次性构建；
 - 局部主题作用域覆盖的是令牌（颜色 / 尺寸），不重新加载控件模板；
 - `ElTable` 的合并单元格、多级表头已支持，但树形懒加载 / 虚拟化组合仍按已登记取舍实现；
-- `SourceLink` 需仓库接入 Git 远端后按需启用（当前包包含符号包 `.snupkg` 与 XML 文档）。
+- `SourceLink` 1.0 时点待仓库接入 Git 远端（当前已启用并随包发布 `.snupkg` 与 XML 文档）。

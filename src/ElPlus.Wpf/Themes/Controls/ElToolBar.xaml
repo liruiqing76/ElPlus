@@ -2,9 +2,15 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElToolBar 的默认样式。
+        约束：TargetType 固定为 el:ElToolBar 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        项间距由 Spacing 经容器 Margin 控制（见 ElToolBar.cs）；Orientation 决定横向 / 纵向排列。
+    -->
+
     <Style TargetType="{x:Type el:ElToolBar}">
         <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
-        <Setter Property="Padding" Value="{DynamicResource ElCommandPalettePadding}" />
+        <Setter Property="Padding" Value="{DynamicResource ElToolBarPadding}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Template">
             <Setter.Value>

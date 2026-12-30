@@ -302,7 +302,11 @@ public class ElChart : Control
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => ElTheme.Changed -= OnThemeChanged;
 
-    private void OnThemeChanged(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        ElChartPaint.InvalidateCache(this);
+        InvalidateVisual();
+    }
 
     private Rect GetContentBounds()
     {
@@ -459,8 +463,8 @@ public class ElChart : Control
         var gridBrush = ElChartPaint.Brush(this, "ElBrushFill");
         var axisStroke = ElChartPaint.TokenDouble(this, "ElChartAxisStroke", 1d);
         var gridStroke = ElChartPaint.TokenDouble(this, "ElChartGridStroke", 1d);
-        Pen? axisPen = axisBrush != null && axisStroke > 0d ? new Pen(axisBrush, axisStroke) : null;
-        Pen? gridPen = gridBrush != null && gridStroke > 0d ? new Pen(gridBrush, gridStroke) : null;
+        var axisPen = ElChartPaint.GetPen(this, axisBrush, axisStroke);
+        var gridPen = ElChartPaint.GetPen(this, gridBrush, gridStroke);
         if (axisPen != null)
         {
             dc.DrawLine(axisPen, new Point(plot.Left, plot.Bottom), new Point(plot.Right, plot.Bottom));
@@ -661,7 +665,7 @@ public class ElChart : Control
 
         var lineGeometry = ElChartPaint.BuildLineGeometry(points, series.Smooth, area: false, baseline: plot.Bottom);
         var stroke = ElChartPaint.TokenDouble(this, "ElChartLineStroke", 2d);
-        dc.DrawGeometry(null, new Pen(color, stroke), lineGeometry);
+        dc.DrawGeometry(null, ElChartPaint.GetPen(this, color, stroke), lineGeometry);
         DrawPoints(dc, points, color, ElChartPaint.TokenDouble(this, "ElChartPointRadius", 2.5d));
     }
 
@@ -676,7 +680,7 @@ public class ElChart : Control
 
         var geometry = ElChartPaint.BuildLineGeometry(points, series.Smooth, area: false, baseline: plot.Bottom);
         var stroke = ElChartPaint.TokenDouble(this, "ElChartLineStroke", 2d);
-        dc.DrawGeometry(null, new Pen(color, stroke), geometry);
+        dc.DrawGeometry(null, ElChartPaint.GetPen(this, color, stroke), geometry);
         DrawPoints(dc, points, color, ElChartPaint.TokenDouble(this, "ElChartPointRadius", 2.5d));
     }
 
@@ -707,10 +711,10 @@ public class ElChart : Control
             return;
         }
 
-        var pen = new Pen(axisBrush, stroke) { DashStyle = DashStyles.Dash };
-        if (pen.CanFreeze)
+        var pen = ElChartPaint.GetPen(this, axisBrush, stroke, DashStyles.Dash);
+        if (pen == null)
         {
-            pen.Freeze();
+            return;
         }
 
         dc.DrawLine(pen, new Point(x, plot.Top), new Point(x, plot.Bottom));

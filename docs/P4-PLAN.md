@@ -1,7 +1,7 @@
 # P4 · WinForms 超集扩围执行计划（图表引擎 + 工业仪表小件）
 
-> 状态：✅ 已拍板执行（2026-12-26）。范围 = 对照 AntdUI / SunnyUI 差距账目中「值得做」的两档：**图表引擎**（最高价值）+ **工业 / 仪表小件**（中价值）。
-> 明确不做：Office 风格布局（Docking / Ribbon / OutlookBar / 窗体皮肤）——偏离 Element Plus 语义最远，与「组件库不做窗体框架」定位冲突；聊天组件（ChatList / MsgList）价值低-中，列为后续候选不进本期。
+> 状态：✅ 已交付（2026-12-29，随 v1.2.0 发布；验收项见下，聊天组件 `ElChatList` / `ElMsgList` 后续已在 WinForms 补齐）。范围 = 对照 AntdUI / SunnyUI 差距账目中「值得做」的两档：**图表引擎**（最高价值）+ **工业 / 仪表小件**（中价值）。
+> 明确不做：Office 风格布局（Docking / Ribbon / OutlookBar / 窗体皮肤）——偏离 Element Plus 语义最远，与「组件库不做窗体框架」定位冲突。
 > 所有交付遵守 AGENTS.md 铁律与成套纪律：颜色只走 `ElWinColor` 主题快照（禁止硬编码），控件 + Demo 页 + STA 测试 + 截图基线缺一不可，公共 API 中文 XML 文档。
 
 ## 1. 图表引擎（本期主体）
@@ -40,7 +40,7 @@
 
 ## 3. 验收标准（本期关闭条件）
 
-- [ ] 图表：`ElChart`（Bar + Line 混排、Stacked、图例开关）与 `ElPieChart`（饼 / 环）渲染正确，深浅主题切换即时生效；
-- [ ] 工业：四件小件状态渲染正确（Level 边界、告警色）；
-- [ ] WinForms Demo 新增展示页与截图基线（浅 / 深各一），`dotnet build` 0/0、双测试工程全绿、StandardsGuard（WinForms 侧）通过；
-- [ ] BACKLOG / IMPROVEMENT-CHECKLIST / CHANGELOG 同步登记。
+- [x] 图表：`ElChart`（Bar + Line 混排、Stacked、图例开关）与 `ElPieChart`（饼 / 环）渲染正确，深浅主题切换即时生效；
+- [x] 工业：四件小件状态渲染正确（Level 边界、告警色）；
+- [x] WinForms Demo 新增展示页与截图基线（浅 / 深各一），`dotnet build` 0/0、双测试工程全绿、StandardsGuard（WinForms 侧）通过；
+- [x] BACKLOG / IMPROVEMENT-CHECKLIST / CHANGELOG 同步登记。

@@ -419,7 +419,9 @@ public static class ElWinOverlayManager
 
         var theme = ElWinThemeManager.ResolveFor(target);
         var actualWidth = width > 0 ? width : target.Width;
-        var height = ElMath.Clamp(content.PreferredSize.Height, 1, 320);
+        var scale = target.DeviceDpi <= 0 ? 1f : target.DeviceDpi / 96f;
+        var maxHeight = Math.Max(1, (int)Math.Round(320 * scale));
+        var height = ElMath.Clamp(content.PreferredSize.Height, 1, maxHeight);
         var form = new DropdownForm(theme)
         {
             Size = new Size(Math.Max(1, actualWidth), height),

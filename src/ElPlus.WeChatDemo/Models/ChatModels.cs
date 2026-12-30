@@ -15,7 +15,7 @@ public sealed class ChatMessage
 {
     public string SenderName { get; init; } = string.Empty;
     public string AvatarText { get; init; } = string.Empty;
-    public Brush AvatarBrush { get; init; } = Brushes.Gray;
+    public Brush? AvatarBrush { get; init; }
     public string Text { get; init; } = string.Empty;
     public string Time { get; init; } = string.Empty;
     public bool IsTimeSeparator { get; init; }
@@ -32,7 +32,7 @@ public sealed class ChatSession : INotifyPropertyChanged
     public string Id { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public string AvatarText { get; init; } = string.Empty;
-    public Brush AvatarBrush { get; init; } = Brushes.Gray;
+    public Brush? AvatarBrush { get; init; }
     public bool IsMuted { get; set; }
     public int MemberCount { get; init; }
     public ObservableCollection<ChatMessage> Messages { get; } = new();
@@ -67,7 +67,7 @@ public sealed class ContactItem
     public string Id { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public string AvatarText { get; init; } = string.Empty;
-    public Brush AvatarBrush { get; init; } = Brushes.Gray;
+    public Brush? AvatarBrush { get; init; }
     public string WeChatId { get; init; } = string.Empty;
     public string Region { get; init; } = string.Empty;
     public string Remark { get; init; } = string.Empty;

@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ElPlus.Wpf\ElPlus.Wpf.csproj" />
     <ProjectReference Include="..\..\tools\ElPlus.Scaffold\ElPlus.Scaffold.csproj" />
+    <ProjectReference Include="..\..\src\ElPlus.WeChatDemo\ElPlus.WeChatDemo.csproj" />
   </ItemGroup>
 
   <ItemGroup>

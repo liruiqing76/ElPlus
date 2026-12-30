@@ -3,8 +3,11 @@ using System.Drawing;
 namespace ElPlus.WinForms;
 
 /// <summary>WinForms 渲染层使用的主题快照：把 Core 的 <see cref="ElTokenSnapshot"/> 转成 GDI+ 颜色与标量。</summary>
-public sealed class ElWinTheme
+public sealed class ElWinTheme : IDisposable
 {
+    private static readonly object FontPoolGate = new();
+    private static readonly Dictionary<(string Family, float PixelSize, FontStyle Style), (Font Font, int RefCount)> FontPool = new();
+
     private readonly Dictionary<string, Color> _colors = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Family, float PixelSize, FontStyle Style), Font> _fontCache = new();
 
@@ -75,12 +78,56 @@ public sealed class ElWinTheme
         var family = mono ? MonoFontFamily : DefaultFontFamily;
         var pixel = Math.Max(1f, dipSize * dpiScale);
         var key = (family, pixel, style);
-        if (!_fontCache.TryGetValue(key, out var font))
+        if (_fontCache.TryGetValue(key, out var cached))
         {
-            font = new Font(family, pixel, style, GraphicsUnit.Pixel);
-            _fontCache[key] = font;
+            return cached;
         }
 
+        // 全局按字体参数引用计数复用：新旧主题若字体参数相同会共享同一实例，
+        // 旧主题释放时只递减引用计数，不会释放仍被主题或控件引用的字体（WinForms 控件对等价字体的赋值是空操作）。
+        Font font;
+        lock (FontPoolGate)
+        {
+            if (FontPool.TryGetValue(key, out var entry))
+            {
+                font = entry.Font;
+                FontPool[key] = (font, entry.RefCount + 1);
+            }
+            else
+            {
+                font = new Font(family, pixel, style, GraphicsUnit.Pixel);
+                FontPool[key] = (font, 1);
+            }
+        }
+
+        _fontCache[key] = font;
         return font;
+    }
+
+    /// <summary>释放当前主题缓存的 GDI+ 字体引用；引用计数归零时释放字体。</summary>
+    public void Dispose()
+    {
+        lock (FontPoolGate)
+        {
+            foreach (var pair in _fontCache)
+            {
+                if (!FontPool.TryGetValue(pair.Key, out var entry) || !ReferenceEquals(entry.Font, pair.Value))
+                {
+                    continue;
+                }
+
+                if (entry.RefCount <= 1)
+                {
+                    FontPool.Remove(pair.Key);
+                    entry.Font.Dispose();
+                }
+                else
+                {
+                    FontPool[pair.Key] = (entry.Font, entry.RefCount - 1);
+                }
+            }
+        }
+
+        _fontCache.Clear();
     }
 }

@@ -270,7 +270,11 @@ public class ElPieChart : Control
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => ElTheme.Changed -= OnThemeChanged;
 
-    private void OnThemeChanged(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        ElChartPaint.InvalidateCache(this);
+        InvalidateVisual();
+    }
 
     private Rect GetContentBounds()
     {

@@ -23,7 +23,7 @@
 | M1-07 | `ElAlert` | `CloseText`、自定义图标 | P1 | ✅ |
 | M1-08 | `ElEmpty` | `ImageSize` / `ImageStyle` | P2 | ✅ `ImageSize` / `ImageStretch` |
 | M1-09 | `ElResult` | 自定义图标（非枚举） | P2 | ✅ `CustomIcon` |
-| M1-10 | `ElProgress` | `Indeterminate`、`Striped`、`Format`、`Duration` | P1 | ✅ 静态条纹；`Duration` 流动动画未做 |
+| M1-10 | `ElProgress` | `Indeterminate`、`Striped`、`Format`、`Duration` | P1 | ✅ `Indeterminate` / `Striped` / `StripedFlow` / `Duration` / `Format` 均已实现 |
 | M1-11 | `ElSkeleton` | `Throttle` | P2 | ➖ WPF 无 CSS 过渡节流 |
 | M1-12 | `ElSegmented` | `Options` 对象映射、禁用选项映射 | P2 | ✅ `Options` + `DisabledMemberPath` |
 | M1-13 | `ElDivider` | `BorderStyle`（Solid / Dashed / Dotted） | P2 | ✅ |

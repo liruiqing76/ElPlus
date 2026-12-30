@@ -2,9 +2,15 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElImageCropper 的默认样式。
+        约束：TargetType 固定为 el:ElImageCropper 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        结构：PART_Root 容器 + PART_Image 图片 + 四向遮罩 PART_Mask* + 裁剪框 PART_CropRect（8 向手柄）由 C# 更新几何。
+    -->
+
     <Style TargetType="{x:Type el:ElImageCropper}">
         <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
-        <Setter Property="MinHeight" Value="160" />
+        <Setter Property="MinHeight" Value="{DynamicResource ElImageCropperMinHeight}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElImageCropper}">

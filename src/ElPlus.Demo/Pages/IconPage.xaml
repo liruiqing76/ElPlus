@@ -8,6 +8,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <ContentControl Grid.Row="0" Style="{StaticResource CardStyle}" Padding="18,14">
@@ -58,6 +59,27 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+        </ContentControl>
+
+        <!-- XAML 片段 -->
+        <ContentControl Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,14,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                        Background="{DynamicResource ElBrushFillLight}">
+                    <StackPanel>
+                <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                           Foreground="{DynamicResource ElBrushTextRegular}"
+                           Text="&lt;el:ElIcon Data=&quot;{x:Static icons:ElIcons.Search}&quot; IconSize=&quot;18&quot; /&gt;" />
+                <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                           Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                           Text="&lt;el:ElIcon Data=&quot;{x:Static icons:ElIcons.Edit}&quot; IconSize=&quot;24&quot; Foreground=&quot;{DynamicResource ElBrushPrimary}&quot; /&gt;" />
+                <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                           Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                           Text="&lt;el:ElIcon Data=&quot;{Binding Data}&quot; IconSize=&quot;24&quot; HorizontalAlignment=&quot;Center&quot; /&gt;" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </ContentControl>
     </Grid>
 </UserControl>

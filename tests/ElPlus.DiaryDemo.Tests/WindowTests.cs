@@ -634,7 +634,8 @@ public class WindowTests
         {
             using var scope = Scope.Create();
             var window = scope.Window;
-            var png = File.ReadAllBytes(CreatePng());
+            var source = CreatePng();
+            var png = File.ReadAllBytes(source);
             var (listener, url) = StartPngServer(png);
             try
             {
@@ -666,6 +667,10 @@ public class WindowTests
             finally
             {
                 listener.Stop();
+                if (File.Exists(source))
+                {
+                    File.Delete(source);
+                }
             }
         });
     }

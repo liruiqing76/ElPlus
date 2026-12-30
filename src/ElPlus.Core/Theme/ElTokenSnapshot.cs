@@ -42,9 +42,28 @@ public sealed class ElTokenSnapshot
     };
 
     /// <summary>按主题规格生成令牌快照。</summary>
+    /// <param name="spec">主题规格。</param>
+    /// <exception cref="ArgumentNullException"><paramref name="spec"/> 为 null。</exception>
+    /// <exception cref="InvalidOperationException">规格包含未定义的标量令牌或内边距令牌键，或颜色覆盖非法。</exception>
     public ElTokenSnapshot(ElThemeSpec spec)
     {
         Spec = spec ?? throw new ArgumentNullException(nameof(spec));
+        foreach (var key in spec.ScalarOverrides.Keys)
+        {
+            if (!DefaultScalars.ContainsKey(key))
+            {
+                throw new InvalidOperationException($"未知的标量令牌: {key}（请使用 ElTokenKeys 中已定义的令牌键）");
+            }
+        }
+
+        foreach (var key in spec.ThicknessOverrides.Keys)
+        {
+            if (!DefaultThicknesses.ContainsKey(key))
+            {
+                throw new InvalidOperationException($"未知的内边距令牌: {key}（请使用 ElTokenKeys 中已定义的令牌键）");
+            }
+        }
+
         Palette = ElTokenPalette.Create(spec);
     }
 

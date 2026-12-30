@@ -26,11 +26,10 @@ public class ElTerminalView : ElControlBase
     private const float OutputPadYDip = 8f;
     private const float LineMarginDip = 2f;
     private const float ScrollLinesPerNotch = 3f;
-    private const string EmptyLabel = "暂无输出";
 
     private readonly ObservableCollection<ElTerminalLine> _lines = new();
     private readonly HashSet<ElTerminalLine> _subscribed = new();
-    private string _title = "终端";
+    private string _title = string.Empty;
     private bool _isRunning;
     private int? _exitCode;
     private bool _autoScroll = true;
@@ -45,11 +44,11 @@ public class ElTerminalView : ElControlBase
         _lines.CollectionChanged += OnLinesChanged;
     }
 
-    /// <summary>终端标题，默认“终端”。</summary>
-    [DefaultValue("终端")]
+    /// <summary>终端标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“终端”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.terminal.title");
         set
         {
             var next = value ?? string.Empty;
@@ -129,15 +128,17 @@ public class ElTerminalView : ElControlBase
         {
             if (_isRunning)
             {
-                return "运行中";
+                return ElWinLocale.Current.Get("el.ai.terminal.running");
             }
 
             if (_exitCode is int code)
             {
-                return code == 0 ? "已完成 · 退出码 0" : $"失败 · 退出码 {code}";
+                return code == 0
+                    ? ElWinLocale.Current.Format("el.ai.terminal.completed", 0)
+                    : ElWinLocale.Current.Format("el.ai.terminal.failed", code);
             }
 
-            return "就绪";
+            return ElWinLocale.Current.Get("el.ai.terminal.ready");
         }
     }
 
@@ -316,6 +317,16 @@ public class ElTerminalView : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        Invalidate();
+    }
+
+/// <summary>已订阅属性变更的输出行数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribed.Count;
+
+    /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
         g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -358,7 +369,7 @@ public class ElTerminalView : ElControlBase
         {
             ElPainter.DrawText(
                 g,
-                EmptyLabel,
+                ElWinLocale.Current.Get("el.ai.terminal.empty"),
                 Rectangle.Round(layout.OutputRect),
                 smallFont,
                 theme.Color("TextPlaceholder"),
@@ -539,4 +550,20 @@ public class ElTerminalView : ElControlBase
 
         public float LineHeight { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _lines.CollectionChanged -= OnLinesChanged;
+            foreach (var item in _subscribed)
+            {
+                item.PropertyChanged -= OnLinePropertyChanged;
+            }
+
+            _subscribed.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

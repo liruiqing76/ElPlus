@@ -27,8 +27,8 @@ public class ElModelPicker : ElControlBase
     private const string DetailSeparator = " · ";
 
     private readonly ObservableCollection<ElModelOption> _models = new();
-    private string _title = "选择模型";
-    private string _placeholder = "选择模型";
+    private string _title = string.Empty;
+    private string _placeholder = string.Empty;
     private ElModelOption? _selectedModel;
     private bool _open;
     private bool _hover;
@@ -43,6 +43,7 @@ public class ElModelPicker : ElControlBase
     public ElModelPicker()
     {
         AccessibleRole = AccessibleRole.ComboBox;
+        AccessibleName = Title;
         TabStop = true;
         Size = new Size(260, 40);
         _models.CollectionChanged += OnModelsChanged;
@@ -50,11 +51,11 @@ public class ElModelPicker : ElControlBase
         UpdatePreferredHeight();
     }
 
-    /// <summary>无障碍名称 / 标题，默认“选择模型”。</summary>
-    [DefaultValue("选择模型")]
+    /// <summary>无障碍名称 / 标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“选择模型”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.model.title");
         set
         {
             var next = value ?? string.Empty;
@@ -64,15 +65,16 @@ public class ElModelPicker : ElControlBase
             }
 
             _title = next;
+            AccessibleName = Title;
             Invalidate();
         }
     }
 
-    /// <summary>未选中任何模型时的占位文案，默认“选择模型”。</summary>
-    [DefaultValue("选择模型")]
+    /// <summary>未选中任何模型时的占位文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“选择模型”）。</summary>
+    [DefaultValue("")]
     public string Placeholder
     {
-        get => _placeholder;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.Get("el.ai.model.placeholder");
         set
         {
             var next = value ?? string.Empty;
@@ -154,6 +156,7 @@ public class ElModelPicker : ElControlBase
     internal ModelDropdownList? ActiveList => _activeList;
 
     /// <summary>打开下拉浮层；未启用、无模型、没有宿主窗体或已打开时不做任何事。</summary>
+    /// <exception cref="InvalidOperationException">宿主无法挂载下拉浮层时抛出，并回滚打开状态。</exception>
     public void Open()
     {
         if (!Enabled || _open || _models.Count == 0 || !IsHandleCreated || FindForm() is null)
@@ -422,6 +425,13 @@ public class ElModelPicker : ElControlBase
 
                 break;
         }
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        AccessibleName = Title;
     }
 
     /// <inheritdoc />

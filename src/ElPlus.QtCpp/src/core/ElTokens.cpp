@@ -184,6 +184,19 @@ ElTokenValue ElTokens::normalizeValue(const QString& key, const QJsonValue& valu
             throw ElTokenError(QStringLiteral("令牌 %1 需要字体族字符串").arg(key));
         }
         return ElTokenValue::fromFont(value.toString());
+    case ElTokenKind::FontWeight: {
+        if (value.isString()) {
+            const int weight = fontWeightFromName(value.toString());
+            if (weight >= 0) {
+                return ElTokenValue::fromNumber(weight);
+            }
+            throw ElTokenError(QStringLiteral("令牌 %1 收到未知字重: %2").arg(key, value.toString()));
+        }
+        if (!value.isDouble()) {
+            throw ElTokenError(QStringLiteral("令牌 %1 需要字重数值").arg(key));
+        }
+        return ElTokenValue::fromNumber(value.toDouble());
+    }
     case ElTokenKind::Shadow: {
         if (value.isString()) {
             return ElTokenValue::fromShadow(shadow(value.toString()));

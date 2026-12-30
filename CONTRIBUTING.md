@@ -17,8 +17,11 @@
 
 ```powershell
 dotnet build ElPlus.sln                                   # 必须 0 错误 0 警告
-dotnet test tests\ElPlus.Tests\ElPlus.Tests.csproj        # WPF 侧测试
-dotnet test tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj  # WinForms 侧测试
+dotnet test tests\ElPlus.Tests\ElPlus.Tests.csproj        # WPF / Core 测试
+dotnet test tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj  # WinForms 测试（net9.0-windows + net48）
+dotnet test tests\ElPlus.DiaryDemo.Tests\ElPlus.DiaryDemo.Tests.csproj  # DiaryDemo 测试
+dotnet test tests\ElPlus.Mcp.Tests\ElPlus.Mcp.Tests.csproj  # MCP Server 测试
+python -X utf8 -m unittest discover -s tests/ElPlus.Qt.Tests -t tests/ElPlus.Qt.Tests  # Qt（PySide6）测试
 dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus.Wpf\Icons\ElIcons.g.cs
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 ```
@@ -26,7 +29,7 @@ src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\
 ## 合并门槛（Definition of Done）
 
 - [ ] `dotnet build ElPlus.sln`：0 error / 0 warning
-- [ ] `dotnet test`：两个测试工程全部通过（守卫测试会拦截硬编码颜色、静态令牌引用、未注册样式、未成套的控件）
+- [ ] `dotnet test`：全部测试工程全部通过（`ElPlus.Tests` / `ElPlus.WinForms.Tests` 双 TFM / `ElPlus.DiaryDemo.Tests` / `ElPlus.Mcp.Tests`；守卫测试会拦截硬编码颜色、静态令牌引用、未注册样式、未成套的控件）；Qt 改动另跑 `tests/ElPlus.Qt.Tests`、QtCpp ctest 与 `tools/elqt_cpp_guard.py`
 - [ ] 新 / 改控件：模板装载测试 + 至少 1 个行为测试 + Demo 示例 + 截图确认（深浅两套主题都看）
 - [ ] 无 `TODO` / 调试输出 / 注释掉的死代码残留
 - [ ] 公共 API 变更同步 XML 文档；破坏性变更登记到 `docs/STANDARDS.md` 末尾「变更记录」
@@ -44,7 +47,7 @@ docs: 更新 PARITY-AUDIT 基线
 ## 提交 PR
 
 - PR 模板已内置合并门槛 checklist，逐项确认后再提交。
-- CI（GitHub Actions）会对每个 PR 跑构建 + 两个测试工程，红灯需修复后才能合并。
+- CI（GitHub Actions）会对每个 PR 跑构建 + 全部 .NET 测试工程 + Qt Python 测试 + QtCpp 构建/测试/守卫，红灯需修复后才能合并。
 - 大改动（新控件、令牌体系调整、破坏性变更）建议先开 Issue 讨论方案。
 
 ## 行为准则

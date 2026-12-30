@@ -1,7 +1,7 @@
-"""生成 M1 截图基线总览拼图（artifacts/m1-contact-sheet.png）。
+"""生成截图基线总览拼图（artifacts/m1-contact-sheet.png）。
 
 用法：python tools/contact_sheet.py  （在仓库根目录下执行）
-规则：只收 49 张有效基线截图，跳过历史残留文件。
+规则：动态统计 artifacts/shots 下的有效 PNG 截图（跳过历史残留文件）。
 """
 from __future__ import annotations
 
@@ -98,8 +98,8 @@ def main() -> None:
         os.path.basename(p) for p in glob.glob(os.path.join(SHOTS, "*.png"))
     )
     names = [n for n in names if n not in STALE]
-    if len(names) != 49:
-        raise SystemExit(f"期望 49 张截图，实际 {len(names)} 张：{names}")
+    if not names:
+        raise SystemExit(f"没有找到可用的 PNG 截图：{SHOTS}")
 
     rows = (len(names) + COLS - 1) // COLS
     width = PAD * 2 + COLS * CARD_W + (COLS - 1) * GAP
@@ -115,9 +115,11 @@ def main() -> None:
     f_badge = load_font(14, bold=True)
 
     # 顶部标题
-    d.text((PAD, PAD - 2), "ElPlus v0.2 · M1 截图基线", font=f_title, fill=INK)
-    d.text((PAD, PAD + 42), "49 张 · 1164 × 761 · 每页 Light / Dark / Compact 三态离屏实拍", font=f_sub, fill=MUTED)
-    badge = "M1 完成"
+    with Image.open(os.path.join(SHOTS, names[0])) as first:
+        first_size = first.size
+    d.text((PAD, PAD - 2), "ElPlus 截图基线总览", font=f_title, fill=INK)
+    d.text((PAD, PAD + 42), f"{len(names)} 张 · {first_size[0]} × {first_size[1]} · 浅色 / 深色 / 多主题离屏实拍", font=f_sub, fill=MUTED)
+    badge = f"共 {len(names)} 张"
     bw = d.textlength(badge, font=f_badge) + 28
     bx = width - PAD - bw
     d.rounded_rectangle((bx, PAD + 4, bx + bw, PAD + 38), radius=17, fill=(232, 244, 253))

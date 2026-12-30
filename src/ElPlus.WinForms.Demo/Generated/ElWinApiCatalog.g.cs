@@ -43,7 +43,7 @@ public static class ElWinApiCatalog
         {
             new("Items", "属性", "任务步骤集合（按顺序展示）。"),
             new("Summary", "属性", "标题右侧的摘要文本；null 或空表示不展示。"),
-            new("Title", "属性", "卡片标题，默认“任务计划”。"),
+            new("Title", "属性", "卡片标题，默认取 ElWinLocale 文案（中文为“任务计划”）。"),
             new("StepRetryRequested", "事件", "步骤被请求重新执行时触发；事件参数提供对应步骤。"),
             new("Retry", "方法", "请求重新执行指定步骤：仅当步骤属于 Items 且状态为失败或跳过时生效， 将步骤状态置为执行中并触发 StepRetryRequested。"),
         }, new ElWinApiDemoPage[]
@@ -95,15 +95,15 @@ public static class ElWinApiCatalog
         new("ElApprovalCard", "WinForms 版 AI Agent 人工审批卡片：展示待执行操作的工具名、说明、参数预览与风险等级， 并通过“允许本次 / 始终允许 / 拒绝”按钮让用户作出决定。 控件只维护 Decision 并触发 Decided；风险等级与决策结果到文案 / 语义色的映射 由 ElApprovalRiskLevel / ElApprovalDecision 完成，禁用状态下不响应点击。", new ElWinApiMember[]
         {
             new("AllowAlways", "属性", "是否显示“始终允许”按钮，默认 true。"),
-            new("AlwaysText", "属性", "“始终允许”按钮文案，默认“始终允许”。"),
-            new("ApproveText", "属性", "“允许本次”按钮文案，默认“允许本次”。"),
+            new("AlwaysText", "属性", "“始终允许”按钮文案，默认取 ElWinLocale 文案（中文为“始终允许”）。"),
+            new("ApproveText", "属性", "“允许本次”按钮文案，默认取 ElWinLocale 文案（中文为“允许本次”）。"),
             new("Arguments", "属性", "参数 / 命令预览；null 或空白表示不展示。"),
             new("Decision", "属性", "当前决策结果，默认 Pending。"),
             new("Description", "属性", "操作说明；null 或空白表示不展示。"),
             new("IsPending", "属性", "是否仍处于等待决定状态（只读）；等价于 Decision 为 Pending。"),
-            new("RejectText", "属性", "“拒绝”按钮文案，默认“拒绝”。"),
+            new("RejectText", "属性", "“拒绝”按钮文案，默认取 ElWinLocale 文案（中文为“拒绝”）。"),
             new("RiskLevel", "属性", "风险等级，默认 Medium。"),
-            new("Title", "属性", "审批标题，默认“操作确认”。"),
+            new("Title", "属性", "审批标题，默认取 ElWinLocale 文案（中文为“操作确认”）。"),
             new("ToolName", "属性", "工具标识；null 或空白表示不展示。"),
             new("Decided", "事件", "用户作出审批决定后触发，携带新的决定。"),
             new("Approve", "方法", "允许本次操作；仅在等待决定状态生效并返回 true，否则返回 false 且不触发事件。"),
@@ -115,12 +115,12 @@ public static class ElWinApiCatalog
         }),
         new("ElArtifactCard", "WinForms 版 AI 产物卡片：类型徽标（文件 / 图表 / 代码）、尺寸、标题、副标题、等宽预览块与下载按钮。 控件不直接执行下载，点击按钮或按 Enter / 空格触发 DownloadRequested； 类型到徽标文本 / 语义色的映射由 ElArtifactKind 完成；宽度变化自动重算高度。", new ElWinApiMember[]
         {
-            new("DownloadText", "属性", "下载按钮文案，默认“下载”。"),
+            new("DownloadText", "属性", "下载按钮文案，默认取 ElWinLocale 文案（中文为“下载”）。"),
             new("Kind", "属性", "产物类型（文件 / 图表 / 代码），默认 File。"),
             new("Preview", "属性", "等宽预览文本（如代码片段 / 图表摘要）；null 或空表示不展示预览块。"),
             new("SizeText", "属性", "尺寸 / 附加信息文本（如“2.4 MB”）；null 或空表示不展示。"),
             new("Subtitle", "属性", "副标题；null 或空表示不展示。"),
-            new("Title", "属性", "产物标题，默认“未命名产物”。"),
+            new("Title", "属性", "产物标题，默认取 ElWinLocale 文案（中文为“未命名产物”）。"),
             new("DownloadRequested", "事件", "点击下载按钮（或聚焦时按 Enter / 空格）触发；控件本身不执行下载动作。"),
         }, new ElWinApiDemoPage[]
         {
@@ -523,7 +523,7 @@ public static class ElWinApiCatalog
             new("PercentText", "属性", "百分比文本（只读，如“42%”）；未设置上限时为“--”。"),
             new("Ratio", "属性", "当前用量比例（0–1，只读）；未设置上限时为 0。"),
             new("State", "属性", "当前用量状态（正常 / 警告 / 危险，只读）。"),
-            new("Title", "属性", "标题，默认“上下文用量”。"),
+            new("Title", "属性", "标题，默认取 ElWinLocale 文案（中文为“上下文用量”）。"),
             new("Used", "属性", "已用 token（或字符）数，默认 0；负值按 0 处理。"),
             new("WarningThreshold", "属性", "警告阈值（占上限的比例），默认 0.75；达到该值进入 Warning。"),
         }, new ElWinApiDemoPage[]
@@ -694,13 +694,13 @@ public static class ElWinApiCatalog
         {
             new("form", "表单 · 输入控件"),
         }),
-        new("ElGauge", "WinForms 原生自绘仪表盘（P4 工业小件）：半圆弧 + 指针 + 当前值文本。 超过 WarnValue 后弧色与指针走警告色。", new ElWinApiMember[]
+        new("ElGauge", "WinForms 原生自绘仪表盘（P4 工业小件）：半圆弧 + 指针 + 当前值文本。 达到或超过 WarnValue 后弧色与指针走警告色。", new ElWinApiMember[]
         {
             new("Max", "属性", "量程上限，必须大于 0，默认 100。"),
             new("Title", "属性", "仪表标题（显示在弧内下方）；null 不显示。"),
             new("Unit", "属性", "数值单位（显示在数值后）；null 不显示。"),
             new("Value", "属性", "当前值，范围 0–Max，默认 0；赋值自动钳制。"),
-            new("WarnValue", "属性", "警告阈值；null（默认）不启用告警色。超过后弧与指针走警告色。"),
+            new("WarnValue", "属性", "警告阈值；null（默认）不启用告警色。达到或超过后弧与指针走警告色。"),
         }, new ElWinApiDemoPage[]
         {
             new("chart", "图表 · 曲线 / 仪表"),
@@ -859,7 +859,7 @@ public static class ElWinApiCatalog
         {
             new("DataSource", "属性", "数据源。"),
             new("DisplayMember", "属性", "显示成员。"),
-            new("EmptyText", "属性", "空状态文本。"),
+            new("EmptyText", "属性", "空状态文本，默认取 ElWinLocale 文案（中文为“暂无数据”）。"),
             new("Items", "属性", "项集合（非 DataSource 模式）。"),
             new("SelectedIndex", "属性", "选中索引。"),
             new("SelectedItem", "属性", "选中项。"),
@@ -870,14 +870,14 @@ public static class ElWinApiCatalog
         }),
         new("ElMarkdown", "WinForms Markdown 编辑与渲染组件，对应 WPF 侧 ElMarkdown。 自绘工具栏 + 原生 TextBox 源码编辑 + RichTextBox 预览， 支持标题、粗体、斜体、删除线、行内代码、链接、列表、引用与代码块。 流式场景可设置 IsStreaming 并用 String 分块追加，预览末尾会显示光标并自动滚底； 代码块以等宽字体 + 填充背景渲染并显示语言标签，点击代码块区域复制内容并触发 CodeCopied。", new ElWinApiMember[]
         {
-            new("EditText", "属性", "编辑模式按钮文案，默认「编辑」；对齐 WPF ElMarkdown.EditText。"),
+            new("EditText", "属性", "编辑模式按钮文案，默认取 ElWinLocale 文案（中文为「编辑」）；对齐 WPF ElMarkdown.EditText。"),
             new("IsReadOnly", "属性", "源码编辑框是否只读，默认 false；ReadOnly 的 WPF 对齐别名。"),
             new("IsStreaming", "属性", "是否处于流式输出状态，默认 false；为 true 时预览末尾追加光标“▍”，并在追加 / 刷新内容时自动滚动到底部。"),
             new("Mode", "属性", "显示模式，默认 Preview。"),
-            new("PreviewText", "属性", "预览模式按钮文案，默认「预览」；对齐 WPF ElMarkdown.PreviewText。"),
+            new("PreviewText", "属性", "预览模式按钮文案，默认取 ElWinLocale 文案（中文为「预览」）；对齐 WPF ElMarkdown.PreviewText。"),
             new("ReadOnly", "属性", "源码编辑框是否只读，默认 false。"),
             new("Source", "属性", "Markdown 源文本，默认空字符串。"),
-            new("SplitText", "属性", "分屏模式按钮文案，默认「分屏」；对齐 WPF ElMarkdown.SplitText。"),
+            new("SplitText", "属性", "分屏模式按钮文案，默认取 ElWinLocale 文案（中文为「分屏」）；对齐 WPF ElMarkdown.SplitText。"),
             new("CodeCopied", "事件", "用户点击预览中的代码块且剪贴板写入成功时触发，携带被复制的代码与语言标识；剪贴板写入失败时不触发。"),
             new("SourceChanged", "事件", "源文本变化时触发。"),
             new("AppendChunk", "方法", "分块追加 Markdown 源文本并刷新预览；空或 null 文本忽略，流式状态下自动滚动到底部。"),
@@ -947,9 +947,9 @@ public static class ElWinApiCatalog
             new("HasSelection", "属性", "当前是否已选中模型（只读）。"),
             new("IsOpen", "属性", "下拉浮层是否处于打开状态；设为 true 尝试打开，设为 false 关闭。"),
             new("Models", "属性", "可选模型集合。"),
-            new("Placeholder", "属性", "未选中任何模型时的占位文案，默认“选择模型”。"),
+            new("Placeholder", "属性", "未选中任何模型时的占位文案，默认取 ElWinLocale 文案（中文为“选择模型”）。"),
             new("SelectedModel", "属性", "当前选中的模型；必须属于 Models 集合或为 null。设置变化时触发 SelectionChanged。"),
-            new("Title", "属性", "无障碍名称 / 标题，默认“选择模型”。"),
+            new("Title", "属性", "无障碍名称 / 标题，默认取 ElWinLocale 文案（中文为“选择模型”）。"),
             new("SelectionChanged", "事件", "选中的模型发生变化时触发（属性值或集合移除导致清空）。"),
             new("Close", "方法", "关闭下拉浮层（若当前由本控件打开）。"),
             new("Open", "方法", "打开下拉浮层；未启用、无模型、没有宿主窗体或已打开时不做任何事。"),
@@ -969,9 +969,9 @@ public static class ElWinApiCatalog
         }),
         new("ElNotificationCenter", "WinForms 通知中心（持久列表）。", new ElWinApiMember[]
         {
-            new("EmptyText", "属性", "空状态文本。"),
+            new("EmptyText", "属性", "空状态文本，默认取 ElWinLocale 文案（中文为“暂无通知”）。"),
             new("Items", "属性", "通知项集合。"),
-            new("Title", "属性", "标题。"),
+            new("Title", "属性", "标题，默认取 ElWinLocale 文案（中文为“通知中心”）。"),
             new("Add", "方法", "添加通知。"),
             new("ClearItems", "方法", "清空。"),
             new("MarkAllRead", "方法", "全部标记已读。"),
@@ -1021,12 +1021,12 @@ public static class ElWinApiCatalog
         }),
         new("ElPathPicker", "路径选择器：输入框 + 浏览按钮。", new ElWinApiMember[]
         {
-            new("ButtonText", "属性", "按钮文本。"),
-            new("DialogTitle", "属性", "对话框标题。"),
-            new("Filter", "属性", "文件过滤器。"),
+            new("ButtonText", "属性", "按钮文本，默认取 ElWinLocale 文案（中文为“浏览...”）。"),
+            new("DialogTitle", "属性", "对话框标题，默认取 ElWinLocale 文案（中文为“请选择路径”）。"),
+            new("Filter", "属性", "文件过滤器，默认取 ElWinLocale 文案（中文为“所有文件|*.*”）。"),
             new("Mode", "属性", "选择模式。"),
             new("Path", "属性", "当前路径。"),
-            new("Placeholder", "属性", "占位文本。"),
+            new("Placeholder", "属性", "占位文本，默认取 ElWinLocale 文案（中文为“请选择路径”）。"),
             new("Readonly", "属性", "是否只读。"),
             new("PathChanged", "事件", "路径变化事件。"),
         }, new ElWinApiDemoPage[]
@@ -1073,11 +1073,11 @@ public static class ElWinApiCatalog
             new("IsStreaming", "属性", "是否正在流式输出，默认 false；为 true 时动作按钮切换为停止。"),
             new("ModelName", "属性", "底部展示的模型名称，默认空字符串（不显示）。"),
             new("Placeholder", "属性", "占位文案，默认空字符串。"),
-            new("SendText", "属性", "非流式状态下动作按钮的文案，默认“发送”。"),
+            new("SendText", "属性", "非流式状态下动作按钮的文案，默认取 ElWinLocale 文案（中文为“发送”）。"),
             new("StatusText", "属性", "底部展示的状态文本，默认空字符串（不显示）。"),
-            new("StopText", "属性", "流式状态下动作按钮的文案，默认“停止”。"),
+            new("StopText", "属性", "流式状态下动作按钮的文案，默认取 ElWinLocale 文案（中文为“停止”）。"),
             new("SubmitOnEnter", "属性", "是否允许按 Enter 提交（Shift+Enter 始终换行），默认 true。"),
-            new("Text", "属性", "输入文本。"),
+            new("Text", "属性", "输入文本（隐藏基类 Text，读写内部多行编辑器文本）。"),
             new("SendRequested", "事件", "用户请求发送时触发（按钮点击或 Enter 提交）。"),
             new("StopRequested", "事件", "流式状态下用户请求停止时触发（按钮点击或调用 Submit）。"),
             new("AddAttachment", "方法", "添加一个附件；名称为空白时不添加。"),
@@ -1156,7 +1156,7 @@ public static class ElWinApiCatalog
             new("IsRunning", "属性", "是否正在执行，默认 false；为 true 时头部显示主色运行指示点。"),
             new("Items", "属性", "推理 / 执行步骤集合（按顺序展示）。"),
             new("Summary", "属性", "头部摘要（如“共 3 步 · 1.8 秒”），默认空字符串（不显示）。"),
-            new("Title", "属性", "头部标题，默认“思考过程”。"),
+            new("Title", "属性", "头部标题，默认取 ElWinLocale 文案（中文为“思考过程”）。"),
             new("ExpandedChanged", "事件", "展开状态变化时触发。"),
         }, new ElWinApiDemoPage[]
         {
@@ -1201,7 +1201,7 @@ public static class ElWinApiCatalog
         {
             new("Clearable", "属性", "是否可清空。"),
             new("DebounceMilliseconds", "属性", "防抖毫秒数。"),
-            new("Placeholder", "属性", "占位文本。"),
+            new("Placeholder", "属性", "占位文本，默认取 ElWinLocale 文案（中文为“搜索”）。"),
             new("SearchOnEnter", "属性", "回车触发搜索。"),
             new("SearchOnTextChanged", "属性", "文本变化触发搜索。"),
             new("Text", "属性", "搜索文本。"),
@@ -1408,7 +1408,7 @@ public static class ElWinApiCatalog
         }),
         new("ElSuggestionChips", "WinForms 版 AI 快捷建议指令：可选标题与自动换行排列的 chip 列表。 鼠标点击 chip 或聚焦后按左右方向键选择、Enter / 空格激活时触发 ItemClicked； 标题为空自动折叠；集合变化、宽度变化与主题切换自动重算高度与重绘。", new ElWinApiMember[]
         {
-            new("Header", "属性", "标题文案，默认“试试这样问”；null 或空表示不展示标题。"),
+            new("Header", "属性", "标题文案，默认取 ElWinLocale 文案（中文为“试试这样问”）；null 或空表示不展示标题。"),
             new("Items", "属性", "建议指令集合（按顺序展示，超出宽度自动换行）。"),
             new("ItemClicked", "事件", "点击或键盘激活某条建议指令时触发；事件参数提供被点击的建议。"),
         }, new ElWinApiDemoPage[]
@@ -1583,7 +1583,7 @@ public static class ElWinApiCatalog
             new("IsSuccess", "属性", "只读派生属性：未运行且退出码为 0。"),
             new("Lines", "属性", "终端输出行集合（按追加顺序展示）。"),
             new("StatusText", "属性", "只读派生状态文案：就绪 / 运行中 / 已完成 · 退出码 0 / 失败 · 退出码 N。"),
-            new("Title", "属性", "终端标题，默认“终端”。"),
+            new("Title", "属性", "终端标题，默认取 ElWinLocale 文案（中文为“终端”）。"),
             new("AppendChunk", "方法", "追加流式分块：末行与 kind 相同则拼接到末行，否则新增一行；空 / null 文本忽略。"),
             new("AppendLine", "方法", "追加一行输出。"),
             new("Clear", "方法", "清空输出行；不改变 IsRunning 与 ExitCode。"),

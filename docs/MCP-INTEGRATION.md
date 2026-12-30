@@ -83,7 +83,7 @@ ElWinApiCatalog ElBuiltInThemes /           src/ElPlus.Demo/Pages/* 与 WinForms
 - `tools/ElPlus.Mcp` 零第三方依赖 stdio 服务端，支持协议版本 `2024-11-05` / `2025-03-26` / `2025-06-18`；
 - 9 个工具：`search_components`、`get_component`、`get_demo_page`、`list_themes`、`list_tokens`、`search_docs`、`read_doc`、`list_screenshots`、`get_screenshot`；
 - 资源：`elplus://catalog/wpf`、`elplus://catalog/winforms`、`elplus://themes`、`elplus://tokens`、`elplus://docs/<file>.md`、`elplus://repo/<README|AGENTS|CHANGELOG>.md`；
-- `tests/ElPlus.Mcp.Tests` 12 条测试（协议 / 9 工具 / 资源 / 白名单 / 真实 stdio 子进程集成），已纳入 `ci.yml` 与 `release.yml`；
+- `tests/ElPlus.Mcp.Tests` 13 条测试（协议 / 9 工具 / 资源 / 白名单 / 真实 stdio 子进程集成 / I/O 内部错误兜底），已纳入 `ci.yml` 与 `release.yml`；
 - 文档：`docs/MCP.md`（操作手册）与本文件（集成方案）。
 
 ### 阶段 1：仓库内标准化接入（✅ 现在即可执行）

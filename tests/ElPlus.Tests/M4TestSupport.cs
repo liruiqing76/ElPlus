@@ -80,4 +80,15 @@ internal static class M4TestUtil
 
         Assert.True(condition(), "条件未在超时时间内满足");
     }
+
+    /// <summary>在指定时长内持续泵送 Dispatcher 队列（用于验证计时器已取消 / 不应触发）。</summary>
+    public static void PumpFor(int durationMs)
+    {
+        var watch = Stopwatch.StartNew();
+        while (watch.ElapsedMilliseconds < durationMs)
+        {
+            Wpf.DoEvents();
+            Thread.Sleep(5);
+        }
+    }
 }

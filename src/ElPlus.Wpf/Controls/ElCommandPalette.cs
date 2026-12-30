@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace ElPlus;
 
@@ -80,6 +81,10 @@ public class ElCommandPalette : Control
     private TextBlock? _empty;
     private OverlayHandle? _handle;
     private Window? _hotkeyWindow;
+    private DependencyObject? _originalParent;
+    private int _originalIndex = -1;
+    private bool _detachedForOverlay;
+    private bool _suppressUnloadedOnce;
     private List<ElCommandPaletteItem> _all = new();
     private readonly List<ElCommandPaletteItem> _recent = new();
     private IReadOnlyList<ElCommandPaletteEntry> _display = Array.Empty<ElCommandPaletteEntry>();
@@ -180,7 +185,8 @@ public class ElCommandPalette : Control
         Refresh();
     }
 
-    /// <summary>打开面板。</summary>
+    /// <summary>打开面板；面板位于窗口可视树内时先分离再挂到浮层宿主，关闭时恢复原父级与位置。</summary>
+    /// <exception cref="InvalidOperationException">宿主窗口尚未加载、缺少浮层宿主或面板位于不支持的父级容器时抛出；失败时回滚打开状态与可见性并恢复原父级。</exception>
     public void Open()
     {
         if (IsOpen) return;
@@ -383,13 +389,23 @@ public class ElCommandPalette : Control
         };
         try
         {
+            DetachForOverlay();
             _handle = OverlayManager.ShowForWindow(window, this, options);
-            _handle.Closed += (_, _) => { _handle = null; if (IsOpen) IsOpen = false; };
+            _handle.Closed += OnOverlayClosed;
         }
-        catch
+        catch (InvalidOperationException)
         {
-            return;
+            RestoreOriginalParent();
+            _handle = null;
+            this.Visibility = Visibility.Collapsed;
+            if (IsOpen)
+            {
+                IsOpen = false;
+            }
+
+            throw;
         }
+
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
         {
             _search?.Focus();
@@ -401,7 +417,97 @@ public class ElCommandPalette : Control
     {
         _handle?.Close();
         _handle = null;
+        RestoreOriginalParent();
         this.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnOverlayClosed(object? sender, EventArgs e)
+    {
+        _handle = null;
+        RestoreOriginalParent();
+        this.Visibility = Visibility.Collapsed;
+        if (IsOpen)
+        {
+            IsOpen = false;
+        }
+    }
+
+    private void DetachForOverlay()
+    {
+        if (_detachedForOverlay)
+        {
+            return;
+        }
+
+        DependencyObject? parent = Parent ?? VisualTreeHelper.GetParent(this);
+        _suppressUnloadedOnce = IsLoaded && parent is not null;
+        if (parent is null)
+        {
+            return;
+        }
+
+        switch (parent)
+        {
+            case Panel panel:
+            {
+                var index = panel.Children.IndexOf(this);
+                if (index < 0)
+                {
+                    return;
+                }
+
+                _originalParent = panel;
+                _originalIndex = index;
+                panel.Children.RemoveAt(index);
+                break;
+            }
+            case Decorator decorator when ReferenceEquals(decorator.Child, this):
+                _originalParent = decorator;
+                decorator.Child = null;
+                break;
+            case ContentControl contentControl when ReferenceEquals(contentControl.Content, this):
+                _originalParent = contentControl;
+                contentControl.Content = null;
+                break;
+            default:
+                throw new InvalidOperationException(
+                    "ElCommandPalette 位于不支持的父级容器中，无法以浮层方式打开；请放在 Panel / Border / ContentControl 内或使用独立实例。");
+        }
+
+        _detachedForOverlay = true;
+    }
+
+    private void RestoreOriginalParent()
+    {
+        if (!_detachedForOverlay)
+        {
+            return;
+        }
+
+        var parent = _originalParent;
+        _originalParent = null;
+        _detachedForOverlay = false;
+        switch (parent)
+        {
+            case Panel panel:
+            {
+                var index = Math.Clamp(_originalIndex, 0, panel.Children.Count);
+                if (!panel.Children.Contains(this))
+                {
+                    panel.Children.Insert(index, this);
+                }
+
+                break;
+            }
+            case Decorator decorator:
+                decorator.Child ??= this;
+                break;
+            case ContentControl contentControl:
+                contentControl.Content ??= this;
+                break;
+        }
+
+        _originalIndex = -1;
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -410,7 +516,21 @@ public class ElCommandPalette : Control
         Refresh();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e) => DetachHotKeyWindow();
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (_suppressUnloadedOnce)
+        {
+            // 打开浮层时主动从原父级分离会触发一次 Unloaded；这次只忽略，不关闭刚打开的浮层。
+            _suppressUnloadedOnce = false;
+            return;
+        }
+
+        DetachHotKeyWindow();
+        if (_handle != null)
+        {
+            Close();
+        }
+    }
 
     private void AttachHotKeyWindow()
     {

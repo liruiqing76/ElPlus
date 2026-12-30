@@ -329,7 +329,7 @@ Element Plus 布局 → WPF 布局（也可直接使用上述布局控件）：
 | 类别 | 范围摘要 |
 |---|---|
 | 已补齐组件（2026-12-24） | 第一批：`ElPopconfirm`、`ElButtonGroup`、`ElInfiniteScroll`、`ElInputTag`、`ElAnchor`、`ElWatermark`、`ElTour`；收尾批：`ElMention`、`ElSplitter`、`ElScrollbar`、`ElTableV2 / ElTreeV2 / ElSelectV2`、`ElRow / ElCol / ElContainer / ElHeader / ElAside / ElMain / ElFooter`（Demo 页「补齐 · Popconfirm / Anchor 等」与「现代 · 布局 / 滚动条 / V2」） |
-| 持续 / 外部依赖项 | NuGet 实际发布与 SourceLink（需外部源与 Git 远端）；全状态截图矩阵持续补充（当前 116 张基线） |
+| 持续 / 外部依赖项 | NuGet 已发布至 1.4.0；SourceLink 已启用并随包发布符号包；全状态截图矩阵持续补充（当前 WPF 130 张 / WinForms 36 张 / QtCpp 31 张基线，另有微信示例 1 张；2026-12-30 审核整改后实测） |
 | 已收尾能力 | 浮层进入淡入、Dialog 拖拽边界钳制、Drawer `WithHeader`、Carousel 淡入过渡、Table 树形懒加载、Tree `AddRange`、Transfer `ItemTemplate`、Typography `Copyable`、Table 网格 / 选择自动化模式、Menu / Tree 子对等体、Demo 文档站、启动 / 滚动 / 内存基准、API 文档审计测试、`ElAffix` 底部固钉、`ElRate` 自定义色、`ElSegmented` 按下态、`Fluent` 主题与 `ElThemeStore`、8 套内置语言包、`ElRichText` 富文本编辑器、`ElMarkdown` Markdown 渲染 |
 | 不属于 WPF / 本库范围 | HTML/CSS 层复刻、响应式栅格断点、SSR、Vue 模板语法兼容、浏览器专属动画 / 过渡语义、移动端手势体系（详见 `docs/BACKLOG.md` §8）；`ElDatePicker` 的 `Quarter` 非 Element Plus 官方类型 |
 | WPF / Windows 原生扩展（独立模块，非 Element Plus 对齐项） | `ElWindow` / `ElWindowService`（独立顶层窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）；不经过 `OverlayManager`，不监听系统事件，详见 `docs/STANDARDS.md` §3 / §5.6 |

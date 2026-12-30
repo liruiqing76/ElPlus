@@ -152,6 +152,36 @@
                     </StackPanel>
                 </ContentControl>
             </Grid>
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               Text="&lt;el:ElTable x:Name=&quot;DemoTable&quot; Height=&quot;340&quot; ShowSelection=&quot;True&quot; Stripe=&quot;True&quot; HighlightCurrentRow=&quot;True&quot;&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="  &lt;el:ElTable.Columns&gt;&lt;el:ElTableColumn Header=&quot;编号&quot; BindingPath=&quot;Id&quot; Width=&quot;86&quot; Fixed=&quot;Left&quot; /&gt;&lt;el:ElTableColumn Header=&quot;薪资&quot; BindingPath=&quot;Salary&quot; Width=&quot;120&quot; Fixed=&quot;Right&quot; Alignment=&quot;Right&quot; /&gt;&lt;/el:ElTable.Columns&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;/el:ElTable&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElPagination Total=&quot;268&quot; PageSize=&quot;10&quot; Layout=&quot;total, sizes, prev, pager, next, jumper&quot; CurrentChanged=&quot;OnPageChanged&quot; /&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElDescriptions Column=&quot;2&quot; Border=&quot;True&quot;&gt;&lt;el:ElDescriptionsItem Label=&quot;项目名称&quot; Content=&quot;ElPlus 组件库&quot; /&gt;&lt;/el:ElDescriptions&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElCollapse&gt;&lt;el:ElCollapseItem Header=&quot;一致性 Consistency&quot; Name=&quot;1&quot;&gt;…&lt;/el:ElCollapseItem&gt;&lt;/el:ElCollapse&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -440,8 +440,8 @@ public class ElChart : ElControlBase
         }
     }
 
-    /// <summary>鼠标命中测试：按 X 定位类目索引，位置在绘图区外返回 -1。</summary>
-    private int HitTestCategoryIndex(int mouseX, int mouseY)
+    /// <summary>鼠标命中测试：按 X 定位类目索引，位置在绘图区外返回 -1（internal 供同程序集测试与交互复用）。</summary>
+    internal int HitTestCategoryIndex(int mouseX, int mouseY)
     {
         var count = _categories.Count;
         if (count == 0 || _pickPlot.Width <= 0f || mouseX < _pickPlot.Left || mouseX > _pickPlot.Right || mouseY < _pickPlot.Top || mouseY > _pickPlot.Bottom)
@@ -457,14 +457,19 @@ public class ElChart : ElControlBase
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        var index = HitTestCategoryIndex(e.X, e.Y);
+        UpdateHover(HitTestCategoryIndex(e.X, e.Y), e.Y);
+    }
+
+    /// <summary>更新悬停类目与提示 Y 坐标（鼠标移动与测试共用同一入口）。</summary>
+    internal void UpdateHover(int index, int mouseY)
+    {
         if (index != _hoverIndex)
         {
             _hoverIndex = index;
             Invalidate();
         }
 
-        _tooltipY = e.Y;
+        _tooltipY = mouseY;
     }
 
     /// <inheritdoc />
@@ -524,7 +529,7 @@ public class ElChart : ElControlBase
 
         var y = ElMath.Clamp((float)_tooltipY, bounds.Top, Math.Max(bounds.Top, bounds.Bottom - height));
         var rect = new RectangleF(x, y, width, height);
-        ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgContainer"));
+        ElPainter.FillRounded(g, rect, ScaleF(4f), theme.Color("BgOverlay"));
         ElPainter.DrawRounded(g, rect, ScaleF(4f), theme.Color("Border"), 1f);
 
         var ty = y + ScaleF(4f);

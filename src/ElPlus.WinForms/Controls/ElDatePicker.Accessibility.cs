@@ -50,7 +50,7 @@ public partial class ElDatePicker
                 }
 
                 return string.IsNullOrWhiteSpace(_owner.EffectivePlaceholder)
-                    ? "日期选择器"
+                    ? ElWinLocale.Current.Get("el.a11y.datePicker")
                     : _owner.EffectivePlaceholder;
             }
             set => _owner.AccessibleName = value;
@@ -95,7 +95,7 @@ public partial class ElDatePicker
             }
         }
 
-        public override string? DefaultAction => _owner.IsDropDownOpen ? "关闭日历" : "打开日历";
+        public override string? DefaultAction => _owner.IsDropDownOpen ? ElWinLocale.Current.Get("el.a11y.closeCalendar") : ElWinLocale.Current.Get("el.a11y.openCalendar");
 
         public override void DoDefaultAction()
         {

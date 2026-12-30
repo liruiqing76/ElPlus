@@ -10,3 +10,4 @@ static ElPlus.ElLocaleData.KoKR.get -> System.Collections.Generic.IReadOnlyDicti
 static ElPlus.ElLocaleData.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static ElPlus.ElLocaleData.ZhCN.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
 static ElPlus.ElLocaleData.ZhTW.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+static ElPlus.ElDateEngine.BuildMonthCells(int year, System.DateTime? selected, System.Func<System.DateTime, bool>? disabledDate, System.DateTime today, System.Func<int, string!>? monthLabel) -> System.Collections.Generic.IReadOnlyList<ElPlus.ElDateCell!>!

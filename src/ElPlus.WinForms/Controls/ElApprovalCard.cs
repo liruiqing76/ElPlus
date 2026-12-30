@@ -43,15 +43,15 @@ public class ElApprovalCard : ElControlBase
         Reject,
     }
 
-    private string _title = "操作确认";
+    private string _title = string.Empty;
     private string? _toolName;
     private string? _description;
     private string? _arguments;
     private ElApprovalRiskLevel _riskLevel = ElApprovalRiskLevel.Medium;
     private ElApprovalDecision _decision = ElApprovalDecision.Pending;
-    private string _approveText = "允许本次";
-    private string _alwaysText = "始终允许";
-    private string _rejectText = "拒绝";
+    private string _approveText = string.Empty;
+    private string _alwaysText = string.Empty;
+    private string _rejectText = string.Empty;
     private bool _allowAlways = true;
     private ActionButton _hoverButton = ActionButton.None;
     private ActionButton _pressedButton = ActionButton.None;
@@ -66,11 +66,11 @@ public class ElApprovalCard : ElControlBase
         UpdatePreferredHeight();
     }
 
-    /// <summary>审批标题，默认“操作确认”。</summary>
-    [DefaultValue("操作确认")]
+    /// <summary>审批标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“操作确认”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.approval.title");
         set
         {
             var next = value ?? string.Empty;
@@ -145,28 +145,28 @@ public class ElApprovalCard : ElControlBase
         }
     }
 
-    /// <summary>“允许本次”按钮文案，默认“允许本次”。</summary>
-    [DefaultValue("允许本次")]
+    /// <summary>“允许本次”按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“允许本次”）。</summary>
+    [DefaultValue("")]
     public string ApproveText
     {
-        get => _approveText;
-        set => SetButtonText(ref _approveText, value, "允许本次");
+        get => _approveText.Length > 0 ? _approveText : ElWinLocale.Current.Get("el.ai.approval.approve");
+        set => SetButtonText(ref _approveText, value);
     }
 
-    /// <summary>“始终允许”按钮文案，默认“始终允许”。</summary>
-    [DefaultValue("始终允许")]
+    /// <summary>“始终允许”按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“始终允许”）。</summary>
+    [DefaultValue("")]
     public string AlwaysText
     {
-        get => _alwaysText;
-        set => SetOptionalText(ref _alwaysText, value, "始终允许");
+        get => _alwaysText.Length > 0 ? _alwaysText : ElWinLocale.Current.Get("el.ai.approval.always");
+        set => SetButtonText(ref _alwaysText, value);
     }
 
-    /// <summary>“拒绝”按钮文案，默认“拒绝”。</summary>
-    [DefaultValue("拒绝")]
+    /// <summary>“拒绝”按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“拒绝”）。</summary>
+    [DefaultValue("")]
     public string RejectText
     {
-        get => _rejectText;
-        set => SetButtonText(ref _rejectText, value, "拒绝");
+        get => _rejectText.Length > 0 ? _rejectText : ElWinLocale.Current.Get("el.ai.approval.reject");
+        set => SetButtonText(ref _rejectText, value);
     }
 
     /// <summary>是否显示“始终允许”按钮，默认 true。</summary>
@@ -211,17 +211,17 @@ public class ElApprovalCard : ElControlBase
     /// <summary>取风险等级对应的徽标文案、背景色与前景色。</summary>
     internal static (string Label, Color Background, Color Foreground) GetRiskVisual(ElWinTheme theme, ElApprovalRiskLevel risk) => risk switch
     {
-        ElApprovalRiskLevel.Low => ("低风险", theme.Color("SuccessLight9"), theme.Color("Success")),
-        ElApprovalRiskLevel.High => ("高风险", theme.Color("DangerLight9"), theme.Color("Danger")),
-        _ => ("中风险", theme.Color("WarningLight9"), theme.Color("Warning")),
+        ElApprovalRiskLevel.Low => (ElWinLocale.Current.Get("el.ai.risk.low"), theme.Color("SuccessLight9"), theme.Color("Success")),
+        ElApprovalRiskLevel.High => (ElWinLocale.Current.Get("el.ai.risk.high"), theme.Color("DangerLight9"), theme.Color("Danger")),
+        _ => (ElWinLocale.Current.Get("el.ai.risk.medium"), theme.Color("WarningLight9"), theme.Color("Warning")),
     };
 
     /// <summary>取决策结果对应的结果条文案、背景色与前景色；等待决定时返回空文案。</summary>
     internal static (string Label, Color Background, Color Foreground) GetDecisionVisual(ElWinTheme theme, ElApprovalDecision decision) => decision switch
     {
-        ElApprovalDecision.Approved => ("已允许本次", theme.Color("SuccessLight9"), theme.Color("Success")),
-        ElApprovalDecision.ApprovedAlways => ("已始终允许该操作", theme.Color("SuccessLight9"), theme.Color("Success")),
-        ElApprovalDecision.Rejected => ("已拒绝该操作", theme.Color("DangerLight9"), theme.Color("Danger")),
+        ElApprovalDecision.Approved => (ElWinLocale.Current.Get("el.ai.decision.approved"), theme.Color("SuccessLight9"), theme.Color("Success")),
+        ElApprovalDecision.ApprovedAlways => (ElWinLocale.Current.Get("el.ai.decision.approvedAlways"), theme.Color("SuccessLight9"), theme.Color("Success")),
+        ElApprovalDecision.Rejected => (ElWinLocale.Current.Get("el.ai.decision.rejected"), theme.Color("DangerLight9"), theme.Color("Danger")),
         _ => (string.Empty, theme.Color("BgBase"), theme.Color("TextSecondary")),
     };
 
@@ -251,6 +251,14 @@ public class ElApprovalCard : ElControlBase
     protected override void OnThemeChanged()
     {
         base.OnThemeChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
         UpdatePreferredHeight();
         Invalidate();
     }
@@ -386,7 +394,7 @@ public class ElApprovalCard : ElControlBase
         {
             ElPainter.DrawText(
                 g,
-                "工具",
+                ElWinLocale.Current.Get("el.common.tool"),
                 Rectangle.Round(layout.ToolLabelRect),
                 smallFont,
                 textPlaceholder,
@@ -560,7 +568,7 @@ public class ElApprovalCard : ElControlBase
         if (!string.IsNullOrEmpty(ToolName))
         {
             y += ScaleF(ToolGapDip);
-            var labelWidth = Math.Max(1f, TextRenderer.MeasureText("工具", smallFont).Width);
+            var labelWidth = Math.Max(1f, TextRenderer.MeasureText(ElWinLocale.Current.Get("el.common.tool"), smallFont).Width);
             var height = (float)smallFont.Height;
             toolLabelRect = new RectangleF(left, y, labelWidth, height);
             toolRect = new RectangleF(toolLabelRect.Right + ScaleF(ToolLabelGapDip), y, Math.Max(0f, right - toolLabelRect.Right - ScaleF(ToolLabelGapDip)), height);
@@ -713,21 +721,9 @@ public class ElApprovalCard : ElControlBase
         RefreshState();
     }
 
-    private void SetButtonText(ref string field, string? value, string fallback)
+    private void SetButtonText(ref string field, string? value)
     {
-        var next = string.IsNullOrWhiteSpace(value) ? fallback : value!;
-        if (field == next)
-        {
-            return;
-        }
-
-        field = next;
-        RefreshState();
-    }
-
-    private void SetOptionalText(ref string field, string? value, string fallback)
-    {
-        var next = string.IsNullOrWhiteSpace(value) ? fallback : value!;
+        var next = string.IsNullOrWhiteSpace(value) ? string.Empty : value!;
         if (field == next)
         {
             return;

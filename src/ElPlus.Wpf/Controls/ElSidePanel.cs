@@ -39,27 +39,33 @@ public class ElSidePanel : ContentControl
     /// <summary>头部扩展内容。</summary>
     public object? HeaderExtra { get => GetValue(HeaderExtraProperty); set => SetValue(HeaderExtraProperty, value); }
 
-    /// <summary>关闭事件。</summary>
+    /// <summary>关闭事件：<see cref="IsOpen"/> 由 true 变为 false 时触发（点关闭按钮或外部设置均触发）。</summary>
     public event RoutedEventHandler? Closed;
 
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        if (_closeButton != null) _closeButton.Click -= OnCloseClick;
+        if (_closeButton != null)
+        {
+            _closeButton.Click -= OnCloseClick;
+        }
+
         _closeButton = GetTemplateChild(PartCloseButton) as Button;
-        if (_closeButton != null) _closeButton.Click += OnCloseClick;
+        if (_closeButton != null)
+        {
+            _closeButton.Click += OnCloseClick;
+        }
     }
 
     private static void OnIsOpenChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var panel = (ElSidePanel)d;
-        panel.Visibility = (bool)e.NewValue ? Visibility.Visible : Visibility.Collapsed;
+        if ((bool)e.OldValue && !(bool)e.NewValue)
+        {
+            panel.Closed?.Invoke(panel, new RoutedEventArgs());
+        }
     }
 
-    private void OnCloseClick(object sender, RoutedEventArgs e)
-    {
-        IsOpen = false;
-        Closed?.Invoke(this, e);
-    }
+    private void OnCloseClick(object sender, RoutedEventArgs e) => IsOpen = false;
 }

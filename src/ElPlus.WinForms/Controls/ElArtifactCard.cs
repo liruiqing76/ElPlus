@@ -30,12 +30,12 @@ public class ElArtifactCard : ElControlBase
     private const float ButtonRadiusDip = 4f;
     private const float MinHeightDip = 60f;
 
-    private string _title = "未命名产物";
+    private string _title = string.Empty;
     private ElArtifactKind _kind = ElArtifactKind.File;
     private string? _subtitle;
     private string? _preview;
     private string? _sizeText;
-    private string _downloadText = "下载";
+    private string _downloadText = string.Empty;
     private bool _hoverDownload;
     private bool _pressedDownload;
     private bool _updatingHeight;
@@ -49,11 +49,11 @@ public class ElArtifactCard : ElControlBase
         UpdatePreferredHeight();
     }
 
-    /// <summary>产物标题，默认“未命名产物”。</summary>
-    [DefaultValue("未命名产物")]
+    /// <summary>产物标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“未命名产物”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.artifact.untitled");
         set
         {
             var next = value ?? string.Empty;
@@ -139,11 +139,11 @@ public class ElArtifactCard : ElControlBase
         }
     }
 
-    /// <summary>下载按钮文案，默认“下载”。</summary>
-    [DefaultValue("下载")]
+    /// <summary>下载按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“下载”）。</summary>
+    [DefaultValue("")]
     public string DownloadText
     {
-        get => _downloadText;
+        get => _downloadText.Length > 0 ? _downloadText : ElWinLocale.Current.Get("el.ai.artifact.download");
         set
         {
             var next = value ?? string.Empty;
@@ -170,9 +170,9 @@ public class ElArtifactCard : ElControlBase
     /// <summary>取产物类型对应的徽标文案与前景 / 背景色（语义令牌）。</summary>
     internal static (string Label, Color Background, Color Foreground) GetKindVisual(ElWinTheme theme, ElArtifactKind kind) => kind switch
     {
-        ElArtifactKind.Chart => ("图表", theme.Color("PrimaryLight9"), theme.Color("Primary")),
-        ElArtifactKind.Code => ("代码", theme.Color("SuccessLight9"), theme.Color("Success")),
-        _ => ("文件", theme.Color("FillLight"), theme.Color("TextSecondary")),
+        ElArtifactKind.Chart => (ElWinLocale.Current.Get("el.ai.artifact.chart"), theme.Color("PrimaryLight9"), theme.Color("Primary")),
+        ElArtifactKind.Code => (ElWinLocale.Current.Get("el.ai.artifact.code"), theme.Color("SuccessLight9"), theme.Color("Success")),
+        _ => (ElWinLocale.Current.Get("el.ai.artifact.file"), theme.Color("FillLight"), theme.Color("TextSecondary")),
     };
 
     /// <inheritdoc />
@@ -199,6 +199,14 @@ public class ElArtifactCard : ElControlBase
     protected override void OnThemeChanged()
     {
         base.OnThemeChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
         UpdatePreferredHeight();
         Invalidate();
     }

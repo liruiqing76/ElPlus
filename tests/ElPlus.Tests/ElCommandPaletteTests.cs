@@ -161,6 +161,129 @@ public class ElCommandPaletteTests
     }
 
     [Fact]
+    public void Open_InWindow_ShouldDetachRestoreParentAndCloseOverlay()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var palette = new ElCommandPalette
+            {
+                Visibility = Visibility.Collapsed,
+                ItemsSource = new[] { new ElCommandPaletteItem { Title = "打开设置" } },
+            };
+            var grid = new Grid();
+            var marker = new TextBlock { Text = "root" };
+            grid.Children.Add(marker);
+            grid.Children.Add(palette);
+            var window = Wpf.ShowOffscreen(grid, 640, 420);
+            try
+            {
+                Wpf.DoEvents();
+                palette.Open();
+                Wpf.DoEvents();
+                Assert.True(palette.IsOpen);
+                Assert.Equal(1, OverlayManager.GetOpenCount(window));
+                Assert.Equal(Visibility.Visible, palette.Visibility);
+                Assert.False(grid.Children.Contains(palette));
+
+                palette.Close();
+                Wpf.DoEvents();
+                Assert.False(palette.IsOpen);
+                Assert.Equal(0, OverlayManager.GetOpenCount(window));
+                Assert.Equal(Visibility.Collapsed, palette.Visibility);
+                Assert.Equal(1, grid.Children.IndexOf(palette));
+                Assert.Same(grid, palette.Parent);
+            }
+            finally
+            {
+                window.Close();
+                Wpf.DoEvents();
+            }
+        });
+    }
+
+    [Fact]
+    public void Open_InNotLoadedWindow_ShouldRollbackStateAndRestoreParent()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var palette = new ElCommandPalette { Visibility = Visibility.Collapsed };
+            var grid = new Grid();
+            grid.Children.Add(new TextBlock { Text = "root" });
+            grid.Children.Add(palette);
+            var window = new Window { Content = grid, Width = 400, Height = 300, ShowInTaskbar = false, ShowActivated = false };
+            Assert.Throws<InvalidOperationException>(() => palette.Open());
+            Assert.False(palette.IsOpen);
+            Assert.Equal(Visibility.Collapsed, palette.Visibility);
+            Assert.Equal(1, grid.Children.IndexOf(palette));
+            Assert.Same(grid, palette.Parent);
+            Assert.Equal(0, OverlayManager.GetOpenCount(window));
+        });
+    }
+
+    [Fact]
+    public void Open_UnsupportedParent_ShouldRollbackAndThrow()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var palette = new ElCommandPalette { Visibility = Visibility.Collapsed };
+            var presenter = new ContentPresenter { Content = palette };
+            var window = Wpf.ShowOffscreen(presenter, 400, 300);
+            try
+            {
+                Wpf.DoEvents();
+                Assert.Throws<InvalidOperationException>(() => palette.Open());
+                Assert.False(palette.IsOpen);
+                Assert.Equal(Visibility.Collapsed, palette.Visibility);
+                Assert.Same(palette, presenter.Content);
+                Assert.Equal(0, OverlayManager.GetOpenCount(window));
+            }
+            finally
+            {
+                window.Close();
+                Wpf.DoEvents();
+            }
+        });
+    }
+
+    [Fact]
+    public void Unloaded_ShouldCloseOpenOverlay()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var palette = new ElCommandPalette
+            {
+                Visibility = Visibility.Collapsed,
+                ItemsSource = new[] { new ElCommandPaletteItem { Title = "打开设置" } },
+            };
+            var grid = new Grid();
+            grid.Children.Add(new TextBlock { Text = "root" });
+            grid.Children.Add(palette);
+            var window = Wpf.ShowOffscreen(grid, 640, 420);
+            try
+            {
+                Wpf.DoEvents();
+                palette.Open();
+                Wpf.DoEvents();
+                Assert.Equal(1, OverlayManager.GetOpenCount(window));
+                palette.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
+                Wpf.DoEvents();
+                Assert.False(palette.IsOpen);
+                Assert.Equal(Visibility.Collapsed, palette.Visibility);
+                Assert.Equal(1, grid.Children.IndexOf(palette));
+            }
+            finally
+            {
+                window.Close();
+                Wpf.DoEvents();
+            }
+        });
+    }
+
+    [Fact]
     public void HotKey_ShouldToggleWhenEnabled()
     {
         Wpf.EnsureTheme();

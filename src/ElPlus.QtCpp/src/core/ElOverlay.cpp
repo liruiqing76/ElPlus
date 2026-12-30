@@ -220,9 +220,10 @@ ElOverlayPosition computeOverlayPosition(const QRect& anchorRect, const QSize& s
             y = vp.y() + vp.height() - h;
             w = vp.width();
         }
-        Q_UNUSED(w);
         result.x = x;
         result.y = y;
+        result.width = w;
+        result.height = h;
         return result;
     }
 
@@ -265,6 +266,8 @@ ElOverlayPosition computeOverlayPosition(const QRect& anchorRect, const QSize& s
     }
     result.x = x;
     result.y = y;
+    result.width = width;
+    result.height = height;
     result.resolvedPlacement = resolved;
     return result;
 }
@@ -305,6 +308,10 @@ QList<ElOverlay*> ElOverlayManager::activeOverlays() const {
 }
 
 // ── ElOverlay ──────────────────────────────────────────────────────────────
+ElOverlay::~ElOverlay() {
+    ElOverlayManager::instance().unregisterOverlay(this);
+}
+
 ElOverlay::ElOverlay(QWidget* parent) : ElWidget(parent) {
     setWindowFlags(Qt::Popup | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
     setAttribute(Qt::WA_TranslucentBackground, true);
@@ -481,6 +488,9 @@ void ElOverlay::reposition() {
     resize(width, height);
     const ElOverlayPosition pos = computeOverlayPosition(
         anchor, QSize(width, height), m_placement, m_offset, viewportRect());
+    if (pos.width > 0 && pos.height > 0 && (pos.width != this->width() || pos.height != this->height())) {
+        resize(pos.width, pos.height);
+    }
     m_resolvedPlacement = pos.resolvedPlacement;
     move(pos.x, pos.y);
 }
@@ -495,6 +505,15 @@ void ElOverlay::closeOverlay() {
     hide();
     ElOverlayManager::instance().unregisterOverlay(this);
     emit closed();
+    scheduleDeleteOnClose();
+}
+
+void ElOverlay::scheduleDeleteOnClose() {
+    if (!testAttribute(Qt::WA_DeleteOnClose) || m_deleteScheduled) {
+        return;
+    }
+    m_deleteScheduled = true;
+    deleteLater();
 }
 
 void ElOverlay::toggle() {
@@ -509,6 +528,7 @@ void ElOverlay::hideEvent(QHideEvent* event) {
         ElOverlayManager::instance().unregisterOverlay(this);
         emit closed();
     }
+    scheduleDeleteOnClose();
 }
 
 void ElOverlay::keyPressEvent(QKeyEvent* event) {
@@ -875,7 +895,7 @@ QSize ElPopconfirm::bodySizeHint() const {
     const double confirmW = buttonPad.left + buttonPad.right + textWidth(m_confirmText, font);
     const double cancelW = buttonPad.left + buttonPad.right + textWidth(m_cancelText, font);
     const double width = qMax(metrics.horizontalAdvance(m_title),
-                              confirmW + cancelW + buttonGapInner) + 8;
+                              confirmW + cancelW + buttonGap + buttonGapInner) + 8;
     const double height = metrics.height() * 1.4 + tokenThickness(QStringLiteral("ElPopconfirmMessageGap")).bottom
         + buttonH;
     return QSize(qRound(qMax(width, 180.0)), qRound(height));

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Drawing;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -565,7 +564,7 @@ public class ElAiM4ControlsTests
 
                 using var form = WinFormsTestHost.ShowOffscreen(markdown, 540, 320);
                 Paint(markdown);
-                var preview = GetField<RichTextBox>(markdown, "_preview")!;
+                var preview = markdown.PreviewBox;
                 markdown.Source = "# 构建计划\n\n```bash\nnpm run build -- --mode production\n```\n";
                 Assert.Equal(1, changes);
                 Paint(markdown);
@@ -643,7 +642,8 @@ public class ElAiM4ControlsTests
 
     private static string ReadClipboardText()
     {
-        for (var attempt = 0; attempt < 20; attempt++)
+        var deadline = System.Diagnostics.Stopwatch.StartNew();
+        while (deadline.ElapsedMilliseconds < 2000)
         {
             try
             {
@@ -655,10 +655,10 @@ public class ElAiM4ControlsTests
             }
             catch (Exception)
             {
-                // 剪贴板可能被其他进程短暂占用，稍后重试
+                // 剪贴板可能被其他进程短暂占用，继续轮询
             }
 
-            Thread.Sleep(25);
+            WinFormsTestHost.DoEvents();
         }
 
         return Clipboard.GetText();
@@ -695,19 +695,5 @@ public class ElAiM4ControlsTests
         }
 
         return false;
-    }
-
-    private static T? GetField<T>(object target, string name)
-        where T : class
-    {
-        var type = target.GetType();
-        FieldInfo? field = null;
-        while (type is not null && field is null)
-        {
-            field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            type = type.BaseType;
-        }
-
-        return field?.GetValue(target) as T;
     }
 }

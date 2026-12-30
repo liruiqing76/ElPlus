@@ -23,24 +23,25 @@ public class ElChartTooltipTests
 
                 // 渲染一次以填充拾取上下文
                 chart.Refresh();
-                using (var bitmap = new Bitmap(chart.Width, chart.Height))
-                {
-                    chart.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
-                }
-
-                var hitTest = chart.GetType().GetMethod("HitTestCategoryIndex", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                Assert.NotNull(hitTest);
+                Render(chart);
 
                 // 命中绘图区内各类目（绘图区约占控件中下部，类目沿 X 均分）
                 var plotTop = chart.Height / 3;
-                var index0 = (int)hitTest!.Invoke(chart, new object[] { chart.Width / 8, plotTop })!;
-                var index3 = (int)hitTest.Invoke(chart, new object[] { chart.Width * 7 / 8, plotTop })!;
+                var index0 = chart.HitTestCategoryIndex(chart.Width / 8, plotTop);
+                var index3 = chart.HitTestCategoryIndex(chart.Width * 7 / 8, plotTop);
                 Assert.Equal(0, index0);
                 Assert.Equal(3, index3);
 
                 // X 越界应不命中
-                var outside = (int)hitTest.Invoke(chart, new object[] { -5, plotTop })!;
-                Assert.Equal(-1, outside);
+                Assert.Equal(-1, chart.HitTestCategoryIndex(-5, plotTop));
+
+                // 悬停绘制 tooltip 不得抛异常（曾因未定义令牌 BgContainer 抛 KeyNotFoundException）
+                chart.UpdateHover(index0, plotTop);
+                Assert.Equal(0, chart.HoverIndex);
+                Render(chart);
+
+                chart.UpdateHover(-1, plotTop);
+                Assert.Equal(-1, chart.HoverIndex);
 
                 chart.ShowTooltip = false;
                 Assert.False(chart.ShowTooltip);
@@ -67,34 +68,27 @@ public class ElChartTooltipTests
                 using var form = WinFormsTestHost.ShowOffscreen(pie);
 
                 pie.Refresh();
-                using (var bitmap = new Bitmap(pie.Width, pie.Height))
-                {
-                    pie.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
-                }
-
-                var hitTest = pie.GetType().GetMethod("HitTestSliceIndex", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                Assert.NotNull(hitTest);
-                var centerField = pie.GetType().GetField("_pickCenter", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                Assert.NotNull(centerField);
+                Render(pie);
 
                 // 圆心用渲染缓存的真实值（受图例占位影响，不等于控件几何中心）
-                var center = (PointF)centerField!.GetValue(pie)!;
-                var right = (int)hitTest!.Invoke(pie, new object[] { (int)(center.X + 40), (int)center.Y })!;
+                var center = pie.PickCenter;
+                var right = pie.HitTestSliceIndex((int)(center.X + 40), (int)center.Y);
                 Assert.Equal(0, right);
 
+                // 悬停绘制 tooltip 不得抛异常
+                pie.UpdateHover(right);
+                Assert.Equal(0, pie.HoverIndex);
+                Render(pie);
+
                 // 圆心是扇区分界点（角度歧义），不做断言；圆外不命中
-                var outside = (int)hitTest.Invoke(pie, new object[] { 2, 2 })!;
-                Assert.Equal(-1, outside);
+                Assert.Equal(-1, pie.HitTestSliceIndex(2, 2));
 
                 // 环形模式：圆心落入内孔不命中（Refresh 强制同步重绘以更新拾取几何）
                 pie.InnerRatio = 0.55f;
                 pie.Refresh();
-                using (var bitmap = new Bitmap(pie.Width, pie.Height))
-                {
-                    pie.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
-                }
+                Render(pie);
 
-                var holeHit = (int)hitTest.Invoke(pie, new object[] { (int)center.X, (int)center.Y })!;
+                var holeHit = pie.HitTestSliceIndex((int)center.X, (int)center.Y);
                 Assert.Equal(-1, holeHit);
             }
             finally
@@ -102,5 +96,11 @@ public class ElChartTooltipTests
                 ElWinThemeManager.Reset();
             }
         });
+    }
+
+    private static void Render(Control control)
+    {
+        using var bitmap = new Bitmap(control.Width, control.Height);
+        control.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
     }
 }

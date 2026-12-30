@@ -51,6 +51,8 @@ QJsonValue tokenValueToJson(const ElTokenValue& value) {
                           value.thickness.right, value.thickness.bottom};
     case ElTokenKind::Font:
         return QJsonValue(value.text);
+    case ElTokenKind::FontWeight:
+        return QJsonValue(value.number);
     case ElTokenKind::Shadow:
         return QJsonObject{
             {QStringLiteral("blur"), value.shadow.blur},

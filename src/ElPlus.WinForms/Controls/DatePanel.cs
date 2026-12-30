@@ -654,7 +654,7 @@ internal sealed class DatePanel : Control
         }
 
         _cells = _view == ElDatePanelView.Month
-            ? ElDateEngine.BuildMonthCells(_viewDate.Year, _selected, _disabledDate, today)
+            ? ElDateEngine.BuildMonthCells(_viewDate.Year, _selected, _disabledDate, today, ElWinLocale.Current.CalendarMonth)
             : ElDateEngine.BuildYearCells(ElDateEngine.StartOfDecade(_viewDate.Year), _selected, _disabledDate, today);
     }
 

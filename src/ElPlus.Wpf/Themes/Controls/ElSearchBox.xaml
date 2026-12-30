@@ -3,8 +3,14 @@
                     xmlns:el="clr-namespace:ElPlus"
                     xmlns:icons="clr-namespace:ElPlus.Icons">
 
+    <!--
+        ElSearchBox 的默认样式。
+        约束：TargetType 固定为 el:ElSearchBox 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        结构：复用 ElInput（PART_Input），前缀图标取 ElIcons.Search，回车 / 防抖搜索由 C# 接线。
+    -->
+
     <Style TargetType="{x:Type el:ElSearchBox}">
-        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="MinWidth" Value="{DynamicResource ElSearchBoxMinWidth}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>

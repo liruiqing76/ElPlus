@@ -18,6 +18,8 @@ class ElOverlay;
 struct ElOverlayPosition {
     int x = 0;
     int y = 0;
+    int width = 0;
+    int height = 0;
     ElOverlayPlacement resolvedPlacement = ElOverlayPlacement::Bottom;
 };
 
@@ -57,6 +59,7 @@ class ElOverlay : public ElWidget {
     Q_OBJECT
 public:
     explicit ElOverlay(QWidget* parent = nullptr);
+    ~ElOverlay() override;
 
     bool isOpen() const { return m_isOpen; }
     ElOverlayPlacement placement() const { return m_placement; }
@@ -118,6 +121,9 @@ protected:
     int m_hideAfter = 0;
     QTimer* m_showTimer = nullptr;
     QTimer* m_hideTimer = nullptr;
+    bool m_deleteScheduled = false;
+
+    void scheduleDeleteOnClose();
 };
 
 /** @brief 文字提示（对应 ElTooltip）。 */

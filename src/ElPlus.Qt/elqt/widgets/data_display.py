@@ -951,8 +951,12 @@ class ElTable(ElWidget):
         super().keyPressEvent(event)
 
 
-#: 与 Element Plus 2 命名空间对齐：``ElTableV2`` 为 ``ElTable`` 的别名。
-ElTableV2 = ElTable
+class ElTableV2(ElTable):
+    """表格 V2 兼容入口（对应 Element Plus ``el-table-v2``）。
+
+    别名占位：当前直接复用 :class:`ElTable` 的渲染、排序、选择与滚动能力，
+    暂未实现虚拟滚动 / 固定列等 V2 特性；大数据量场景请注意性能限制。
+    """
 
 
 # ---------------------------------------------------------------------------
@@ -3177,8 +3181,12 @@ class ElTree(ElWidget):
         super().wheelEvent(event)
 
 
-#: 与 Element Plus 2 命名空间对齐：``ElTreeV2`` 为 ``ElTree`` 的别名。
-ElTreeV2 = ElTree
+class ElTreeV2(ElTree):
+    """树形控件 V2 兼容入口（对应 Element Plus ``el-tree-v2``）。
+
+    别名占位：当前直接复用 :class:`ElTree` 的展开、勾选、过滤与滚动绘制，
+    暂未实现虚拟滚动与大数据量优化；大数据量场景请注意性能限制。
+    """
 
 
 class ElTableRow:

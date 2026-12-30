@@ -135,7 +135,6 @@ void ElFormItem::layoutField() {
     const QFont errorFont = makePixelFont(tokenNumber(QStringLiteral("ElFormItemErrorFontSize")));
     const QFontMetricsF em(errorFont);
     const ElThickness labelMargin = tokenThickness(QStringLiteral("ElFormItemLabelMargin"));
-    const double errorMargin = tokenThickness(QStringLiteral("ElFormItemErrorMargin")).top;
     const double labelH = m_labelTop ? lm.height() + tokenThickness(QStringLiteral("ElFormItemTopLabelMargin")).top : 0;
     const double fieldHeight = qMax(m_field->sizeHint().height(), 24);
     const double fieldX = m_labelTop ? 0.0 : m_labelWidth + labelMargin.left;

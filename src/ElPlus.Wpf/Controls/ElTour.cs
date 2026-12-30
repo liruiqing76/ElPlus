@@ -45,6 +45,7 @@ public class ElTour : Control
     private readonly ICommand _nextCommand;
     private readonly ICommand _skipCommand;
     private OverlayHandle? _handle;
+    private Window? _hostWindow;
     private bool _closing;
 
     static ElTour()
@@ -226,6 +227,20 @@ public class ElTour : Control
             return;
         }
 
+        // 首次打开后引导卡片会把本控件移入浮层内容树，后续切换步骤时 Window.GetWindow(this) 可能为 null，
+        // 因此缓存宿主窗口，避免回退到其他（可能未加载 / 已关闭）窗口导致 OverlayManager 抛错。
+        var window = Window.GetWindow(this) ?? _hostWindow;
+        if (window is null || !window.IsLoaded)
+        {
+            window = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsLoaded && w.IsActive)
+                ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsLoaded);
+        }
+
+        if (window is not null)
+        {
+            _hostWindow = window;
+        }
+
         CloseOverlay();
         if (Steps.Count == 0)
         {
@@ -234,9 +249,6 @@ public class ElTour : Control
 
         UpdateCurrentStep();
         var step = Steps[Math.Clamp(CurrentIndex, 0, Steps.Count - 1)];
-        var window = Window.GetWindow(this)
-            ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
-            ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault();
         var target = FindNamedElement(window, step.Target)
             ?? window?.Content as FrameworkElement;
         if (target is null || TryFindResource("ElTourCardTemplate") is not DataTemplate dataTemplate)

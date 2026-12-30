@@ -141,7 +141,7 @@ ElTheme.Toggle();
 
 ### WinForms 本地化（`ElWinLocale`）
 
-WinForms 与 WPF 共用 `ElPlus.Core` 的 `ElLocaleData`（8 套语言 × 99 个键），门面为 `ElWinLocale`：
+WinForms 与 WPF 共用 `ElPlus.Core` 的 `ElLocaleData`（8 套语言 × 193 个键），门面为 `ElWinLocale`：
 
 ```csharp
 // 全局切换（未知标识回落到简体中文）

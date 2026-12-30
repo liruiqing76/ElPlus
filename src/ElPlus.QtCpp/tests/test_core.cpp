@@ -2,6 +2,7 @@
 #include <ElPlus/ElConfig.h>
 #include <ElPlus/ElIcons.h>
 #include <ElPlus/ElLocale.h>
+#include <ElPlus/ElOverlay.h>
 #include <ElPlus/ElPainting.h>
 #include <ElPlus/ElTheme.h>
 #include <ElPlus/ElTokens.h>
@@ -21,7 +22,7 @@ private slots:
     void themeSwitchEmitsAndFailsAtomically();
     void localeResolution();
     void iconsResolveAndRender();
-    void overlayPositionPlaceholder();
+    void overlayPositionCompute();
 };
 
 void TestCore::colorParsingAndMix() {
@@ -171,9 +172,65 @@ void TestCore::iconsResolveAndRender() {
     QVERIFY(!pixmap.isNull());
 }
 
-void TestCore::overlayPositionPlaceholder() {
-    // 核心阶段占位，浮层加入后由 test_overlay 覆盖方位算法
-    QVERIFY(true);
+void TestCore::overlayPositionCompute() {
+    const QRect anchor(400, 300, 100, 40);
+    const QSize size(200, 100);
+    const QRect viewport(0, 0, 1000, 800);
+
+    QCOMPARE(parseOverlayPlacement(QStringLiteral("bottom-start")), ElOverlayPlacement::BottomStart);
+    QCOMPARE(parseOverlayPlacement(QStringLiteral("ViewportBottomEdge")),
+             ElOverlayPlacement::ViewportBottomEdge);
+    QCOMPARE(overlayPlacementName(ElOverlayPlacement::TopEnd), QStringLiteral("TopEnd"));
+    QVERIFY_THROWS_EXCEPTION(ElTokenError, parseOverlayPlacement(QStringLiteral("nope")));
+
+    const ElOverlayPosition bottom = computeOverlayPosition(anchor, size, ElOverlayPlacement::Bottom, 0, viewport);
+    QCOMPARE(bottom.x, 350);
+    QCOMPARE(bottom.y, 340);
+    QCOMPARE(bottom.width, 200);
+    QCOMPARE(bottom.height, 100);
+    QCOMPARE(bottom.resolvedPlacement, ElOverlayPlacement::Bottom);
+
+    const ElOverlayPosition bottomStart = computeOverlayPosition(anchor, size, ElOverlayPlacement::BottomStart, 8, viewport);
+    QCOMPARE(bottomStart.x, 400);
+    QCOMPARE(bottomStart.y, 348);
+
+    const ElOverlayPosition flippedTop = computeOverlayPosition(
+        QRect(400, 760, 100, 40), size, ElOverlayPlacement::Bottom, 0, viewport);
+    QCOMPARE(flippedTop.resolvedPlacement, ElOverlayPlacement::Top);
+    QCOMPARE(flippedTop.y, 660);
+    QCOMPARE(flippedTop.width, 200);
+    QCOMPARE(flippedTop.height, 100);
+
+    const ElOverlayPosition clamped = computeOverlayPosition(
+        QRect(0, 0, 20, 20), QSize(400, 300), ElOverlayPlacement::BottomStart, 0, viewport);
+    QCOMPARE(clamped.x, 8);
+    QCOMPARE(clamped.y, 20);
+
+    const ElOverlayPosition center = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportCenter, 0, viewport);
+    QCOMPARE(center.x, 400);
+    QCOMPARE(center.y, 350);
+    QCOMPARE(center.width, 200);
+    QCOMPARE(center.height, 100);
+
+    const ElOverlayPosition leftEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportLeftEdge, 0, viewport);
+    QCOMPARE(leftEdge.x, 0);
+    QCOMPARE(leftEdge.y, 0);
+    QCOMPARE(leftEdge.width, 200);
+    QCOMPARE(leftEdge.height, 800);
+    const ElOverlayPosition rightEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportRightEdge, 0, viewport);
+    QCOMPARE(rightEdge.x, 800);
+    QCOMPARE(rightEdge.width, 200);
+    QCOMPARE(rightEdge.height, 800);
+    const ElOverlayPosition topEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportTopEdge, 0, viewport);
+    QCOMPARE(topEdge.x, 0);
+    QCOMPARE(topEdge.y, 0);
+    QCOMPARE(topEdge.width, 1000);
+    QCOMPARE(topEdge.height, 100);
+    const ElOverlayPosition bottomEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportBottomEdge, 0, viewport);
+    QCOMPARE(bottomEdge.x, 0);
+    QCOMPARE(bottomEdge.y, 700);
+    QCOMPARE(bottomEdge.width, 1000);
+    QCOMPARE(bottomEdge.height, 100);
 }
 
 QTEST_MAIN(TestCore)

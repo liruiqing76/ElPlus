@@ -161,7 +161,12 @@ private:
     bool m_dragging = false;
 };
 
-/** @brief 固钉容器（对应 ElAffix）：包裹内容控件并暴露偏移属性。 */
+/**
+ * @brief 固钉容器（对应 ElAffix）：包裹内容控件并暴露偏移属性。
+ *
+ * 限制：QtCpp 版不会自动监听滚动容器，需由宿主根据滚动位置调用 `setFixed()`；
+ * 固定状态变化会触发 `change(bool)` 信号。
+ */
 class ElAffix : public ElWidget {
     Q_OBJECT
 public:
@@ -171,7 +176,7 @@ public:
     double offsetTop() const { return m_offsetTop; }
     void setOffsetTop(double offset) { m_offsetTop = offset; }
     bool isFixed() const { return m_fixed; }
-    void setFixed(bool fixed) { m_fixed = fixed; update(); }
+    void setFixed(bool fixed);
     QSize sizeHint() const override;
 
 signals:
@@ -188,7 +193,12 @@ private:
     bool m_fixed = false;
 };
 
-/** @brief 回到顶部按钮（对应 ElBacktop）。 */
+/**
+ * @brief 回到顶部按钮（对应 ElBacktop）。
+ *
+ * 限制：QtCpp 版不绑定滚动容器，`visibilityHeight` 仅保存属性，显隐由宿主控制；
+ * 点击时发出 `clicked()`。
+ */
 class ElBacktop : public ElWidget {
     Q_OBJECT
 public:

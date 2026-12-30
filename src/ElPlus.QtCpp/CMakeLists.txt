@@ -3,11 +3,17 @@ project(ElPlusQtCpp VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
-option(ELPLUS_QT_BUILD_TESTS "Build ElPlus.QtCpp tests" ON)
-option(ELPLUS_QT_BUILD_DEMO "Build ElPlus.QtCpp demo" ON)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_elplus_qt_top_level ON)
+else()
+    set(_elplus_qt_top_level OFF)
+endif()
+option(ELPLUS_QT_BUILD_TESTS "Build ElPlus.QtCpp tests" ${_elplus_qt_top_level})
+option(ELPLUS_QT_BUILD_DEMO "Build ElPlus.QtCpp demo" ${_elplus_qt_top_level})
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Svg)
 
@@ -29,7 +35,11 @@ add_library(ElPlusQt STATIC ${ELPLUS_QT_HEADERS} ${ELPLUS_QT_SOURCES})
 add_library(ElPlus::Qt ALIAS ElPlusQt)
 target_include_directories(ElPlusQt PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_link_libraries(ElPlusQt PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Svg)
-target_compile_definitions(ElPlusQt PUBLIC QT_NO_CAST_FROM_ASCII_DISABLED)
+if(MSVC)
+    target_compile_options(ElPlusQt PRIVATE /W4)
+else()
+    target_compile_options(ElPlusQt PRIVATE -Wall -Wextra)
+endif()
 
 qt_add_resources(ElPlusQt "elplus_tokens"
     PREFIX "/elplus/data"

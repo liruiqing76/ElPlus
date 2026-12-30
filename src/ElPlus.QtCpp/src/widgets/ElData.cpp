@@ -10,6 +10,7 @@
 #include <QPainterPath>
 #include <QResizeEvent>
 #include <QTimer>
+#include <QWheelEvent>
 #include <algorithm>
 #include <numeric>
 
@@ -39,6 +40,7 @@ ElTable::ElTable(const QList<ElTableColumn>& columns, const QList<ElTableRow>& r
 
 void ElTable::setColumns(const QList<ElTableColumn>& columns) {
     m_columns = columns;
+    m_scroll = 0;
     updateGeometry();
     update();
 }
@@ -47,6 +49,7 @@ void ElTable::setRows(const QList<ElTableRow>& rows) {
     m_rows = rows;
     m_currentRow = -1;
     m_hoverRow = -1;
+    m_scroll = 0;
     updateGeometry();
     update();
 }
@@ -63,6 +66,20 @@ void ElTable::setCurrentRow(int row) {
     m_currentRow = next;
     emit currentRowChanged(m_currentRow);
     update();
+}
+
+void ElTable::setScrollOffset(double offset) {
+    const double clamped = qBound(0.0, offset, maxScroll());
+    if (qFuzzyCompare(clamped + 1.0, m_scroll + 1.0)) return;
+    m_scroll = clamped;
+    update();
+}
+
+double ElTable::maxScroll() const {
+    const double borderWidth = tokenThickness(QStringLiteral("ElTableBorderWidth")).left;
+    const double viewportH = height() - borderWidth * 2 - (m_showHeader ? headerHeight() : 0.0);
+    const double contentH = m_rows.size() * rowHeight();
+    return qMax(0.0, contentH - qMax(0.0, viewportH));
 }
 
 double ElTable::rowHeight() const {
@@ -176,14 +193,23 @@ void ElTable::paintContent(QPainter* painter) {
                               lineColor.toQColor());
         }
     }
-    double y = top + (m_showHeader ? headerH : 0.0);
+    const double rowsTop = top + (m_showHeader ? headerH : 0.0);
+    const double rowsBottom = rect.bottom() - borderWidth;
+    const double scroll = qBound(0.0, m_scroll, maxScroll());
+    const QRectF rowsViewport(left, rowsTop, right - left, qMax(0.0, rowsBottom - rowsTop));
     if (m_rows.isEmpty()) {
-        drawText(painter, QRectF(left, y, right - left, rowH),
+        drawText(painter, rowsViewport,
                  localeText(QStringLiteral("el.common.noData"), QStringLiteral("无数据")),
                  cellFont, color(QStringLiteral("TextPlaceholder")), int(Qt::AlignCenter));
     } else {
+        painter->save();
+        painter->setClipRect(rowsViewport, Qt::IntersectClip);
+        double y = rowsTop - scroll;
         for (int row = 0; row < m_rows.size(); ++row) {
-            if (y + rowH > rect.bottom()) break;
+            if (y + rowH <= rowsTop || y >= rowsBottom) {
+                y += rowH;
+                continue;
+            }
             if (row == m_currentRow) {
                 painter->fillRect(QRectF(left, y, right - left, rowH),
                                   color(QStringLiteral("PrimaryLight9")).toQColor());
@@ -213,16 +239,36 @@ void ElTable::paintContent(QPainter* painter) {
             }
             y += rowH;
         }
+        painter->restore();
     }
     painter->restore();
     Q_UNUSED(hm); Q_UNUSED(cm);
+}
+
+void ElTable::wheelEvent(QWheelEvent* event) {
+    const double maxS = maxScroll();
+    if (maxS <= 0) {
+        ElWidget::wheelEvent(event);
+        return;
+    }
+    const double step = rowHeight();
+    m_scroll = qBound(0.0, m_scroll - event->angleDelta().y() / 120.0 * step * 3.0, maxS);
+    update();
+    event->accept();
 }
 
 void ElTable::mouseMoveEvent(QMouseEvent* event) {
     const double headerH = m_showHeader ? headerHeight() : 0.0;
     const double rowH = rowHeight();
     const double borderWidth = tokenThickness(QStringLiteral("ElTableBorderWidth")).left;
-    const int row = int((event->position().y() - borderWidth - headerH) / qMax(1.0, rowH));
+    const double rowsTop = borderWidth + headerH;
+    const double rowsBottom = height() - borderWidth;
+    const double scroll = qBound(0.0, m_scroll, maxScroll());
+    const QPointF pos = event->position();
+    int row = -1;
+    if (pos.y() >= rowsTop && pos.y() <= rowsBottom) {
+        row = int((pos.y() - rowsTop + scroll) / qMax(1.0, rowH));
+    }
     m_hoverRow = (row >= 0 && row < m_rows.size()) ? row : -1;
     update();
     ElWidget::mouseMoveEvent(event);
@@ -262,7 +308,11 @@ void ElTable::mouseReleaseEvent(QMouseEvent* event) {
             return;
         }
         const double rowH = rowHeight();
-        const int row = int((pos.y() - borderWidth - headerH) / qMax(1.0, rowH));
+        const double rowsTop = borderWidth + headerH;
+        const double rowsBottom = height() - borderWidth;
+        const double scroll = qBound(0.0, m_scroll, maxScroll());
+        const int row = (pos.y() >= rowsTop && pos.y() <= rowsBottom)
+            ? int((pos.y() - rowsTop + scroll) / qMax(1.0, rowH)) : -1;
         if (row >= 0 && row < m_rows.size()) {
             setCurrentRow(row);
             emit rowClicked(row);
@@ -724,8 +774,24 @@ ElTree::ElTree(const QList<ElTreeNode>& nodes, QWidget* parent)
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
 }
 
-void ElTree::setNodes(const QList<ElTreeNode>& nodes) { m_nodes = nodes; updateGeometry(); update(); }
+void ElTree::setNodes(const QList<ElTreeNode>& nodes) { m_nodes = nodes; m_scroll = 0; updateGeometry(); update(); }
 void ElTree::addNode(const ElTreeNode& node) { m_nodes.append(node); updateGeometry(); update(); }
+
+void ElTree::setScrollOffset(double offset) {
+    const double clamped = qBound(0.0, offset, maxScroll());
+    if (qFuzzyCompare(clamped + 1.0, m_scroll + 1.0)) return;
+    m_scroll = clamped;
+    update();
+}
+
+double ElTree::maxScroll() const {
+    QList<FlatRow> rows;
+    const_cast<ElTree*>(this)->flatten(const_cast<QList<ElTreeNode>&>(m_nodes), 0, &rows);
+    const double rowH = scalar(this, QStringLiteral("ElTreeNodeHeight") + sizeVariant());
+    const double borderWidth = tokenThickness(QStringLiteral("ElTreeBorderWidth")).left;
+    const double viewportH = qMax(0.0, height() - borderWidth * 2);
+    return qMax(0.0, rows.size() * rowH - viewportH);
+}
 
 void ElTree::collectChecked(const QList<ElTreeNode>& nodes, QStringList* keys) const {
     for (const ElTreeNode& node : nodes) {
@@ -794,14 +860,22 @@ void ElTree::paintContent(QPainter* painter) {
     const ElThickness nodePad = tokenThickness(QStringLiteral("ElTreeNodePadding"));
     const QFont font = makeFont(QStringLiteral("ElTreeFontSize") + sizeVariant());
     const QFontMetricsF fm(font);
-    double y = borderWidth;
+    const double scroll = qBound(0.0, m_scroll, maxScroll());
+    const QRectF rowsViewport(rect.left() + borderWidth, rect.top() + borderWidth,
+                              qMax(0.0, rect.width() - borderWidth * 2),
+                              qMax(0.0, rect.height() - borderWidth * 2));
+    double y = rowsViewport.top() - scroll;
     painter->save();
     painter->setClipPath(roundedPath(rect.adjusted(borderWidth, borderWidth, -borderWidth, -borderWidth),
                                      qMax(0.0, radius - borderWidth)));
+    painter->setClipRect(rowsViewport, Qt::IntersectClip);
     for (int i = 0; i < rows.size(); ++i) {
-        if (y + rowH > rect.bottom()) break;
+        if (y + rowH <= rowsViewport.top() || y >= rowsViewport.bottom()) {
+            y += rowH;
+            continue;
+        }
         const FlatRow& row = rows.at(i);
-        const QRectF rowRect(rect.left() + borderWidth, y, rect.width() - borderWidth * 2, rowH);
+        const QRectF rowRect(rowsViewport.left(), y, rowsViewport.width(), rowH);
         if (rowRect.contains(mapFromGlobal(QCursor::pos()))) {
             paintBox(painter, rowRect, color(QStringLiteral("FillLight")), kTransparent, 0,
                      scalar(this, QStringLiteral("ElTreeNodeRadius")));
@@ -850,12 +924,17 @@ void ElTree::mouseReleaseEvent(QMouseEvent* event) {
         const double checkboxGap = scalar(this, QStringLiteral("ElTreeCheckboxGap"));
         const ElThickness nodePad = tokenThickness(QStringLiteral("ElTreeNodePadding"));
         const double borderWidth = tokenThickness(QStringLiteral("ElTreeBorderWidth")).left;
+        const double scroll = qBound(0.0, m_scroll, maxScroll());
         const QPointF pos = event->position();
-        const int index = int((pos.y() - borderWidth) / qMax(1.0, rowH));
+        const double rowsTop = borderWidth;
+        const double rowsBottom = height() - borderWidth;
+        const int index = (pos.y() >= rowsTop && pos.y() <= rowsBottom)
+            ? int((pos.y() - rowsTop + scroll) / qMax(1.0, rowH)) : -1;
         if (index >= 0 && index < rows.size()) {
             FlatRow& row = rows[index];
             const double x = nodePad.left + row.depth * indent;
-            const QRectF expanderRect(x, borderWidth + index * rowH + (rowH - expander) / 2.0, expander, expander);
+            const double rowTop = rowsTop + index * rowH - scroll;
+            const QRectF expanderRect(x, rowTop + (rowH - expander) / 2.0, expander, expander);
             if (row.hasChildren && expanderRect.contains(pos)) {
                 row.node->expanded = !row.node->expanded;
                 updateGeometry();
@@ -865,7 +944,7 @@ void ElTree::mouseReleaseEvent(QMouseEvent* event) {
             }
             if (m_showCheckbox) {
                 const QRectF box(x + expander + expanderGap,
-                                 borderWidth + index * rowH + (rowH - checkbox) / 2.0, checkbox, checkbox);
+                                 rowTop + (rowH - checkbox) / 2.0, checkbox, checkbox);
                 if (box.contains(pos) && !row.node->disabled) {
                     const bool next = !row.node->checked;
                     std::function<void(ElTreeNode&)> setChecked = [&](ElTreeNode& node) {
@@ -893,6 +972,18 @@ void ElTree::mouseReleaseEvent(QMouseEvent* event) {
         }
     }
     ElWidget::mouseReleaseEvent(event);
+}
+
+void ElTree::wheelEvent(QWheelEvent* event) {
+    const double maxS = maxScroll();
+    if (maxS <= 0) {
+        ElWidget::wheelEvent(event);
+        return;
+    }
+    const double step = scalar(this, QStringLiteral("ElTreeNodeHeight") + sizeVariant());
+    m_scroll = qBound(0.0, m_scroll - event->angleDelta().y() / 120.0 * step * 3.0, maxS);
+    update();
+    event->accept();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

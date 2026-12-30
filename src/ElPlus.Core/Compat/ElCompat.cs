@@ -1,7 +1,5 @@
 using System.Runtime.CompilerServices;
-// <summary>
 // net48 多目标兼容层（P2-3）：双目标统一调用点，net9 下纯转发。仅本程序集内部使用。
-// </summary>
 
 // net48 缺少 KeyValuePair 的 Deconstruct 扩展（.NET Core 2.0+ 才有）
 namespace System.Collections.Generic

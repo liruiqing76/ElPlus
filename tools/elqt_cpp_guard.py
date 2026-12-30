@@ -7,6 +7,8 @@
 3. 禁止 TODO / FIXME / qDebug / qInfo / qWarning / printf 等调试残留。
 4. 所有 `token*` / `scalar` 引用的静态令牌键必须存在于共享 tokens.json（含 `+ sizeVariant()` / `.arg(suffix)` 三档展开）。
 5. 所有 `color(...)` 引用的颜色名必须属于调色板允许集合（基础色 + Primary/Success/Warning/Danger/Info 派生色）。
+6. 所有 `localeText(...)` 引用的本地化键必须存在于共享 locales.json（且 8 套语言都提供该键）。
+7. 库源码禁止 `ElColor(数字, 数字, ...)` 颜色构造字面量与 `setFixedWidth/Height/Size(数字)` 固定尺寸字面量。
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ QT_CPP = ROOT / "src" / "ElPlus.QtCpp"
 LIB_DIRS = [QT_CPP / "src", QT_CPP / "include"]
 ALL_DIRS = LIB_DIRS + [QT_CPP / "demo", QT_CPP / "tests"]
 TOKENS = ROOT / "src" / "ElPlus.Qt" / "elqt" / "data" / "tokens.json"
+LOCALES = ROOT / "src" / "ElPlus.Qt" / "elqt" / "data" / "locales.json"
 
 HEX_COLOR = re.compile(r'"(#[0-9A-Fa-f]{3,8})"')
 QT_NAMED_COLOR = re.compile(
@@ -49,6 +52,17 @@ TOKEN_REF = re.compile(
     r'(?:this\s*,\s*)?QStringLiteral\("([^"]+)"\)([^\n]*)'
 )
 COLOR_REF = re.compile(r'(?:ElTheme::)?color\(QStringLiteral\("([^"]+)"\)\)')
+LOCALE_REF = re.compile(r'localeText\s*\(\s*QStringLiteral\("([^"]+)"\)')
+ELCOLOR_LITERAL = re.compile(r'\bElColor\s*\(\s*\d+\s*,\s*\d+')
+FIXED_SIZE_LITERAL = re.compile(r'\bsetFixed(?:Width|Height|Size)\s*\(\s*\d')
+ELCOLOR_ALLOWLIST = {
+    "src/core/ElTokens.cpp",
+    "src/core/ElColor.cpp",
+    "src/core/ElPalette.cpp",
+    "src/core/ElTheme.cpp",
+    "include/ElPlus/ElPainting.h",
+    "include/ElPlus/ElPalette.h",
+}
 SIZE_SUFFIXES = ("Default", "Small", "Large")
 
 COLOR_BASES = {
@@ -86,6 +100,11 @@ def source_files(dirs: list[Path]) -> list[Path]:
 
 def main() -> int:
     tokens_doc = json.loads(TOKENS.read_text(encoding="utf-8"))
+    locales_doc = json.loads(LOCALES.read_text(encoding="utf-8"))
+    if not isinstance(locales_doc, dict) or not locales_doc:
+        print("ElPlus.QtCpp 规范守卫失败：locales.json 为空或格式错误")
+        return 1
+    valid_locales = set.intersection(*(set(v.keys()) for v in locales_doc.values() if isinstance(v, dict)))
     valid_tokens = (
         set(tokens_doc.get("primitives", {}))
         | set(tokens_doc.get("components", {}))
@@ -117,6 +136,7 @@ def main() -> int:
 
     checked_tokens = 0
     checked_colors = 0
+    checked_locales = 0
     for path in source_files(LIB_DIRS + [QT_CPP / "demo"]):
         relpath = rel(path)
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -137,6 +157,22 @@ def main() -> int:
                 if match.group(1) not in valid_colors:
                     errors.append(f"[未知颜色令牌] {relpath}:{lineno}: {match.group(1)}")
 
+    for path in source_files(ALL_DIRS):
+        relpath = rel(path)
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for match in LOCALE_REF.finditer(line):
+                checked_locales += 1
+                if match.group(1) not in valid_locales:
+                    errors.append(f"[未知本地化键] {relpath}:{lineno}: {match.group(1)}")
+
+    for path in source_files(LIB_DIRS):
+        relpath = rel(path)
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if relpath not in ELCOLOR_ALLOWLIST and ELCOLOR_LITERAL.search(line):
+                errors.append(f"[颜色构造字面量] {relpath}:{lineno}: {line.strip()}")
+            if FIXED_SIZE_LITERAL.search(line):
+                errors.append(f"[固定尺寸字面量] {relpath}:{lineno}: {line.strip()}")
+
     if errors:
         print(f"ElPlus.QtCpp 规范守卫失败：{len(errors)} 项")
         for error in errors:
@@ -144,7 +180,7 @@ def main() -> int:
         return 1
     print(
         f"ElPlus.QtCpp 规范守卫通过：令牌引用 {checked_tokens} 处，颜色引用 {checked_colors} 处，"
-        f"检查文件 {len(source_files(ALL_DIRS))} 个"
+        f"本地化键 {checked_locales} 处，检查文件 {len(source_files(ALL_DIRS))} 个"
     )
     return 0
 

@@ -34,12 +34,9 @@ public class ElAgentPlan : ElControlBase
     private const float RetryGapDip = 10f;
     private const float RetryRadiusDip = 4f;
     private const float RetryBorderWidthDip = 1f;
-    private const string RetryLabel = "重新执行";
-    private const string EmptyText = "暂无任务步骤";
-
     private readonly ObservableCollection<ElAgentStep> _items = new();
     private readonly HashSet<ElAgentStep> _subscribed = new();
-    private string _title = "任务计划";
+    private string _title = string.Empty;
     private string _summary = string.Empty;
     private ElAgentStep? _hoverRetryStep;
     private ElAgentStep? _pressedRetryStep;
@@ -55,11 +52,11 @@ public class ElAgentPlan : ElControlBase
         UpdatePreferredHeight();
     }
 
-    /// <summary>卡片标题，默认“任务计划”。</summary>
-    [DefaultValue("任务计划")]
+    /// <summary>卡片标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“任务计划”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.plan.title");
         set
         {
             var next = value ?? string.Empty;
@@ -136,11 +133,11 @@ public class ElAgentPlan : ElControlBase
     /// <summary>取步骤状态对应的标签、语义色与是否空心状态点。</summary>
     internal static (string Label, Color Color, bool Outlined) GetStatusVisual(ElWinTheme theme, ElAgentStepStatus status) => status switch
     {
-        ElAgentStepStatus.Running => ("执行中", theme.Color("Primary"), false),
-        ElAgentStepStatus.Success => ("已完成", theme.Color("Success"), false),
-        ElAgentStepStatus.Error => ("失败", theme.Color("Danger"), false),
-        ElAgentStepStatus.Skipped => ("已跳过", theme.Color("Info"), false),
-        _ => ("待执行", theme.Color("TextPlaceholder"), true),
+        ElAgentStepStatus.Running => (ElWinLocale.Current.Get("el.ai.step.running"), theme.Color("Primary"), false),
+        ElAgentStepStatus.Success => (ElWinLocale.Current.Get("el.ai.step.success"), theme.Color("Success"), false),
+        ElAgentStepStatus.Error => (ElWinLocale.Current.Get("el.ai.step.error"), theme.Color("Danger"), false),
+        ElAgentStepStatus.Skipped => (ElWinLocale.Current.Get("el.ai.step.skipped"), theme.Color("Info"), false),
+        _ => (ElWinLocale.Current.Get("el.ai.step.pending"), theme.Color("TextPlaceholder"), true),
     };
 
     /// <inheritdoc />
@@ -160,6 +157,14 @@ public class ElAgentPlan : ElControlBase
     protected override void OnThemeChanged()
     {
         base.OnThemeChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
         UpdatePreferredHeight();
         Invalidate();
     }
@@ -238,6 +243,9 @@ public class ElAgentPlan : ElControlBase
         Invalidate();
     }
 
+/// <summary>已订阅属性变更的步骤数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribed.Count;
+
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
@@ -279,7 +287,7 @@ public class ElAgentPlan : ElControlBase
         {
             ElPainter.DrawText(
                 g,
-                EmptyText,
+                ElWinLocale.Current.Get("el.ai.plan.empty"),
                 Rectangle.Round(layout.EmptyRect),
                 smallFont,
                 theme.Color("TextPlaceholder"),
@@ -343,7 +351,7 @@ public class ElAgentPlan : ElControlBase
 
             if (stepLayout.DependsRect.Height > 0f && !string.IsNullOrEmpty(step.DependsOn))
             {
-                var dependsText = "依赖：" + step.DependsOn;
+                var dependsText = ElWinLocale.Current.Format("el.common.dependency", step.DependsOn);
                 ElPainter.DrawText(
                     g,
                     dependsText,
@@ -367,7 +375,7 @@ public class ElAgentPlan : ElControlBase
             ElPainter.DrawRounded(g, stepLayout.RetryRect, retryRadius, buttonBorder, ScaleF(RetryBorderWidthDip));
             ElPainter.DrawText(
                 g,
-                RetryLabel,
+                ElWinLocale.Current.Get("el.ai.plan.retry"),
                 Rectangle.Round(stepLayout.RetryRect),
                 smallFont,
                 buttonText,
@@ -438,7 +446,7 @@ public class ElAgentPlan : ElControlBase
         var retryGap = ScaleF(RetryGapDip);
         var retryPadX = ScaleF(RetryPaddingXDip);
         var retryHeight = ScaleF(RetryHeightDip);
-        var retryWidth = Math.Max(1f, TextRenderer.MeasureText(RetryLabel, smallFont).Width) + retryPadX * 2f;
+        var retryWidth = Math.Max(1f, TextRenderer.MeasureText(ElWinLocale.Current.Get("el.ai.plan.retry"), smallFont).Width) + retryPadX * 2f;
 
         foreach (var step in _items)
         {
@@ -635,4 +643,20 @@ public class ElAgentPlan : ElControlBase
 
         public float TotalHeight { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _items.CollectionChanged -= OnItemsChanged;
+            foreach (var item in _subscribed)
+            {
+                item.PropertyChanged -= OnStepPropertyChanged;
+            }
+
+            _subscribed.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

@@ -163,8 +163,9 @@ void paintSurface(QPainter* painter,
     paintBox(painter, rect, bg, border, borderWidth, radius);
 
     if (highlightOpacity > 0.0 && borderWidth > 0) {
-        // 内沿高光：白色内描边按透明度叠加
-        paintBorder(painter, rect, ElColor(255, 255, 255, 255).withAlpha(
+        // 内沿高光：白色（White 令牌）内描边按透明度叠加
+        const ElColor white = ElTheme::palette().color(QStringLiteral("White"));
+        paintBorder(painter, rect, white.withAlpha(
                         static_cast<int>(qRound(255 * highlightOpacity))),
                     borderWidth, radius);
     }

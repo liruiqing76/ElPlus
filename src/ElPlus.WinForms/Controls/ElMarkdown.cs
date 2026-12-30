@@ -164,7 +164,7 @@ public class ElMarkdown : Control
         }
     }
 
-    /// <summary>编辑模式按钮文案，默认「编辑」；对齐 WPF ElMarkdown.EditText。</summary>
+    /// <summary>编辑模式按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为「编辑」）；对齐 WPF ElMarkdown.EditText。</summary>
     [DefaultValue("")]
     public string EditText
     {
@@ -176,7 +176,7 @@ public class ElMarkdown : Control
         }
     }
 
-    /// <summary>预览模式按钮文案，默认「预览」；对齐 WPF ElMarkdown.PreviewText。</summary>
+    /// <summary>预览模式按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为「预览」）；对齐 WPF ElMarkdown.PreviewText。</summary>
     [DefaultValue("")]
     public string PreviewText
     {
@@ -188,7 +188,7 @@ public class ElMarkdown : Control
         }
     }
 
-    /// <summary>分屏模式按钮文案，默认「分屏」；对齐 WPF ElMarkdown.SplitText。</summary>
+    /// <summary>分屏模式按钮文案，默认取 <see cref="ElWinLocale"/> 文案（中文为「分屏」）；对齐 WPF ElMarkdown.SplitText。</summary>
     [DefaultValue("")]
     public string SplitText
     {
@@ -331,6 +331,9 @@ public class ElMarkdown : Control
                 break;
         }
     }
+
+    /// <summary>内部预览富文本框（用于测试与诊断）。</summary>
+    internal RichTextBox PreviewBox => _preview;
 
     /// <inheritdoc />
     protected override void OnPaint(PaintEventArgs e)
@@ -600,7 +603,8 @@ public class ElMarkdown : Control
         var start = _preview.TextLength;
         var background = _theme.Color("FillLight");
         var headerSize = (float)_theme.Scalar(ElTokenKeys.FontSizeExtraSmall);
-        var header = string.IsNullOrEmpty(language) ? "复制" : language + " · 复制";
+        var copyText = ElWinLocale.Current.Get("el.common.copy");
+        var header = string.IsNullOrEmpty(language) ? copyText : language + " · " + copyText;
         AppendRun(header + "\n", headerSize, FontStyle.Regular, _theme.Color("TextSecondary"), false, false, background);
         var code = string.Join("\n", codeLines);
         if (codeLines.Count > 0)

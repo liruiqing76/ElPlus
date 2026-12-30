@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Runtime.InteropServices;
 
 namespace ElPlus;
 
@@ -25,7 +26,14 @@ internal static class ElCopyableText
         return text.TrimEnd('\r', '\n');
     }
 
-    /// <summary>把文本写入系统剪贴板；文本为空或剪贴板不可用时返回 false。</summary>
+    /// <summary>
+    /// 把文本写入系统剪贴板；文本为空或剪贴板不可用时返回 false。
+    /// <para>
+    /// 仅捕获已知的剪贴板占用异常（<see cref="System.Runtime.InteropServices.COMException"/> /
+    /// <see cref="System.Runtime.InteropServices.ExternalException"/>），线程安全问题交回调用方（UI 线程假设）；
+    /// 失败时立即返回 false，不在 UI 线程上睡眠阻塞。
+    /// </para>
+    /// </summary>
     /// <param name="text">要复制的文本。</param>
     public static bool TryCopy(string? text)
     {
@@ -34,20 +42,18 @@ internal static class ElCopyableText
             return false;
         }
 
-        for (var attempt = 0; attempt < 30; attempt++)
+        try
         {
-            try
-            {
-                Clipboard.SetText(text);
-                return true;
-            }
-            catch (Exception)
-            {
-                // 剪贴板可能被其他进程短暂占用，稍后重试
-                Thread.Sleep(20);
-            }
+            Clipboard.SetText(text);
+            return true;
         }
-
-        return false;
+        catch (COMException)
+        {
+            return false;
+        }
+        catch (ExternalException)
+        {
+            return false;
+        }
     }
 }

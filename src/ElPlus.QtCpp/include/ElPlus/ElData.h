@@ -9,6 +9,7 @@
 #include <functional>
 
 class QTimer;
+class QWheelEvent;
 
 namespace ElPlus {
 
@@ -19,7 +20,7 @@ public:
     explicit ElTableColumn(const QString& label, const QString& prop = QString(),
                            double width = -1, bool sortable = false,
                            Qt::Alignment align = Qt::AlignLeft)
-        : label(label), prop(prop), width(width), sortable(sortable), align(align) {}
+        : label(label), prop(prop), width(width), align(align), sortable(sortable) {}
     QString label;
     QString prop;
     double width = -1;
@@ -56,6 +57,10 @@ public:
     bool showHeader() const { return m_showHeader; }
     int currentRow() const { return m_currentRow; }
     void setCurrentRow(int row);
+    /** @brief 当前垂直滚动偏移（像素），默认 0。 */
+    double scrollOffset() const { return m_scroll; }
+    /** @brief 设置垂直滚动偏移，自动收敛到 [0, maxScroll()] 并重绘。 */
+    void setScrollOffset(double offset);
     QSize sizeHint() const override;
 
 signals:
@@ -70,12 +75,14 @@ protected:
     void paintContent(QPainter* painter) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
+    void wheelEvent(QWheelEvent* event) override;
 
 private:
     QList<double> columnWidths() const;
     double rowHeight() const;
     double headerHeight() const;
     double cellPadding() const;
+    double maxScroll() const;
 
     QList<ElTableColumn> m_columns;
     QList<ElTableRow> m_rows;
@@ -84,6 +91,7 @@ private:
     bool m_showHeader = true;
     int m_currentRow = -1;
     int m_hoverRow = -1;
+    double m_scroll = 0;
     QString m_sortProp;
     QString m_sortOrder;
 };
@@ -261,6 +269,10 @@ public:
     bool showCheckbox() const { return m_showCheckbox; }
     QStringList checkedKeys() const;
     void setCheckedKeys(const QStringList& keys);
+    /** @brief 当前垂直滚动偏移（像素），默认 0。 */
+    double scrollOffset() const { return m_scroll; }
+    /** @brief 设置垂直滚动偏移，自动收敛到 [0, maxScroll()] 并重绘。 */
+    void setScrollOffset(double offset);
     QSize sizeHint() const override;
 
 signals:
@@ -272,13 +284,16 @@ signals:
 protected:
     void paintContent(QPainter* painter) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
+    void wheelEvent(QWheelEvent* event) override;
 
 private:
     struct FlatRow { ElTreeNode* node = nullptr; int depth = 0; bool hasChildren = false; };
     void flatten(QList<ElTreeNode>& nodes, int depth, QList<FlatRow>* out);
     void collectChecked(const QList<ElTreeNode>& nodes, QStringList* keys) const;
+    double maxScroll() const;
     QList<ElTreeNode> m_nodes;
     bool m_showCheckbox = false;
+    double m_scroll = 0;
 };
 
 /** @brief 树 V2（对应 ElTreeV2，与 ElTree 同 API）。 */

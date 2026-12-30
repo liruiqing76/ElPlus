@@ -22,7 +22,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElIcon}">
                     <Viewbox Stretch="Uniform" SnapsToDevicePixels="True">
-                        <Canvas Width="1024" Height="1024">
+                        <Canvas Width="{DynamicResource ElIconViewBoxSize}" Height="{DynamicResource ElIconViewBoxSize}">
                             <Path x:Name="PART_Path"
                                   Data="{TemplateBinding Data}"
                                   Fill="{TemplateBinding Foreground}"

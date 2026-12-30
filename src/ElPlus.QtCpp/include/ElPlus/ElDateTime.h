@@ -22,7 +22,12 @@ public:
     QDate date;
 };
 
-/** @brief 日期选择器（对应 ElDatePicker / el-date-picker）。 */
+/**
+ * @brief 日期选择器（对应 ElDatePicker / el-date-picker）。
+ *
+ * 限制：QtCpp 版仅提供月历日视图弹层；`ElDatePickerType::Month` / `Year` 会影响
+ * `valueText()` 的显示格式，但弹层仍按日选择并回写完整 QDate。
+ */
 class ElDatePicker : public ElWidget {
     Q_OBJECT
     Q_PROPERTY(QString el_value READ valueText WRITE setValueText)

@@ -65,6 +65,11 @@ from ..widgets import (
 )
 
 
+def _log_build_error(section: str, exc: Exception) -> None:
+    """记录演示页面局部构建失败（输出到 stderr，避免静默吞错）。"""
+    print(f"[ElQT Demo] 构建「{section}」失败: {exc}", file=sys.stderr)
+
+
 class Page(ElWidget):
     """演示页面容器：绘制 ``BgPage`` 背景并纵向排列内容。"""
 
@@ -269,7 +274,8 @@ def build_form_page() -> Page:
     # 日期时间控件（若模块存在）
     try:
         from ..widgets.date_time import ElCalendar, ElDatePicker, ElTimePicker, ElTimeSelect
-    except Exception:
+    except Exception as exc:
+        _log_build_error("日期时间", exc)
         ElCalendar = None
     if ElCalendar is not None:
         dt_card = page.add_section("日期时间")
@@ -329,9 +335,9 @@ def _build_anchored_overlays(tip_btn, pop_btn, dd_btn, pc_btn) -> None:
     """把 Tooltip / Popover / Dropdown / Popconfirm 绑定到演示按钮。"""
     from ..overlay import ElDropdown, ElPopconfirm, ElPopover, ElTooltip
 
-    tooltip = ElTooltip(tip_btn, "这是鼠标悬浮提示", placement="Top", trigger="Hover")
+    tooltip = ElTooltip(tip_btn, "这是鼠标悬浮提示", placement="Top", trigger="Hover", parent=tip_btn)
     tooltip.show_arrow = True
-    popover = ElPopover(pop_btn, "弹出框标题", "支持标题与正文内容的弹出框。", width=240)
+    popover = ElPopover(pop_btn, "弹出框标题", "支持标题与正文内容的弹出框。", width=240, parent=pop_btn)
     popover.bind_trigger(pop_btn, "Click")
     dropdown = ElDropdown(
         dd_btn,
@@ -340,12 +346,11 @@ def _build_anchored_overlays(tip_btn, pop_btn, dd_btn, pc_btn) -> None:
             {"text": "粘贴", "command": "paste"},
             {"text": "删除", "command": "delete", "divided": True},
         ],
+        parent=dd_btn,
     )
     dropdown.bind_trigger(dd_btn, "Click")
-    popconfirm = ElPopconfirm(pc_btn, "确定要删除吗？")
+    popconfirm = ElPopconfirm(pc_btn, "确定要删除吗？", parent=pc_btn)
     popconfirm.bind_trigger(pc_btn, "Click")
-    # 保持引用，避免被回收
-    pop_btn._demo_overlays = (tooltip, popover, dropdown, popconfirm)
 
 
 def build_advanced_page() -> Page:
@@ -386,8 +391,8 @@ def build_advanced_page() -> Page:
         timeline.add_item("2026-12-30", "完成 ElQT 组件库", item_type="Success")
         timeline.setMinimumHeight(140)
         card2.add(timeline)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("高级组件-数据展示", exc)
 
     # 导航
     try:
@@ -412,8 +417,8 @@ def build_advanced_page() -> Page:
         breadcrumb.add_item("组件")
         breadcrumb.add_item("高级组件")
         card.add(breadcrumb)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("高级组件-导航", exc)
 
     # 高级输入
     try:
@@ -450,8 +455,8 @@ def build_advanced_page() -> Page:
         upload = ElUpload(drag=True, tip="仅支持 PNG / JPG 文件")
         upload.setMinimumHeight(150)
         card.add(upload)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("高级组件-高级录入", exc)
 
     # 工业小件
     try:
@@ -470,8 +475,8 @@ def build_advanced_page() -> Page:
         gauges.add_widget(ElGauge(72, max=100, warn_value=85, title="CPU", unit="%"), 0)
         gauges.add_widget(ElGauge(92, max=100, warn_value=85, title="内存", unit="%"), 0)
         card.add(gauges)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("高级组件-工业小件", exc)
     return page
 
 
@@ -519,8 +524,8 @@ def build_charts_docs_page() -> Page:
         radar.setMinimumHeight(230)
         row.add_widget(radar, 1)
         card.add(row)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("图表与文档-图表", exc)
 
     try:
         from ..widgets.document import ElMarkdown, ElRichText
@@ -540,8 +545,8 @@ def build_charts_docs_page() -> Page:
         rt.setMinimumHeight(200)
         row.add_widget(rt, 1)
         card.add(row)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("图表与文档-文档", exc)
     return page
 
 
@@ -687,8 +692,8 @@ def build_ai_page() -> Page:
         terminal = ElTerminalView(title="终端输出", lines=["$ dotnet test", "Passed! 126 tests"])
         terminal.setMinimumHeight(140)
         card.add(terminal)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("AI 场景组件", exc)
     return page
 
 
@@ -781,8 +786,8 @@ def build_misc_page() -> Page:
         scrollbar.setFixedWidth(18)
         scrollbar.setFixedHeight(100)
         card.add(scrollbar)
-    except Exception:
-        pass
+    except Exception as exc:
+        _log_build_error("杂项与辅助组件", exc)
     return page
 
 def build_all_pages(actions: dict | None = None, window=None) -> list[tuple[str, Page]]:

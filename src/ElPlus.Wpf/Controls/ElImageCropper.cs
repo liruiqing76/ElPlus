@@ -42,10 +42,14 @@ public class ElImageCropper : Control
     /// <summary>裁剪框部件名。</summary>
     public const string PartCropRect = "PART_CropRect";
 
-    private const string PartMaskTop = "PART_MaskTop";
-    private const string PartMaskBottom = "PART_MaskBottom";
-    private const string PartMaskLeft = "PART_MaskLeft";
-    private const string PartMaskRight = "PART_MaskRight";
+    /// <summary>上侧遮罩部件名。</summary>
+    public const string PartMaskTop = "PART_MaskTop";
+    /// <summary>下侧遮罩部件名。</summary>
+    public const string PartMaskBottom = "PART_MaskBottom";
+    /// <summary>左侧遮罩部件名。</summary>
+    public const string PartMaskLeft = "PART_MaskLeft";
+    /// <summary>右侧遮罩部件名。</summary>
+    public const string PartMaskRight = "PART_MaskRight";
 
     private Grid? _root;
     private Image? _image;

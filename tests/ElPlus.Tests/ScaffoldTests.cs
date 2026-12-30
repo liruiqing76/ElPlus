@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using ElPlus.Scaffold;
@@ -107,6 +108,38 @@ public class ScaffoldTests
         {
             Assert.Throws<ArgumentException>(
                 () => ElScaffold.Generate(new ElScaffoldRequest(name, ElScaffoldBase.Control, root)));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("1")]
+    [InlineData("999")]
+    [InlineData("-1")]
+    public void Cli_ShouldRejectNumericOrUndefinedBaseArgument(string baseValue)
+    {
+        var exe = Path.Combine(AppContext.BaseDirectory, "ElPlus.Scaffold.exe");
+        Assert.True(File.Exists(exe), $"找不到脚手架可执行文件：{exe}");
+        var root = CreateTempRepo();
+        try
+        {
+            var startInfo = new ProcessStartInfo(exe, $"ElSample --base {baseValue} --root \"{root}\"")
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+            using var process = Process.Start(startInfo)!;
+            var stderr = process.StandardError.ReadToEnd();
+            _ = process.StandardOutput.ReadToEnd();
+            Assert.True(process.WaitForExit(10000), "脚手架进程超时未退出。");
+            Assert.Equal(2, process.ExitCode);
+            Assert.Contains("--base", stderr);
+            Assert.Empty(Directory.GetFiles(Path.Combine(root, "src", "ElPlus.Wpf", "Controls")));
         }
         finally
         {

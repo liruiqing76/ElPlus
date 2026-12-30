@@ -287,6 +287,8 @@ dotnet publish tools\ElPlus.Mcp\ElPlus.Mcp.csproj -c Release -o <发布目录>
 | 未知方法 | JSON-RPC error `-32601` |
 | 缺少工具 `name`、未知工具、无效 `params` / `arguments`、未知资源 URI、框架参数非法 | JSON-RPC error `-32602` |
 | 工具可预期错误：未知控件、Demo key 不存在、文档越权/缺失、无仓库根、截图不存在或多候选 | `tools/call` 结果中 `isError: true`（协议层正常响应） |
+| 工具内部异常（如文件 I/O 失败） | `tools/call` 结果中 `isError: true`，正文含“工具 … 执行失败”说明；诊断写 stderr |
+| 服务端内部异常（如资源读取 I/O 失败等非预期异常） | JSON-RPC error `-32603`（Internal error）；诊断写 stderr |
 
 无 `id` 的 JSON-RPC 通知（如 `notifications/initialized`）不返回响应；空行忽略。
 

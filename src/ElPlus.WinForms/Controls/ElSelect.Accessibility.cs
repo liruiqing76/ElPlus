@@ -174,7 +174,7 @@ public partial class ElSelect
 
             public override string? DefaultAction =>
                 _index >= 0 && _index < _owner._items.Count && !_owner._items[_index].Disabled && _owner.Enabled
-                    ? "选择"
+                    ? ElWinLocale.Current.Get("el.a11y.selectOption")
                     : null;
 
             public override AccessibleObject? Parent => _parent;

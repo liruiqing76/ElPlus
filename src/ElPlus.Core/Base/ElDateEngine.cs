@@ -140,7 +140,21 @@ public static class ElDateEngine
         int year,
         DateTime? selected,
         Func<DateTime, bool>? disabledDate,
-        DateTime today)
+        DateTime today) =>
+        BuildMonthCells(year, selected, disabledDate, today, null);
+
+    /// <summary>生成月份网格（12 个月），支持自定义月份标签格式（如接入多语言文案）。</summary>
+    /// <param name="year">年份。</param>
+    /// <param name="selected">当前选中日期。</param>
+    /// <param name="disabledDate">禁用判定；null 表示全部可用。</param>
+    /// <param name="today">今天（由调用方传入）。</param>
+    /// <param name="monthLabel">月份标签格式化函数；为 null 时使用中文兼容格式“N 月”。</param>
+    public static IReadOnlyList<ElDateCell> BuildMonthCells(
+        int year,
+        DateTime? selected,
+        Func<DateTime, bool>? disabledDate,
+        DateTime today,
+        Func<int, string>? monthLabel)
     {
         var cells = new List<ElDateCell>(12);
         for (var month = 1; month <= 12; month++)
@@ -149,7 +163,7 @@ public static class ElDateEngine
             cells.Add(new ElDateCell
             {
                 Date = date,
-                Label = $"{month} 月",
+                Label = monthLabel is null ? $"{month} 月" : monthLabel(month),
                 View = ElDatePanelView.Month,
                 IsCurrent = true,
                 IsToday = date.Year == today.Year && date.Month == today.Month,

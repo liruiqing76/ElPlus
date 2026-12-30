@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gc
 import unittest
+import weakref
 
 import _bootstrap as boot
 
@@ -68,6 +70,31 @@ class OverlayWidgetTests(OverlayCase):
         tip2.show_at(self.anchor)
         self.assertEqual(tip2._surface_colors()[0].to_hex(), "#FFFFFF")
         tip2.close_overlay()
+
+    def test_overlay_parent_and_manager_keeps_alive(self):
+        tip = ElTooltip(self.anchor, "保活提示", parent=self.anchor)
+        self.assertIs(tip.parentWidget(), self.anchor)
+        tip.show_at(self.anchor)
+        boot.process_events(app)
+        ref = weakref.ref(tip)
+        del tip
+        gc.collect()
+        self.assertIsNotNone(ref(), "打开中的浮层应被 ElOverlayManager 强引用保活")
+        active = [item for item in ElOverlayManager.active_overlays() if isinstance(item, ElTooltip)]
+        self.assertTrue(active)
+        self.assertTrue(active[0].is_open)
+        ElOverlayManager.close_all()
+        boot.process_events(app)
+        self.assertFalse(active[0].is_open)
+        self.assertNotIn(active[0], ElOverlayManager.active_overlays())
+
+        # 未 show 的浮层由 parent（锚点控件）持有，同样避免被 GC 回收
+        pop = ElPopover(self.anchor, "标题", "内容", parent=self.anchor)
+        self.assertIs(pop.parentWidget(), self.anchor)
+        pop_ref = weakref.ref(pop)
+        del pop
+        gc.collect()
+        self.assertIsNotNone(pop_ref())
 
     def test_popover_and_popconfirm(self):
         pop = ElPopover(self.anchor, "标题", "这是正文内容", width=240)
@@ -352,6 +379,60 @@ class FeedbackTests(OverlayCase):
 
         QTimer.singleShot(30, accept_alert)
         self.assertTrue(ElMessageBox.alert("完成", window=self.win, type="Success"))
+
+    def test_feedback_overlays_register_and_close_all(self):
+        dlg = ElDialog("对话框")
+        dlg.open(self.win)
+        drawer = ElDrawer("抽屉")
+        drawer.open(self.win)
+        box = ElMessageBox("确认？", window=self.win)
+        box.open(self.win)
+        msg = ElMessage.success("消息", duration=0, window=self.win)
+        note = ElNotification.show("标题", "内容", duration=0, window=self.win)
+        loading = ElLoading.show(self.win, "加载中")
+        boot.process_events(app)
+        active = ElOverlayManager.active_overlays()
+        for obj in (
+            dlg,
+            drawer,
+            box,
+            msg._message,
+            note._notification,
+            loading._loading,
+        ):
+            self.assertIn(obj, active)
+        self.assertEqual(msg._message.parentWidget(), self.win)
+        self.assertEqual(note._notification.parentWidget(), self.win)
+
+        ElOverlayManager.close_all()
+        boot.process_events(app)
+        self.assertFalse(dlg.is_open)
+        self.assertFalse(drawer.is_open)
+        self.assertFalse(box.is_open)
+        self.assertFalse(msg.is_open)
+        self.assertFalse(note.is_open)
+        self.assertFalse(loading.is_open)
+        self.assertEqual(ElOverlayManager.active_overlays(), [])
+
+    def test_message_close_all_accepts_child_host(self):
+        child = QWidget(self.win)
+        h1 = ElMessage.success("子控件宿主", duration=0, window=child)
+        h2 = ElMessage.success("窗口宿主", duration=0, window=self.win)
+        boot.process_events(app)
+        self.assertTrue(h1.is_open and h2.is_open)
+        # 传入非顶层子控件时归一化到其宿主窗口
+        self.assertIs(h1._message._host, self.win)
+        ElMessage.close_all(child)
+        boot.process_events(app)
+        self.assertFalse(h1.is_open)
+        self.assertFalse(h2.is_open)
+        h3 = ElMessage.success("窗口宿主", duration=0, window=self.win)
+        boot.process_events(app)
+        self.assertTrue(h3.is_open)
+        ElMessage.close_all(self.win)
+        boot.process_events(app)
+        self.assertFalse(h3.is_open)
+        self.assertNotIn(self.win, ElMessage._stacks)
 
     def test_loading_overlay(self):
         handle = ElLoading.show(self.win, "加载中")

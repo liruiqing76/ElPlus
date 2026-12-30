@@ -135,6 +135,13 @@ public class ElChatStream : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        InvalidateLayout();
+    }
+
+    /// <inheritdoc />
     protected override void OnThemeChanged()
     {
         base.OnThemeChanged();
@@ -268,6 +275,9 @@ public class ElChatStream : ElControlBase
         Invalidate();
     }
 
+/// <summary>已订阅属性变更的模型消息数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribed.Count;
+
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {
@@ -292,7 +302,7 @@ public class ElChatStream : ElControlBase
                 var emptyFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
                 ElPainter.DrawText(
                     g,
-                    "暂无消息",
+                    ElWinLocale.Current.Get("el.ai.chat.empty"),
                     Rectangle.Round(clip),
                     emptyFont,
                     theme.Color("TextPlaceholder"),
@@ -404,7 +414,7 @@ public class ElChatStream : ElControlBase
         ElPainter.DrawRounded(g, retry, retryRadius, theme.Color("Primary"), ScaleF(1f));
         ElPainter.DrawText(
             g,
-            "重试",
+            ElWinLocale.Current.Get("el.common.retry"),
             Rectangle.Round(retry),
             smallFont,
             theme.Color("Primary"),
@@ -478,7 +488,7 @@ public class ElChatStream : ElControlBase
         var bubblePadX = ScaleF(BubblePaddingXDip);
         var bubblePadY = ScaleF(BubblePaddingYDip);
         var maxBubbleWidth = Math.Max(ScaleF(80f), widthAvail * MaxBubbleRatio);
-        var retryText = "重试";
+        var retryText = ElWinLocale.Current.Get("el.common.retry");
         var retryWidth = Math.Max(ScaleF(RetryMinWidthDip), TextRenderer.MeasureText(retryText, smallFont).Width + ScaleF(RetryPaddingXDip * 2f));
         var retryHeight = ScaleF(RetryHeightDip);
 
@@ -597,4 +607,20 @@ public class ElChatStream : ElControlBase
 
         public RectangleF RetryRect { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _messages.CollectionChanged -= OnMessagesChanged;
+            foreach (var item in _subscribed)
+            {
+                item.PropertyChanged -= OnMessagePropertyChanged;
+            }
+
+            _subscribed.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

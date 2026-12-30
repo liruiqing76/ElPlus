@@ -9,7 +9,7 @@
     -->
 
     <Style x:Key="ElListBoxItemStyle" TargetType="{x:Type ListBoxItem}">
-        <Setter Property="Padding" Value="{DynamicResource ElListBoxItemPadding}" />
+        <Setter Property="Padding" Value="{DynamicResource ElListBoxItemPaddingDefault}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -42,6 +42,14 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <Style x:Key="ElListBoxItemStyleSmall" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource ElListBoxItemStyle}">
+        <Setter Property="Padding" Value="{DynamicResource ElListBoxItemPaddingSmall}" />
+    </Style>
+
+    <Style x:Key="ElListBoxItemStyleLarge" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource ElListBoxItemStyle}">
+        <Setter Property="Padding" Value="{DynamicResource ElListBoxItemPaddingLarge}" />
     </Style>
 
     <Style TargetType="{x:Type el:ElListBox}">
@@ -87,6 +95,14 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="Size" Value="Small">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource ElListBoxItemStyleSmall}" />
+            </Trigger>
+            <Trigger Property="Size" Value="Large">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource ElListBoxItemStyleLarge}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
 </ResourceDictionary>

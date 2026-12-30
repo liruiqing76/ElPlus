@@ -5,10 +5,10 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 设计令牌、主题、图标与语言包直接复用 ElQT（Python）导出的同一套数据，由 CMake 编译进 Qt 资源，
 运行期不依赖源码目录，也不引入任何第三方库。
 
-- 与 WPF / WinForms / ElQT 对齐的 **125 / 125 控件覆盖**（逐项对照见 `docs/COVERAGE-QTCPP.md`）
+- 与 WPF / WinForms / ElQT 对齐的 **118 / 118 真实控件覆盖**（另 10 个模型 / 静态服务类型单列；逐项对照见 `docs/COVERAGE-QTCPP.md`，行为覆盖单列）
 - 8 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent），主题是数据（`ElThemeSpec`），可原子切换
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
-- 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `assets/icons/*.svg`（`tools/elqt_export.py` 导出）
+- 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
 - 13 页 Demo + 31 张离屏截图（深浅主题、额外主题与浮层展示）
 
 ## 目录结构
@@ -33,9 +33,9 @@ src/ElPlus.QtCpp/
     DemoPages.{h,cpp}            # 13 个页面（见下）
     main.cpp                     # --screenshot <dir> 离屏截图；offscreen 下自动设置系统字体目录
   tests/
-    test_core.cpp                # 令牌 / 主题 / 语言 / 图标 / 浮层定位等 10 项
-    test_widgets.cpp             # 125 个控件工厂在 Light / Dark 下的渲染与主题切换 5 项
-    test_behavior.cpp            # 26 项行为与交互测试
+    test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
+    test_widgets.cpp             # 128 个工厂（118 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
+    test_behavior.cpp            # 24 个测试函数（汇总 26 项）
 ```
 
 ## 构建与运行
@@ -71,8 +71,8 @@ build/demo/ElPlusQtDemo.exe --screenshot ../../artifacts/qtcpp-shots
 
 ```bash
 # 仓库根目录执行
-python -X utf8 tools/elqt_cpp_guard.py      # 颜色字面量 / 系统对话框绕过 / 调试残留 / 令牌与颜色名有效性
-python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.md，并校验 125 控件覆盖
+python -X utf8 tools/elqt_cpp_guard.py      # 颜色 / 系统对话框 / 调试残留 / 令牌 / 颜色 / locale 键 / 尺寸字面量
+python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.md，并校验 118 控件覆盖
 ```
 
 `elqt_cpp_guard.py` 检查内容：
@@ -81,7 +81,9 @@ python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.m
 2. 禁止 `QMessageBox` / `QFileDialog` / `QDialog` 等系统对话框绕过 `ElOverlayManager`；
 3. 禁止 `TODO` / `FIXME` / `qDebug` / `qInfo` / `qWarning` / `printf` 等调试残留；
 4. `token*` / `scalar` 的静态令牌键必须存在于 `tokens.json`（含 `+ sizeVariant()` / `.arg(suffix)` 的 Default / Small / Large 三档展开）；
-5. `color(...)` 引用的颜色名必须属于调色板允许集合。
+5. `color(...)` 引用的颜色名必须属于调色板允许集合；
+6. `localeText(...)` 引用的语言键必须存在于共享 `locales.json`（8 套语言均有）；
+7. 库源码禁止 `ElColor(数字, 数字, ...)` 构造字面量与 `setFixedWidth/Height/Size(数字)` 固定尺寸字面量。
 
 ## Demo 页面
 
@@ -112,11 +114,11 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `ElTheme::apply` 先完成全部校验再原子写入，失败抛 `ElTokenError`，不留下半应用状态。
 - **浮层统一出口**：`ElOverlayManager` 登记与关闭所有浮层；`ElOverlay` 为 `Qt::Popup` 无边框顶层，
   支持 12 方位 + 翻转 + 视口收敛定位；Demo / 测试均不直接使用 `QMessageBox` 等系统对话框。
-- **共享数据**：`tokens.json`（1409 个有效令牌键）、`locales.json`（8 语言）、`icons.json`（293 枚图标）来自
+- **共享数据**：`tokens.json`（1402 个组件令牌、31 个基元、5 个阴影与 29 个 token_keys）、`locales.json`（8 语言 × 193 键）、`icons.json`（293 枚图标）来自
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
-  内嵌编辑器（Input / RichText / PromptComposer / CommandPalette）的样式表颜色均取自语义色 `toHex()`，主题切换时刷新。
-- **测试**：`test_core`（10）、`test_widgets`（5，含 125 控件 × 2 主题渲染与主题切换）、`test_behavior`（26）共 41 项全部通过。
+  内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
+- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，128 工厂含 118 控件 × 2 主题渲染与主题切换）、`test_behavior`（24 函数 / 26 项）共 35 个测试函数（QtTest 汇总 41 项）全部通过。
 
 ## 已知取舍
 

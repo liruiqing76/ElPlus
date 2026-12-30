@@ -44,7 +44,7 @@ public sealed partial class ElTable
             get
             {
                 var explicitName = _owner.AccessibleName;
-                return string.IsNullOrWhiteSpace(explicitName) ? "表格" : explicitName;
+                return string.IsNullOrWhiteSpace(explicitName) ? ElWinLocale.Current.Get("el.a11y.table") : explicitName;
             }
             set => _owner.AccessibleName = value;
         }

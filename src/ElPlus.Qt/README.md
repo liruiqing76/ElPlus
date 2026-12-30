@@ -55,8 +55,8 @@ sys.exit(app.exec())
 
 | 导出物 | 来源 |
 |---|---|
-| `elqt/data/tokens.json` | `src/ElPlus.Wpf/Themes/Primitives.xaml`、`src/ElPlus.Core/.../ElTokenKeys.cs`、`ElComponentTokens.cs`、`ElBuiltInThemes.cs`、`Themes/Dark.xaml` 等 |
-| `elqt/data/locales.json` | `src/ElPlus.Core/.../ElLocaleData.cs`（8 语言 × 102 键） |
+| `elqt/data/tokens.json` | `src/ElPlus.Wpf/Themes/Primitives.xaml`、`src/ElPlus.Core/.../ElTokenKeys.cs`、`ElComponentTokens.cs`、`ElBuiltInThemes.cs` 等 |
+| `elqt/data/locales.json` | `src/ElPlus.Core/.../ElLocaleData.cs`（8 语言 × 193 键） |
 | `elqt/data/icons.json` + `elqt/assets/icons/*.svg` | `assets/icons/`（Element Plus 官方图标，MIT） |
 
 重新生成（改动了 .NET 字典 / 令牌 / 图标后执行）：
@@ -71,15 +71,19 @@ python tools/elqt_export.py
    颜色一律 `self.color("Primary")` / `ElTheme.color(...)`，尺寸一律 `self.token("ElButtonHeightDefault")`。
 2. **三级令牌**：`Primitives`（`ElFontSize*` / `ElSpacing*` / `ElControlHeight*` / `ElCornerRadius*` / `ElFontFamily*` / 动效）
    → 语义调色板（`Primary/Success/Warning/Danger/Info` + `Light3/5/7/8/9`、`Dark2`、`BgBase`、`TextRegular`、`Border*`、`Fill*`…）
-   → 组件令牌（`ElButtonHeightDefault`、`ElInputPaddingSmall`、`ElDialogHeaderPadding`… 1363 个键，支持 `TokenRef` 别名）。
+   → 组件令牌（`ElButtonHeightDefault`、`ElInputPaddingSmall`、`ElDialogHeaderPadding`… 1402 个组件令牌键，支持 `TokenRef` 别名）。
 3. **尺寸三档**：`widget.el_size = "Small"`（或 `ElSizeScope.set_size(container, ElSize.LARGE)`、全局 `ElConfig.default_size`），
    解析顺序为 自身 → 祖先作用域 → 全局；令牌按 `{Small,Default,Large}` 成组取。
 4. **主题是数据**：8 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent），
    用不可变 `ThemeSpec.with_*` 派生并 `ElBuiltInThemes.register`；应用是原子的——先解析校验全部覆盖
    （未知令牌 / 类型不符 / 别名环），失败抛 `ElThemeError`，不留下半应用状态。
 5. **图标**来自 `assets/icons`：`ElIcons.paint(painter, rect, "search", color)`；`ElIcons.Search == "search"`。
-6. **浮层唯一出口**：弹窗、下拉、提示等全部继承 `ElOverlay`（`Qt.Popup` 无边框窗口）并登记到
-   `ElOverlayManager`；控件中不使用 `QMessageBox` / `QDialog`。
+6. **浮层唯一出口**：Popup 类弹层（Tooltip / Popover / Dropdown / Popconfirm 及各选择面板）继承
+   `ElOverlay`（`Qt.Popup` 无边框窗口）；Dialog / Drawer / MessageBox（`_PanelOverlay`）与
+   Message / Notification / Loading 作为宿主窗口子控件，打开时登记到 `ElOverlayManager`、关闭时注销。
+   `ElOverlayManager` 在浮层打开期间持有强引用，`ElOverlayManager.close_all()` 关闭全部活动浮层；
+   控件中不使用 `QMessageBox` / `QDialog` 替代应用内浮层，文件/目录选择对话框 `QFileDialog` 仅允许由
+   提供选择入口的控件（`ElUpload` / `ElPathPicker`）直接调用。
 7. **内嵌编辑器**（`QLineEdit` 等）只做输入载体：边框、背景、前缀 / 后缀图标、清除、字数统计均由外层自绘；
    样式表颜色全部取自 `decoded` 语义色（`self.color(...).to_hex()`），主题切换时重建。
 
@@ -114,8 +118,10 @@ tests/ElPlus.Qt.Tests/    # unittest + 公开行为 / 规范守卫
 
 ## 规范守卫（`tests/ElPlus.Qt.Tests/test_widgets.py::GuardTests`）
 
-- **禁止颜色字面量**：`elqt/widgets/**`、`overlay.py`、`feedback.py` 中不允许出现 `"#RRGGBB"` 字符串；
-- **禁止绕过浮层体系**：不允许 `QMessageBox` / `QDialog` 直用；`QFileDialog` 仅允许在 `inputs_extra.py`（`ElUpload` 选文件）与 `misc.py`（`ElPathPicker` 选路径）中使用。
+- **禁止颜色 / 透明度字面量**：`elqt/widgets/**`、`overlay.py`、`feedback.py` 中不允许出现 `"#RRGGBB"` 字符串、
+  `ElColor(数字, 数字, ...)` 构造字面量或 `.with_alpha(数字)` 字面量（透明度走令牌）；
+- **禁止绕过浮层体系**：不允许 `QMessageBox` / `QDialog` 替代应用内浮层；文件/目录选择 `QFileDialog` 仅允许在
+  `inputs_extra.py`（`ElUpload` 选文件）与 `misc.py`（`ElPathPicker` 选路径）中使用。
 
 ## 测试
 
@@ -136,4 +142,4 @@ python -X utf8 -m unittest discover -s tests/ElPlus.Qt.Tests -t tests/ElPlus.Qt.
 ## 组件覆盖
 
 完整逐项对照见仓库根目录 `docs/COVERAGE.md`（由 `python tools/elqt_coverage.py` 生成）。
-当前快照：WPF 控件类 125 个同名覆盖 125 个（100%），另有 30 个 Qt 侧导出类（如 `ElWidget`、`ElSelectOption`、`ElOverlay` 等）。
+当前快照：WPF 真实控件类 118 个同名覆盖 118 个（100%，另 10 个模型 / 静态服务类型单列），另有 Qt 侧导出类（如 `ElWidget`、`ElSelectOption`、`ElOverlay` 等）。

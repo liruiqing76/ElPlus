@@ -67,6 +67,27 @@
                 </ContentControl>
             </Grid>
 
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML / C# 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               Text="&lt;Border Background=&quot;{DynamicResource ElBrushPrimary}&quot; CornerRadius=&quot;{DynamicResource ElCornerRadiusBase}&quot; /&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;TextBlock Foreground=&quot;{DynamicResource ElBrushTextPrimary}&quot; FontSize=&quot;{DynamicResource ElFontSizeBase}&quot; Text=&quot;正文&quot; /&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="ElTheme.Apply(this); // 装载 Foundation + 令牌引擎（默认浅色）" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

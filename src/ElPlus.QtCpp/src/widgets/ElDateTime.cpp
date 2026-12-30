@@ -8,6 +8,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QTime>
+#include <QWheelEvent>
 
 namespace ElPlus {
 
@@ -35,9 +36,11 @@ class DatePanelPopup : public ElOverlay {
 public:
     QDate displayMonth;
     QDate selectedDate;
+    QList<ElDateShortcut> shortcuts;
     std::function<void(const QDate&)> onPick;
 
-    DatePanelPopup() {
+    explicit DatePanelPopup(QWidget* parent = nullptr) : ElOverlay(parent) {
+        setAttribute(Qt::WA_DeleteOnClose, true);
         setShowArrow(true);
         setPlacement(ElOverlayPlacement::BottomStart);
     }
@@ -49,9 +52,44 @@ public:
     double weekHeight() const { return scalar(this, QStringLiteral("ElDatePickerWeekHeight")); }
     double cellHeight() const { return scalar(this, QStringLiteral("ElDatePickerCellHeight")); }
 
+    double shortcutWidth() const {
+        return shortcuts.isEmpty() ? 0.0
+            : scalar(this, QStringLiteral("ElDatePickerShortcutWidth"))
+              + tokenThickness(QStringLiteral("ElDatePickerShortcutPanelMargin")).right;
+    }
+
+    double shortcutRowHeight() const {
+        const QFont font = makePixelFont(scalar(this, QStringLiteral("ElDatePickerShortcutFontSize")));
+        const ElThickness pad = tokenThickness(QStringLiteral("ElDatePickerShortcutPadding"));
+        const ElThickness margin = tokenThickness(QStringLiteral("ElDatePickerShortcutMargin"));
+        return QFontMetricsF(font).height() + pad.top + pad.bottom + margin.top + margin.bottom;
+    }
+
+    QList<QRectF> shortcutRects() const {
+        QList<QRectF> rects;
+        if (shortcuts.isEmpty()) {
+            return rects;
+        }
+        const ElThickness panelPad = tokenThickness(QStringLiteral("ElDatePickerShortcutPanelPadding"));
+        const double width = scalar(this, QStringLiteral("ElDatePickerShortcutWidth"));
+        const double rowH = shortcutRowHeight();
+        const double left = rect().left() + tokenThickness(paddingTokenName).left + panelPad.left;
+        double y = rect().top() + tokenThickness(paddingTokenName).top + panelPad.top;
+        for (int i = 0; i < shortcuts.size(); ++i) {
+            rects.append(QRectF(left, y, width, rowH));
+            y += rowH;
+        }
+        return rects;
+    }
+
     QSize bodySizeHint() const override {
-        return QSize(qRound(panelWidth()),
-                     qRound(headerHeight() + weekHeight() + cellHeight() * 6));
+        const double width = panelWidth() + shortcutWidth();
+        double height = headerHeight() + weekHeight() + cellHeight() * 6;
+        if (!shortcuts.isEmpty()) {
+            const ElThickness panelPad = tokenThickness(QStringLiteral("ElDatePickerShortcutPanelPadding"));
+            height = qMax(height, panelPad.top + panelPad.bottom + shortcuts.size() * shortcutRowHeight());
+        }
+        return QSize(qRound(width), qRound(height));
     }
 
     QRectF contentRect() const {
@@ -59,14 +97,20 @@ public:
         return QRectF(rect()).adjusted(pad.left, pad.top, -pad.right, -pad.bottom);
     }
 
+    QRectF calendarRect() const {
+        QRectF content = contentRect();
+        content.setLeft(content.left() + shortcutWidth());
+        return content;
+    }
+
     QRectF prevRect() const {
-        const QRectF content = contentRect();
+        const QRectF content = calendarRect();
         const double btn = scalar(this, QStringLiteral("ElDatePickerHeaderButtonPadding")) + 20;
         return QRectF(content.left(), content.top(), qMin(btn, content.width() / 4.0), headerHeight());
     }
 
     QRectF nextRect() const {
-        const QRectF content = contentRect();
+        const QRectF content = calendarRect();
         const double btn = scalar(this, QStringLiteral("ElDatePickerHeaderButtonPadding")) + 20;
         return QRectF(content.right() - qMin(btn, content.width() / 4.0), content.top(),
                       qMin(btn, content.width() / 4.0), headerHeight());
@@ -74,7 +118,28 @@ public:
 
     QString paddingTokenName = QStringLiteral("ElDatePickerDropdownPadding");
 
-    void paintBody(QPainter* painter, const QRectF& content) override {
+    void paintBody(QPainter* painter, const QRectF& fullContent) override {
+        if (!shortcuts.isEmpty()) {
+            const ElThickness panelBorder = tokenThickness(QStringLiteral("ElDatePickerShortcutPanelBorderThickness"));
+            const double panelRight = fullContent.left()
+                + scalar(this, QStringLiteral("ElDatePickerShortcutWidth"))
+                + tokenThickness(QStringLiteral("ElDatePickerShortcutPanelMargin")).right / 2.0;
+            if (panelBorder.right > 0) {
+                painter->fillRect(QRectF(panelRight, fullContent.top(), panelBorder.right, fullContent.height()),
+                                  color(QStringLiteral("BorderLight")).toQColor());
+            }
+            const QFont shortcutFont = makePixelFont(scalar(this, QStringLiteral("ElDatePickerShortcutFontSize")));
+            const ElThickness pad = tokenThickness(QStringLiteral("ElDatePickerShortcutPadding"));
+            const double radius = scalar(this, QStringLiteral("ElDatePickerShortcutRadius"));
+            const QList<QRectF> shortcutBoxes = shortcutRects();
+            for (int i = 0; i < shortcutBoxes.size() && i < shortcuts.size(); ++i) {
+                const QRectF box = shortcutBoxes.at(i).adjusted(0, pad.top, 0, -pad.bottom);
+                paintBox(painter, box, color(QStringLiteral("FillLight")), kTransparent, 0, radius);
+                drawText(painter, box, shortcuts.at(i).text, shortcutFont,
+                         color(QStringLiteral("TextRegular")), int(Qt::AlignCenter), true);
+            }
+        }
+        const QRectF content = calendarRect();
         const QFont headerFont = makePixelFont(scalar(this, QStringLiteral("ElDatePickerHeaderFontSize")),
                                                qRound(scalar(this, QStringLiteral("ElDatePickerHeaderFontWeight"))));
         const QFont weekFont = makePixelFont(scalar(this, QStringLiteral("ElDatePickerWeekFontSize")));
@@ -89,7 +154,7 @@ public:
 
         const double cellW = content.width() / 7.0;
         double y = content.top() + headerHeight();
-        const QStringList weekdays = localeText(QStringLiteral("el.datePicker.weekdays"),
+        const QStringList weekdays = localeText(QStringLiteral("el.datepicker.weekdays"),
                                                 QStringLiteral("一,二,三,四,五,六,日")).split(QLatin1Char(','));
         for (int c = 0; c < 7; ++c) {
             drawText(painter, QRectF(content.left() + c * cellW, y, cellW, weekHeight()),
@@ -134,6 +199,17 @@ public:
             return;
         }
         const QPointF pos = event->position();
+        if (!shortcuts.isEmpty()) {
+            const QList<QRectF> shortcutBoxes = shortcutRects();
+            for (int i = 0; i < shortcutBoxes.size() && i < shortcuts.size(); ++i) {
+                if (shortcutBoxes.at(i).contains(pos)) {
+                    if (onPick) onPick(shortcuts.at(i).date);
+                    closeOverlay();
+                    event->accept();
+                    return;
+                }
+            }
+        }
         if (prevRect().contains(pos)) {
             displayMonth = displayMonth.addMonths(-1);
             update();
@@ -146,7 +222,7 @@ public:
             event->accept();
             return;
         }
-        const QRectF content = contentRect();
+        const QRectF content = calendarRect();
         const double cellW = content.width() / 7.0;
         const double cellH = cellHeight();
         const double gridTop = content.top() + headerHeight() + weekHeight();
@@ -183,11 +259,34 @@ void ElDatePicker::setDate(const QDate& date) {
 }
 
 QString ElDatePicker::valueText() const {
-    return m_date.isValid() ? m_date.toString(QStringLiteral("yyyy-MM-dd")) : QString();
+    if (!m_date.isValid()) {
+        return QString();
+    }
+    if (m_type == ElDatePickerType::Year) {
+        return m_date.toString(QStringLiteral("yyyy"));
+    }
+    if (m_type == ElDatePickerType::Month) {
+        return m_date.toString(QStringLiteral("yyyy-MM"));
+    }
+    return m_date.toString(QStringLiteral("yyyy-MM-dd"));
 }
 
 void ElDatePicker::setValueText(const QString& textValue) {
-    const QDate parsed = QDate::fromString(textValue.trimmed(), QStringLiteral("yyyy-MM-dd"));
+    const QString trimmed = textValue.trimmed();
+    QDate parsed;
+    if (m_type == ElDatePickerType::Year) {
+        int year = trimmed.toInt();
+        if (year > 0) {
+            parsed = QDate(year, 1, 1);
+        }
+    } else if (m_type == ElDatePickerType::Month) {
+        const QStringList parts = trimmed.split(QLatin1Char('-'), Qt::SkipEmptyParts);
+        if (parts.size() >= 2) {
+            parsed = QDate(parts.at(0).toInt(), parts.at(1).toInt(), 1);
+        }
+    } else {
+        parsed = QDate::fromString(trimmed, QStringLiteral("yyyy-MM-dd"));
+    }
     if (parsed.isValid()) setDate(parsed);
 }
 
@@ -244,11 +343,21 @@ void ElDatePicker::mouseReleaseEvent(QMouseEvent* event) {
             event->accept();
             return;
         }
-        auto* popup = new DatePanelPopup();
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new DatePanelPopup(this);
         popup->displayMonth = m_date.isValid() ? m_date : QDate::currentDate();
         popup->selectedDate = m_date;
+        popup->shortcuts = m_shortcuts;
         popup->setOffset(qRound(scalar(this, QStringLiteral("ElDatePickerDropdownOffset"))));
-        popup->onPick = [this](const QDate& date) { setDate(date); };
+        QPointer<ElDatePicker> self(this);
+        popup->onPick = [self](const QDate& date) {
+            if (self) {
+                self->setDate(date);
+            }
+        };
         connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
         m_popup = popup;
         popup->showAt(this);
@@ -267,7 +376,8 @@ public:
     bool withSeconds = false;
     std::function<void(const QTime&)> onPick;
 
-    TimePanelPopup() {
+    explicit TimePanelPopup(QWidget* parent = nullptr) : ElOverlay(parent) {
+        setAttribute(Qt::WA_DeleteOnClose, true);
         setShowArrow(false);
         setPlacement(ElOverlayPlacement::BottomStart);
     }
@@ -399,10 +509,19 @@ void ElTimePicker::paintContent(QPainter* painter) {
                  border, borderWidth, radius,
                  disabled ? ElShadow{} : tokenShadow(QStringLiteral("ElInputShadow")), 0.0);
     const QRectF iconRect(width() - padding.right - icon, (height - icon) / 2.0, icon, icon);
-    ElIcons::paint(painter, iconRect, QStringLiteral("clock"), color(QStringLiteral("TextPlaceholder")));
+    m_clearRect = QRectF();
+    if (m_clearable && m_time.isValid() && m_hovered && !disabled) {
+        const double box = scalar(this, QStringLiteral("ElTimePickerClearBoxSize"));
+        m_clearRect = QRectF(iconRect.left() - gap - box, (height - box) / 2.0, box, box);
+        ElIcons::paint(painter, m_clearRect, QStringLiteral("circle-close"),
+                       color(QStringLiteral("TextPlaceholder")));
+    } else {
+        ElIcons::paint(painter, iconRect, QStringLiteral("clock"), color(QStringLiteral("TextPlaceholder")));
+    }
+    const double right = m_clearRect.isNull() ? iconRect.left() - gap : m_clearRect.left() - gap;
     const QFont font = makeFont(QStringLiteral("ElTimePickerFontSize") + suffix);
     const QString display = m_time.isValid() ? valueText() : m_placeholder;
-    drawText(painter, QRectF(padding.left, 0, qMax(0.0, iconRect.left() - gap - padding.left), height),
+    drawText(painter, QRectF(padding.left, 0, qMax(0.0, right - padding.left), height),
              display, font,
              m_time.isValid() ? color(QStringLiteral("TextRegular")) : color(QStringLiteral("TextPlaceholder")),
              int(Qt::AlignLeft | Qt::AlignVCenter), true);
@@ -410,11 +529,27 @@ void ElTimePicker::paintContent(QPainter* painter) {
 
 void ElTimePicker::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton && isEnabled()) {
-        auto* popup = new TimePanelPopup();
+        if (!m_clearRect.isNull() && m_clearRect.contains(event->position())) {
+            m_time = QTime();
+            emit cleared();
+            update();
+            event->accept();
+            return;
+        }
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new TimePanelPopup(this);
         popup->selectedTime = m_time.isValid() ? m_time : QTime(0, 0);
         popup->withSeconds = m_withSeconds;
         popup->setOffset(qRound(scalar(this, QStringLiteral("ElTimePickerDropdownOffset"))));
-        popup->onPick = [this](const QTime& time) { setTime(time); };
+        QPointer<ElTimePicker> self(this);
+        popup->onPick = [self](const QTime& time) {
+            if (self) {
+                self->setTime(time);
+            }
+        };
         connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
         m_popup = popup;
         popup->showAt(this);
@@ -431,10 +566,12 @@ class TimeSelectPopup : public ElOverlay {
 public:
     QStringList options;
     QString selected;
+    double scroll = 0;
     std::function<void(const QString&)> onSelect;
     int hoverIndex = -1;
 
-    TimeSelectPopup() {
+    explicit TimeSelectPopup(QWidget* parent = nullptr) : ElOverlay(parent) {
+        setAttribute(Qt::WA_DeleteOnClose, true);
         setShowArrow(false);
         setPlacement(ElOverlayPlacement::BottomStart);
         setMouseTracking(true);
@@ -460,9 +597,13 @@ public:
         const double radius = scalar(this, QStringLiteral("ElTimeSelectOptionRadius"));
         painter->save();
         painter->setClipRect(content);
-        double y = content.top();
+        double y = content.top() - scroll;
         for (int i = 0; i < options.size(); ++i) {
             const QRectF row(content.left(), y, content.width(), itemH);
+            if (row.bottom() < content.top() || row.top() > content.bottom()) {
+                y += itemH;
+                continue;
+            }
             if (i == hoverIndex || options.at(i) == selected) {
                 paintBox(painter, row, options.at(i) == selected ? color(QStringLiteral("PrimaryLight9"))
                                                                  : color(QStringLiteral("FillLight")),
@@ -482,7 +623,16 @@ public:
         const QRectF content = contentRect();
         if (!content.contains(pos)) return -1;
         const double itemH = scalar(this, QStringLiteral("ElTimeSelectOptionHeight"));
-        return int((pos.y() - content.top()) / qMax(1.0, itemH));
+        return int((pos.y() - content.top() + scroll) / qMax(1.0, itemH));
+    }
+
+    void wheelEvent(QWheelEvent* event) override {
+        const double itemH = qMax(1.0, scalar(this, QStringLiteral("ElTimeSelectOptionHeight")));
+        const QRectF content = contentRect();
+        const double maxScroll = qMax(0.0, itemH * options.size() - content.height());
+        scroll = qBound(0.0, scroll - event->angleDelta().y() / 120.0 * itemH * 3.0, maxScroll);
+        update();
+        event->accept();
     }
 
     void mouseMoveEvent(QMouseEvent* event) override {
@@ -550,9 +700,18 @@ void ElTimeSelect::paintContent(QPainter* painter) {
                  border, borderWidth, radius,
                  disabled ? ElShadow{} : tokenShadow(QStringLiteral("ElInputShadow")), 0.0);
     const QRectF iconRect(width() - padding.right - icon, (height - icon) / 2.0, icon, icon);
-    ElIcons::paint(painter, iconRect, QStringLiteral("clock"), color(QStringLiteral("TextPlaceholder")));
+    m_clearRect = QRectF();
+    if (m_clearable && !m_value.isEmpty() && m_hovered && !disabled) {
+        const double box = scalar(this, QStringLiteral("ElTimeSelectClearBoxSize"));
+        m_clearRect = QRectF(iconRect.left() - gap - box, (height - box) / 2.0, box, box);
+        ElIcons::paint(painter, m_clearRect, QStringLiteral("circle-close"),
+                       color(QStringLiteral("TextPlaceholder")));
+    } else {
+        ElIcons::paint(painter, iconRect, QStringLiteral("clock"), color(QStringLiteral("TextPlaceholder")));
+    }
+    const double right = m_clearRect.isNull() ? iconRect.left() - gap : m_clearRect.left() - gap;
     const QFont font = makeFont(QStringLiteral("ElTimeSelectFontSize") + suffix);
-    drawText(painter, QRectF(padding.left, 0, qMax(0.0, iconRect.left() - gap - padding.left), height),
+    drawText(painter, QRectF(padding.left, 0, qMax(0.0, right - padding.left), height),
              m_value.isEmpty() ? m_placeholder : m_value, font,
              m_value.isEmpty() ? color(QStringLiteral("TextPlaceholder")) : color(QStringLiteral("TextRegular")),
              int(Qt::AlignLeft | Qt::AlignVCenter), true);
@@ -560,11 +719,25 @@ void ElTimeSelect::paintContent(QPainter* painter) {
 
 void ElTimeSelect::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton && isEnabled()) {
-        auto* popup = new TimeSelectPopup();
+        if (!m_clearRect.isNull() && m_clearRect.contains(event->position())) {
+            setValue(QString());
+            event->accept();
+            return;
+        }
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new TimeSelectPopup(this);
         popup->options = m_options;
         popup->selected = m_value;
         popup->setOffset(qRound(scalar(this, QStringLiteral("ElTimeSelectDropdownOffset"))));
-        popup->onSelect = [this](const QString& value) { setValue(value); };
+        QPointer<ElTimeSelect> self(this);
+        popup->onSelect = [self](const QString& value) {
+            if (self) {
+                self->setValue(value);
+            }
+        };
         connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
         m_popup = popup;
         popup->showAt(this);
@@ -653,7 +826,7 @@ void ElCalendar::paintContent(QPainter* painter) {
     Q_UNUSED(navSize);
     drawText(painter, g.header, QStringLiteral("%1 年 %2 月").arg(m_currentDate.year()).arg(m_currentDate.month()),
              titleFont, color(QStringLiteral("TextPrimary")), int(Qt::AlignCenter));
-    const QStringList weekdays = localeText(QStringLiteral("el.datePicker.weekdays"),
+    const QStringList weekdays = localeText(QStringLiteral("el.datepicker.weekdays"),
                                             QStringLiteral("一,二,三,四,五,六,日")).split(QLatin1Char(','));
     for (int c = 0; c < 7; ++c) {
         drawText(painter, QRectF(g.week.left() + c * g.cellWidth, g.week.top(), g.cellWidth, g.week.height()),

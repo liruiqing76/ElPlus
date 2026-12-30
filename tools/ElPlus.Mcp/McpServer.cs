@@ -93,6 +93,11 @@ internal sealed class McpServer
         {
             return McpJson.Serialize(McpJson.Error(id, ex.Code, ex.Message));
         }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[elplus-mcp] 处理 {method} 时发生内部错误: {ex}");
+            return McpJson.Serialize(McpJson.Error(id, -32603, $"Internal error: {ex.Message}"));
+        }
     }
 
     /// <summary>从输入流逐行读取 JSON-RPC 消息并写出响应，直到 EOF 或取消。</summary>

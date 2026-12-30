@@ -4,6 +4,7 @@
 
 #include <QBoxLayout>
 #include <QKeyEvent>
+#include <QLineEdit>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QSignalBlocker>
@@ -481,29 +482,8 @@ void ElSwitch::paintContent(QPainter* painter) {
     const QFont font = makeFont(QStringLiteral("ElSwitchFontSize%1").arg(suffix));
     const double gap = scalar(this, QStringLiteral("ElSwitchTextGap"));
 
-    double offset = 0;
-    const QString& text = m_checked ? m_activeText : m_inactiveText;
-    if (!text.isEmpty()) {
-        const double tw = textWidth(text, font);
-        offset = tw + gap;
-        const QRectF textRect = m_checked
-            ? QRectF(width, 0, tw + 2, height)
-            : QRectF(offset - tw - gap + (m_checked ? 0 : 0), 0, tw + 2, height);
-        if (!m_checked) {
-            drawText(painter, QRectF(0, 0, tw + 2, height), text, font,
-                     disabled ? color(QStringLiteral("TextDisabled")) : color(QStringLiteral("TextRegular")),
-                     int(Qt::AlignLeft | Qt::AlignVCenter));
-        } else {
-            drawText(painter, QRectF(offset, 0, tw + 2, height), text, font,
-                     disabled ? color(QStringLiteral("TextDisabled")) : color(QStringLiteral("TextRegular")),
-                     int(Qt::AlignLeft | Qt::AlignVCenter));
-        }
-        Q_UNUSED(textRect);
-    }
-    const double trackX = m_checked && !m_activeText.isEmpty() ? offset
-        : (!m_checked && !m_inactiveText.isEmpty() ? offset : offset);
-    const QRectF track(trackX, (height - qMin(height, tokenNumber(QStringLiteral("ElSwitchHeight%1").arg(suffix)))) / 2.0,
-                       width, qMin(height, tokenNumber(QStringLiteral("ElSwitchHeight%1").arg(suffix))));
+    const double trackHeight = qMin(height, tokenNumber(QStringLiteral("ElSwitchHeight%1").arg(suffix)));
+    const QRectF track(0, (height - trackHeight) / 2.0, width, trackHeight);
     ElColor trackColor = m_checked ? color(QStringLiteral("Primary")) : color(QStringLiteral("Border"));
     if (disabled) {
         trackColor = m_checked ? color(QStringLiteral("PrimaryLight5")) : color(QStringLiteral("Fill"));
@@ -517,7 +497,14 @@ void ElSwitch::paintContent(QPainter* painter) {
     const QRectF thumbRect(thumbX, thumbY, thumb, thumb);
     paintSurface(painter, thumbRect, color(QStringLiteral("White")), kTransparent, 0, thumb / 2.0,
                  ElShadow{}, 0.0);
-    // 状态文字：Element Plus 在轨道内部显示 active/inactive 文案（当前实现置于轨道右侧/左侧）
+    const QString& text = m_checked ? m_activeText : m_inactiveText;
+    if (!text.isEmpty()) {
+        const double textX = track.right() + gap;
+        const QRectF textRect(textX, 0, qMax(0.0, rect.right() - textX), height);
+        drawText(painter, textRect, text, font,
+                 disabled ? color(QStringLiteral("TextDisabled")) : color(QStringLiteral("TextRegular")),
+                 int(Qt::AlignLeft | Qt::AlignVCenter), true);
+    }
     paintFocusRing(painter, track, radius);
 }
 
@@ -555,6 +542,7 @@ void ElSlider::setValue(int value) {
     const int clamped = qBound(m_minimum, value, m_maximum);
     if (clamped == m_value) return;
     m_value = clamped;
+    syncInput();
     emit valueChanged(m_value);
     update();
 }
@@ -575,11 +563,70 @@ void ElSlider::setMaximum(int maximum) {
 }
 
 void ElSlider::setStep(int step) { m_step = qMax(1, step); }
-void ElSlider::setShowInput(bool show) { m_showInput = show; updateGeometry(); update(); }
+
+void ElSlider::setShowInput(bool show) {
+    if (m_showInput == show) return;
+    m_showInput = show;
+    if (m_showInput && m_input == nullptr) {
+        m_input = new QLineEdit(this);
+        m_input->setAlignment(Qt::AlignCenter);
+        m_input->setFrame(false);
+        m_input->setObjectName(QStringLiteral("ElSliderInput"));
+        connect(m_input, &QLineEdit::editingFinished, this, [this]() { commitInput(); });
+        connect(m_input, &QLineEdit::returnPressed, this, [this]() { commitInput(); });
+    }
+    if (m_input != nullptr) {
+        if (m_showInput) {
+            m_input->show();
+            syncInput();
+            layoutInput();
+        } else {
+            m_input->hide();
+        }
+    }
+    updateGeometry();
+    update();
+}
+
+void ElSlider::syncInput() {
+    if (m_input == nullptr) return;
+    const QSignalBlocker blocker(m_input);
+    m_input->setText(QString::number(m_value));
+    m_input->setFont(makeFont(QStringLiteral("ElFontSizeSmall")));
+    QPalette pal = m_input->palette();
+    pal.setColor(QPalette::Base, color(QStringLiteral("BgBase")).toQColor());
+    pal.setColor(QPalette::Text, color(isEnabled() ? QStringLiteral("TextRegular")
+                                                   : QStringLiteral("TextDisabled")).toQColor());
+    pal.setColor(QPalette::Highlight, color(QStringLiteral("Primary")).toQColor());
+    pal.setColor(QPalette::HighlightedText, color(QStringLiteral("White")).toQColor());
+    m_input->setPalette(pal);
+}
+
+void ElSlider::layoutInput() {
+    if (m_input == nullptr || !m_showInput) return;
+    const double inputW = tokenNumber(QStringLiteral("ElSliderInputWidth"));
+    const double inputH = qMin(double(height()), tokenNumber(QStringLiteral("ElControlHeightSmall")));
+    m_input->setGeometry(qRound(width() - inputW), qRound((height() - inputH) / 2.0),
+                         qRound(inputW), qRound(inputH));
+}
+
+void ElSlider::commitInput() {
+    if (m_input == nullptr) return;
+    bool ok = false;
+    const int parsed = m_input->text().trimmed().toInt(&ok);
+    if (ok) {
+        setValue(parsed);
+    }
+    syncInput();
+}
 
 QSize ElSlider::sizeHint() const {
     const double height = scalar(this, QStringLiteral("ElSliderHeight%1").arg(sizeVariant()));
-    return QSize(240, qRound(height));
+    const double extra = m_showInput
+        ? tokenNumber(QStringLiteral("ElSliderInputWidth"))
+          + tokenThickness(QStringLiteral("ElSliderInputGap")).left
+        : 0.0;
+    return QSize(qRound(240.0 + extra), qRound(height));
 }
 
 double ElSlider::ratio() const {
@@ -590,8 +637,12 @@ QRectF ElSlider::trackRect() const {
     const QRectF rect = QRectF(this->rect());
     const double trackH = scalar(this, QStringLiteral("ElSliderTrackHeight%1").arg(sizeVariant()));
     const double thumb = scalar(this, QStringLiteral("ElSliderThumbSize%1").arg(sizeVariant()));
+    const double inputExtra = m_showInput
+        ? tokenNumber(QStringLiteral("ElSliderInputWidth"))
+          + tokenThickness(QStringLiteral("ElSliderInputGap")).left
+        : 0.0;
     return QRectF(rect.left() + thumb / 2.0, rect.center().y() - trackH / 2.0,
-                  qMax(0.0, rect.width() - thumb), trackH);
+                  qMax(0.0, rect.width() - thumb - inputExtra), trackH);
 }
 
 void ElSlider::setValueFromPosition(double x) {
@@ -650,6 +701,18 @@ void ElSlider::mouseMoveEvent(QMouseEvent* event) {
 void ElSlider::mouseReleaseEvent(QMouseEvent* event) {
     m_dragging = false;
     ElWidget::mouseReleaseEvent(event);
+}
+
+void ElSlider::resizeEvent(QResizeEvent* event) {
+    ElWidget::resizeEvent(event);
+    layoutInput();
+}
+
+void ElSlider::onThemeChanged() {
+    if (m_input != nullptr) {
+        syncInput();
+    }
+    layoutInput();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -33,8 +33,8 @@ public class ElPromptComposer : ElControlBase
     private string _statusText = string.Empty;
     private bool _isStreaming;
     private bool _submitOnEnter = true;
-    private string _sendText = "发送";
-    private string _stopText = "停止";
+    private string _sendText = string.Empty;
+    private string _stopText = string.Empty;
     private RectangleF _actionRect;
     private bool _hoverAction;
     private bool _pressedAction;
@@ -55,7 +55,7 @@ public class ElPromptComposer : ElControlBase
             ScrollBars = ScrollBars.Vertical,
             AutoSize = false,
             TabStop = true,
-            AccessibleName = "提示词输入",
+            AccessibleName = ElWinLocale.Current.Get("el.ai.composer.aria"),
         };
         _input.TextChanged += (_, _) =>
         {
@@ -74,7 +74,7 @@ public class ElPromptComposer : ElControlBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ObservableCollection<ElPromptAttachment> Attachments { get; } = new();
 
-    /// <summary>输入文本。</summary>
+    /// <summary>输入文本（隐藏基类 <see cref="Control.Text"/>，读写内部多行编辑器文本）。</summary>
     [Browsable(true)]
     [DefaultValue("")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -147,11 +147,11 @@ public class ElPromptComposer : ElControlBase
         set => _submitOnEnter = value;
     }
 
-    /// <summary>非流式状态下动作按钮的文案，默认“发送”。</summary>
-    [DefaultValue("发送")]
+    /// <summary>非流式状态下动作按钮的文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“发送”）。</summary>
+    [DefaultValue("")]
     public string SendText
     {
-        get => _sendText;
+        get => _sendText.Length > 0 ? _sendText : ElWinLocale.Current.Get("el.ai.composer.send");
         set
         {
             _sendText = value ?? string.Empty;
@@ -160,11 +160,11 @@ public class ElPromptComposer : ElControlBase
         }
     }
 
-    /// <summary>流式状态下动作按钮的文案，默认“停止”。</summary>
-    [DefaultValue("停止")]
+    /// <summary>流式状态下动作按钮的文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“停止”）。</summary>
+    [DefaultValue("")]
     public string StopText
     {
-        get => _stopText;
+        get => _stopText.Length > 0 ? _stopText : ElWinLocale.Current.Get("el.ai.composer.stop");
         set
         {
             _stopText = value ?? string.Empty;
@@ -190,7 +190,7 @@ public class ElPromptComposer : ElControlBase
 
     /// <summary>动作按钮当前文案（发送文案或停止文案）。</summary>
     [Browsable(false)]
-    public string ActionText => _isStreaming ? _stopText : _sendText;
+    public string ActionText => _isStreaming ? StopText : SendText;
 
     /// <summary>用户请求发送时触发（按钮点击或 Enter 提交）。</summary>
     public event EventHandler? SendRequested;
@@ -355,6 +355,15 @@ public class ElPromptComposer : ElControlBase
             _input.Focus();
         }
 
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        _input.AccessibleName = ElWinLocale.Current.Get("el.ai.composer.aria");
+        LayoutContent();
         Invalidate();
     }
 

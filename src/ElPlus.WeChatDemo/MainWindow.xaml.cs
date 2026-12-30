@@ -1,7 +1,5 @@
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 using ElPlus;
 using ElPlus.WeChatDemo.ViewModels;
@@ -19,38 +17,9 @@ public partial class MainWindow : ElWindow
         Loaded += (_, _) =>
         {
             _isReady = true;
-            var view = CollectionViewSource.GetDefaultView(ViewModel.Sessions);
-            view.Filter = FilterSession;
-            SessionList.ItemsSource = view;
-            ViewModel.PropertyChanged += OnViewModelPropertyChanged;
             UpdateView(0);
             ScrollMessagesToEnd();
         };
-    }
-
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(MainViewModel.SearchText))
-        {
-            CollectionViewSource.GetDefaultView(ViewModel.Sessions)?.Refresh();
-        }
-    }
-
-    private bool FilterSession(object obj)
-    {
-        if (obj is not Models.ChatSession session)
-        {
-            return false;
-        }
-
-        var q = ViewModel.SearchText;
-        if (string.IsNullOrWhiteSpace(q))
-        {
-            return true;
-        }
-
-        return session.Name.Contains(q, StringComparison.OrdinalIgnoreCase)
-            || session.LastMessage.Contains(q, StringComparison.OrdinalIgnoreCase);
     }
 
     private void OnNavChecked(object sender, RoutedEventArgs e)
@@ -110,9 +79,7 @@ public partial class MainWindow : ElWindow
             return;
         }
 
-        // CurrentMessages 是派生集合（指向当前会话 Messages），切换后刷新 ItemsControl
-        MessageList.ItemsSource = null;
-        MessageList.ItemsSource = vm.CurrentMessages;
+        // MessageList 通过 ItemsSource 绑定 CurrentMessages，切换会话后仅滚动到底部
         Dispatcher.BeginInvoke(ScrollMessagesToEnd, System.Windows.Threading.DispatcherPriority.Background);
     }
 
@@ -181,7 +148,7 @@ public partial class MainWindow : ElWindow
         ElMessage.Info("截图功能为演示占位");
     }
 
-    private void OnChatInfoClick(object sender, RoutedEventArgs e)
+    private async void OnChatInfoClick(object sender, RoutedEventArgs e)
     {
         if (DataContext is not MainViewModel vm || vm.SelectedSession == null)
         {
@@ -189,7 +156,7 @@ public partial class MainWindow : ElWindow
         }
 
         var s = vm.SelectedSession;
-        ElMessageBox.AlertAsync(
+        await ElMessageBox.AlertAsync(
             $"会话：{s.Name}\n未读：{s.UnreadCount}\n最近消息：{s.LastMessage}",
             "聊天信息",
             new ElMessageBoxOptions { Owner = this });
@@ -236,9 +203,6 @@ public partial class MainWindow : ElWindow
         vm.SelectedNavIndex = 0;
         NavChat.IsChecked = true;
         UpdateView(0);
-
-        MessageList.ItemsSource = null;
-        MessageList.ItemsSource = vm.CurrentMessages;
         ScrollMessagesToEnd();
     }
 }

@@ -70,12 +70,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 
 | 控件 | WPF 自定义键处理 | WinForms 键处理 | 定性 |
 |---|---|---|---|
-| `ElSelect` | 列表 Enter / Space / Esc / Up / Down / Home / End | Up / Down / Enter / Space / Esc / **Alt+Down 展开** | 缺 Home / End / PageUp / PageDown（P2-5） |
-| `ElDatePicker` | 面板方向键 / PageUp / PageDown / Enter / Space / Home | `DatePanel` 声明方向键 `IsInputKey` 但**无 `OnKeyDown`**；`ElTimePicker` 有四方向 | 日期面板键盘不可用（P2-5） |
-| `ElTable` | 无自定义键处理 | Down / Up / Space | 缺 Home / End / PageUp / PageDown（P2-5） |
+| `ElSelect` | 列表 Enter / Space / Esc / Up / Down / Home / End | Up / Down / Enter / Space / Esc / Home / End / PageUp / PageDown / **Alt+Down 展开** | 已补（P2-5，2026-12-28） |
+| `ElDatePicker` | 面板方向键 / PageUp / PageDown / Enter / Space / Home | 面板方向键 / PageUp / PageDown / Home / Enter / Space（`DatePanel` / `ElDatePicker` 已补） | 已补（P2-5，2026-12-28） |
+| `ElTable` | 无自定义键处理 | Down / Up / Space / Home / End / PageUp / PageDown | 已补（P2-5，2026-12-28） |
 | `ElTree` | 无 | Up / Down / Left / Right / Home / End / Space（完整） | 无缺口（WinForms 领先） |
-| `ElSlider` | PageUp / PageDown | Up / Down / Left / Right / Home / End | 缺 PageUp / PageDown（P2-5） |
-| `ElRate` | Home / End | 无 | 缺口（P2-5 候选） |
+| `ElSlider` | PageUp / PageDown | Up / Down / Left / Right / Home / End / PageUp / PageDown | 已补（P2-5，2026-12-28） |
+| `ElRate` | Home / End | Left / Right / Up / Down / Home / End | 已补（P2-5，2026-12-28） |
 | `ElCalendar` | Enter / Space | Up / Down / Left / Right / PageUp / PageDown | 缺 Enter / Space（P2-5 候选） |
 | `ElTabs` / `ElMenu` / `ElCascader` / `ElPagination` / `ElAnchor` / `ElTour` / `ElCarousel` / `ElBacktop` | 无 | 均已实现（`ElCascader` 含字符定位、`ElCalendar` 含翻页） | 无缺口（WinForms 领先） |
 

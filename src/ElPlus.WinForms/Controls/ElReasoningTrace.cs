@@ -32,7 +32,7 @@ public class ElReasoningTrace : ElControlBase
 
     private readonly ObservableCollection<ElReasoningStep> _items = new();
     private readonly HashSet<ElReasoningStep> _subscribedSteps = new();
-    private string _title = "思考过程";
+    private string _title = string.Empty;
     private string _summary = string.Empty;
     private bool _isExpanded;
     private bool _isRunning;
@@ -54,11 +54,11 @@ public class ElReasoningTrace : ElControlBase
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public ObservableCollection<ElReasoningStep> Items => _items;
 
-    /// <summary>头部标题，默认“思考过程”。</summary>
-    [DefaultValue("思考过程")]
+    /// <summary>头部标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“思考过程”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.trace.title");
         set
         {
             var next = value ?? string.Empty;
@@ -152,6 +152,14 @@ public class ElReasoningTrace : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
@@ -220,6 +228,9 @@ public class ElReasoningTrace : ElControlBase
 
         Invalidate();
     }
+
+/// <summary>已订阅属性变更的步骤数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribedSteps.Count;
 
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
@@ -400,11 +411,11 @@ public class ElReasoningTrace : ElControlBase
 
     internal static (string Label, Color Color, bool Outlined) GetStatusVisual(ElWinTheme theme, ElReasoningStepStatus status) => status switch
     {
-        ElReasoningStepStatus.Running => ("进行中", theme.Color("Primary"), false),
-        ElReasoningStepStatus.Success => ("已完成", theme.Color("Success"), false),
-        ElReasoningStepStatus.Error => ("失败", theme.Color("Danger"), false),
-        ElReasoningStepStatus.Skipped => ("已跳过", theme.Color("Info"), false),
-        _ => ("待处理", theme.Color("TextPlaceholder"), true),
+        ElReasoningStepStatus.Running => (ElWinLocale.Current.Get("el.ai.trace.running"), theme.Color("Primary"), false),
+        ElReasoningStepStatus.Success => (ElWinLocale.Current.Get("el.ai.step.success"), theme.Color("Success"), false),
+        ElReasoningStepStatus.Error => (ElWinLocale.Current.Get("el.ai.step.error"), theme.Color("Danger"), false),
+        ElReasoningStepStatus.Skipped => (ElWinLocale.Current.Get("el.ai.step.skipped"), theme.Color("Info"), false),
+        _ => (ElWinLocale.Current.Get("el.ai.trace.pending"), theme.Color("TextPlaceholder"), true),
     };
 
     private RectangleF GetHeaderRect(ElWinTheme theme)
@@ -511,4 +522,20 @@ public class ElReasoningTrace : ElControlBase
 
         public bool OutlinedDot { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _items.CollectionChanged -= OnItemsChanged;
+            foreach (var item in _subscribedSteps)
+            {
+                item.PropertyChanged -= OnItemPropertyChanged;
+            }
+
+            _subscribedSteps.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

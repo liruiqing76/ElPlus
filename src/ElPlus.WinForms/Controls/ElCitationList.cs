@@ -92,6 +92,14 @@ public class ElCitationList : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
@@ -257,7 +265,7 @@ public class ElCitationList : ElControlBase
             var emptyFont = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
             ElPainter.DrawText(
                 g,
-                "暂无引用",
+                ElWinLocale.Current.Get("el.ai.citation.empty"),
                 Rectangle.Round(bounds),
                 emptyFont,
                 theme.Color("TextPlaceholder"),
@@ -362,7 +370,7 @@ public class ElCitationList : ElControlBase
             var thumbHeight = Math.Max(ScaleF(24f), trackHeight * (trackHeight / (trackHeight + max)));
             var thumbTop = max <= 0 ? 0f : (trackHeight - thumbHeight) * (_scrollOffset / (float)max);
             var thumbRect = new RectangleF(bounds.Right - ScaleF(4f), bounds.Top + thumbTop, ScaleF(3f), thumbHeight);
-            ElPainter.FillRounded(g, thumbRect, ScaleF(1.5f), theme.Color("FillDark"));
+            ElPainter.FillRounded(g, thumbRect, ScaleF(1.5f), theme.Color("Fill"));
         }
     }
 

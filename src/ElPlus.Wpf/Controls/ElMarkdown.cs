@@ -836,7 +836,7 @@ public class ElMarkdown : Control
             codeParagraph.Inlines.Add(new Run("  "));
         }
 
-        var copyLink = new Hyperlink(new Run("复制"))
+        var copyLink = new Hyperlink(new Run(ElLocale.For(this).Get("el.common.copy")))
         {
             FontFamily = TryFindResource("ElFontFamily") as FontFamily ?? FontFamily,
             FontSize = headerFontSize,

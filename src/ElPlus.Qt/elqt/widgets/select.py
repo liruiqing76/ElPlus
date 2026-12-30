@@ -1441,10 +1441,11 @@ class _AutoCompletePanel(_DropdownBase):
 
 
 class ElSelectV2(ElSelect):
-    """虚拟化下拉选择 V2 入口（对应 ``ElSelectV2`` / ``el-select-v2``）。
+    """下拉选择 V2 兼容入口（对应 ``ElSelectV2`` / ``el-select-v2``）。
 
-    复用 :class:`ElSelect` 的下拉面板、单选 / 多选、过滤与清空能力；
-    提供 ``data`` 属性别名（与 ``options`` 同步），构造函数额外接受 ``data=``。
+    别名占位：复用 :class:`ElSelect` 的下拉面板、单选 / 多选、过滤与清空能力，
+    仅额外提供 ``data`` 属性别名（与 ``options`` 同步，构造函数接受 ``data=``）；
+    暂未实现虚拟滚动与大数据量优化。
     """
 
     def __init__(self, data=None, **kwargs) -> None:

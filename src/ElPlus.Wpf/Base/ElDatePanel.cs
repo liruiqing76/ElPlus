@@ -108,9 +108,13 @@ public sealed class ElDatePanel
     }
 
     /// <summary>生成当前视图的单元格列表。</summary>
-    public IReadOnlyList<ElDateCell> BuildCells() => View switch
+    public IReadOnlyList<ElDateCell> BuildCells() => BuildCells(null);
+
+    /// <summary>生成当前视图的单元格列表，支持自定义月份标签格式（如接入多语言文案）。</summary>
+    /// <param name="monthLabel">月份标签格式化函数；为 null 时使用内置中文兼容格式。</param>
+    public IReadOnlyList<ElDateCell> BuildCells(Func<int, string>? monthLabel) => View switch
     {
-        ElDatePanelView.Month => ElDateEngine.BuildMonthCells(ViewDate.Year, SelectedStart, DisabledDate, Today),
+        ElDatePanelView.Month => ElDateEngine.BuildMonthCells(ViewDate.Year, SelectedStart, DisabledDate, Today, monthLabel),
         ElDatePanelView.Year => ElDateEngine.BuildYearCells(ElDateEngine.StartOfDecade(ViewDate.Year), SelectedStart, DisabledDate, Today),
         _ => ElDateEngine.BuildDateCells(ViewDate, FirstDayOfWeek, SelectedStart, SelectedEnd, DisabledDate, Today),
     };

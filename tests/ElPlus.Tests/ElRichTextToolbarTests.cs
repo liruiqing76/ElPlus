@@ -1,7 +1,6 @@
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using System.Reflection;
 using System.Text;
 using System.Threading;
 using System.Windows;
@@ -274,10 +273,8 @@ public class ElRichTextToolbarTests
                 var dropdown = Assert.IsType<ElDropdown>(editor.Template!.FindName(ElRichText.PartColorDropdown, editor));
                 var danger = Assert.IsAssignableFrom<IEnumerable<ElDropdownItem>>(dropdown.ItemsSource)
                     .Single(i => i.Command == "color:ElBrushDanger");
-                var onColor = typeof(ElRichText).GetMethod("OnColorCommand", BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.NotNull(onColor);
                 SelectAll(editor);
-                onColor!.Invoke(editor, new object[] { dropdown, new ElDropdownCommandEventArgs(danger) });
+                editor.TriggerColorCommand(danger);
                 Wpf.DoEvents();
                 var dangerBrush = Assert.IsType<SolidColorBrush>(range.GetPropertyValue(TextElement.ForegroundProperty));
                 var expected = Assert.IsType<SolidColorBrush>(editor.TryFindResource("ElBrushDanger"));

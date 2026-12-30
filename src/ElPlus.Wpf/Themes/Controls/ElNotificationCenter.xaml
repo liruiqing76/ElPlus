@@ -2,8 +2,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElNotificationCenter 的默认样式。
+        约束：TargetType 固定为 el:ElNotificationCenter 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        结构：标题栏 + 通知列表（ElNotificationItem 模板）+ 空态文本，列表为空时由 DataTrigger 显示空态。
+    -->
+
     <Style TargetType="{x:Type el:ElNotificationCenter}">
-        <Setter Property="Width" Value="320" />
+        <Setter Property="Width" Value="{DynamicResource ElNotificationCenterWidth}" />
         <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
         <Setter Property="BorderThickness" Value="{DynamicResource ElPopupBorderWidth}" />

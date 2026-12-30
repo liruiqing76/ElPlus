@@ -46,6 +46,28 @@ public partial class ClientPage : UserControl
         DemoCropper.CropRect = new Int32Rect(20, 15, 120, 80);
     }
 
+    private void OnToolbarNew(object sender, RoutedEventArgs e)
+    {
+        ClientStatusText.Text = "工具栏：新建会话";
+    }
+
+    private void OnToolbarRefresh(object sender, RoutedEventArgs e)
+    {
+        ClientStatusText.Text = $"工具栏：已刷新列表（{DateTime.Now:HH:mm:ss}）";
+        SearchResultText.Text = "列表已刷新";
+    }
+
+    private void OnToggleSidePanel(object sender, RoutedEventArgs e)
+    {
+        DemoSidePanel.IsOpen = !DemoSidePanel.IsOpen;
+        ClientStatusText.Text = DemoSidePanel.IsOpen ? "侧栏面板已展开" : "侧栏面板已收起";
+    }
+
+    private void OnSidePanelClosed(object sender, RoutedEventArgs e)
+    {
+        ClientStatusText.Text = "侧栏面板已关闭";
+    }
+
     private void OnOpenPalette(object sender, RoutedEventArgs e) => DemoPalette.Open();
 
     private void OnAddNotice(object sender, RoutedEventArgs e) =>

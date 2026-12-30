@@ -676,7 +676,7 @@ public static class DiaryFormatConverter
             bitmap.Freeze();
             return new InlineUIContainer(new System.Windows.Controls.Image { Source = bitmap, MaxHeight = 120 });
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is IOException or NotSupportedException or FormatException or UnauthorizedAccessException or ArgumentException)
         {
             return null;
         }

@@ -333,7 +333,7 @@ public class M4FixTests
             var auto = new ElAutoComplete
             {
                 TriggerOnFocus = false,
-                Debounce = 600,
+                Debounce = 100,
                 FetchSuggestions = _ =>
                 {
                     calls++;
@@ -346,7 +346,7 @@ public class M4FixTests
                 Wpf.DoEvents();
                 Type(auto, "北");
                 auto.Clear();
-                Thread.Sleep(760);
+                M4TestUtil.PumpFor(260);
                 Wpf.DoEvents();
 
                 Assert.Equal(0, calls);
@@ -371,7 +371,7 @@ public class M4FixTests
             var auto = new ElAutoComplete
             {
                 TriggerOnFocus = false,
-                Debounce = 600,
+                Debounce = 100,
                 FetchSuggestions = query =>
                 {
                     calls++;
@@ -393,7 +393,7 @@ public class M4FixTests
                 Wpf.DoEvents();
                 Assert.False(auto.IsDropDownOpen);
 
-                Thread.Sleep(760);
+                M4TestUtil.PumpFor(260);
                 Wpf.DoEvents();
                 Assert.Equal(1, calls);
                 Assert.False(auto.IsDropDownOpen);

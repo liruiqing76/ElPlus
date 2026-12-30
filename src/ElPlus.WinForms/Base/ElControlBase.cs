@@ -8,10 +8,12 @@ namespace ElPlus.WinForms;
 /// </summary>
 public abstract class ElControlBase : Control
 {
+    private static readonly object LiveControlsGate = new();
+    private static readonly List<WeakReference<ElControlBase>> LiveControls = new();
+    private static bool _globalHooksInstalled;
+
     private bool _isHover;
     private bool _isPressed;
-    private bool _isThemeSubscribed;
-    private bool _isLocaleSubscribed;
     private ElSize? _controlSize;
 
     /// <summary>初始化基础控件。</summary>
@@ -29,8 +31,7 @@ public abstract class ElControlBase : Control
         UpdateStyles();
         TabStop = true;
         Font = ResolveBaseFont();
-        SubscribeTheme();
-        SubscribeLocale();
+        RegisterLiveControl(this);
     }
 
     /// <summary>局部尺寸档位；为 null 时继承父链或默认档位。</summary>
@@ -167,7 +168,6 @@ public abstract class ElControlBase : Control
         base.OnParentChanged(e);
         if (IsHandleCreated)
         {
-            SubscribeTheme();
             Invalidate();
         }
     }
@@ -181,46 +181,68 @@ public abstract class ElControlBase : Control
         Invalidate();
     }
 
-    private void SubscribeTheme()
+    private static void RegisterLiveControl(ElControlBase control)
     {
-        if (_isThemeSubscribed)
+        lock (LiveControlsGate)
         {
-            return;
-        }
+            if (!_globalHooksInstalled)
+            {
+                ElWinThemeManager.ThemeChanged += HandleGlobalThemeChanged;
+                ElWinLocale.Changed += HandleGlobalLocaleChanged;
+                _globalHooksInstalled = true;
+            }
 
-        ElWinThemeManager.ThemeChanged += HandleThemeChanged;
-        _isThemeSubscribed = true;
+            LiveControls.Add(new WeakReference<ElControlBase>(control));
+        }
     }
 
-    private void HandleThemeChanged(object? sender, EventArgs e) => OnThemeChanged();
+    private static void HandleGlobalThemeChanged(object? sender, EventArgs e) =>
+        DispatchToLiveControls(static control => control.OnThemeChanged());
 
-    private void SubscribeLocale()
+    private static void HandleGlobalLocaleChanged(object? sender, EventArgs e) =>
+        DispatchToLiveControls(static control => control.OnLocaleChanged());
+
+    private static void DispatchToLiveControls(Action<ElControlBase> action)
     {
-        if (_isLocaleSubscribed)
+        var snapshot = new List<ElControlBase>();
+        lock (LiveControlsGate)
         {
-            return;
+            for (var i = LiveControls.Count - 1; i >= 0; i--)
+            {
+                if (LiveControls[i].TryGetTarget(out var control) && !control.IsDisposed)
+                {
+                    snapshot.Add(control);
+                }
+                else
+                {
+                    LiveControls.RemoveAt(i);
+                }
+            }
         }
 
-        ElWinLocale.Changed += HandleLocaleChanged;
-        _isLocaleSubscribed = true;
+        foreach (var control in snapshot)
+        {
+            if (!control.IsDisposed)
+            {
+                action(control);
+            }
+        }
     }
 
-    private void HandleLocaleChanged(object? sender, EventArgs e) => OnLocaleChanged();
-
+    /// <inheritdoc />
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
-            if (_isThemeSubscribed)
+            lock (LiveControlsGate)
             {
-                ElWinThemeManager.ThemeChanged -= HandleThemeChanged;
-                _isThemeSubscribed = false;
-            }
-
-            if (_isLocaleSubscribed)
-            {
-                ElWinLocale.Changed -= HandleLocaleChanged;
-                _isLocaleSubscribed = false;
+                for (var i = LiveControls.Count - 1; i >= 0; i--)
+                {
+                    if (!LiveControls[i].TryGetTarget(out var control) || ReferenceEquals(control, this))
+                    {
+                        LiveControls.RemoveAt(i);
+                    }
+                }
             }
         }
 

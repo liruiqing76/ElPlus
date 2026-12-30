@@ -147,12 +147,17 @@ public class ElDateEngineTests
     [Fact]
     public void BuildMonthAndYearCells_ShouldMarkSelection()
     {
-        var months = ElDateEngine.BuildMonthCells(2026, new DateTime(2026, 5, 20), null, new DateTime(2026, 3, 15));
+        var months = ElDateEngine.BuildMonthCells(2026, new DateTime(2026, 5, 20), null, new DateTime(2026, 3, 15), m => $"M{m}");
         Assert.Equal(12, months.Count);
-        Assert.Equal("1 月", months[0].Label);
-        Assert.Equal("12 月", months[11].Label);
+        Assert.Equal("M1", months[0].Label);
+        Assert.Equal("M12", months[11].Label);
         Assert.True(months[4].IsSelected);
         Assert.True(months[2].IsToday);
+
+        // 不传格式化函数时保持中文兼容默认标签
+        var defaultMonths = ElDateEngine.BuildMonthCells(2026, new DateTime(2026, 5, 20), null, new DateTime(2026, 3, 15));
+        Assert.Equal("1 月", defaultMonths[0].Label);
+        Assert.Equal("12 月", defaultMonths[11].Label);
 
         var years = ElDateEngine.BuildYearCells(2020, new DateTime(2027, 1, 1), null, new DateTime(2026, 3, 15));
         Assert.Equal(10, years.Count);

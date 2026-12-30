@@ -62,7 +62,7 @@ public class ElCommandPalette : ElControlBase
     public ElCommandPalette()
     {
         Size = new Size(560, 320);
-        _search = new ElInput { Dock = DockStyle.Top, Placeholder = "输入命令或关键词..." };
+        _search = new ElInput { Dock = DockStyle.Top, Placeholder = ElWinLocale.Current.Get("el.ai.command.placeholder") };
         _list = new ListBox
         {
             Dock = DockStyle.Fill,

@@ -2,23 +2,31 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElCommandPalette 的默认样式。
+        约束：TargetType 固定为 el:ElCommandPalette 且不带 x:Key；颜色 / 尺寸 / 间距 / 阴影全部引用令牌（DynamicResource）。
+        PART_Shadow 为模板内部景深层（独立投影，正文不进入 Effect 管线）；根表面、搜索框、列表与空态由模板承载。
+    -->
+
     <Style TargetType="{x:Type el:ElCommandPalette}">
-        <Setter Property="Width" Value="560" />
+        <Setter Property="Width" Value="{DynamicResource ElCommandPaletteWidth}" />
         <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElCommandPalette}">
-                    <Border Background="{DynamicResource ElBrushBgBase}" BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="{DynamicResource ElPopupBorderWidth}"
-                            CornerRadius="{DynamicResource ElCommandPaletteRadius}" Padding="{DynamicResource ElCommandPalettePadding}" SnapsToDevicePixels="True">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.18" />
-                        </Border.Effect>
+                    <Grid>
+                        <Border x:Name="PART_Shadow"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                CornerRadius="{DynamicResource ElCommandPaletteRadius}"
+                                Effect="{DynamicResource ElPopupShadow}" />
+                        <Border x:Name="PART_Root" Background="{DynamicResource ElBrushBgBase}" BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="{DynamicResource ElPopupBorderWidth}"
+                                CornerRadius="{DynamicResource ElCommandPaletteRadius}" Padding="{DynamicResource ElCommandPalettePadding}" SnapsToDevicePixels="True">
                         <DockPanel>
                             <el:ElInput x:Name="PART_Search" DockPanel.Dock="Top"
                                         Text="{Binding Query, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}"
                                         Placeholder="{TemplateBinding Placeholder}" Clearable="True" />
                             <Grid>
-                                <ListBox x:Name="PART_List" Margin="{DynamicResource ElCommandPaletteListMargin}" MaxHeight="320" BorderThickness="0" Background="{x:Null}">
+                                <ListBox x:Name="PART_List" Margin="{DynamicResource ElCommandPaletteListMargin}" MaxHeight="{DynamicResource ElCommandPaletteMaxHeight}" BorderThickness="0" Background="{x:Null}">
                                     <ListBox.GroupStyle>
                                         <GroupStyle>
                                             <GroupStyle.HeaderTemplate>
@@ -52,7 +60,8 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}" />
                             </Grid>
                         </DockPanel>
-                    </Border>
+                        </Border>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

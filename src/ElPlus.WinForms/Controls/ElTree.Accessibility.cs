@@ -54,7 +54,7 @@ public partial class ElTree
             get
             {
                 var explicitName = _owner.AccessibleName;
-                return string.IsNullOrWhiteSpace(explicitName) ? "树形控件" : explicitName;
+                return string.IsNullOrWhiteSpace(explicitName) ? ElWinLocale.Current.Get("el.a11y.tree") : explicitName;
             }
             set => _owner.AccessibleName = value;
         }

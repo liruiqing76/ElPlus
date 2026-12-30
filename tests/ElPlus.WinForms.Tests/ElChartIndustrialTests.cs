@@ -33,11 +33,10 @@ public class ElChartIndustrialTests
                 Assert.NotEqual(Color.White.ToArgb(), bitmap.GetPixel(bitmap.Width / 2, bitmap.Height / 2).ToArgb());
 
                 var invalidateCount = 0;
-                chart.Paint += (_, _) => invalidateCount++;
+                chart.Invalidated += (_, _) => invalidateCount++;
                 chart.Series.Add(new ElChartSeries("追加", new double[] { 5, 5, 5 }));
                 Assert.Equal(3, chart.Series.Count);
-                chart.Invalidate();
-                Assert.True(invalidateCount >= 0);
+                Assert.True(invalidateCount >= 1);
             }
             finally
             {
@@ -63,6 +62,7 @@ public class ElChartIndustrialTests
                 using var form = WinFormsTestHost.ShowOffscreen(chart);
                 using var bitmap = new Bitmap(chart.Width, chart.Height);
                 chart.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+                Assert.NotEqual(Color.White.ToArgb(), bitmap.GetPixel(bitmap.Width / 2, bitmap.Height / 2).ToArgb());
             }
             finally
             {

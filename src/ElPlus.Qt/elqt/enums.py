@@ -22,6 +22,8 @@ def coerce_enum(value, enum_cls, default=None):
 
 
 class ElButtonType(str, Enum):
+    """按钮类型（默认 / 主要 / 成功 / 警告 / 危险 / 信息）。"""
+
     DEFAULT = "Default"
     PRIMARY = "Primary"
     SUCCESS = "Success"
@@ -31,6 +33,8 @@ class ElButtonType(str, Enum):
 
 
 class ElTagType(str, Enum):
+    """标签类型（主要 / 成功 / 信息 / 警告 / 危险）。"""
+
     PRIMARY = "Primary"
     SUCCESS = "Success"
     INFO = "Info"
@@ -39,12 +43,16 @@ class ElTagType(str, Enum):
 
 
 class ElTagEffect(str, Enum):
+    """标签主题效果（浅色 / 深色 / 朴素）。"""
+
     LIGHT = "Light"
     DARK = "Dark"
     PLAIN = "Plain"
 
 
 class ElBadgeType(str, Enum):
+    """徽标类型（主要 / 成功 / 警告 / 危险 / 信息）。"""
+
     PRIMARY = "Primary"
     SUCCESS = "Success"
     WARNING = "Warning"
@@ -53,11 +61,15 @@ class ElBadgeType(str, Enum):
 
 
 class ElShape(str, Enum):
+    """形状（圆形 / 方形）。"""
+
     CIRCLE = "Circle"
     SQUARE = "Square"
 
 
 class ElTextType(str, Enum):
+    """文本语义类型（默认 / 主要 / 成功 / 信息 / 警告 / 危险）。"""
+
     PRIMARY = "Primary"
     SUCCESS = "Success"
     INFO = "Info"
@@ -66,6 +78,8 @@ class ElTextType(str, Enum):
 
 
 class ElAlertType(str, Enum):
+    """警告提示类型（成功 / 警告 / 信息 / 错误）。"""
+
     SUCCESS = "Success"
     WARNING = "Warning"
     INFO = "Info"
@@ -73,17 +87,23 @@ class ElAlertType(str, Enum):
 
 
 class ElAlertEffect(str, Enum):
+    """警告提示主题效果（浅色 / 深色）。"""
+
     LIGHT = "Light"
     DARK = "Dark"
 
 
 class ElProgressType(str, Enum):
+    """进度条形态（线形 / 环形 / 仪表盘）。"""
+
     LINE = "Line"
     CIRCLE = "Circle"
     DASHBOARD = "Dashboard"
 
 
 class ElProgressStatus(str, Enum):
+    """进度条状态（无 / 成功 / 警告 / 异常）。"""
+
     NONE = "None"
     SUCCESS = "Success"
     WARNING = "Warning"
@@ -91,6 +111,8 @@ class ElProgressStatus(str, Enum):
 
 
 class ElSkeletonVariant(str, Enum):
+    """骨架屏占位形态（段落 / 文本 / 标题 / 按钮 / 图片 / 圆形 / 矩形）。"""
+
     P = "P"
     TEXT = "Text"
     H1 = "H1"
@@ -104,28 +126,38 @@ class ElSkeletonVariant(str, Enum):
 
 
 class ElDirection(str, Enum):
+    """排列方向（水平 / 垂直）。"""
+
     HORIZONTAL = "Horizontal"
     VERTICAL = "Vertical"
 
 
 class ElDividerDirection(str, Enum):
+    """分割线方向（水平 / 垂直）。"""
+
     HORIZONTAL = "Horizontal"
     VERTICAL = "Vertical"
 
 
 class ElContentPosition(str, Enum):
+    """内容对齐位置（左 / 中 / 右）。"""
+
     LEFT = "Left"
     CENTER = "Center"
     RIGHT = "Right"
 
 
 class ElBorderStyle(str, Enum):
+    """边框线型（实线 / 虚线 / 点线）。"""
+
     SOLID = "Solid"
     DASHED = "Dashed"
     DOTTED = "Dotted"
 
 
 class ElLinkType(str, Enum):
+    """链接语义类型（默认 / 主要 / 成功 / 警告 / 危险 / 信息）。"""
+
     DEFAULT = "Default"
     PRIMARY = "Primary"
     SUCCESS = "Success"
@@ -135,6 +167,8 @@ class ElLinkType(str, Enum):
 
 
 class ElOverlayPlacement(str, Enum):
+    """浮层定位方位（12 方位 + 视口居中 / 视口边缘定位）。"""
+
     TOP_START = "TopStart"
     TOP = "Top"
     TOP_END = "TopEnd"
@@ -161,6 +195,8 @@ class ElOverlayPlacement(str, Enum):
 
 
 class ElOverlayTrigger(str, Enum):
+    """浮层触发方式（悬浮 / 点击 / 聚焦 / 右键菜单）。"""
+
     HOVER = "Hover"
     CLICK = "Click"
     FOCUS = "Focus"
@@ -168,6 +204,8 @@ class ElOverlayTrigger(str, Enum):
 
 
 class ElDrawerDirection(str, Enum):
+    """抽屉展开方向（左 / 右 / 上 / 下）。"""
+
     LEFT = "Left"
     RIGHT = "Right"
     TOP = "Top"
@@ -175,6 +213,8 @@ class ElDrawerDirection(str, Enum):
 
 
 class ElNotificationPosition(str, Enum):
+    """通知显示位置（屏幕四角）。"""
+
     TOP_RIGHT = "TopRight"
     TOP_LEFT = "TopLeft"
     BOTTOM_RIGHT = "BottomRight"
@@ -182,6 +222,8 @@ class ElNotificationPosition(str, Enum):
 
 
 class ElMessageType(str, Enum):
+    """消息类型（成功 / 警告 / 信息 / 错误）。"""
+
     SUCCESS = "Success"
     WARNING = "Warning"
     INFO = "Info"
@@ -189,34 +231,46 @@ class ElMessageType(str, Enum):
 
 
 class ElCardShadow(str, Enum):
+    """卡片阴影显示时机（始终 / 悬浮 / 从不）。"""
+
     ALWAYS = "Always"
     HOVER = "Hover"
     NEVER = "Never"
 
 
 class ElAvatarShape(str, Enum):
+    """头像形状（圆形 / 方形）。"""
+
     CIRCLE = "Circle"
     SQUARE = "Square"
 
 
 class ElInputType(str, Enum):
+    """输入框类型（单行文本 / 密码 / 多行文本）。"""
+
     TEXT = "Text"
     PASSWORD = "Password"
     TEXT_AREA = "TextArea"
 
 
 class ElRadioGroupDirection(str, Enum):
+    """单选组排列方向（水平 / 垂直）。"""
+
     HORIZONTAL = "Horizontal"
     VERTICAL = "Vertical"
 
 
 class ElFormLabelPosition(str, Enum):
+    """表单标签位置（左 / 右 / 上）。"""
+
     LEFT = "Left"
     RIGHT = "Right"
     TOP = "Top"
 
 
 class ElImageFit(str, Enum):
+    """图片适配模式（填充 / 包含 / 覆盖 / 原始 / 缩小）。"""
+
     FILL = "Fill"
     CONTAIN = "Contain"
     COVER = "Cover"

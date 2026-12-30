@@ -21,6 +21,8 @@ public sealed class ElNotificationItem
 public class ElNotificationCenter : ElControlBase
 {
     private readonly FlowLayoutPanel _flow;
+    private string _title = string.Empty;
+    private string _emptyText = string.Empty;
 
     /// <summary>初始化通知中心。</summary>
     public ElNotificationCenter()
@@ -40,13 +42,29 @@ public class ElNotificationCenter : ElControlBase
         Items.CollectionChanged += (_, _) => Rebuild();
     }
 
-    /// <summary>标题。</summary>
-    [DefaultValue("通知中心")]
-    public string Title { get; set; } = "通知中心";
+    /// <summary>标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“通知中心”）。</summary>
+    [DefaultValue("")]
+    public string Title
+    {
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.notification.title");
+        set
+        {
+            _title = value ?? string.Empty;
+            Invalidate();
+        }
+    }
 
-    /// <summary>空状态文本。</summary>
-    [DefaultValue("暂无通知")]
-    public string EmptyText { get; set; } = "暂无通知";
+    /// <summary>空状态文本，默认取 <see cref="ElWinLocale"/> 文案（中文为“暂无通知”）。</summary>
+    [DefaultValue("")]
+    public string EmptyText
+    {
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.Get("el.notification.empty");
+        set
+        {
+            _emptyText = value ?? string.Empty;
+            Invalidate();
+        }
+    }
 
     /// <summary>通知项集合。</summary>
     [Browsable(false)]
@@ -99,6 +117,21 @@ public class ElNotificationCenter : ElControlBase
         ElPainter.DrawText(g, item.Title, new Rectangle(bounds.X, bounds.Y + 6, bounds.Width - 60, 20), titleFont, theme.Color("TextPrimary"), TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         ElPainter.DrawText(g, item.Time ?? string.Empty, new Rectangle(bounds.Right - 60, bounds.Y + 6, 56, 18), small, theme.Color("TextSecondary"), TextFormatFlags.Right | TextFormatFlags.EndEllipsis);
         ElPainter.DrawText(g, item.Message ?? string.Empty, new Rectangle(bounds.X, bounds.Y + 28, bounds.Width, 20), small, theme.Color("TextSecondary"), TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnThemeChanged()
+    {
+        base.OnThemeChanged();
+        _flow.BackColor = Theme.Color("BgBase");
+        Rebuild();
     }
 
     /// <inheritdoc />

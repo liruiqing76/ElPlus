@@ -569,6 +569,19 @@ class FormInputTests(WindowCase):
         self.assertIsNone(age_item.error)
         self.assertEqual(age_item.validate_state, ElValidationState.NONE)
 
+    def test_progress_stripe_flow_setter_syncs_timer(self):
+        progress = ElProgress(60, striped=True, striped_flow=False)
+        self.add(progress)
+        self.show()
+        self.assertFalse(progress._timer.isActive())
+        progress.striped_flow = True
+        self.assertTrue(progress._timer.isActive())
+        progress.striped_flow = False
+        self.assertFalse(progress._timer.isActive())
+        progress.duration = 1.5
+        self.assertEqual(progress.duration, 1.5)
+        self.assert_renders(progress)
+
     def test_size_scope_applies_to_controls(self):
         sheet = ElInput("small")
         ElSizeScope.set_size(sheet, ElSize.SMALL)
@@ -580,9 +593,11 @@ class FormInputTests(WindowCase):
 
 
 class GuardTests(unittest.TestCase):
-    """静态守卫：禁止颜色字面量、禁止绕过 OverlayManager 的系统对话框。"""
+    """静态守卫：禁止颜色 / 透明度字面量、禁止绕过 OverlayManager 的系统对话框。"""
 
     HEX_STRING = re.compile(r"['\"]#[0-9A-Fa-f]{3,8}['\"]")
+    ELCOLOR_LITERAL = re.compile(r"ElColor\(\s*\d+\s*,\s*\d+\s*,\s*\d+")
+    WITH_ALPHA_LITERAL = re.compile(r"\.with_alpha\(\s*\d+\s*\)")
 
     def _files(self):
         root = boot.QT_SRC / "elqt"
@@ -595,6 +610,36 @@ class GuardTests(unittest.TestCase):
                 if self.HEX_STRING.search(line):
                     offenders.append(f"{path.name}:{lineno}: {line.strip()}")
         self.assertEqual(offenders, [], "控件中禁止颜色字面量:" + " | ".join(offenders))
+
+    def test_no_numeric_color_or_alpha_literals(self):
+        offenders = []
+        for path in self._files():
+            for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if self.ELCOLOR_LITERAL.search(line) or self.WITH_ALPHA_LITERAL.search(line):
+                    offenders.append(f"{path.name}:{lineno}: {line.strip()}")
+        self.assertEqual(
+            offenders, [], "控件中禁止 ElColor 数字字面量与 with_alpha 数字字面量:" + " | ".join(offenders)
+        )
+
+    def test_public_enums_and_handles_have_docstrings(self):
+        import ast
+        from elqt import enums as elqt_enums
+        from elqt import feedback as elqt_feedback
+
+        missing = []
+        for name in dir(elqt_enums):
+            obj = getattr(elqt_enums, name)
+            if name.startswith("El") and isinstance(obj, type) and issubclass(obj, __import__("enum").Enum):
+                if not (obj.__doc__ or "").strip():
+                    missing.append(f"enums.{name}")
+        for name in ("ElMessageHandle", "ElNotificationHandle", "ElLoadingHandle"):
+            obj = getattr(elqt_feedback, name)
+            if not (obj.__doc__ or "").strip():
+                missing.append(f"feedback.{name}")
+        self.assertEqual(missing, [], "公共枚举 / 句柄缺少中文 docstring: " + ", ".join(missing))
+        for cls_name in ("ElButtonType", "ElOverlayPlacement"):
+            doc = getattr(elqt_enums, cls_name).__doc__ or ""
+            self.assertRegex(doc, r"[\u4e00-\u9fff]")
 
     def test_no_native_dialog_bypass(self):
         offenders = []

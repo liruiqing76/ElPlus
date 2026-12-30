@@ -20,7 +20,12 @@ namespace ElPlus {
 // Markdown
 // ═══════════════════════════════════════════════════════════════════════════
 
-/** @brief Markdown 渲染与流式展示（对应 ElMarkdown）。 */
+/**
+ * @brief Markdown 渲染与流式展示（对应 ElMarkdown）。
+ *
+ * 限制：QtCpp 版为只读预览视图（无源码编辑框 / 分屏模式）；工具栏的复制按钮有效，
+ * B / I / H / • / </> 仅保留视觉入口，不修改文档内容。
+ */
 class ElMarkdown : public ElWidget {
     Q_OBJECT
 public:

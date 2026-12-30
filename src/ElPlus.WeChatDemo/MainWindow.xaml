@@ -9,7 +9,7 @@
         Title="微信"
         Width="1120" Height="720" MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        Background="#F5F5F5"
+        Background="{DynamicResource ElBrushBgPage}"
         FontFamily="{DynamicResource ElFontFamily}">
 
     <Window.DataContext>
@@ -19,7 +19,7 @@
     <Window.Resources>
         <!-- 消息模板：时间分隔 / 他人 / 自己 -->
         <DataTemplate x:Key="TimeMessageTemplate" DataType="{x:Type models:ChatMessage}">
-            <TextBlock Text="{Binding Text}" FontSize="11" Foreground="#B2B2B2"
+            <TextBlock Text="{Binding Text}" FontSize="11" Foreground="{DynamicResource ElBrushTextPlaceholder}"
                        HorizontalAlignment="Center" Margin="0,8,0,6" />
         </DataTemplate>
 
@@ -31,14 +31,14 @@
                 </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Width="34" Height="34" CornerRadius="4"
                         Background="{Binding AvatarBrush}" Margin="0,0,10,0" VerticalAlignment="Top">
-                    <TextBlock Text="{Binding AvatarText}" Foreground="White" FontSize="13"
+                    <TextBlock Text="{Binding AvatarText}" Foreground="{DynamicResource ElBrushWhite}" FontSize="13"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
-                <Border Grid.Column="1" Background="{StaticResource WcBubblePeerBrush}"
-                        BorderBrush="{StaticResource WcBubblePeerBorderBrush}" BorderThickness="1"
+                <Border Grid.Column="1" Background="{DynamicResource WcBubblePeerBrush}"
+                        BorderBrush="{DynamicResource WcBubblePeerBorderBrush}" BorderThickness="1"
                         CornerRadius="4" Padding="10,8" SnapsToDevicePixels="True">
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14"
-                               Foreground="#1A1A1A" LineHeight="20" />
+                               Foreground="{DynamicResource ElBrushTextPrimary}" LineHeight="20" />
                 </Border>
             </Grid>
         </DataTemplate>
@@ -49,22 +49,22 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="{StaticResource WcBubbleSelfBrush}"
-                        BorderBrush="{StaticResource WcBubbleSelfBorderBrush}" BorderThickness="1"
+                <Border Grid.Column="0" Background="{DynamicResource WcBubbleSelfBrush}"
+                        BorderBrush="{DynamicResource WcBubbleSelfBorderBrush}" BorderThickness="1"
                         CornerRadius="4" Padding="10,8" SnapsToDevicePixels="True">
                     <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14"
-                               Foreground="#1A1A1A" LineHeight="20" />
+                               Foreground="{DynamicResource ElBrushTextPrimary}" LineHeight="20" />
                 </Border>
                 <Border Grid.Column="1" Width="34" Height="34" CornerRadius="4"
                         Background="{Binding AvatarBrush}" Margin="10,0,0,0" VerticalAlignment="Top">
-                    <TextBlock Text="{Binding AvatarText}" Foreground="White" FontSize="13"
+                    <TextBlock Text="{Binding AvatarText}" Foreground="{DynamicResource ElBrushWhite}" FontSize="13"
                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
             </Grid>
         </DataTemplate>
 
         <!-- 会话右键菜单（P0-1 ElContextMenu 验证） -->
-        <Style x:Key="WcSessionItemWithMenuStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource WcSessionItemStyle}">
+        <Style x:Key="WcSessionItemWithMenuStyle" TargetType="{x:Type ListBoxItem}" BasedOn="{StaticResource ElListBoxItemStyle}">
             <Setter Property="el:ElContextMenu.ItemsSource" Value="{Binding DataContext.SessionMenuItems, RelativeSource={RelativeSource AncestorType=Window}}" />
             <Setter Property="el:ElContextMenu.Command" Value="{Binding DataContext.SessionMenuCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
             <Setter Property="el:ElContextMenu.CommandParameter" Value="{Binding}" />
@@ -84,11 +84,11 @@
         </Grid.ColumnDefinitions>
 
         <!-- 1) 左侧导航栏 -->
-        <Border Grid.Column="0" Background="{StaticResource WcRailBrush}">
+        <Border Grid.Column="0" Background="{DynamicResource WcRailBrush}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="0,20,0,0" HorizontalAlignment="Center">
                     <el:ElAvatar Width="36" Height="36" Shape="Square" Content="我"
-                                 Background="#5B8FD9" Foreground="White" FontSize="14" />
+                                 Background="{DynamicResource WcAvatarBlueBrush}" Foreground="{DynamicResource ElBrushWhite}" FontSize="14" />
                     <StackPanel Margin="0,24,0,0">
                         <el:ElTooltip Tip="聊天" Placement="Right">
                             <RadioButton x:Name="NavChat" Style="{StaticResource WcRailButtonStyle}" GroupName="Nav"
@@ -140,8 +140,8 @@
         </Border>
 
         <!-- 2) 中间列表栏 -->
-        <Border Grid.Column="1" Background="{StaticResource WcListBrush}"
-                BorderBrush="{StaticResource WcBorderBrush}" BorderThickness="0,0,1,0">
+        <Border Grid.Column="1" Background="{DynamicResource ElBrushBgPage}"
+                BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -168,9 +168,10 @@
 
                 <!-- 会话列表（P0-2 ElListBox 验证） -->
                 <el:ElListBox x:Name="SessionList" Grid.Row="1"
-                              Style="{StaticResource WcSessionListStyle}"
+                              ItemsSource="{Binding SessionsView}"
                               ItemContainerStyle="{StaticResource WcSessionItemWithMenuStyle}"
                               SelectedItem="{Binding SelectedSession}"
+                              Background="{x:Null}" BorderThickness="0" Padding="0"
                               EmptyText="暂无会话"
                               SelectionChanged="OnSessionSelectionChanged">
                     <ListBox.ItemTemplate>
@@ -182,7 +183,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Grid Grid.Column="0" Width="40" Height="40" Margin="0,0,10,0">
                                     <Border CornerRadius="4" Background="{Binding AvatarBrush}">
-                                        <TextBlock Text="{Binding AvatarText}" Foreground="White" FontSize="15"
+                                        <TextBlock Text="{Binding AvatarText}" Foreground="{DynamicResource ElBrushWhite}" FontSize="15"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <el:ElBadge Value="{Binding UnreadCount}" Max="99" ShowZero="False"
@@ -192,18 +193,16 @@
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="0">
                                     <DockPanel>
                                         <TextBlock DockPanel.Dock="Right" Text="{Binding LastTime}"
-                                                   FontSize="11" Foreground="{StaticResource WcTextTimeBrush}"
+                                                   FontSize="11" Foreground="{DynamicResource ElBrushTextPlaceholder}"
                                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding Name}" FontSize="14"
-                                                   Foreground="{StaticResource WcTextPrimaryBrush}"
+                                                   Foreground="{DynamicResource ElBrushTextPrimary}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                     <DockPanel Margin="0,4,0,0">
-                                        <el:ElIcon DockPanel.Dock="Right" Data="{x:Static icons:ElIcons.MuteNotification}"
-                                                   IconSize="12" Foreground="#BDBDBD" Margin="8,0,0,0"
-                                                   VerticalAlignment="Center">
-                                            <el:ElIcon.Style>
-                                                <Style TargetType="{x:Type el:ElIcon}">
+                                        <Grid DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center">
+                                            <Grid.Style>
+                                                <Style TargetType="{x:Type Grid}">
                                                     <Setter Property="Visibility" Value="Collapsed" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsMuted}" Value="True">
@@ -211,10 +210,12 @@
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </el:ElIcon.Style>
-                                        </el:ElIcon>
+                                            </Grid.Style>
+                                            <el:ElIcon Data="{x:Static icons:ElIcons.MuteNotification}"
+                                                       IconSize="12" Foreground="{DynamicResource ElBrushTextPlaceholder}" />
+                                        </Grid>
                                         <TextBlock Text="{Binding LastMessage}" FontSize="12"
-                                                   Foreground="{StaticResource WcTextSecondaryBrush}"
+                                                   Foreground="{DynamicResource ElBrushTextSecondary}"
                                                    TextTrimming="CharacterEllipsis" />
                                     </DockPanel>
                                 </StackPanel>
@@ -225,20 +226,20 @@
 
                 <!-- 联系人列表（通讯录模式） -->
                 <el:ElListBox x:Name="ContactList" Grid.Row="1" Visibility="Collapsed"
-                              Style="{StaticResource WcSessionListStyle}"
                               ItemsSource="{Binding Contacts}"
                               SelectedItem="{Binding SelectedContact}"
+                              Background="{x:Null}" BorderThickness="0" Padding="0"
                               EmptyText="暂无联系人">
                     <el:ElListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type models:ContactItem}">
                             <StackPanel Orientation="Horizontal">
                                 <Border Width="36" Height="36" CornerRadius="4"
                                         Background="{Binding AvatarBrush}" Margin="0,0,10,0">
-                                    <TextBlock Text="{Binding AvatarText}" Foreground="White" FontSize="13"
+                                    <TextBlock Text="{Binding AvatarText}" Foreground="{DynamicResource ElBrushWhite}" FontSize="13"
                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <TextBlock Text="{Binding Name}" FontSize="14"
-                                           Foreground="{StaticResource WcTextPrimaryBrush}"
+                                           Foreground="{DynamicResource ElBrushTextPrimary}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
                         </DataTemplate>
@@ -257,23 +258,23 @@
                     <RowDefinition Height="Auto" MinHeight="160" />
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" BorderBrush="{StaticResource WcBorderBrush}" BorderThickness="0,0,0,1"
-                        Background="{StaticResource WcChatBrush}">
+                <Border Grid.Row="0" BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,0,0,1"
+                        Background="{DynamicResource ElBrushBgPage}">
                     <Grid Margin="20,0">
                         <TextBlock Text="{Binding ChatTitle}" FontSize="16" FontWeight="Medium"
-                                   Foreground="{StaticResource WcTextPrimaryBrush}" VerticalAlignment="Center" />
+                                   Foreground="{DynamicResource ElBrushTextPrimary}" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <el:ElTooltip Tip="聊天信息" Placement="Bottom">
                                 <Button Style="{StaticResource WcToolButtonStyle}" Width="32" Height="32" Click="OnChatInfoClick">
                                     <el:ElIcon Data="{x:Static icons:ElIcons.MoreFilled}" IconSize="20"
-                                               Foreground="#666666" />
+                                               Foreground="{DynamicResource ElBrushTextSecondary}" />
                                 </Button>
                             </el:ElTooltip>
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1" Background="{StaticResource WcChatBrush}">
+                <Border Grid.Row="1" Background="{DynamicResource ElBrushBgPage}">
                     <el:ElScrollbar x:Name="MessageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl x:Name="MessageList" Margin="24,16,24,16"
                                       ItemsSource="{Binding CurrentMessages}"
@@ -287,8 +288,8 @@
                     </el:ElScrollbar>
                 </Border>
 
-                <Border Grid.Row="2" BorderBrush="{StaticResource WcBorderBrush}" BorderThickness="0,1,0,0"
-                        Background="{StaticResource WcChatBrush}">
+                <Border Grid.Row="2" BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,1,0,0"
+                        Background="{DynamicResource ElBrushBgPage}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -299,34 +300,34 @@
                         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,10,16,0">
                             <el:ElTooltip Tip="表情" Placement="Top">
                                 <Button Style="{StaticResource WcToolButtonStyle}" Click="OnEmojiClick">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.ChatDotRound}" IconSize="20" Foreground="#666666" />
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.ChatDotRound}" IconSize="20" Foreground="{DynamicResource ElBrushTextSecondary}" />
                                 </Button>
                             </el:ElTooltip>
                             <el:ElTooltip Tip="发送文件" Placement="Top">
                                 <Button Style="{StaticResource WcToolButtonStyle}" Margin="10,0,0,0" Click="OnFileClick">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.FolderOpened}" IconSize="20" Foreground="#666666" />
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.FolderOpened}" IconSize="20" Foreground="{DynamicResource ElBrushTextSecondary}" />
                                 </Button>
                             </el:ElTooltip>
                             <el:ElTooltip Tip="截图" Placement="Top">
                                 <Button Style="{StaticResource WcToolButtonStyle}" Margin="10,0,0,0" Click="OnScreenshotClick">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.Scissor}" IconSize="20" Foreground="#666666" />
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.Scissor}" IconSize="20" Foreground="{DynamicResource ElBrushTextSecondary}" />
                                 </Button>
                             </el:ElTooltip>
                             <el:ElTooltip Tip="聊天记录" Placement="Top">
                                 <Button Style="{StaticResource WcToolButtonStyle}" Margin="10,0,0,0">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.ChatRound}" IconSize="20" Foreground="#666666" />
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.ChatRound}" IconSize="20" Foreground="{DynamicResource ElBrushTextSecondary}" />
                                 </Button>
                             </el:ElTooltip>
                             <el:ElTooltip Tip="语音/视频通话" Placement="Top">
                                 <Button Style="{StaticResource WcToolButtonStyle}" Margin="10,0,0,0">
-                                    <el:ElIcon Data="{x:Static icons:ElIcons.VideoCamera}" IconSize="20" Foreground="#666666" />
+                                    <el:ElIcon Data="{x:Static icons:ElIcons.VideoCamera}" IconSize="20" Foreground="{DynamicResource ElBrushTextSecondary}" />
                                 </Button>
                             </el:ElTooltip>
                         </StackPanel>
 
                         <Grid Grid.Row="1" Margin="20,10,20,0" MinHeight="60">
                             <TextBlock Text="输入消息..."
-                                       FontSize="14" Foreground="#BFBFBF"
+                                       FontSize="14" Foreground="{DynamicResource ElBrushTextPlaceholder}"
                                        IsHitTestVisible="False"
                                        Margin="2,2,0,0">
                                 <TextBlock.Style>
@@ -344,14 +345,14 @@
                                      Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}"
                                      AcceptsReturn="True" TextWrapping="Wrap"
                                      BorderThickness="0" Background="Transparent"
-                                     FontSize="14" Foreground="#1A1A1A" CaretBrush="#1A1A1A"
+                                     FontSize="14" Foreground="{DynamicResource ElBrushTextPrimary}" CaretBrush="{DynamicResource ElBrushTextPrimary}"
                                      VerticalScrollBarVisibility="Auto"
                                      PreviewKeyDown="OnComposerKeyDown" />
                         </Grid>
 
                         <Grid Grid.Row="2" Margin="20,8,20,16">
                             <TextBlock Text="Enter 发送，Ctrl+Enter 换行" FontSize="12"
-                                       Foreground="#B2B2B2" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ElBrushTextPlaceholder}" VerticalAlignment="Center"
                                        HorizontalAlignment="Right" Margin="0,0,96,0" />
                             <el:ElButton Content="发送(S)" Type="Primary"
                                          HorizontalAlignment="Right"
@@ -363,38 +364,38 @@
             </Grid>
 
             <!-- 通讯录视图 -->
-            <Grid x:Name="ContactsView" Visibility="Collapsed" Background="{StaticResource WcChatBrush}">
+            <Grid x:Name="ContactsView" Visibility="Collapsed" Background="{DynamicResource ElBrushBgPage}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="60" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" BorderBrush="{StaticResource WcBorderBrush}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,0,0,1">
                     <TextBlock Text="{Binding SelectedContact.Name, FallbackValue=通讯录}" FontSize="16" FontWeight="Medium"
-                               Foreground="{StaticResource WcTextPrimaryBrush}" VerticalAlignment="Center" Margin="20,0" />
+                               Foreground="{DynamicResource ElBrushTextPrimary}" VerticalAlignment="Center" Margin="20,0" />
                 </Border>
                 <Grid Grid.Row="1">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="360">
                         <Border Width="72" Height="72" CornerRadius="6"
-                                Background="{Binding SelectedContact.AvatarBrush, FallbackValue=#CCCCCC}"
+                                Background="{Binding SelectedContact.AvatarBrush}"
                                 HorizontalAlignment="Center" Margin="0,0,0,18">
                             <TextBlock Text="{Binding SelectedContact.AvatarText, FallbackValue=?}"
-                                       Foreground="White" FontSize="28" FontWeight="Medium"
+                                       Foreground="{DynamicResource ElBrushWhite}" FontSize="28" FontWeight="Medium"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="{Binding SelectedContact.Name}" FontSize="22"
-                                   Foreground="{StaticResource WcTextPrimaryBrush}" HorizontalAlignment="Center" />
-                        <TextBlock FontSize="13" Foreground="#999999" HorizontalAlignment="Center" Margin="0,6,0,24">
+                                   Foreground="{DynamicResource ElBrushTextPrimary}" HorizontalAlignment="Center" />
+                        <TextBlock FontSize="13" Foreground="{DynamicResource ElBrushTextSecondary}" HorizontalAlignment="Center" Margin="0,6,0,24">
                             <Run Text="微信号：" /><Run Text="{Binding SelectedContact.WeChatId, Mode=OneWay}" />
                         </TextBlock>
-                        <Border BorderBrush="{StaticResource WcBorderBrush}" BorderThickness="0,1" Padding="0,14" Margin="0,0,0,24">
+                        <Border BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,1" Padding="0,14" Margin="0,0,0,24">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6">
-                                    <TextBlock Text="地区" Width="72" Foreground="#999999" FontSize="13" />
-                                    <TextBlock Text="{Binding SelectedContact.Region}" Foreground="#333333" FontSize="13" />
+                                    <TextBlock Text="地区" Width="72" Foreground="{DynamicResource ElBrushTextSecondary}" FontSize="13" />
+                                    <TextBlock Text="{Binding SelectedContact.Region}" Foreground="{DynamicResource ElBrushTextPrimary}" FontSize="13" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,6">
-                                    <TextBlock Text="备注" Width="72" Foreground="#999999" FontSize="13" />
-                                    <TextBlock Text="{Binding SelectedContact.Remark}" Foreground="#333333" FontSize="13" />
+                                    <TextBlock Text="备注" Width="72" Foreground="{DynamicResource ElBrushTextSecondary}" FontSize="13" />
+                                    <TextBlock Text="{Binding SelectedContact.Remark}" Foreground="{DynamicResource ElBrushTextPrimary}" FontSize="13" />
                                 </StackPanel>
                             </StackPanel>
                         </Border>
@@ -405,14 +406,14 @@
             </Grid>
 
             <!-- 占位视图 -->
-            <Grid x:Name="PlaceholderView" Visibility="Collapsed" Background="{StaticResource WcChatBrush}">
+            <Grid x:Name="PlaceholderView" Visibility="Collapsed" Background="{DynamicResource ElBrushBgPage}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="60" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" BorderBrush="{StaticResource WcBorderBrush}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="0,0,0,1">
                     <TextBlock x:Name="PlaceholderTitleText" Text="收藏" FontSize="16" FontWeight="Medium"
-                               Foreground="{StaticResource WcTextPrimaryBrush}" VerticalAlignment="Center" Margin="20,0" />
+                               Foreground="{DynamicResource ElBrushTextPrimary}" VerticalAlignment="Center" Margin="20,0" />
                 </Border>
                 <el:ElEmpty Grid.Row="1" Description="选择一个功能开始使用" />
             </Grid>

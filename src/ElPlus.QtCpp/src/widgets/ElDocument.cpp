@@ -1165,8 +1165,8 @@ void ElTerminalView::paintContent(QPainter* painter) {
              int(Qt::AlignLeft | Qt::AlignVCenter), true);
     const QFont statusFont = makePixelFont(scalar(this, QStringLiteral("ElTerminalViewStatusFontSize")));
     drawText(painter, QRectF(width() - pad.right - 88, pad.top, 88, titleH),
-             m_lines.isEmpty() ? localeText(QStringLiteral("el.common.ready"), QStringLiteral("就绪"))
-                               : localeText(QStringLiteral("el.common.running"), QStringLiteral("输出中")),
+             m_lines.isEmpty() ? localeText(QStringLiteral("el.ai.terminal.ready"), QStringLiteral("就绪"))
+                               : localeText(QStringLiteral("el.ai.step.running"), QStringLiteral("输出中")),
              statusFont, color(QStringLiteral("TextPlaceholder")), int(Qt::AlignRight | Qt::AlignVCenter));
     const QRectF out = outputRect();
     if (out.width() <= 4 || out.height() <= 4) return;
@@ -1177,7 +1177,7 @@ void ElTerminalView::paintContent(QPainter* painter) {
     const QRectF inner = out.adjusted(outPad.left, outPad.top, -outPad.right, -outPad.bottom);
     if (m_lines.isEmpty()) {
         const QFont emptyFont = makePixelFont(scalar(this, QStringLiteral("ElTerminalViewEmptyFontSize")));
-        drawText(painter, inner, localeText(QStringLiteral("el.terminal.empty"), QStringLiteral("暂无输出")),
+        drawText(painter, inner, localeText(QStringLiteral("el.ai.terminal.empty"), QStringLiteral("暂无输出")),
                  emptyFont, color(QStringLiteral("TextPlaceholder")), int(Qt::AlignCenter));
         return;
     }
@@ -1554,9 +1554,9 @@ void ElTour::keyPressEvent(QKeyEvent* event) {
 ElWizard::ElWizard(QWidget* parent) : ElWidget(parent) {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setMouseTracking(true);
-    m_prevText = localeText(QStringLiteral("el.common.prev"), QStringLiteral("上一步"));
-    m_nextText = localeText(QStringLiteral("el.common.next"), QStringLiteral("下一步"));
-    m_finishText = localeText(QStringLiteral("el.common.finish"), QStringLiteral("完成"));
+    m_prevText = localeText(QStringLiteral("el.step.prev"), QStringLiteral("上一步"));
+    m_nextText = localeText(QStringLiteral("el.step.next"), QStringLiteral("下一步"));
+    m_finishText = localeText(QStringLiteral("el.step.finish"), QStringLiteral("完成"));
 }
 
 int ElWizard::addStep(const QString& title, QWidget* pageWidget, const QString& description) {
@@ -1795,7 +1795,7 @@ void ElWizard::mouseReleaseEvent(QMouseEvent* event) {
 ElCommandPalette::ElCommandPalette(QWidget* parent) : ElOverlay(parent) {
     setShowArrow(false);
     setMouseTracking(true);
-    m_placeholder = localeText(QStringLiteral("el.commandPalette.placeholder"), QStringLiteral("搜索命令…"));
+    m_placeholder = localeText(QStringLiteral("el.ai.command.placeholder"), QStringLiteral("搜索命令…"));
     m_filterEdit = new QLineEdit(this);
     m_filterEdit->installEventFilter(this);
     connect(m_filterEdit, &QLineEdit::textChanged, this, [this](const QString& text) { setFilterText(text); });

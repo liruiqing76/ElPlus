@@ -931,3 +931,30 @@ const ElPlus.ElRichText.PartLink = "PART_Link" -> string!
 static readonly ElPlus.ElRichText.AttachmentDirectoryProperty -> System.Windows.DependencyProperty!
 ElPlus.ElRichText.InsertImageFromBitmap(System.Windows.Media.Imaging.BitmapSource! source) -> void
 ElPlus.ElRichText.InsertImageFromUrlAsync(string! url) -> System.Threading.Tasks.Task<bool>!
+ElPlus.ElDatePanel.BuildCells(System.Func<int, string!>? monthLabel) -> System.Collections.Generic.IReadOnlyList<ElPlus.ElDateCell!>!
+const ElPlus.ElImageCropper.PartMaskBottom = "PART_MaskBottom" -> string!
+const ElPlus.ElImageCropper.PartMaskLeft = "PART_MaskLeft" -> string!
+const ElPlus.ElImageCropper.PartMaskRight = "PART_MaskRight" -> string!
+const ElPlus.ElImageCropper.PartMaskTop = "PART_MaskTop" -> string!
+const ElPlus.ElWizard.PartHeader = "PART_Header" -> string!
+ElPlus.ElWizard.CanGoNext.set -> void
+ElPlus.ElWizard.PrevText.get -> string!
+ElPlus.ElWizard.PrevText.set -> void
+override ElPlus.ElNotificationCenter.OnApplyTemplate() -> void
+override ElPlus.ElToolBar.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
+override ElPlus.ElToolBar.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) -> void
+override ElPlus.ElToolBar.PrepareContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
+override ElPlus.ElWizard.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) -> void
+static readonly ElPlus.ElWizard.PrevTextProperty -> System.Windows.DependencyProperty!
+ElPlus.ElPathPickingEventArgs
+ElPlus.ElPathPickingEventArgs.Cancel.get -> bool
+ElPlus.ElPathPickingEventArgs.Cancel.set -> void
+ElPlus.ElPathPickingEventArgs.Filter.get -> string!
+ElPlus.ElPathPickingEventArgs.Mode.get -> ElPlus.ElPathPickerMode
+ElPlus.ElPathPickingEventArgs.SelectedPath.get -> string?
+ElPlus.ElPathPickingEventArgs.SelectedPath.set -> void
+ElPlus.ElPathPickingEventArgs.Title.get -> string!
+ElPlus.ElPathPicker.DialogService.get -> System.Func<ElPlus.ElPathPicker!, string?>?
+ElPlus.ElPathPicker.DialogService.set -> void
+ElPlus.ElPathPicker.PathPicking -> System.EventHandler<ElPlus.ElPathPickingEventArgs!>?
+ElPlus.ElPromptComposer.RemoveAttachmentToolTip.get -> string!

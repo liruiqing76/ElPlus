@@ -1,20 +1,41 @@
 # 更新日志（CHANGELOG）
 
-> 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
-> 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
+> 格式参照 Keep a Changelog。0.x 阶段版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）；
+> 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
+> `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
-## [未发布] · ElPlus.QtCpp：Qt 6 C++ 原生组件库（125 控件全覆盖）（2026-12-30）
+## [未发布] · 代码审核整改：规范 / 文档 / 正确性与稳态（2026-12-30）
+
+> 按 `docs/AUDIT-2026-12-30.md` 与 `docs/AUDIT-FIX-SDD.md` 执行 S0–S6：修复 30 项 P1 与高价值 P2，补齐守卫与自动化测试，同步文档计数与生成物；无公共类型 / 成员删除或重命名。
+
+### 修复与改进
+
+- **S0 文档与 CI**：CI / Release 增加 `ElPlus.DiaryDemo.Tests`；`CHANGELOG` 版本标题按 tag 归属；`STANDARDS` 技术基线 / 依赖表 / 变更记录 / `PART_` 规则与 `AGENTS` 文件地图、关卡计数统一；`QFileDialog` / `OpenFileDialog` 文件选择系统对话框口径明确为豁免。
+- **S1 Core + WinForms**：修正图表 tooltip 未定义令牌；`ElWinThemeManager` 原子应用；AI / 客户端控件接入 `ElWinLocale`（`ElLocaleData` 8×193 键）；AI 控件 `Dispose` 退订与 `ElWinTheme` 字体缓存释放；`ElListBox` 空态、`ElModelPicker` 无障碍名、`ElToolBar` / `ElStatusBar` 主题联动；`ElThemeSpec.WithToken/WithPadding` 未知键改为抛 `ArgumentException`；`ElDateEngine` 月份标签可本地化。
+- **S2 WPF**：`ElCommandPalette.Open()` 支持已挂可视树实例并回滚 / `Unloaded` 关闭；`ElContextMenu` 迁入 `Overlay/` 并加 Base 禁引 Overlay 守卫；补齐新控件组件令牌 / 动态资源 / XAML 注释块与内联 Path / 阴影清洗；`ElToolBar.Spacing` 生效、`ElListBox` 三档尺寸令牌、`ElWizard.CanGoNext` 与按钮文案联动；补模板 / 行为测试、防抖定时器卸载停止、轮询等待与图表渲染缓存；`ElCopyableText` 收窄异常；修复 `ElTour` 多窗口 / 二次打开宿主窗口解析。
+- **S3 QtCpp**：补全 locale 键并加守卫；弹层 parent / deleteLater 所有权与 QPointer 回调；`ElSwitch` / 边缘定位 / 输入 / 表格与树滚动等行为修复；补充令牌与尺寸守卫；覆盖过滤修正为 118/118 真实控件并按行为覆盖单列；CMake `-Wall -Wextra` / 子项目默认开关 / 字体目录。
+- **S4 ElQT（PySide6）**：`ElOverlay` parent 与 `ElOverlayManager` 强引用；Dialog / Drawer / MessageBox / Message / Notification / Loading 统一登记与 `close_all`；`el_property` 颜色 / 透明度改令牌并扩展守卫；`ElTableV2` / `ElTreeV2` / `ElSelectV2` 标注别名占位；补枚举 / 句柄 docstring、`_stacks` 清理、Progress 动画同步、Demo 错误输出；README 数据口径同步。
+- **S5 工具 / Demo / WeChatDemo**：WeChatDemo 修复 ElIcon 内联样式、列表改默认模板（保留 `PART_Empty` 与虚拟化）、颜色集中到 `WeChat.xaml` 并动态引用、`AlertAsync` await、`SessionsView` 过滤绑定；新增 README / 基础测试 / `--screenshot`；WPF Demo `ClientPage` 补 `ElToolBar` / `ElStatusBar` / `ElSidePanel` 示例，12 个页面补 XAML 用法卡片并重跑 `ElPlus.ApiGen`；WinForms `ScreenshotRunner` 新增 `wf-35/36-client-*`；MCP 内部异常转 `-32603` / `isError` 并支持 `overview`；Scaffold `Enum.IsDefined` 校验、`parity-audit.ps1` UTF-8、DiaryDemo 临时文件清理与异常收窄。
+
+### 测试与验证
+
+- `dotnet build ElPlus.sln --no-incremental -warnaserror`（Debug / Release）：0 警告 0 错误。
+- 测试：WPF `1074/1074`；WinForms `381/381` × 2（`net9.0-windows` / `net48`）；DiaryDemo `38/38`；MCP `13/13`；ElQT `119/119`；QtCpp ctest `3/3`（35 个测试函数）。
+- 截图：WPF 130 张 / WinForms 36 张 / WeChatDemo 1 张（`artifacts/wechat-shots/wechat-light.png`）/ QtCpp 31 张；`python -X utf8 tools/contact_sheet.py` 动态生成 130 张总览。
+- 生成物：`tools/elqt_export.py`（1402 组件令牌 / 193 语言键 / 293 图标）、`tools/elqt_coverage.py`、`tools/elqt_cpp_guard.py`、`tools/elqt_cpp_coverage.py`、`tools/ElPlus.ApiGen` 均与源码一致。
+
+## [未发布] · ElPlus.QtCpp：Qt 6 C++ 原生组件库（118 真实控件全覆盖）（2026-12-30）
 
 > 面向「桌面端全覆盖」新增原生 C++ Qt 6 实现 `src/ElPlus.QtCpp`：只依赖 Qt 官方模块（Core / Gui / Widgets / Svg）+ C++17，与 WPF / WinForms / Python ElQT 共享令牌、主题、图标与语言包；无破坏性变更。
 
 ### 新增
 
 - **静态库 `ElPlusQt`（alias `ElPlus::Qt`）**：`src/ElPlus.QtCpp/include/ElPlus/*.h` 与 `src/ElPlus.QtCpp/src/{core,widgets}`，`QPainter` 原生自绘，`ElWidget` 统一提供令牌 / 颜色 / 字体 / 尺寸档位 / 主题联动 / 焦点环。
-- **125 / 125 控件覆盖**：对齐 WPF / Python ElQT 覆盖表（`docs/COVERAGE-QTCPP.md`），涵盖基础、表单、日期时间、布局、数据展示、导航、浮层、反馈、图表与工业、文档 / 编辑器、AI 对话与卡片；`ElHeader` / `ElInput` / `ElSidePanel` 等额外类型同样实现。
-- **主题与令牌**：复用共享 `tokens.json`（1409 个有效键）/ `locales.json`（8 语言）/ `icons.json`（293 图标），通过 `qt_add_resources` 嵌入；`ElThemeSpec` 数据化主题、8 套内置主题、原子应用与失败回滚。
+- **118 / 118 真实控件覆盖**：按基类判定 WPF 真实控件（另 10 个模型 / 静态服务类型单列），详见 `docs/COVERAGE-QTCPP.md`，涵盖基础、表单、日期时间、布局、数据展示、导航、浮层、反馈、图表与工业、文档 / 编辑器、AI 对话与卡片；`ElHeader` / `ElInput` / `ElSidePanel` 同样实现并纳入渲染测试。
+- **主题与令牌**：复用共享 `tokens.json`（1402 个组件令牌、31 个基元、5 个阴影与 29 个 token_keys）/ `locales.json`（8 语言 × 193 键）/ `icons.json`（293 图标），通过 `qt_add_resources` 嵌入；`ElThemeSpec` 数据化主题、8 套内置主题、原子应用与失败回滚。
 - **浮层系统**：`ElOverlayManager` 统一登记与关闭；`ElOverlay` 基于 `Qt::Popup` 无边框顶层，12 方位 + 翻转 + 视口收敛定位；Tooltip / Popover / Dropdown / Popconfirm / Dialog / Drawer / Message / Notification / MessageBox / Loading / Tour / CommandPalette 全部经此体系。
 - **Demo 与截图**：13 页可交互 Demo（总览、基础、表单、布局、数据、导航、反馈、图表、文档、AI 对话、AI 卡片、主题、更多组件），`--screenshot` 生成 31 张离屏截图（13 页 × 深浅 + 3 张额外主题总览 + 2 张浮层展示）；offscreen 下自动设置系统字体目录，中文正常渲染。
-- **测试与守卫**：QtTest 三套件共 41 项（`test_core` 10、`test_widgets` 5 含 125 控件浅深主题渲染、`test_behavior` 26）；`tools/elqt_cpp_guard.py` 检查颜色字面量 / 系统对话框绕过 / 调试残留 / 令牌键与颜色名有效性；`tools/elqt_cpp_coverage.py` 生成并校验覆盖表。
+- **测试与守卫**：QtTest 三套件共 35 个测试函数（QtTest 汇总含每套 init/cleanup 为 41 项：`test_core` 8/10、`test_widgets` 3/5 含 128 工厂浅深主题渲染、`test_behavior` 24/26）；`tools/elqt_cpp_guard.py` 检查颜色字面量 / 系统对话框绕过 / 调试残留 / 令牌键 / 颜色名 / locale 键 / 尺寸字面量；`tools/elqt_cpp_coverage.py` 生成并校验 118 控件覆盖与行为引用覆盖。
 - **文档与 CI**：新增 `src/ElPlus.QtCpp/README.md`、`docs/COVERAGE-QTCPP.md`；`.github/workflows/ci.yml` 新增 Qt 6.8.3 MinGW C++ job（构建 / ctest / 守卫与覆盖校验 / 截图 artifact）。
 
 ### 修复（Qt C++ 实现期间）
@@ -190,7 +211,7 @@
 - `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 367/367、`net48` 367/367 通过。
 - 视觉基线：WPF 128 张（含本轮新增 123–128）通过人工目检；WinForms 32 张未受本轮改动影响。
 
-## [未发布] · AI 场景组件 M3：ElArtifactCard / ElAgentPlan / ElContextMeter / ElModelPicker / ElSuggestionChips / ElInlineAiToolbar（2026-12-28）
+## [v1.1.0] · AI 场景组件 M3：ElArtifactCard / ElAgentPlan / ElContextMeter / ElModelPicker / ElSuggestionChips / ElInlineAiToolbar（2026-12-28）
 
 > 对应 `docs/AI-UI-PLAN.md` M3；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
 
@@ -221,7 +242,7 @@
 - `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 356/356、`net48` 356/356 通过。
 - 视觉基线：WPF 旧图 120/120 通过（阈值 2.00%，容差 24）+ 2 张新 M3 基线；WinForms 旧 30 张中 28 张通过、2 张因侧栏新增第 16 个导航按钮略超 7% 阈值（最大 7.895%），已用新布局整批重拍 32 张基线；两端 `--screenshot` 退出码 0；重拍复验 `tools/visual_diff.py`：WPF 122/122 通过、WinForms 32/32 通过（退出码 0）。
 
-## [未发布] · AI 场景组件 M2：ElChatStream / ElToolCallCard / ElDiffView / ElCitationList（2026-12-28）
+## [v1.1.0] · AI 场景组件 M2：ElChatStream / ElToolCallCard / ElDiffView / ElCitationList（2026-12-28）
 
 > 对应 `docs/AI-UI-PLAN.md` M2；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
 
@@ -249,7 +270,7 @@
 - `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build`：`net9.0-windows` 349/349、`net48` 349/349 通过。
 - 视觉基线：WPF 旧图 118/118 通过（阈值 2%，容差 24）+ 2 张新 AI 基线；WinForms 旧图 28/28 通过（阈值 7%，容差 24）+ 2 张新 AI 基线；两端 `--screenshot` 退出码 0。
 
-## [未发布] · AI 场景组件 M1：ElPromptComposer / ElReasoningTrace（2026-12-28）
+## [v1.1.0] · AI 场景组件 M1：ElPromptComposer / ElReasoningTrace（2026-12-28）
 
 > 对应 `docs/AI-UI-PLAN.md` M1；WPF 与 WinForms 两端同步交付，无第三方运行时依赖；公共 API 均为新增并登记 `PublicAPI.Unshipped.txt`，无破坏性变更。
 
@@ -273,7 +294,7 @@
 - `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj --no-build`：`net9.0-windows` 344/344、`net48` 344/344 通过。
 - 视觉基线：WPF 旧图 116/116 通过（阈值 2%，容差 24）+ 2 张新 AI 基线；WinForms 旧图 26/26 通过（阈值 7%，容差 24）+ 2 张新 AI 基线；两端 `--screenshot` 退出码 0。
 
-## [未发布] · 生产化审计整改（P1-1～P2-6，2026-12-28）
+## [v1.1.0] · 生产化审计整改（P1-1～P2-6，2026-12-28）
 
 > 对应 `docs/AUDIT-2026-12-27.md`；按审计清单完成全部 P1 / P2 整改并回填验证证据。
 > 公共 API 仅新增受保护重写与配置属性（登记于各库 `PublicAPI.Unshipped.txt`），无删除或重命名破坏性变更。
@@ -316,7 +337,7 @@
 - 视觉基线：WPF 116/116（阈值 2%）、WinForms 26/26（阈值 7%）通过。
 - `dotnet pack` 三库 1.1.0 成功，包内容含 `lib/`、XML 文档、README、LICENSE、THIRD-PARTY-NOTICES、图标；仅本地源还原并编译 WPF + WinForms 临时冒烟工程 0 警告 0 错误。
 
-## [未发布] · 评估整改 Round 7：WinForms 键盘导航收口（P2-5，2026-12-28）
+## [v1.1.0] · 评估整改 Round 7：WinForms 键盘导航收口（P2-5，2026-12-28）
 
 > 来源：四维评估结论中的 P2-5（功能完整性）与审计 P1-1。公共 API 仅新增受保护成员 `ElDatePicker.IsInputKey`（已登记 `PublicAPI.Unshipped.txt`）。
 
@@ -333,7 +354,7 @@
 
 - `dotnet test tests/ElPlus.WinForms.Tests --filter KeyboardNavigationTests`：`net9.0-windows` 10/10、`net48` 10/10 通过。
 
-## [未发布] · 评估整改 Round 6：PARITY-AUDIT 行为级差异文档（2026-12-27）
+## [v1.1.0] · 评估整改 Round 6：PARITY-AUDIT 行为级差异文档（2026-12-27）
 
 > 来源：四维评估结论中的文档-3（文档完整性）。纯文档变更，无代码改动。
 
@@ -345,7 +366,7 @@
   - 虚拟化（`ElTableRowsPanel` 回收 ↔ 自绘可见行）、可访问性（11 个 AutomationPeer ↔ AccessibleRole/Name）、主题管线（WPF XAML 令牌与 Core 令牌数据同源不同步的架构债）、高 DPI / 文本渲染 / 拖放 / 右键、两侧控件面非重叠部分。
   - `ElTransfer` 无滚轮滚动记为待补缺口（另行挂账，不属于 P2-5 键盘范围）。
 
-## [未发布] · 评估整改 Round 5：XML 文档覆盖机械保证（2026-12-27）
+## [v1.1.0] · 评估整改 Round 5：XML 文档覆盖机械保证（2026-12-27）
 
 > 来源：四维评估结论中的 P2-6（文档完整性）。公共 API 签名未变化。
 
@@ -364,7 +385,7 @@
 - `dotnet test tests/ElPlus.Tests --filter DocumentationGuardTests`：2/2 通过。
 - `dotnet test tests/ElPlus.WinForms.Tests --filter DocumentationGuardTests`：net9.0-windows 2/2、net48 2/2 通过。
 
-## [未发布] · 评估整改 Round 4：net48 测试分支进 CI（2026-12-27）
+## [v1.1.0] · 评估整改 Round 4：net48 测试分支进 CI（2026-12-27）
 
 > 来源：四维评估结论中的 P2-4（工程完整性）。**库公共 API 未变化**，仅测试工程、内部辅助与 CI。
 
@@ -383,7 +404,7 @@
 
 - 新增 **`docs/NET48.md`（net48 差异清单）**：包结构、net48 与 net9 的行为差异与限制（单行 cue banner 需 ComCtl32 v6 manifest、多行自绘兜底、占位读取、ISOWeek / 字符串辅助 / PolySharp 桥接、NativeAOT、`FillPie` 取整）、验证命令；README 文档索引已加入。
 
-## [未发布] · 评估整改 Round 3：ApiGen 扩到 WinForms + 控件 → Demo 页索引（2026-12-27）
+## [v1.1.0] · 评估整改 Round 3：ApiGen 扩到 WinForms + 控件 → Demo 页索引（2026-12-27）
 
 > 来源：四维评估结论中的 P1-3（文档完整性）。全部为 Demo / 工具改动，**三个库的公共 API 均未变化**。
 
@@ -403,7 +424,7 @@
 - **截图基线**：WPF `109-docs-light.png` / `110-docs-dark.png` 随 `DocsPage` 新行更新；WinForms 新增 `wf-25-docs-light.png` / `wf-26-docs-dark.png`（截图步骤 24 → 26 张）。
 - **截图脚本确定性修复**：导航 `ScrollViewer` 命名 `NavScroll`，每步截图前显式 `ScrollToTop()`——选中靠后导航项时 WPF 偶发自动 BringIntoView，曾导致同一步截图导航区整体上移约 1.99%（逼近 2% 阈值）。
 
-## [未发布] · 评估整改 Round 2：拆分超大控件 ElTable（2026-12-27）
+## [v1.1.0] · 评估整改 Round 2：拆分超大控件 ElTable（2026-12-27）
 
 > 来源：四维评估结论中的 P1-2（可维护性）。纯重构，**公共 API 不变**（PublicAPI 无任何改动）。
 
@@ -421,7 +442,7 @@
 - 每个 partial 文件都带完整的 using 块、`namespace ElPlus;` 与类级中文 XML 文档（满足 `PublicControls_ShouldAllCarryChineseXmlSummary` 守卫）。
 - 无行为变更、无令牌变更、无破坏性变更；WPF 953 条测试全部通过。
 
-## [未发布] · 评估整改 Round 1：WinForms 本地化（2026-12-27）
+## [v1.1.0] · 评估整改 Round 1：WinForms 本地化（2026-12-27）
 
 > 来源：四维评估（易用性 / 代码规范性 / 架构合理性 / 文档完整性）结论中的 P1-1。
 
@@ -447,7 +468,7 @@
 
 - 无。
 
-## [未发布] · P3-4 视觉基线云端闭环 + P1-3 控件 API 目录 + P4 超集图表（2026-12-26）
+## [v1.1.0] · P3-4 视觉基线云端闭环 + P1-3 控件 API 目录 + P4 超集图表（2026-12-26）
 
 ### 新增
 
@@ -470,7 +491,7 @@
 - `tools/visual_diff.py`：英文 locale（cp1252）下中文输出抛 `UnicodeEncodeError`——脚本入口把标准流重配为 UTF-8（曾导致 CI 视觉基线作业连续 5 轮假失败：对比逻辑从未执行）。
 - `src/ElPlus.Demo/ScreenshotRunner`：截图前等待窗口尺寸收敛到 XAML 声明值（虚拟屏未就绪时窗口被钳制，实拍尺寸与基线不符）。
 
-## [未发布] · WinForms Element Plus 语义对齐 Round 19（2026-12-25）
+## [v1.0.1] · WinForms Element Plus 语义对齐 Round 19（2026-12-25）
 
 ### 新增
 
@@ -514,7 +535,7 @@
 - `GetXaml` / `SetXaml` 在 WinForms 侧实际读写 RTF：WinForms 没有 XAML 文档模型，`RichTextBox` 只提供 RTF 序列化。语义等价于「文档往返」，不是真正的 XAML。
 - `InsertImage` 不插入真实图片，只写入带样式的占位文本：`RichTextBox` 无法表达内嵌图片与图文混排的布局。
 
-## [未发布] · WinForms 原生重写 Phase 8（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 8（2026-12-24）
 
 ### 新增
 
@@ -533,7 +554,7 @@
 - `dotnet test`：WPF 943 条 + WinForms 79 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..20-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 7（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 7（2026-12-24）
 
 ### 新增
 
@@ -558,7 +579,7 @@
 - `dotnet test`：WPF 943 条 + WinForms 73 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..18-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 6（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 6（2026-12-24）
 
 ### 新增
 
@@ -579,7 +600,7 @@
 - `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 60 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..16-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 5（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 5（2026-12-24）
 
 ### 新增
 
@@ -602,7 +623,7 @@
 - `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 54 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..14-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 4（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 4（2026-12-24）
 
 ### 新增
 
@@ -622,7 +643,7 @@
 - `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 47 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..12-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 3（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 3（2026-12-24）
 
 ### 新增
 
@@ -643,7 +664,7 @@
 - `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 41 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..10-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 2（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 2（2026-12-24）
 
 ### 新增
 
@@ -660,7 +681,7 @@
 - `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 34 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..08-*.png`。
 
-## [未发布] · WinForms 原生重写 Phase 0 / 1（2026-12-24）
+## [v1.0.1] · WinForms 原生重写 Phase 0 / 1（2026-12-24）
 
 ### 新增
 
@@ -681,7 +702,7 @@
 - `dotnet test ElPlus.sln`：WPF 943 条 + WinForms 20 条全部通过。
 - 截图：`artifacts/winforms-shots/wf-01..04-*.png`。
 
-## [未发布] · WPF 原生能力：独立窗口 / 系统消息 / 系统通知（2026-12-24）
+## [v1.0.1] · WPF 原生能力：独立窗口 / 系统消息 / 系统通知（2026-12-24）
 
 ### 新增
 
@@ -700,7 +721,7 @@
 
 - `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：943 条全部通过；Demo 截图基线 116 张生成成功。
 
-## [未发布] · 富文本与 Markdown 补齐（2026-12-24）
+## [v1.0.1] · 富文本与 Markdown 补齐（2026-12-24）
 
 ### 新增
 
@@ -723,7 +744,7 @@
 
 - `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：929 条全部通过；Demo 截图基线 114 张生成成功。
 
-## [未发布] · 原「明确不做」项全量补齐（2026-12-24）
+## [v1.0.1] · 原「明确不做」项全量补齐（2026-12-24）
 
 ### 新增组件
 
@@ -744,7 +765,7 @@
 
 - `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：923 条全部通过；Demo 截图基线 112 张生成成功。
 
-## [未发布] · BACKLOG 全量收尾（2026-12-24）
+## [v1.0.1] · BACKLOG 全量收尾（2026-12-24）
 
 ### 新增
 
@@ -767,7 +788,7 @@
 
 - `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：915 条全部通过；Demo 截图基线 110 张生成成功。
 
-## [未发布] · BACKLOG 第一批补齐（2026-12-24）
+## [v1.0.1] · BACKLOG 第一批补齐（2026-12-24）
 
 ### 新增
 
@@ -824,7 +845,7 @@
 - `dotnet build ElPlus.sln`：0 错误 0 警告；`dotnet test`：896 条全部通过；`dotnet pack` 生成 `ElPlus.1.0.0.nupkg` + `.snupkg`；
   Demo 截图基线 106 张生成成功。
 
-## [未发布] · 对齐修复（2026-12-24）
+## [v1.0] · 对齐修复（2026-12-24）
 
 ### 新增
 

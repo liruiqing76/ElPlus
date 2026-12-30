@@ -422,7 +422,7 @@ public class ElCalendar : Control, IElFormControl
         switch (View)
         {
             case ElCalendarView.Year:
-                cells = ElDateEngine.BuildMonthCells(viewDate.Year, Value, DisabledDate, today);
+                cells = ElDateEngine.BuildMonthCells(viewDate.Year, Value, DisabledDate, today, month => locale.Format("el.calendar.month", month));
                 header = locale.CalendarYear(viewDate.Year);
                 break;
             case ElCalendarView.Decade:

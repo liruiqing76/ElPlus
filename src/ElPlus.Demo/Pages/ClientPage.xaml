@@ -60,7 +60,63 @@
                 </StackPanel>
             </ContentControl>
 
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="工具栏 / 状态栏 / 侧栏面板 · ElToolBar / ElStatusBar / ElSidePanel" />
+                    <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
+                               Text="ElToolBar 提供 Spacing 控制的横向 / 纵向命令区；ElStatusBar 承载窗口底部状态信息；ElSidePanel 是带标题、关闭按钮与内容区的可折叠侧栏容器。" />
+                    <el:ElToolBar x:Name="DemoToolbar" Spacing="8">
+                        <el:ElButton Type="Primary" Content="新建会话" Click="OnToolbarNew" />
+                        <el:ElButton Content="刷新列表" Click="OnToolbarRefresh" />
+                        <el:ElButton Content="切换侧栏" Click="OnToggleSidePanel" />
+                    </el:ElToolBar>
+                    <Grid Margin="0,12,0,0" Height="150">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="240" />
+                        </Grid.ColumnDefinitions>
+                        <el:ElStatusBar x:Name="DemoStatusBar" Grid.Column="0" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="ClientStatusText" Text="就绪 · 客户端组件演示" />
+                        </el:ElStatusBar>
+                        <el:ElSidePanel x:Name="DemoSidePanel" Grid.Column="2" Title="侧栏面板" Closable="True" Closed="OnSidePanelClosed">
+                            <TextBlock Text="ElSidePanel 内容区：可放置属性、筛选或会话详情信息。" TextWrapping="Wrap" />
+                        </el:ElSidePanel>
+                    </Grid>
+                </StackPanel>
+            </ContentControl>
+
             <el:ElCommandPalette x:Name="DemoPalette" />
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElSearchBox Placeholder=&quot;搜索会话或命令&quot; Search=&quot;OnSearch&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElPathPicker Mode=&quot;OpenFile&quot; DialogTitle=&quot;选择文件&quot; Placeholder=&quot;选择一个文件路径&quot; /&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElToolBar Spacing=&quot;8&quot;&gt;&lt;el:ElButton Content=&quot;新建会话&quot; Type=&quot;Primary&quot; /&gt;&lt;el:ElButton Content=&quot;刷新列表&quot; /&gt;&lt;/el:ElToolBar&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElStatusBar&gt;&lt;TextBlock Text=&quot;就绪 · 客户端组件演示&quot; /&gt;&lt;/el:ElStatusBar&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElSidePanel Title=&quot;侧栏面板&quot; Closable=&quot;True&quot; Closed=&quot;OnSidePanelClosed&quot;&gt;&lt;TextBlock Text=&quot;侧栏内容&quot; /&gt;&lt;/el:ElSidePanel&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElCommandPalette x:Name=&quot;DemoPalette&quot; /&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

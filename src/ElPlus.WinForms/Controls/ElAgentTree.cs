@@ -39,9 +39,9 @@ public class ElAgentTree : ElControlBase
     private readonly ObservableCollection<ElAgentNode> _items = new();
     private readonly HashSet<ElAgentNode> _subscribed = new();
     private readonly List<RowEntry> _rows = new();
-    private string _title = "Agent 协作树";
+    private string _title = string.Empty;
     private string? _summary;
-    private string _emptyText = "暂无 Agent 节点";
+    private string _emptyText = string.Empty;
     private int _activeIndex;
     private int _hoverRowIndex = -1;
     private int _pressedRowIndex = -1;
@@ -57,10 +57,10 @@ public class ElAgentTree : ElControlBase
     }
 
     /// <summary>协作树标题，默认“Agent 协作树”。</summary>
-    [DefaultValue("Agent 协作树")]
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.tree.title");
         set
         {
             var next = value ?? string.Empty;
@@ -93,10 +93,10 @@ public class ElAgentTree : ElControlBase
     }
 
     /// <summary>无节点时的空态文案，默认“暂无 Agent 节点”。</summary>
-    [DefaultValue("暂无 Agent 节点")]
+    [DefaultValue("")]
     public string EmptyText
     {
-        get => _emptyText;
+        get => _emptyText.Length > 0 ? _emptyText : ElWinLocale.Current.Get("el.ai.tree.empty");
         set
         {
             var next = value ?? string.Empty;
@@ -154,6 +154,14 @@ public class ElAgentTree : ElControlBase
     protected override void OnThemeChanged()
     {
         base.OnThemeChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
         UpdatePreferredHeight();
         Invalidate();
     }
@@ -350,6 +358,9 @@ public class ElAgentTree : ElControlBase
 
         base.OnKeyDown(e);
     }
+
+/// <summary>已订阅属性变更的节点数量（用于测试与诊断）。</summary>
+    internal int SubscribedModelCount => _subscribed.Count;
 
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
@@ -836,4 +847,21 @@ public class ElAgentTree : ElControlBase
 
         public float TotalHeight { get; }
     }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _items.CollectionChanged -= OnItemsChanged;
+            foreach (var node in _subscribed)
+            {
+                node.PropertyChanged -= OnNodePropertyChanged;
+                node.Children.CollectionChanged -= OnChildrenChanged;
+            }
+
+            _subscribed.Clear();
+        }
+
+        base.Dispose(disposing);
+    }
+
 }

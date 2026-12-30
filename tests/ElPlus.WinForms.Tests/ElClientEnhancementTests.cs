@@ -46,6 +46,61 @@ public class ElClientEnhancementTests
     }
 
     [Fact]
+    public void ListBox_EmptyState_ShouldShowOverlayAndFollowLocale()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinLocale.Reset();
+                var list = new ElListBox();
+                using var form = WinFormsTestHost.ShowOffscreen(list);
+                Assert.True(list.EmptyStateVisible);
+                Assert.Equal("暂无数据", list.EmptyStateText);
+
+                list.Items.Add("A");
+                WinFormsTestHost.DoEvents();
+                Assert.False(list.EmptyStateVisible);
+
+                list.Items.Clear();
+                WinFormsTestHost.DoEvents();
+                Assert.True(list.EmptyStateVisible);
+
+                ElWinLocale.Apply(ElWinLocale.EnUS);
+                Assert.Equal("No Data", list.EmptyStateText);
+                Assert.Equal("No Data", list.EmptyText);
+            }
+            finally
+            {
+                ElWinLocale.Reset();
+            }
+        });
+    }
+
+    [Fact]
+    public void ModelPicker_Title_ShouldSyncAccessibleName()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinLocale.Reset();
+                using var picker = new ElModelPicker();
+                Assert.Equal("选择模型", picker.Title);
+                Assert.Equal("选择模型", picker.AccessibleName);
+                picker.Title = "模型选择";
+                Assert.Equal("模型选择", picker.AccessibleName);
+                ElWinLocale.Apply(ElWinLocale.EnUS);
+                Assert.Equal("Select model", picker.Placeholder);
+            }
+            finally
+            {
+                ElWinLocale.Reset();
+            }
+        });
+    }
+
+    [Fact]
     public void ToolBarAndStatusBar_ShouldRender()
     {
         WinFormsTestHost.Run(() =>
@@ -59,7 +114,17 @@ public class ElClientEnhancementTests
             tool.DrawToBitmap(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
             using var bmp2 = new Bitmap(status.Width, status.Height);
             status.DrawToBitmap(bmp2, new Rectangle(0, 0, bmp2.Width, bmp2.Height));
-            Assert.True(true);
+
+            var theme = ElWinThemeManager.Current;
+            Assert.Equal(theme.Color("BgBase"), tool.BackColor);
+            Assert.Equal(theme.Color("FillLight"), status.BackColor);
+            Assert.Equal((int)Math.Round(theme.Scalar(ElTokenKeys.ControlHeightLarge) * (tool.DeviceDpi / 96f)), tool.Height);
+            Assert.Equal((int)Math.Round(theme.Scalar(ElTokenKeys.ControlHeightSmall) * (status.DeviceDpi / 96f)), status.Height);
+
+            ElWinThemeManager.Apply("Dark");
+            Assert.Equal(ElWinThemeManager.Current.Color("BgBase"), tool.BackColor);
+            Assert.Equal(ElWinThemeManager.Current.Color("FillLight"), status.BackColor);
+            ElWinThemeManager.Reset();
         });
     }
 
@@ -72,8 +137,11 @@ public class ElClientEnhancementTests
             var closed = false;
             panel.Closed += (_, _) => closed = true;
             using var form = WinFormsTestHost.ShowOffscreen(panel);
-            panel.GetType().GetMethod("OnMouseClick", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .Invoke(panel, new object[] { new MouseEventArgs(MouseButtons.Left, 1, panel.Width - 22, 20, 0) });
+            Assert.False(panel.TryCloseAt(Point.Empty));
+            var bounds = panel.CloseBounds;
+            Assert.False(bounds.IsEmpty);
+            var center = new Point(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+            Assert.True(panel.TryCloseAt(center));
             Assert.False(panel.Visible);
             Assert.True(closed);
         });
@@ -108,8 +176,7 @@ public class ElClientEnhancementTests
             palette.Query = "Sav";
             palette.Open();
             WinFormsTestHost.DoEvents();
-            palette.GetType().GetMethod("ExecuteSelected", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-                .Invoke(palette, null);
+            palette.ExecuteSelected();
             Assert.NotNull(executed);
             Assert.Equal("Save", executed!.Title);
         });

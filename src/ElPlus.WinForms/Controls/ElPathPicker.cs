@@ -18,15 +18,24 @@ public enum ElPathPickerMode
 /// <summary>路径选择器：输入框 + 浏览按钮。</summary>
 public class ElPathPicker : ElControlBase
 {
+    private const float DefaultWidthDip = 360f;
+    private const float DefaultHeightDip = 32f;
+    private const float ButtonWidthDip = 88f;
+    private const float RightPadDip = 4f;
+
     private readonly ElInput _input;
     private readonly ElButton _button;
+    private string _filter = string.Empty;
+    private string _dialogTitle = string.Empty;
+    private string _placeholder = string.Empty;
+    private string _buttonText = string.Empty;
 
     /// <summary>初始化路径选择器。</summary>
     public ElPathPicker()
     {
         Size = new Size(360, 32);
         _input = new ElInput { Dock = DockStyle.Fill };
-        _button = new ElButton { Text = "浏览...", Width = 88, Dock = DockStyle.Right };
+        _button = new ElButton { Dock = DockStyle.Right };
         _button.Click += (_, _) => Browse();
         _input.TextChanged += (_, _) =>
         {
@@ -35,7 +44,8 @@ public class ElPathPicker : ElControlBase
         };
         Controls.Add(_input);
         Controls.Add(_button);
-        Padding = new Padding(0, 0, 4, 0);
+        ApplyMetrics();
+        ApplyLocale();
     }
 
     /// <summary>当前路径。</summary>
@@ -52,30 +62,46 @@ public class ElPathPicker : ElControlBase
     [DefaultValue(ElPathPickerMode.OpenFile)]
     public ElPathPickerMode Mode { get; set; } = ElPathPickerMode.OpenFile;
 
-    /// <summary>文件过滤器。</summary>
-    [DefaultValue("所有文件|*.*")]
-    public string Filter { get; set; } = "所有文件|*.*";
+    /// <summary>文件过滤器，默认取 <see cref="ElWinLocale"/> 文案（中文为“所有文件|*.*”）。</summary>
+    [DefaultValue("")]
+    public string Filter
+    {
+        get => _filter.Length > 0 ? _filter : ElWinLocale.Current.Get("el.common.allFilesFilter");
+        set => _filter = value ?? string.Empty;
+    }
 
-    /// <summary>对话框标题。</summary>
-    [DefaultValue("请选择路径")]
-    public string DialogTitle { get; set; } = "请选择路径";
+    /// <summary>对话框标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“请选择路径”）。</summary>
+    [DefaultValue("")]
+    public string DialogTitle
+    {
+        get => _dialogTitle.Length > 0 ? _dialogTitle : ElWinLocale.Current.Get("el.common.pathDialogTitle");
+        set => _dialogTitle = value ?? string.Empty;
+    }
 
-    /// <summary>占位文本。</summary>
-    [DefaultValue("请选择路径")]
+    /// <summary>占位文本，默认取 <see cref="ElWinLocale"/> 文案（中文为“请选择路径”）。</summary>
+    [DefaultValue("")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string Placeholder
     {
-        get => _input.Placeholder;
-        set => _input.Placeholder = value ?? string.Empty;
+        get => _placeholder.Length > 0 ? _placeholder : ElWinLocale.Current.Get("el.common.pathPlaceholder");
+        set
+        {
+            _placeholder = value ?? string.Empty;
+            _input.Placeholder = Placeholder;
+        }
     }
 
-    /// <summary>按钮文本。</summary>
-    [DefaultValue("浏览...")]
+    /// <summary>按钮文本，默认取 <see cref="ElWinLocale"/> 文案（中文为“浏览...”）。</summary>
+    [DefaultValue("")]
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public string ButtonText
     {
-        get => _button.Text;
-        set => _button.Text = value ?? string.Empty;
+        get => _buttonText.Length > 0 ? _buttonText : ElWinLocale.Current.Get("el.common.browse");
+        set
+        {
+            _buttonText = value ?? string.Empty;
+            _button.Text = ButtonText;
+        }
     }
 
     /// <summary>是否只读。</summary>
@@ -88,6 +114,40 @@ public class ElPathPicker : ElControlBase
 
     /// <summary>路径变化事件。</summary>
     public event EventHandler<string>? PathChanged;
+
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        ApplyMetrics();
+        ApplyLocale();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        ApplyMetrics();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        ApplyLocale();
+    }
+
+    private void ApplyMetrics()
+    {
+        _button.Width = ScaleDip(ButtonWidthDip);
+        Padding = new Padding(0, 0, ScaleDip(RightPadDip), 0);
+    }
+
+    private void ApplyLocale()
+    {
+        _button.Text = ButtonText;
+        _input.Placeholder = Placeholder;
+    }
 
     private void Browse()
     {

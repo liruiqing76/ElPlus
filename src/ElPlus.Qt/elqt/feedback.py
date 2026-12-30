@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import weakref
 from dataclasses import dataclass, field
 
 from PySide6.QtCore import QEvent, QEventLoop, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer
@@ -13,6 +14,7 @@ from ._signal import ElSignal
 from .color import ElColor
 from .enums import ElDrawerDirection, ElMessageType, ElOverlayPlacement, ElNotificationPosition, coerce_enum
 from .icons import ElIcons
+from .overlay import ElOverlayManager
 from .overlay_position import compute_position
 from .painting import draw_text, make_font, paint_box, rounded_path, to_qcolor
 from .theme import ElTheme
@@ -152,6 +154,7 @@ class _PanelOverlay(ElWidget):
         self.raise_()
         self.setFocus()
         self._is_open = True
+        ElOverlayManager.register(self)
         self.opened.emit()
 
     def close(self) -> bool:  # noqa: A003
@@ -165,10 +168,15 @@ class _PanelOverlay(ElWidget):
         self._do_close()
         return True
 
+    def close_overlay(self) -> bool:
+        """经 :class:`ElOverlayManager` 统一关闭浮层（遵循 ``before_close`` 拦截）。"""
+        return self.close()
+
     def _do_close(self) -> None:
         if not self._is_open:
             return
         self._is_open = False
+        ElOverlayManager.unregister(self)
         if self._host is not None:
             try:
                 self._host.removeEventFilter(self)
@@ -587,7 +595,7 @@ class ElMessage(ElWidget):
     """全局轻提示（对应 ``ElMessage`` / ``ElMessage``）。"""
 
     closed = ElSignal()
-    _stacks: dict[int, list["ElMessage"]] = {}
+    _stacks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
     def __init__(
         self,
@@ -612,11 +620,12 @@ class ElMessage(ElWidget):
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self.close)
-        stack = ElMessage._stacks.setdefault(id(self._host), [])
+        stack = ElMessage._stacks.setdefault(self._host, [])
         stack.append(self)
         self._is_open = True
         QWidget.show(self)
         self.raise_()
+        ElOverlayManager.register(self)
         self._relayout_stack(self._host)
         if self._duration > 0:
             self._timer.start(self._duration)
@@ -713,18 +722,25 @@ class ElMessage(ElWidget):
         self._is_open = False
         self._timer.stop()
         self.hide()
+        ElOverlayManager.unregister(self)
         host = self._host
-        stack = ElMessage._stacks.get(id(host))
+        stack = ElMessage._stacks.get(host)
         if stack and self in stack:
             stack.remove(self)
+            if not stack:
+                ElMessage._stacks.pop(host, None)
         self.closed.emit()
         if host is not None:
             ElMessage._relayout_stack(host)
         return True
 
+    def close_overlay(self) -> bool:
+        """经 :class:`ElOverlayManager` 统一关闭此消息。"""
+        return self.close()
+
     @classmethod
     def _relayout_stack(cls, window: QWidget) -> None:
-        stack = [m for m in cls._stacks.get(id(window), []) if m._is_open]
+        stack = [m for m in cls._stacks.get(window, []) if m._is_open]
         if not stack:
             return
         offset = float(ElTheme.token("ElMessageOffset"))
@@ -771,17 +787,22 @@ class ElMessage(ElWidget):
 
     @classmethod
     def close_all(cls, window=None) -> None:
-        hosts = [window] if window is not None else [
-            w for w in QApplication.topLevelWidgets()
-        ]
-        for host in hosts:
+        """关闭全部消息；传入 ``window`` 时仅关闭该窗口宿主上的消息。"""
+        if window is not None:
+            host = resolve_host_window(window)
             if host is None:
-                continue
-            for message in list(cls._stacks.get(id(host), [])):
+                return
+            stacks = [list(cls._stacks.get(host, []))]
+        else:
+            stacks = [list(stack) for stack in list(cls._stacks.values())]
+        for stack in stacks:
+            for message in stack:
                 message.close()
 
 
 class ElNotificationHandle:
+    """``ElNotification.show`` 返回的句柄。"""
+
     def __init__(self, notification: "ElNotification") -> None:
         self._notification = notification
         self.closed = notification.closed
@@ -799,7 +820,7 @@ class ElNotification(ElWidget):
     """通知（对应 ``ElNotification`` / ``ElNotification``）。"""
 
     closed = ElSignal()
-    _stacks: dict[tuple[int, str], list["ElNotification"]] = {}
+    _stacks: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
     def __init__(
         self,
@@ -828,12 +849,13 @@ class ElNotification(ElWidget):
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self.close)
-        key = (id(self._host), self._position.value)
-        ElNotification._stacks.setdefault(key, []).append(self)
+        by_position = ElNotification._stacks.setdefault(self._host, {})
+        by_position.setdefault(self._position.value, []).append(self)
         self._is_open = True
         QWidget.show(self)
         self._relayout_stack(self._host, self._position)
         self.raise_()
+        ElOverlayManager.register(self)
         if self._duration > 0:
             self._timer.start(self._duration)
 
@@ -957,20 +979,30 @@ class ElNotification(ElWidget):
         self._is_open = False
         self._timer.stop()
         self.hide()
+        ElOverlayManager.unregister(self)
         host = self._host
-        key = (id(host), self._position.value)
-        stack = ElNotification._stacks.get(key)
-        if stack and self in stack:
-            stack.remove(self)
+        by_position = ElNotification._stacks.get(host)
+        if by_position is not None:
+            stack = by_position.get(self._position.value)
+            if stack and self in stack:
+                stack.remove(self)
+                if not stack:
+                    by_position.pop(self._position.value, None)
+            if not by_position:
+                ElNotification._stacks.pop(host, None)
         self.closed.emit()
         if host is not None:
             ElNotification._relayout_stack(host, self._position)
         return True
 
+    def close_overlay(self) -> bool:
+        """经 :class:`ElOverlayManager` 统一关闭此通知。"""
+        return self.close()
+
     @classmethod
     def _relayout_stack(cls, window: QWidget, position: ElNotificationPosition) -> None:
-        key = (id(window), position.value)
-        stack = [n for n in cls._stacks.get(key, []) if n._is_open]
+        by_position = cls._stacks.get(window)
+        stack = [n for n in (by_position or {}).get(position.value, []) if n._is_open]
         if not stack:
             return
         offset = float(ElTheme.token("ElNotificationOffset"))
@@ -1033,10 +1065,20 @@ class ElNotification(ElWidget):
 
     @classmethod
     def close_all(cls, window=None) -> None:
-        for stack in list(cls._stacks.values()):
-            for note in list(stack):
-                if window is None or note._host is window:
-                    note.close()
+        """关闭全部通知；传入 ``window`` 时仅关闭该窗口宿主上的通知。"""
+        notes: list[ElNotification] = []
+        if window is not None:
+            host = resolve_host_window(window)
+            if host is None:
+                return
+            for stack in (cls._stacks.get(host) or {}).values():
+                notes.extend(stack)
+        else:
+            for by_position in list(cls._stacks.values()):
+                for stack in by_position.values():
+                    notes.extend(stack)
+        for note in notes:
+            note.close()
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -1615,6 +1657,8 @@ class ElMessageBox(_PanelOverlay):
 # Loading
 # ═══════════════════════════════════════════════════════════════════════════
 class ElLoadingHandle:
+    """``ElLoading.show`` 返回的句柄。"""
+
     def __init__(self, loading: "ElLoading") -> None:
         self._loading = loading
 
@@ -1645,6 +1689,7 @@ class ElLoading(ElWidget):
         self._sync_geometry()
         QWidget.show(self)
         self.raise_()
+        ElOverlayManager.register(self)
 
     def _sync_geometry(self) -> None:
         self.setGeometry(0, 0, self._target.width(), self._target.height())
@@ -1664,7 +1709,8 @@ class ElLoading(ElWidget):
 
     def paint_content(self, painter) -> None:
         rect = QRectF(self.rect())
-        bg = self.color("BgBase").with_alpha(230)
+        opacity = float(self.token("ElLoadingMaskOpacity"))
+        bg = self.color("BgBase").with_alpha(int(round(opacity * 255)))
         painter.fillRect(rect, to_qcolor(bg))
         icon_size = float(self.token("ElLoadingIconSize"))
         font = self._font()
@@ -1694,14 +1740,20 @@ class ElLoading(ElWidget):
             return True
         self._is_open = False
         self._timer.stop()
+        ElOverlayManager.unregister(self)
         try:
             self._target.removeEventFilter(self)
-        except Exception:
+        except RuntimeError:
             pass
         self.hide()
-        setattr(self._target, "_elqt_loading", None)
+        if getattr(self._target, "_elqt_loading", None) is self:
+            setattr(self._target, "_elqt_loading", None)
         self.deleteLater()
         return True
+
+    def close_overlay(self) -> bool:
+        """经 :class:`ElOverlayManager` 统一关闭加载遮罩。"""
+        return self.close()
 
     @classmethod
     def show(cls, target: QWidget | None = None, text: str = "") -> ElLoadingHandle:  # noqa: A003

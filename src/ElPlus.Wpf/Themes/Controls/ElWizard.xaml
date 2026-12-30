@@ -2,6 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElWizard 的默认样式。
+        约束：TargetType 固定为 el:ElWizard 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        头部步骤号 PART_Header、上一步 PART_Prev、下一步/完成 PART_Next 的文案与可用状态由 ElWizard.cs 接线。
+    -->
+
     <Style TargetType="{x:Type el:ElWizard}">
         <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
@@ -12,13 +18,13 @@
                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ElCornerRadiusLarge}" SnapsToDevicePixels="True">
                         <DockPanel>
                             <Border DockPanel.Dock="Top" Padding="{DynamicResource ElWizardHeaderPadding}" BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="{DynamicResource ElWizardDividerThickness}">
-                                <TextBlock Text="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, StringFormat=步骤 {0}}"
+                                <TextBlock x:Name="PART_Header"
                                            Foreground="{DynamicResource ElBrushTextSecondary}" />
                             </Border>
                             <Border DockPanel.Dock="Bottom" Padding="{DynamicResource ElWizardFooterPadding}" BorderBrush="{DynamicResource ElBrushBorderLighter}" BorderThickness="{DynamicResource ElWizardFooterDividerThickness}">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <el:ElButton x:Name="PART_Prev" Content="上一步" Margin="{DynamicResource ElWizardPrevMargin}" IsEnabled="{TemplateBinding CanGoPrevious}" />
-                                    <el:ElButton x:Name="PART_Next" Content="{TemplateBinding NextText}" Type="Primary" />
+                                    <el:ElButton x:Name="PART_Prev" Margin="{DynamicResource ElWizardPrevMargin}" IsEnabled="{TemplateBinding CanGoPrevious}" />
+                                    <el:ElButton x:Name="PART_Next" Type="Primary" IsEnabled="{TemplateBinding CanGoNext}" />
                                 </StackPanel>
                             </Border>
                             <ContentPresenter Content="{TemplateBinding SelectedItem}" Margin="{DynamicResource ElWizardContentMargin}" />

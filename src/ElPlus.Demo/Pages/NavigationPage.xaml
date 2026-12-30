@@ -229,6 +229,36 @@
                     </StackPanel>
                 </ContentControl>
             </Grid>
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               Text="&lt;el:ElBreadcrumb ItemClick=&quot;OnBreadcrumbClick&quot;&gt;&lt;el:ElBreadcrumbItem Content=&quot;首页&quot; To=&quot;/home&quot; /&gt;&lt;el:ElBreadcrumbItem Content=&quot;组件&quot; /&gt;&lt;/el:ElBreadcrumb&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElTabs SelectedName=&quot;overview&quot;&gt;&lt;el:ElTabPane Name=&quot;overview&quot; Header=&quot;概览&quot;&gt;…&lt;/el:ElTabPane&gt;&lt;el:ElTabPane Name=&quot;config&quot; Header=&quot;配置&quot;&gt;…&lt;/el:ElTabPane&gt;&lt;/el:ElTabs&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElSteps Active=&quot;1&quot;&gt;&lt;el:ElStep Title=&quot;填写信息&quot; Description=&quot;基础资料&quot; /&gt;&lt;el:ElStep Title=&quot;确认信息&quot; /&gt;&lt;/el:ElSteps&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElMenu SelectedName=&quot;home&quot;&gt;&lt;el:ElMenuItem Name=&quot;home&quot; Title=&quot;首页&quot; Icon=&quot;{x:Static icons:ElIcons.HomeFilled}&quot; /&gt;&lt;/el:ElMenu&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElCarousel Height=&quot;180&quot;&gt;&lt;el:ElCarouselItem&gt;…&lt;/el:ElCarouselItem&gt;&lt;/el:ElCarousel&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElAffix Offset=&quot;8&quot;&gt;&lt;TextBlock Text=&quot;固钉操作栏&quot; /&gt;&lt;/el:ElAffix&gt;&lt;el:ElBacktop Target=&quot;{Binding ElementName=DemoScroller}&quot; /&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

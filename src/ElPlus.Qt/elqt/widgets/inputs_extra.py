@@ -28,6 +28,9 @@ from ..widget_base import ElWidget
 # 公共辅助
 # ---------------------------------------------------------------------------
 
+#: 不透明 alpha 值（颜色通道位宽 8 位，用于去掉 alpha 通道时补齐 255）。
+_ALPHA_OPAQUE = 255
+
 
 def _clamp(value: float, lo: float, hi: float) -> float:
     return lo if value < lo else hi if value > hi else value
@@ -4193,7 +4196,7 @@ class _ColorPanel(ElOverlay):
     def _set_from_color(self, color: ElColor) -> None:
         h, s, v, a = _elcolor_to_hsv(color, self._h)
         self._h, self._s, self._v, self._a = h, s, v, a
-        self._rgb_color = ElColor(255, color.r, color.g, color.b)
+        self._rgb_color = ElColor(_ALPHA_OPAQUE, color.r, color.g, color.b)
 
     def _sync_from_owner(self, *, snapshot: bool = False) -> None:
         current = self._owner.color
@@ -4216,8 +4219,8 @@ class _ColorPanel(ElOverlay):
     def _apply(self, *, sync_hex: bool = True, emit: bool = True) -> None:
         color = self._hsv_color()
         if not self._owner.alpha:
-            color = color.with_alpha(255)
-        self._rgb_color = ElColor(255, color.r, color.g, color.b)
+            color = color.with_alpha(_ALPHA_OPAQUE)
+        self._rgb_color = ElColor(_ALPHA_OPAQUE, color.r, color.g, color.b)
         if sync_hex:
             self._sync_line_text()
         self._owner._apply_picker_color(color, emit=emit)
@@ -4226,8 +4229,8 @@ class _ColorPanel(ElOverlay):
     def _apply_exact(self, color: ElColor, *, sync_hex: bool = True, emit: bool = True) -> None:
         """直接应用精确颜色（避免 HSV 往返导致的 RGB 漂移）。"""
         if not self._owner.alpha:
-            color = color.with_alpha(255)
-        self._rgb_color = ElColor(255, color.r, color.g, color.b)
+            color = color.with_alpha(_ALPHA_OPAQUE)
+        self._rgb_color = ElColor(_ALPHA_OPAQUE, color.r, color.g, color.b)
         if sync_hex:
             self._syncing = True
             try:
@@ -4703,7 +4706,7 @@ class ElColorPicker(ElWidget):
             if color is None:
                 return False
             if not self._alpha:
-                color = color.with_alpha(255)
+                color = color.with_alpha(_ALPHA_OPAQUE)
             new_value = _format_hex_color(color, self._alpha)
         changed = new_value != self._value
         self._value = new_value
@@ -4727,7 +4730,7 @@ class ElColorPicker(ElWidget):
 
     def _apply_picker_color(self, color: ElColor, *, emit: bool = True) -> None:
         if not self._alpha:
-            color = color.with_alpha(255)
+            color = color.with_alpha(_ALPHA_OPAQUE)
         new_value = _format_hex_color(color, self._alpha)
         changed = new_value != self._value
         self._value = new_value
@@ -4748,7 +4751,7 @@ class ElColorPicker(ElWidget):
         self._alpha = flag
         if old is not None:
             if not flag:
-                old = old.with_alpha(255)
+                old = old.with_alpha(_ALPHA_OPAQUE)
             self._value = _format_hex_color(old, flag)
         self._recanonicalize_predefine()
         if self._panel is not None and self._panel.is_open:
@@ -4785,7 +4788,7 @@ class ElColorPicker(ElWidget):
             if color is None:
                 continue
             if not self._alpha:
-                color = color.with_alpha(255)
+                color = color.with_alpha(_ALPHA_OPAQUE)
             result.append(_format_hex_color(color, self._alpha))
         self._predefine = result
         if self._panel is not None:

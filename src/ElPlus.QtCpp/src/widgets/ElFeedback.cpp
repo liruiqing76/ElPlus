@@ -117,9 +117,12 @@ QRectF ElDialog::panelRect() const {
                                           qRound(scalar(this, QStringLiteral("ElDialogTitleFontWeight"))));
     const double closeSize = scalar(this, QStringLiteral("ElDialogCloseSize"));
     const double headerH = qMax(QFontMetricsF(titleFont).height(), closeSize) + hPad.top + hPad.bottom;
-    double bodyH = 24.0;
-    if (m_content != nullptr) bodyH = qMax(40.0, double(m_content->sizeHint().height()));
-    const double w = qMin(m_width, qMax(200.0, full.width() - 48.0));
+    const double minBodyH = tokenNumber(QStringLiteral("ElDialogMinBodyHeight"));
+    const double contentMinH = tokenNumber(QStringLiteral("ElDialogContentMinHeight"));
+    double bodyH = minBodyH;
+    if (m_content != nullptr) bodyH = qMax(contentMinH, double(m_content->sizeHint().height()));
+    const double w = qMin(m_width, qMax(tokenNumber(QStringLiteral("ElDialogMinWidth")),
+                                        full.width() - tokenNumber(QStringLiteral("ElDialogViewportMargin"))));
     const double h = headerH + bodyH + bPad.top + bPad.bottom;
     const double x = (full.width() - w) / 2.0 + m_panelOffset.x();
     const double y = (full.height() - h) / 2.0 + m_panelOffset.y();
@@ -131,8 +134,10 @@ QRectF ElDialog::closeRect() const {
     const QRectF panel = panelRect();
     const ElThickness hPad = tokenThickness(QStringLiteral("ElDialogHeaderPadding"));
     const ElThickness bPad = tokenThickness(QStringLiteral("ElDialogBodyPadding"));
+    const double minBodyH = tokenNumber(QStringLiteral("ElDialogMinBodyHeight"));
+    const double contentMinH = tokenNumber(QStringLiteral("ElDialogContentMinHeight"));
     const double headerH = panel.height()
-        - (m_content != nullptr ? qMax(40.0, double(m_content->sizeHint().height())) : 24.0)
+        - (m_content != nullptr ? qMax(contentMinH, double(m_content->sizeHint().height())) : minBodyH)
         - bPad.top - bPad.bottom;
     const double size = scalar(this, QStringLiteral("ElDialogCloseSize"));
     return QRectF(panel.right() - hPad.right - size, panel.top() + (headerH - size) / 2.0, size, size);
@@ -160,8 +165,10 @@ QSize ElDialog::sizeHint() const {
                                           qRound(scalar(this, QStringLiteral("ElDialogTitleFontWeight"))));
     const double headerH = qMax(QFontMetricsF(titleFont).height(), scalar(this, QStringLiteral("ElDialogCloseSize")))
                          + hPad.top + hPad.bottom;
-    double bodyH = 24.0;
-    if (m_content != nullptr) bodyH = qMax(40.0, double(m_content->sizeHint().height()));
+    const double minBodyH = tokenNumber(QStringLiteral("ElDialogMinBodyHeight"));
+    const double contentMinH = tokenNumber(QStringLiteral("ElDialogContentMinHeight"));
+    double bodyH = minBodyH;
+    if (m_content != nullptr) bodyH = qMax(contentMinH, double(m_content->sizeHint().height()));
     return QSize(qRound(qMin(m_width, 800.0)), qRound(headerH + bodyH + bPad.top + bPad.bottom));
 }
 
@@ -194,8 +201,9 @@ void ElDialog::paintContent(QPainter* painter) {
                                           qRound(scalar(this, QStringLiteral("ElDialogTitleFontWeight"))));
     const double closeSize = scalar(this, QStringLiteral("ElDialogCloseSize"));
     const double headerH = (panel.height() - (m_content != nullptr
-                                                 ? qMax(40.0, double(m_content->sizeHint().height()))
-                                                 : 24.0)
+                                                 ? qMax(tokenNumber(QStringLiteral("ElDialogContentMinHeight")),
+                                                        double(m_content->sizeHint().height()))
+                                                 : tokenNumber(QStringLiteral("ElDialogMinBodyHeight")))
                             - tokenThickness(QStringLiteral("ElDialogBodyPadding")).top
                             - tokenThickness(QStringLiteral("ElDialogBodyPadding")).bottom);
     const double reserve = m_showClose ? closeSize + tokenThickness(QStringLiteral("ElDialogCloseGap")).left : 0.0;
@@ -297,8 +305,10 @@ QRectF ElDrawer::panelRect() const {
                                 scalar(this, QStringLiteral("ElDrawerCloseSize")))
                          + tokenThickness(QStringLiteral("ElDrawerHeaderPadding")).top
                          + tokenThickness(QStringLiteral("ElDrawerHeaderPadding")).bottom;
-    double bodyH = 24.0;
-    if (m_content != nullptr) bodyH = qMax(40.0, double(m_content->sizeHint().height()));
+    const double minBodyH = tokenNumber(QStringLiteral("ElDialogMinBodyHeight"));
+    const double contentMinH = tokenNumber(QStringLiteral("ElDialogContentMinHeight"));
+    double bodyH = minBodyH;
+    if (m_content != nullptr) bodyH = qMax(contentMinH, double(m_content->sizeHint().height()));
     const double bodyFull = headerH + bodyH + tokenThickness(QStringLiteral("ElDrawerBodyPadding")).top
                           + tokenThickness(QStringLiteral("ElDrawerBodyPadding")).bottom;
     switch (m_direction) {
@@ -823,7 +833,6 @@ QRectF ElMessageBox::confirmRect() const {
 QRectF ElMessageBox::cancelRect() const {
     if (!m_showCancel) return QRectF();
     const QRectF confirm = confirmRect();
-    const ElThickness pad = tokenThickness(QStringLiteral("ElMessageBoxPadding"));
     const double btnH = scalar(this, QStringLiteral("ElButtonHeightDefault"));
     const ElThickness btnPad = tokenThickness(QStringLiteral("ElButtonPaddingDefault"));
     const QFont font = makePixelFont(scalar(this, QStringLiteral("ElMessageBoxFontSize")));

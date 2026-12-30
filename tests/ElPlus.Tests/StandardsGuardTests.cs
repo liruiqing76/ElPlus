@@ -29,6 +29,27 @@ public class StandardsGuardTests
         "Property=\"(?:FontSize|CornerRadius|Padding|Margin|BorderThickness|FontWeight)\"\\s+Value=\"([^{\"]+)\"",
         RegexOptions.Compiled);
 
+    // 模板/样式里直接写死的尺寸类属性（值不以 { 开头）；Auto / * / 0 属于布局结构值，放行
+    private static readonly Regex HardcodedSizeAttribute = new(
+        "\\b(?:Width|Height|MinWidth|MaxWidth|MinHeight|MaxHeight)\\s*=\\s*\"([^{\"]+)\"",
+        RegexOptions.Compiled);
+
+    private static readonly Regex HardcodedSizeSetter = new(
+        "Property=\"(?:Width|Height|MinWidth|MaxWidth|MinHeight|MaxHeight)\"\\s+Value=\"([^{\"]+)\"",
+        RegexOptions.Compiled);
+
+    private static readonly Regex InlineDropShadowEffect = new(
+        "<DropShadowEffect\\b",
+        RegexOptions.Compiled);
+
+    private static readonly Regex InlinePathData = new(
+        "<Path\\b[^>]*\\bData=\"([^{\"][^\"]*)\"",
+        RegexOptions.Compiled | RegexOptions.Singleline);
+
+    private static readonly Regex BaseOverlayTypeRef = new(
+        "\\b(?:OverlayManager|OverlayOptions|OverlayHandle|OverlayPlacement|OverlayLayer)\\b",
+        RegexOptions.Compiled);
+
     private static readonly Regex ForbiddenUiCall = new(
         @"MessageBox\s*\.\s*Show\s*\(" +
         @"|\bnew\s+(?:System\.Windows\.)?(?:Window|Popup|ToolTip)\s*\(" +
@@ -122,6 +143,92 @@ public class StandardsGuardTests
         }
 
         Assert.True(violations.Count == 0, "模板 / 样式的字号、圆角、间距、边框、字重不能写字面量，应引用令牌：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ThemeXaml_ShouldNotHardcodeSizeValues()
+    {
+        var violations = new List<string>();
+        foreach (var file in ThemeXamlFiles().Where(f => !IsPrimitives(f)))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            CollectSizeViolations(text, file, violations);
+        }
+
+        Assert.True(violations.Count == 0, "模板 / 样式的 Width / Height / MinWidth / MaxHeight 等尺寸不能写字面量，应引用令牌：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ThemeXaml_ShouldNotInlineShadowOrPathData()
+    {
+        var violations = new List<string>();
+        foreach (var file in ThemeXamlFiles().Where(f => !IsPrimitives(f)))
+        {
+            var text = StripXamlComments(File.ReadAllText(file));
+            CollectInlineVisualViolations(text, file, violations);
+        }
+
+        Assert.True(violations.Count == 0, "模板里禁止内联 DropShadowEffect 与 Path Data 字面量，阴影用 ElShadow*/ElPopupShadow 令牌、路径用 ElIcons：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void ThemeXaml_ShouldHaveHeaderComment()
+    {
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls"), "*.xaml"))
+        {
+            var text = File.ReadAllText(file);
+            var comment = text.IndexOf("<!--", StringComparison.Ordinal);
+            var style = text.IndexOf("<Style", StringComparison.Ordinal);
+            if (comment < 0 || style < 0 || comment > style)
+            {
+                violations.Add($"{Relative(file)} 缺少位于首个 <Style> 之前的顶部注释块");
+            }
+        }
+
+        Assert.True(violations.Count == 0, "控件样式字典必须有顶部注释块：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void BaseFolder_ShouldNotReferenceOverlayTypes()
+    {
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.Wpf/Base"), "*.cs", SearchOption.AllDirectories))
+        {
+            var text = StripCSharpNoise(File.ReadAllText(file));
+            CollectBaseOverlayViolations(Relative(file), text, violations);
+        }
+
+        Assert.True(violations.Count == 0, "Base/ 禁止反向依赖浮层类型（ElContextMenu 等浮层实现应放在 Overlay/ 或 Controls/）：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void NewVisualGuards_ShouldCatchInjectedViolations()
+    {
+        var file = Path.Combine(Root, "src/ElPlus.Wpf/Themes/Controls/ElFake.xaml");
+        var sizeViolations = new List<string>();
+        CollectSizeViolations("<Border Width=\"42\" Height=\"Auto\" MaxHeight=\"320\" />", file, sizeViolations);
+        Assert.Equal(2, sizeViolations.Count);
+
+        var sizeAllowed = new List<string>();
+        CollectSizeViolations("<Grid.ColumnDefinition Width=\"*\" /><RowDefinition Height=\"Auto\" /><Border Width=\"{DynamicResource ElX}\" />", file, sizeAllowed);
+        Assert.Empty(sizeAllowed);
+
+        var inlineViolations = new List<string>();
+        CollectInlineVisualViolations("<Border><Border.Effect><DropShadowEffect BlurRadius=\"18\" /></Border.Effect></Border><Path Data=\"M0 0 L1 1\" />", file, inlineViolations);
+        Assert.Equal(2, inlineViolations.Count);
+
+        var inlineAllowed = new List<string>();
+        CollectInlineVisualViolations("<Path Data=\"{x:Static icons:ElIcons.Close}\" /><Border Effect=\"{DynamicResource ElPopupShadow}\" />", file, inlineAllowed);
+        Assert.Empty(inlineAllowed);
+
+        var baseViolations = new List<string>();
+        CollectBaseOverlayViolations("src/ElPlus.Wpf/Base/ElFake.cs", "var h = OverlayManager.ShowForWindow(window, this, new OverlayOptions());", baseViolations);
+        Assert.Equal(2, baseViolations.Count);
+
+        var baseAllowed = new List<string>();
+        CollectBaseOverlayViolations("src/ElPlus.Wpf/Base/ElFake.cs", "var brush = TryFindResource(\"ElBrushBgOverlay\");", baseAllowed);
+        Assert.Empty(baseAllowed);
     }
 
     [Fact]
@@ -570,15 +677,15 @@ public class StandardsGuardTests
 
         var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
         var agents = File.ReadAllText(Path.Combine(Root, "AGENTS.md"));
-        Assert.Contains($"{wpfClasses.Count} 个公开控件类", readme, StringComparison.Ordinal);
+        Assert.Contains($"{wpfClasses.Count} 个公开 `El*` 类型", readme, StringComparison.Ordinal);
         Assert.Contains($"共 {wpfAllFiles.Length} 个源文件", readme, StringComparison.Ordinal);
         Assert.Contains($"{wfElFiles.Length} 个控件源文件", readme, StringComparison.Ordinal);
         Assert.Contains($"共 {wfAllFiles.Length} 个源文件", readme, StringComparison.Ordinal);
 
         foreach (var (name, text) in new[] { ("README.md", readme), ("AGENTS.md", agents) })
         {
-            Assert.Contains("Phase 0–8", text, StringComparison.Ordinal);
-            Assert.DoesNotContain("Phase 0–6", text, StringComparison.Ordinal);
+            Assert.Contains("Phase 0–9", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("Phase 0–8", text, StringComparison.Ordinal);
         }
 
         var markdownFiles = Directory.GetFiles(Root, "*.md")
@@ -791,6 +898,59 @@ public class StandardsGuardTests
         }
 
         return line;
+    }
+
+    private static void CollectSizeViolations(string text, string file, List<string> violations)
+    {
+        foreach (Match match in HardcodedSizeAttribute.Matches(text))
+        {
+            var value = match.Groups[1].Value.Trim();
+            if (IsAllowedDimensionLiteral(value))
+            {
+                continue;
+            }
+
+            violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 尺寸属性写死 {value}，应改用 {{DynamicResource El*}} 令牌");
+        }
+
+        foreach (Match match in HardcodedSizeSetter.Matches(text))
+        {
+            var value = match.Groups[1].Value.Trim();
+            if (IsAllowedDimensionLiteral(value))
+            {
+                continue;
+            }
+
+            violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 尺寸 Setter 写死 {value}，应改用 {{DynamicResource El*}} 令牌");
+        }
+    }
+
+    private static bool IsAllowedDimensionLiteral(string value) =>
+        value.Length == 0
+        || value == "0"
+        || string.Equals(value, "Auto", StringComparison.OrdinalIgnoreCase)
+        || value == "*"
+        || value.EndsWith("*", StringComparison.Ordinal);
+
+    private static void CollectInlineVisualViolations(string text, string file, List<string> violations)
+    {
+        foreach (Match match in InlineDropShadowEffect.Matches(text))
+        {
+            violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 内联 DropShadowEffect，应改用 ElShadow* / ElPopupShadow 令牌（并放在独立阴影层）");
+        }
+
+        foreach (Match match in InlinePathData.Matches(text))
+        {
+            violations.Add($"{Relative(file)}:{LineOf(text, match.Index)} 内联 Path Data {match.Groups[1].Value.Trim()}，应改用 ElIcons / 几何资源");
+        }
+    }
+
+    private static void CollectBaseOverlayViolations(string relativePath, string text, List<string> violations)
+    {
+        foreach (Match match in BaseOverlayTypeRef.Matches(text))
+        {
+            violations.Add($"{relativePath}:{LineOf(text, match.Index)} Base/ 引用了浮层类型 {match.Value}，应迁移到 Overlay/ 或 Controls/");
+        }
     }
 
     private static void CollectHardcodedShape(string text, Regex regex, string file, List<string> violations)

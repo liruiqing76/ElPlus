@@ -21,11 +21,11 @@
 
 | 项 | 规定 |
 |---|---|
-| 目标框架 | `net9.0-windows`（本机 SDK 9.0.x；升级 `net10.0-windows` 时三个 csproj + tools 同步改）。`ElPlus.Core` / `ElPlus.WinForms` 另保留 `net48` 目标（2026-12-26 P2-3 拍板，兼容层见 `Compat/ElCompat.cs`，0 运行时依赖）；`tests/ElPlus.WinForms.Tests` 同为 `net9.0-windows;net48` 双目标（2026-12-27 P2-4，CI 两个 TFM 都跑全量测试）；`ElPlus.Wpf` 与两个 Demo 保持单目标 |
-| 语言 | C# `LangVersion=latest`，`Nullable=enable`，`ImplicitUsings=enable`（见 `Directory.Build.props`） |
-| UI 框架 | WPF（`UseWPF=true`），不做 WinUI / Avalonia 交叉编译 |
-| 程序集 | `ElPlus`（库）、`ElPlus.Demo`（文档应用）、`ElPlus.Tests`（xUnit）、`ElPlus.IconGen`（构建工具） |
-| 依赖 | 库本身 **0 运行时依赖**；编译期分析器仅 `Microsoft.CodeAnalysis.PublicApiAnalyzers`（`PrivateAssets="all"`，不随包传递）；测试仅 xUnit 家族；不引入 UI 控件库/DI 容器/序列化库 |
+| 目标框架 | .NET 侧：`ElPlus.Wpf` / `ElPlus.Demo` / `ElPlus.DiaryDemo` / `ElPlus.WeChatDemo` / `ElPlus.WinForms.Demo` 为 `net9.0-windows`；`ElPlus.Core` / `ElPlus.WinForms` 双目标 `net9.0`（WinForms 为 `net9.0-windows`）+ `net48`（2026-12-26 P2-3 拍板，兼容层见 `Compat/ElCompat.cs`，0 运行时依赖）；`tests/ElPlus.WinForms.Tests` 同为 `net9.0-windows;net48` 双目标（2026-12-27 P2-4，CI 两个 TFM 都跑全量测试）。Qt 侧：`ElPlus.Qt` 为 Python 3 + PySide6；`ElPlus.QtCpp` 为 Qt 6 + C++17（MinGW / Ninja 验证） |
+| 语言 | C# `LangVersion=latest`，`Nullable=enable`，`ImplicitUsings=enable`（见 `Directory.Build.props`）；C++17（`ElPlus.QtCpp`）；Python 3.10+ 类型注解 + `from __future__ import annotations` |
+| UI 框架 | WPF（`UseWPF=true`）、WinForms（`UseWindowsForms=true` GDI+ 自绘）、Qt 6 / PySide6 原生自绘；不做 WinUI / Avalonia 交叉编译 |
+| 程序集 / 工程 | .NET：`ElPlus.Core`、`ElPlus.Wpf`（程序集 `ElPlus`）、`ElPlus.WinForms`、4 个 Demo（`ElPlus.Demo` / `ElPlus.WinForms.Demo` / `ElPlus.DiaryDemo` / `ElPlus.WeChatDemo`）；测试：`ElPlus.Tests`、`ElPlus.WinForms.Tests`、`ElPlus.DiaryDemo.Tests`、`ElPlus.Mcp.Tests`（xUnit）。Qt：`src/ElPlus.Qt`（`elqt` Python 包，`tests/ElPlus.Qt.Tests` unittest）、`src/ElPlus.QtCpp`（静态库 `ElPlusQt` / alias `ElPlus::Qt`，3 套 QtTest）。工具：`ElPlus.IconGen` / `ElPlus.Scaffold` / `ElPlus.ApiGen` / `ElPlus.Mcp` |
+| 依赖 | 库本身 **0 运行时依赖**；编译期分析器/源生成仅 `Microsoft.CodeAnalysis.PublicApiAnalyzers` 4.14.0 与 `PolySharp` 1.15.0（均 `PrivateAssets="all"`，不随包传递）；测试 xUnit 家族（+ Qt 侧 unittest / QtTest）；不引入 UI 控件库/DI 容器/序列化库；`ElPlus.Qt` 仅 Python 标准库 + PySide6；`ElPlus.QtCpp` 仅 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库 |
 | 许可 | 库 MIT；图标来自 `@element-plus/icons-svg 2.3.2`（MIT），`assets/icons/LICENSE` 必须保留 |
 | 文档生成 | `GenerateDocumentationFile=true`；`CS1591` 已豁免（保护成员 / 重写方法不逐个写文档），但**所有 public 成员必须有中文 XML 文档**——由 `tests/Shared/ElDocumentationGuard.cs` 与两套测试工程的 `DocumentationGuardTests` 机械校验（反射枚举公共成员 → 查 `*.xml` 的 `<member>` 条目，漏写即测试失败） |
 
@@ -41,9 +41,13 @@ Base/     ──▶ Theme/（只读令牌与配置）                     （不
 Theme/    ──▶ Icons/ 以外的任何层                          （主题体系不认识任何具体控件类型）
 Icons/    ──▶ （零依赖，纯生成数据）
 
-ElPlus.Core（net9.0，纯 .NET，无 WPF / WinForms 依赖）
+ElPlus.Core（net9.0;net48，纯 .NET，无 WPF / WinForms 依赖）
    ├── ElPlus（WPF 渲染层，引用 Core）
    └── ElPlus.WinForms（WinForms GDI+ 渲染层，引用 Core，不引用 WPF）
+
+Qt 侧（独立实现，不引用 .NET 程序集；共享数据由 tools/elqt_export.py 从 .NET / XAML 源导出）：
+   ├── ElPlus.Qt（PySide6 / Python；浮层唯一出口 ElOverlayManager）
+   └── ElPlus.QtCpp（Qt 6 / C++17 静态库 ElPlusQt；浮层唯一出口 ElOverlayManager）
 ```
 
 - **反向依赖禁止**：`Theme/` 里出现 `ElButton` 之类具体控件名 = 违规；`Base/` 引用 `Overlay/` = 违规；`Controls/` 引用 `Native/` = 违规。
@@ -261,7 +265,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - 可访问性：控件应提供 `AutomationPeer`（给出正确的 `AutomationControlType`、`Name`、`IsEnabled`、Toggle/Value 模式）；一期可先覆盖 Button / Input / CheckBox / Radio / Switch，其它控件在交付清单里标记待补。
 - 动画：时长引用 `ElDurationFast` / `ElDurationBase` 令牌或组件的时长令牌（如 `ElSkeletonPulseDuration`，单位毫秒），不用魔法数；状态切换动画可中断，不能阻塞操作；`Spin` 这类循环动画在控件卸载/不可见时停止（`ElIcon.Spin` 用代码起停 `RotateTransform` 动画并订阅 `IsVisibleChanged`，不再用模板 Storyboard；`IsVisibleChanged` 不是可重写方法，只能在构造函数里订阅事件）。
 - 循环动画在条件关闭时要显式停掉：`BeginAnimation(OpacityProperty, null)` + 复位基础值，不能只靠隐藏元素。
-- 外部打开不落到库里：涉及打开浏览器、文件、邮件、目录的控件（如 `ElLink.Href`）只暴露地址属性并抛路由事件（如 `RequestNavigate`），由宿主决定如何打开；库内禁止 `Process.Start` / `ShellExecute` 之类调用。
+- 外部打开不落到库里：涉及打开浏览器、文件、邮件、目录的控件（如 `ElLink.Href`）只暴露地址属性并抛路由事件（如 `RequestNavigate`），由宿主决定如何打开；库内禁止 `Process.Start` / `ShellExecute` 之类调用。**例外**：用于选择文件/目录/保存路径的系统文件对话框（WPF/WinForms `OpenFileDialog` / `SaveFileDialog` / `OpenFolderDialog`、Qt `QFileDialog`）允许由明确提供选择入口的控件（如 `ElUpload`、`ElPathPicker`、`ElRichText` 图片插入）直接调用；禁止用 `MessageBox.Show` / `QMessageBox` / `QDialog` 替代应用内浮层（`OverlayManager` / `ElWinOverlayManager` / `ElOverlayManager`）。
 - IME 组合输入：文本类控件（`ElInput`）用 `TextCompositionManager` 识别组合开始 / 结束，组合期间不触发 `Change` 校验与事件，组合结束后再触发，避免中文输入法拼写过程误报。
 
 ### 5.5 事件与内存
@@ -342,7 +346,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - XAML 注释用 `<!-- ... -->`，禁止在注释里写 `--`（如 `DynamicResource -- 颜色`）——会导致 XAML 编译失败（已踩）。
 - `Themes/Controls/ElXxx.xaml` 顶部加注释块说明该文件的控件与约束。
 - 颜色 / 尺寸：只写 `{DynamicResource 令牌}`、`{TemplateBinding 属性}`、`{Binding ...}`；不写字面量。
-- 动画/模板资源用 `x:Name` 前先确认不冲突；模板内 `x:Name` 不要用 `PART_` 前缀（`PART_` 专属于契约部件）。
+- 动画/模板资源用 `x:Name` 前先确认不冲突；`PART_` 前缀保留给模板部件：凡被 C# 访问（`GetTemplateChild` / `[TemplatePart]` / 模板换载重绑）的部件必须声明 `public const string PartXxx = "PART_Xxx"` 并列入 `[TemplatePart]`；**仅用于样式/触发器、无代码访问的纯视觉层**（如景深体系的 `PART_Shadow` / `PART_Highlight` / `PART_Inset`）可保留 `PART_` 命名，但须在对应 XAML 顶部注释说明其为模板内部视觉层，不视为公共模板契约。
 - `Style` 的 `BasedOn` 仅继承同组样式（如 `ElButton` 派生样式），跨控件不继承。
 - `ResourceDictionary` 合并顺序：基础（Primitives）→ 控件样式 → 皮肤槽位（运行时主题替换）→ 自定义。`Foundation.xaml` 合并所有控件样式，保持字母/模块顺序并注释。
 - 键大小写敏感且必须与 C# 字符串完全一致；XAML 与 C# 共享的键（如 `"ElButtonRadius"`）集中用常量还是写字符串？——当前约定：`ElComponentTokens.cs` 是键的权威定义，XAML 用同一字面量，改名需全局搜索。
@@ -380,7 +384,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - 不删除、不 `Skip` 失败的测试来"让它绿"；修实现或修测试的期望值并说明原因。
 - **守卫测试的源码剥离**：扫描 C# 源码的守卫必须先逐字符跳过字符串 / 字符字面量与注释（禁止用 `//.*$` 正则剥注释，字符串中的 `https://` 会截断同一行后续代码导致漏检）；每条守卫规则配套一个内联负向自检用例（`*Guard_ShouldCatchInjectedViolations`）。
 - **新测试的交互方式**：键盘 / 焦点 / 滚轮等交互测试优先通过真实消息路径（`WinFormsTestHost.SendKey` / WPF `RaiseKey`）或 internal 测试钩子，不新增基于字符串反射私有方法的测试；轮询等待统一用 `WaitFor`/`PumpUntil` + 超时，不写固定 `Thread.Sleep` 赌时序。
-- **视觉基线口径**：WPF 为页面级基线（浅色 / 深色 / 紧凑，当前 122 张），WinForms 为页面级基线（浅色 / 深色，当前 32 张），由 `tools/visual_diff.py` 做像素差对比（阈值 WPF 2% / WinForms 7%，后者为云端 RDP 灰度抗锯齿文本差异留余量）；全状态矩阵（每控件 × 每状态）为持续补充项，清单见 `docs/BACKLOG.md` E-04。
+- **视觉基线口径**：WPF 为页面级基线（浅色 / 深色 / 紧凑，当前 130 张），WinForms 为页面级基线（浅色 / 深色，当前 36 张），QtCpp 为 13 页 Demo 基线（当前 31 张，`artifacts/qtcpp-shots`；微信示例另提供 1 张 `artifacts/wechat-shots` 人工核对图，不纳入视觉回归），由 `tools/visual_diff.py` 做像素差对比（阈值 WPF 2% / WinForms 7%，后者为云端 RDP 灰度抗锯齿文本差异留余量）；截图张数若有增删须同步本口径、`README.md` 与 `docs/BACKLOG.md`（可运行脚本核对目录实际 PNG 数量）；全状态矩阵（每控件 × 每状态）为持续补充项，清单见 `docs/BACKLOG.md` E-04。
 
 ---
 
@@ -414,8 +418,12 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 |---|---|---|---|
 | `@element-plus/icons-svg`（SVG 资产） | 2.3.2 | 图标几何数据（经 IconGen 编译） | MIT |
 | `xunit` / `Microsoft.NET.Test.Sdk`（仅测试） | 2.9.2 / 17.12.0 | 单元测试 | Apache-2.0 / MIT |
+| `Microsoft.CodeAnalysis.PublicApiAnalyzers`（`PrivateAssets="all"`） | 4.14.0 | 公共 API 基线门禁（`PublicAPI.Shipped/Unshipped.txt`），编译期分析器，不随包传递 | MIT |
+| `PolySharp`（`PrivateAssets="all"`） | 1.15.0 | 为 `net48` 目标编译期补齐 `Index`/`Range`/`IsExternalInit` 等现代语法特性，不随包传递、0 运行时依赖 | MIT |
 | `Microsoft.WindowsDesktop.App.WindowsForms`（`FrameworkReference`，非 NuGet） | .NET 9 | `ElSystemNotification` 使用框架自带的 `NotifyIcon` 发送任务栏系统通知 | .NET 运行时自带（MIT） |
 | `UseWindowsForms`（WinForms 框架，非 NuGet） | .NET 9 | `ElPlus.WinForms` 原生自绘控件与 `ElWinOverlayManager` 浮层宿主 | .NET 运行时自带（MIT）；`ElPlus.Core` 禁止引用 |
+| PySide6（仅 `ElPlus.Qt`） | 6.x | Python 侧 Qt 6 绑定（唯一运行时依赖；核心库本身仍 0 依赖） | LGPL-3.0（Qt for Python 另有商业许可） |
+| Qt 6 官方模块 Core / Gui / Widgets / Svg（仅 `ElPlus.QtCpp`） | 6.8.x | C++ 侧 Qt 6 运行时（唯一外部依赖） | LGPL-3.0 / GPL-3.0（Qt 官方许可） |
 
 ---
 
@@ -428,8 +436,8 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
   - 一个提交只做一件事；不同控件的实现与文档尽量同提交，便于回滚。
   - 不要提交 `bin/` `obj/` `.vs/` `*.user`；`artifacts/shots/` 作为验收证据可随功能提交换图。
 - **版本**：
-  - 预发布期 `0.x.y-preview`；
-  - 新增控件/令牌（向后兼容）= minor；修复 = patch；破坏性变更 = 升 minor 并在「变更记录」写明迁移方式（0.x 阶段公共 API 允许演进，但必须登记）。
+  - `0.x` 阶段（历史）：`0.x.y-preview`；破坏性变更 = 升 minor 并在「变更记录」写明迁移方式。
+  - `1.0` 起按 SemVer：新增控件/令牌（向后兼容）= minor；修复 = patch；破坏性变更 = major，并在「变更记录」与 `docs/MIGRATION.md` 写明迁移方式。
 - **破坏性变更的判定**：改公共类型/成员名、改默认值导致视觉变化、删令牌、改事件签名、改某控件依赖属性语义。任何一项都算。
 - **文档同步**：`AGENTS.md`（铁律）/ `docs/STANDARDS.md`（细则）/ `StandardsGuardTests.cs`（可执行部分）三者必须一致；规则变了三处一起改。
 
@@ -471,3 +479,11 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 | 2026-12-28 | AI 场景组件 M1（`docs/AI-UI-PLAN.md`）：新增 `ElPromptComposer` / `ElReasoningTrace` 及模型 `ElPromptAttachment` / `ElReasoningStepStatus` / `ElReasoningStep`（WPF + WinForms 两端）；WPF 新增 PromptComposer / ReasoningTrace 组件令牌组与 `Themes/Controls/*.xaml` 并注册 `Foundation.xaml`，WinForms 自绘实现（内部编辑器字体走 `ElTrackedFont`）；Demo 新增「AI 场景」页与截图基线 WPF 117 / 118、WinForms wf-27 / wf-28；测试 WPF 966 条、WinForms 344 条（net9.0-windows / net48 双目标）；README 计数同步为 92 / 96 / 93 / 96 | AI 原生界面元素批次 M1 交付（见 `docs/AI-UI-PLAN.md`）；**破坏性变更**：无（全部为新增控件、模型、令牌与样式；`ElPromptComposer.xaml` 新增局部样式键 `ElPromptComposerRemoveButton`，未改动既有令牌或控件语义） |
 | 2026-12-28 | AI 场景组件 M2（`docs/AI-UI-PLAN.md`）：新增 `ElChatStream` / `ElToolCallCard` / `ElDiffView` / `ElCitationList` 与模型 `ElChatStreamMessage` / `ElToolCallStatus` / `ElToolCall` / `ElDiffLineKind` / `ElDiffDecision` / `ElDiffLine` / `ElDiffBlock` / `ElCitationItem` 及事件参数（WPF + WinForms）；WPF 新增 4 组组件令牌与 `Themes/Controls/*.xaml` 并注册 `Foundation.xaml`（局部按钮样式键 `ElChatStreamRetryButton` / `ElDiffAcceptButton` / `ElDiffRejectButton` / `ElCitationItemButton`），WinForms 新增 4 个原生自绘控件；Demo 新增「AI · 对话 / 工具 / 差异」页与截图基线 WPF 119 / 120、WinForms wf-29 / wf-30，WinForms 侧栏扩充为 15 个导航按钮；测试 WPF 972 条、WinForms 349 条（net9.0-windows / net48 双目标）；README 计数同步为 96 / 100 / 97 / 100 | AI 原生界面元素批次 M2 交付（见 `docs/AI-UI-PLAN.md`）；**破坏性变更**：无（全部为新增控件、模型、令牌与样式；WinForms 侧栏布局与截图基线随新增导航项更新，未改动既有公共 API 或控件语义） |
 | 2026-12-28 | AI 场景组件 M3（`docs/AI-UI-PLAN.md`）：新增 `ElArtifactCard` / `ElAgentPlan` / `ElContextMeter` / `ElModelPicker` / `ElSuggestionChips` / `ElInlineAiToolbar` 与模型 `ElArtifactKind` / `ElAgentStepStatus` / `ElAgentStep` / `ElModelOption` / `ElSuggestionItem` / `ElInlineAction` / `ElContextMeterState` 及事件参数（WPF + WinForms）；WPF 新增 6 组组件令牌与 `Themes/Controls/*.xaml` 并注册 `Foundation.xaml`（局部样式键 `ElArtifactDownloadButton` / `ElAgentPlanRetryButton` / `ElContextMeterBar` / `ElModelPickerItemTemplate` / `ElModelPickerListItem` / `ElModelPickerList` / `ElModelPickerPopupSurface` / `ElModelPickerToggleButton` / `ElSuggestionChipButton` / `ElInlineAiToolbarActionButton`），WinForms 新增 6 个原生自绘控件与辅助面板 `ModelDropdownList`（浮层经 `ElWinOverlayManager.ShowDropdown`）；Demo 新增「AI · 产物 / 计划 / 用量」页与截图基线 WPF 121 / 122、WinForms wf-31 / wf-32，WinForms 侧栏扩充为 16 个导航按钮并整批重拍 32 张基线；测试 WPF 979 条、WinForms 356 条（net9.0-windows / net48 双目标）；README 计数同步为 102 / 106 / 103 / 107 | AI 原生界面元素批次 M3 交付（见 `docs/AI-UI-PLAN.md`）；**破坏性变更**：无（全部为新增控件、模型、令牌与样式；`ElContextMeter` 在 WPF 对负值抛 `ArgumentException`、WinForms clamp 为 0 已登记为已知取舍；WinForms 侧栏布局与截图基线随新增导航项更新，未改动既有公共 API 或控件语义） |
+| 2026-12-29 | v1.2.0 客户端提效组件、WPF 图表与工业小件：新增 WPF + WinForms 10 个客户端组件（`ElListBox` / `ElPathPicker` / `ElToolBar` / `ElStatusBar` / `ElSidePanel` / `ElSearchBox` / `ElCommandPalette` / `ElNotificationCenter` / `ElWizard` / `ElImageCropper`）、WPF 图表（`ElChart` / `ElPieChart` / `ElRadarChart`）与 4 个工业小件（`ElBattery` / `ElSignal` / `ElLedLabel` / `ElGauge`），并新增 3 个命令面板语言键；**破坏性变更**：WinForms `ElButton.Text` 改名为 `TextButton`、`ElInputNumber.Controls` 改名为 `ShowControls`（WinForms 基类 `Control` 已有同名成员，原布尔语义迁移到新属性，旧名不再可用）；WinForms `ElTreeNode.IsLeaf` 三态语义同前 | v1.2.0 交付；公共 API 变更见 `CHANGELOG.md` v1.2.0、`docs/CLIENT-COMPONENT-GAP-SDD.md`；迁移：`button.TextButton = true`、`inputNumber.ShowControls = true` |
+| 2026-12-30 | v1.3.0 AI 场景组件 M4（`docs/AI-UI-PLAN.md`）：新增 `ElApprovalCard` / `ElTerminalView` / `ElAgentTree` / `ElMarkdown` 流式增强（WPF + WinForms）及对应模型 / 令牌 / 样式 / Demo / 测试 | M4 交付；**破坏性变更**：无（新增控件与增强能力；`ElMarkdown` 流式 API 为新增成员） |
+| 2026-12-30 | v1.4.0 ElPlus MCP Server：新增 `tools/ElPlus.Mcp` 只读 stdio MCP 服务端（9 工具 + 资源，零第三方依赖）与 `tests/ElPlus.Mcp.Tests`、`docs/MCP.md` / `docs/MCP-INTEGRATION.md`；CI 增加 MCP 测试 | 面向编码 Agent 的仓库知识入口；**破坏性变更**：无（新增工具工程，不影响库公共 API） |
+| 2026-12-30 | 本地日记应用与编辑器增强：新增 `src/ElPlus.DiaryDemo`（eDiary 风格本地日记应用，示例实战 + 缺陷回归）与 `tests/ElPlus.DiaryDemo.Tests`；WPF `ElRichText` / `ElMarkdown` 富文本工具栏、图片附件、格式互转与 HTML 导出增强 | DiaryDemo 示例与真实场景缺陷回归；**破坏性变更**：无（既有控件仅新增成员与行为修复） |
+| 2026-12-30 | 景深视觉体系（WPF）：`Primitives.xaml` 新增 `ElShadowPressed` / `ElHighlightOpacity` / `ElHighlightSubtleOpacity` / `ElInsetShadowOpacity`，分级阴影 `ElShadowLighter/Light/Base/Dark` 模糊/深度/透明度整体提升；组件令牌 `ElButtonShadow*` / `ElInputShadow*` / `ElSegmented*` 与 `ElCardShadow` / `ElPopupShadow` / `ElMessageShadow` / `ElNotificationShadow` / `ElTableFixedShadow` / `ElBacktopShadow` / `ElDialogShadow` 默认值调整；模板新增独立 `PART_Shadow` / `PART_Highlight` / `PART_Inset` 层 | 景深视觉升级；**破坏性变更（视觉默认值变化）**：按 §13「改默认值导致视觉变化」登记——依赖旧阴影强度的主题可通过 `WithToken` 覆盖对应 `ElShadow*` 恢复；§11 增补「景深与表面层次」约束并同步 `AGENTS.md` 铁律摘要 |
+| 2026-12-30 | Qt（PySide6）ElQT：新增 `src/ElPlus.Qt`（覆盖 128 个 WPF 公开 `El*` 类型对照、8 套主题、共享导出数据 `elqt/data`、`ElOverlayManager`、`tests/ElPlus.Qt.Tests`） | 新增 Python/Qt 实现，仅依赖标准库 + PySide6；**破坏性变更**：无（独立实现，不影响 .NET 公共 API） |
+| 2026-12-30 | QtCpp（Qt 6 / C++17）：新增 `src/ElPlus.QtCpp`（静态库 `ElPlusQt` / alias `ElPlus::Qt`、13 页 Demo、31 张截图、3 套 QtTest、`tools/elqt_cpp_guard.py` / `elqt_cpp_coverage.py`、CI Qt job）；复用 `src/ElPlus.Qt/elqt/data` 导出数据 | 新增 Qt C++17 实现，仅依赖 Qt 官方模块 + C++ 标准库；**破坏性变更**：无（独立实现，不影响 .NET 公共 API） |
+| 2026-12-30 | 代码审核整改（`docs/AUDIT-2026-12-30.md` / `docs/AUDIT-FIX-SDD.md` S0–S6）：修复 QtCpp / WPF / WinForms / ElQT / 工具链的 P1 项与高价值 P2；补齐三端守卫与负向自检；WPF 新增 `ElProgressStripeOpacity` / `ElLoadingMaskOpacity` 令牌并对齐 ElQT / QtCpp；同步文档计数、生成物与截图基线（WPF 130 / WinForms 36 / WeChatDemo 1 / QtCpp 31）；测试 WPF 1074 条、WinForms 381 条（双 TFM）、DiaryDemo 38 条、MCP 13 条、ElQT 119 条、QtCpp 35 个测试函数 | 行为变更：`ElThemeSpec.WithToken/WithPadding` 未知键改为抛 `ArgumentException`（原静默忽略）；WPF `ElCommandPalette.Open()` 支持已挂可视树实例；WinForms `ElToolBar/ElStatusBar` 主题感知与 `ElWizard/ElSidePanel/ElPathPicker` 尺寸令牌化；**破坏性变更**：无公共类型 / 成员删除或重命名（`ElContextMenu` 物理文件迁至 `Overlay/`，命名空间与公共 API 不变） |

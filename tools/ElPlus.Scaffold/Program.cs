@@ -18,7 +18,16 @@ for (var i = 0; i < args.Length; i++)
     {
         case "--base":
         case "-b":
-            if (i + 1 >= args.Length || !Enum.TryParse(args[++i], ignoreCase: true, out baseType))
+            if (i + 1 >= args.Length)
+            {
+                Console.Error.WriteLine("错误: --base 需要 Control | ContentControl | Button | ToggleButton | ItemsControl。");
+                return 2;
+            }
+
+            var baseText = args[++i];
+            if (int.TryParse(baseText, out _)
+                || !Enum.TryParse(baseText, ignoreCase: true, out baseType)
+                || !Enum.IsDefined(typeof(ElScaffoldBase), baseType))
             {
                 Console.Error.WriteLine("错误: --base 需要 Control | ContentControl | Button | ToggleButton | ItemsControl。");
                 return 2;

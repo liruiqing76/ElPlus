@@ -9,7 +9,11 @@
 #include <QSet>
 #include <QStringList>
 
+class QDragEnterEvent;
+class QDragMoveEvent;
+class QDropEvent;
 class QLineEdit;
+class QMouseEvent;
 class QPlainTextEdit;
 
 namespace ElPlus {
@@ -69,6 +73,8 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
     void changeEvent(QEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void onThemeChanged() override;
+    QRectF prefixRect() const;
 
 private:
     void createEditor(const QString& initialText);
@@ -78,7 +84,6 @@ private:
     void onEditorTextChanged();
     QRectF clearRect() const;
     QRectF eyeRect() const;
-    QRectF prefixRect() const;
     QRectF suffixRect() const;
 
     QWidget* m_editor = nullptr;
@@ -133,6 +138,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void onThemeChanged() override;
 
 private:
     void syncEditor();
@@ -223,7 +229,12 @@ protected:
     QRectF m_clearRect;
 };
 
-/** @brief 新版下拉选择器（对应 ElSelectV2），支持过滤输入。 */
+/**
+ * @brief 新版下拉选择器（对应 ElSelectV2）。
+ *
+ * 限制：`filterable` 当前仅保存开关状态；ElSelectV2 复用 ElSelect 的下拉列表，
+ * 尚未提供输入过滤框（与 Element Plus 的 filterable 行为存在差异）。
+ */
 class ElSelectV2 : public ElSelect {
     Q_OBJECT
 public:
@@ -266,6 +277,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void onThemeChanged() override;
 
 private:
     void applyEditorStyle();
@@ -320,6 +332,9 @@ private:
     struct FlatEntry { QString label; QStringList path; bool disabled = false; };
     void flatten(const QList<ElCascaderOption>& options, const QStringList& prefix,
                  const QStringList& labels, QList<FlatEntry>* out) const;
+    QStringList resolvePath(const QString& value) const;
+    bool findPath(const QList<ElCascaderOption>& options, const QString& value,
+                  QStringList* prefix, QStringList* out) const;
     QString displayText() const;
     QList<ElCascaderOption> m_options;
     QString m_value;
@@ -427,6 +442,7 @@ protected:
     void paintContent(QPainter* painter) override;
     void resizeEvent(QResizeEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void onThemeChanged() override;
 
 private:
     void layoutEditor();
@@ -515,8 +531,12 @@ signals:
 protected:
     void paintContent(QPainter* painter) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dragMoveEvent(QDragMoveEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
 
 private:
+    bool matchesAccept(const QString& fileName) const;
     QString m_accept;
     bool m_multiple = false;
     QList<ElUploadFile> m_files;
@@ -555,6 +575,7 @@ protected:
     void paintContent(QPainter* painter) override;
     void resizeEvent(QResizeEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void onThemeChanged() override;
 
 private:
     void applyEditorStyle();
@@ -593,6 +614,7 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void onThemeChanged() override;
 
 private:
     QRectF buttonRect() const;
@@ -615,6 +637,9 @@ public:
 signals:
     /** @brief 用户触发搜索（回车或点击搜索图标）。 */
     void search(const QString& keyword);
+
+protected:
+    void mouseReleaseEvent(QMouseEvent* event) override;
 };
 
 /** @brief 模型条目（用于 ElModelPicker）。 */

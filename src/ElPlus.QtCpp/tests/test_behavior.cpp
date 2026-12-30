@@ -2,10 +2,16 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QDropEvent>
 #include <QImage>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMimeData>
+#include <QPalette>
 #include <QSignalSpy>
 #include <QTextEdit>
+#include <QUrl>
+#include <QWheelEvent>
 #include <QtTest>
 
 using namespace ElPlus;
@@ -105,6 +111,27 @@ void TestBehavior::overlayPlacementAndFlip() {
     auto bottomEndVp = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportBottomEnd, 16, viewport);
     QCOMPARE(bottomEndVp.x, 784);
     QCOMPARE(bottomEndVp.y, 684);
+
+    // 视口边缘定位：宽度 / 高度必须随边缘拉伸生效
+    auto leftEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportLeftEdge, 0, viewport);
+    QCOMPARE(leftEdge.x, 0);
+    QCOMPARE(leftEdge.y, 0);
+    QCOMPARE(leftEdge.width, 200);
+    QCOMPARE(leftEdge.height, 800);
+    auto rightEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportRightEdge, 0, viewport);
+    QCOMPARE(rightEdge.x, 800);
+    QCOMPARE(rightEdge.width, 200);
+    QCOMPARE(rightEdge.height, 800);
+    auto topEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportTopEdge, 0, viewport);
+    QCOMPARE(topEdge.x, 0);
+    QCOMPARE(topEdge.y, 0);
+    QCOMPARE(topEdge.width, 1000);
+    QCOMPARE(topEdge.height, 100);
+    auto bottomEdge = computeOverlayPosition(anchor, size, ElOverlayPlacement::ViewportBottomEdge, 0, viewport);
+    QCOMPARE(bottomEdge.x, 0);
+    QCOMPARE(bottomEdge.y, 700);
+    QCOMPARE(bottomEdge.width, 1000);
+    QCOMPARE(bottomEdge.height, 100);
 }
 
 void TestBehavior::overlayManagerLifecycle() {
@@ -123,6 +150,32 @@ void TestBehavior::overlayManagerLifecycle() {
     QVERIFY(!unnamed.isOpen());
     QCOMPARE(closedSpy.count(), 1);
     QVERIFY(!ElOverlayManager::instance().activeOverlays().contains(&tip));
+
+    // 弹层由宿主拥有，关闭后按 WA_DeleteOnClose 延迟释放；宿主析构清理子弹层
+    ElSelect select;
+    select.resize(200, 32);
+    select.setOptions({ElSelectOption(QStringLiteral("A")),
+                       ElSelectOption(QStringLiteral("B"))});
+    select.openPopup();
+    QVERIFY(select.isPopupOpen());
+    QPointer<ElOverlay> firstPopup = select.findChild<ElOverlay*>();
+    QVERIFY(!firstPopup.isNull());
+    QVERIFY(ElOverlayManager::instance().activeOverlays().contains(firstPopup.data()));
+    select.closePopup();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(firstPopup.isNull());
+    QVERIFY(ElOverlayManager::instance().activeOverlays().isEmpty());
+
+    auto* owned = new ElSelect;
+    owned->resize(200, 32);
+    owned->setOptions({ElSelectOption(QStringLiteral("A"))});
+    owned->openPopup();
+    QPointer<ElOverlay> ownedPopup = owned->findChild<ElOverlay*>();
+    QVERIFY(!ownedPopup.isNull());
+    delete owned;
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(ownedPopup.isNull());
+    QVERIFY(ElOverlayManager::instance().activeOverlays().isEmpty());
 }
 
 void TestBehavior::themeSpecRoundTripAndAtomicFailure() {
@@ -287,6 +340,27 @@ void TestBehavior::basicWidgets() {
     progress.setPercentage(120.0);
     QCOMPARE(progress.percentage(), 100.0);
     QCOMPARE(progress.displayText(), QStringLiteral("100%"));
+    progress.resize(200, 24);
+    progress.show();
+    QCoreApplication::processEvents();
+    const QImage normalProgress = progress.grab().toImage();
+    progress.setIndeterminate(true);
+    QVERIFY(progress.isIndeterminate());
+    QCoreApplication::processEvents();
+    const QImage indeterminateProgress = progress.grab().toImage();
+    QVERIFY(normalProgress != indeterminateProgress);
+    progress.hide();
+
+    ElSlider slider(10, 0, 100);
+    slider.resize(300, 32);
+    slider.setShowInput(true);
+    QVERIFY(slider.showInput());
+    auto* sliderInput = slider.findChild<QLineEdit*>();
+    QVERIFY(sliderInput != nullptr);
+    QVERIFY(!sliderInput->isHidden());
+    sliderInput->setText(QStringLiteral("55"));
+    QMetaObject::invokeMethod(sliderInput, "editingFinished", Qt::DirectConnection);
+    QCOMPARE(slider.value(), 55);
 
     ElSegmented segmented({QStringLiteral("日"), QStringLiteral("周"), QStringLiteral("月")});
     QSignalSpy segSpy(&segmented, &ElSegmented::selectionChanged);
@@ -343,6 +417,16 @@ void TestBehavior::layoutWidgets() {
     QCOMPARE(scrollSpy.count(), 1);
     scrollbar.setValue(500);
     QCOMPARE(scrollbar.value(), 150);
+
+    ElAffix affix;
+    QSignalSpy affixSpy(&affix, &ElAffix::change);
+    affix.setFixed(true);
+    QCOMPARE(affixSpy.count(), 1);
+    QVERIFY(affix.isFixed());
+    affix.setFixed(true);
+    QCOMPARE(affixSpy.count(), 1);
+    affix.setFixed(false);
+    QCOMPARE(affixSpy.count(), 2);
 
     QWidget host;
     host.resize(600, 400);
@@ -455,6 +539,13 @@ void TestBehavior::inputBehaviours() {
     input.setMaxLength(3);
     input.setText(QStringLiteral("abcdef"));
     QCOMPARE(input.text(), QStringLiteral("abc"));
+    input.resize(200, 32);
+    const QColor lightEditorText = input.editorWidget()->palette().color(QPalette::Text);
+    ElTheme::apply(QStringLiteral("Dark"));
+    const QColor darkEditorText = input.editorWidget()->palette().color(QPalette::Text);
+    QVERIFY(lightEditorText != darkEditorText);
+    QCOMPARE(darkEditorText, ElTheme::color(QStringLiteral("TextRegular")));
+    ElTheme::apply(QStringLiteral("Light"));
     input.setPlaceholder(QStringLiteral("请输入"));
     input.setClearable(true);
     input.setInputType(ElInputType::Password);
@@ -497,8 +588,10 @@ void TestBehavior::inputBehaviours() {
     QVERIFY(selectV2.filterable());
 
     ElAutoComplete autoComplete({QStringLiteral("ElPlus"), QStringLiteral("ElQT"), QStringLiteral("Element")});
+    QSignalSpy autoSpy(&autoComplete, &ElAutoComplete::textChanged);
     autoComplete.setText(QStringLiteral("El"));
     QCOMPARE(autoComplete.text(), QStringLiteral("El"));
+    QCOMPARE(autoSpy.count(), 1);
     QVERIFY(autoComplete.suggestions().size() == 3);
 
     ElInputTag tagInput({QStringLiteral("Vue"), QStringLiteral("Qt")});
@@ -516,6 +609,14 @@ void TestBehavior::inputBehaviours() {
                               Q_ARG(QString, QStringLiteral("组件")));
     QCOMPARE(searchSpy.count(), 1);
     QCOMPARE(search.searchText(), QStringLiteral("组件"));
+    search.resize(220, 32);
+    searchSpy.clear();
+    const QPoint prefixCenter(qRound(search.tokenThickness(QStringLiteral("ElInputPaddingDefault")).left
+                                     + search.tokenNumber(QStringLiteral("ElInputIconSize")) / 2.0),
+                              16);
+    QTest::mouseClick(&search, Qt::LeftButton, {}, prefixCenter);
+    QCOMPARE(searchSpy.count(), 1);
+    QCOMPARE(searchSpy.at(0).at(0).toString(), QStringLiteral("组件"));
 
     ElMention mention({ElMentionOption(QStringLiteral("alice")), ElMentionOption(QStringLiteral("bob"))});
     mention.setText(QStringLiteral("@al"));
@@ -548,6 +649,10 @@ void TestBehavior::selectAndPickerBehaviours() {
     cascader.setValuePath({QStringLiteral("guide"), QStringLiteral("install")});
     QCOMPARE(cascader.valuePath().size(), 2);
     QCOMPARE(cascader.value(), QStringLiteral("install"));
+    cascader.setValue(QStringLiteral("start"));
+    QCOMPARE(cascader.valuePath().size(), 2);
+    QCOMPARE(cascader.valuePath().at(0), QStringLiteral("指南"));
+    QCOMPARE(cascader.valuePath().at(1), QStringLiteral("start"));
 
     ElTreeSelect treeSelect;
     ElTreeSelectNode root(QStringLiteral("根"));
@@ -556,6 +661,15 @@ void TestBehavior::selectAndPickerBehaviours() {
     treeSelect.setNodes({root});
     treeSelect.setValue(QStringLiteral("c2"));
     QCOMPARE(treeSelect.value(), QStringLiteral("c2"));
+    QSignalSpy treeValueSpy(&treeSelect, &ElTreeSelect::valueChanged);
+    treeSelect.resize(220, 32);
+    QTest::mouseClick(&treeSelect, Qt::LeftButton, {}, QPoint(20, 16));
+    QCoreApplication::processEvents();
+    auto* treePopup = treeSelect.findChild<ElOverlay*>();
+    QVERIFY(treePopup != nullptr);
+    QTest::mouseClick(treePopup, Qt::LeftButton, {}, QPoint(20, 18));
+    QCOMPARE(treeValueSpy.count(), 1);
+    QCOMPARE(treeSelect.value(), QStringLiteral("根"));
 
     ElColorPicker picker(QStringLiteral("#409EFF"));
     QSignalSpy colorSpy(&picker, &ElColorPicker::colorChanged);
@@ -582,6 +696,34 @@ void TestBehavior::selectAndPickerBehaviours() {
     QVERIFY(upload.files().isEmpty());
     upload.setMultiple(true);
     QVERIFY(upload.isMultiple());
+
+    QMimeData dropMime;
+    dropMime.setUrls({QUrl::fromLocalFile(QStringLiteral("C:/tmp/a.png")),
+                      QUrl::fromLocalFile(QStringLiteral("C:/tmp/b.txt")),
+                      QUrl::fromLocalFile(QStringLiteral("C:/tmp/c.jpg"))});
+    upload.show();
+    QCoreApplication::processEvents();
+    QDragEnterEvent dragEnter(QPoint(10, 10), Qt::CopyAction, &dropMime,
+                              Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&upload, &dragEnter);
+    QDropEvent dropEvent(QPointF(10, 10), Qt::CopyAction, &dropMime,
+                         Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&upload, &dropEvent);
+    QCOMPARE(upload.files().size(), 2);
+    QCOMPARE(upload.files().at(0).name, QStringLiteral("a.png"));
+    QCOMPARE(upload.files().at(1).name, QStringLiteral("c.jpg"));
+
+    upload.setMultiple(false);
+    upload.removeFile(QStringLiteral("a.png"));
+    upload.removeFile(QStringLiteral("c.jpg"));
+    QDragEnterEvent singleDragEnter(QPoint(10, 10), Qt::CopyAction, &dropMime,
+                                    Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&upload, &singleDragEnter);
+    QDropEvent singleDrop(QPointF(10, 10), Qt::CopyAction, &dropMime,
+                          Qt::LeftButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(&upload, &singleDrop);
+    QCOMPARE(upload.files().size(), 1);
+    QCOMPARE(upload.files().at(0).name, QStringLiteral("a.png"));
 }
 
 void TestBehavior::dateTimeBehaviours() {
@@ -595,6 +737,16 @@ void TestBehavior::dateTimeBehaviours() {
     QCOMPARE(datePicker.date(), QDate(2026, 2, 1));
     datePicker.setPickerType(ElDatePickerType::Month);
     QCOMPARE(datePicker.pickerType(), ElDatePickerType::Month);
+    datePicker.setDate(QDate(2026, 5, 9));
+    QCOMPARE(datePicker.valueText(), QStringLiteral("2026-05"));
+    datePicker.setValueText(QStringLiteral("2027-03"));
+    QCOMPARE(datePicker.date(), QDate(2027, 3, 1));
+    datePicker.setPickerType(ElDatePickerType::Year);
+    QCOMPARE(datePicker.valueText(), QStringLiteral("2027"));
+    datePicker.setValueText(QStringLiteral("2028"));
+    QCOMPARE(datePicker.date(), QDate(2028, 1, 1));
+    datePicker.setPickerType(ElDatePickerType::Date);
+    QCOMPARE(datePicker.valueText(), QStringLiteral("2028-01-01"));
     datePicker.setShortcuts({ElDateShortcut(QStringLiteral("今天"), QDate(2026, 12, 30))});
     QCOMPARE(datePicker.shortcuts().size(), 1);
 
@@ -607,6 +759,22 @@ void TestBehavior::dateTimeBehaviours() {
     QCOMPARE(timePicker.valueText(), QStringLiteral("14:45:20"));
     timePicker.setValueText(QStringLiteral("08:05:10"));
     QCOMPARE(timePicker.time(), QTime(8, 5, 10));
+    timePicker.resize(200, 32);
+    timePicker.show();
+    QEvent enterEvent(QEvent::Enter);
+    QCoreApplication::sendEvent(&timePicker, &enterEvent);
+    timePicker.grab();
+    QSignalSpy clearTimeSpy(&timePicker, &ElTimePicker::cleared);
+    const double tpBox = timePicker.tokenNumber(QStringLiteral("ElTimePickerClearBoxSize"));
+    const double tpCx = timePicker.width()
+        - timePicker.tokenThickness(QStringLiteral("ElTimePickerPaddingDefault")).right
+        - timePicker.tokenNumber(QStringLiteral("ElTimePickerIconSize"))
+        - timePicker.tokenThickness(QStringLiteral("ElTimePickerIconGap")).left
+        - tpBox + tpBox / 2.0;
+    QTest::mouseClick(&timePicker, Qt::LeftButton, {}, QPoint(qRound(tpCx), 16));
+    QCOMPARE(clearTimeSpy.count(), 1);
+    QVERIFY(!timePicker.time().isValid());
+    timePicker.hide();
 
     ElTimeSelect timeSelect(QStringLiteral("09:00"));
     QSignalSpy selectSpy(&timeSelect, &ElTimeSelect::valueChanged);
@@ -615,6 +783,21 @@ void TestBehavior::dateTimeBehaviours() {
     QCOMPARE(selectSpy.count(), 1);
     timeSelect.setOptions({QStringLiteral("09:00"), QStringLiteral("10:30")});
     QCOMPARE(timeSelect.options().size(), 2);
+    timeSelect.resize(200, 32);
+    timeSelect.show();
+    QCoreApplication::sendEvent(&timeSelect, &enterEvent);
+    timeSelect.grab();
+    selectSpy.clear();
+    const double tsBox = timeSelect.tokenNumber(QStringLiteral("ElTimeSelectClearBoxSize"));
+    const double tsCx = timeSelect.width()
+        - timeSelect.tokenThickness(QStringLiteral("ElTimeSelectPaddingDefault")).right
+        - timeSelect.tokenNumber(QStringLiteral("ElTimeSelectIconSize"))
+        - timeSelect.tokenThickness(QStringLiteral("ElTimeSelectIconGap")).left
+        - tsBox + tsBox / 2.0;
+    QTest::mouseClick(&timeSelect, Qt::LeftButton, {}, QPoint(qRound(tsCx), 16));
+    QCOMPARE(selectSpy.count(), 1);
+    QVERIFY(timeSelect.value().isEmpty());
+    timeSelect.hide();
 
     ElCalendar calendar(QDate(2026, 12, 30));
     QSignalSpy selectedSpy(&calendar, &ElCalendar::dateSelected);
@@ -652,6 +835,47 @@ void TestBehavior::tableAndTreeInteractions() {
     QCOMPARE(table.currentRow(), 0);
     table.setCurrentRow(1);
     QCOMPARE(table.currentRow(), 1);
+
+    ElTable scrollTable;
+    scrollTable.setColumns({ElTableColumn(QStringLiteral("值"), QStringLiteral("v"))});
+    QList<ElTableRow> manyRows;
+    for (int i = 0; i < 30; ++i) {
+        manyRows.append(ElTableRow({QString::number(i)}));
+    }
+    scrollTable.setRows(manyRows);
+    scrollTable.resize(300, 160);
+    const double tableRowH = scrollTable.tokenNumber(QStringLiteral("ElTableRowHeight")
+                                                     + scrollTable.sizeVariant());
+    scrollTable.setScrollOffset(tableRowH * 5.0);
+    QCOMPARE(scrollTable.scrollOffset(), tableRowH * 5.0);
+    scrollTable.setScrollOffset(1e9);
+    QVERIFY(scrollTable.scrollOffset() > 0.0);
+    scrollTable.setScrollOffset(0.0);
+    QCOMPARE(scrollTable.scrollOffset(), 0.0);
+    QWheelEvent tableWheel(QPointF(30, 100), QPointF(30, 100), QPoint(),
+                           QPoint(0, -120), Qt::NoButton, Qt::NoModifier,
+                           Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&scrollTable, &tableWheel);
+    QVERIFY(scrollTable.scrollOffset() > 0.0);
+
+    ElTree scrollTree;
+    ElTreeNode scrollRoot(QStringLiteral("根"), QStringLiteral("sroot"));
+    for (int i = 0; i < 20; ++i) {
+        scrollRoot.children.append(ElTreeNode(QStringLiteral("子%1").arg(i),
+                                              QStringLiteral("s%1").arg(i)));
+    }
+    scrollRoot.expanded = true;
+    scrollTree.setNodes({scrollRoot});
+    scrollTree.resize(260, 140);
+    const double treeRowH = scrollTree.tokenNumber(QStringLiteral("ElTreeNodeHeight")
+                                                   + scrollTree.sizeVariant());
+    scrollTree.setScrollOffset(treeRowH * 4.0);
+    QCOMPARE(scrollTree.scrollOffset(), treeRowH * 4.0);
+    QWheelEvent treeWheel(QPointF(30, 80), QPointF(30, 80), QPoint(),
+                          QPoint(0, -120), Qt::NoButton, Qt::NoModifier,
+                          Qt::NoScrollPhase, false);
+    QCoreApplication::sendEvent(&scrollTree, &treeWheel);
+    QVERIFY(scrollTree.scrollOffset() > treeRowH * 4.0);
 
     ElTree tree;
     ElTreeNode root(QStringLiteral("根"), QStringLiteral("root"));

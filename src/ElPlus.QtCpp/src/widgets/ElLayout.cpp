@@ -371,6 +371,13 @@ void ElAffix::setContent(QWidget* content) {
     update();
 }
 
+void ElAffix::setFixed(bool fixed) {
+    if (m_fixed == fixed) return;
+    m_fixed = fixed;
+    update();
+    emit change(m_fixed);
+}
+
 QSize ElAffix::sizeHint() const {
     return m_content != nullptr ? m_content->sizeHint() : QSize(80, 32);
 }
@@ -389,9 +396,6 @@ void ElAffix::paintContent(QPainter* painter) {
                      tokenThickness(QStringLiteral("ElButtonBorderWidth")).left,
                      tokenNumber(QStringLiteral("ElCornerRadiusBase")),
                      tokenShadow(QStringLiteral("ElPopupShadow")), 0.0);
-    }
-    if (m_fixed != false) {
-        // 固定状态变化由 setFixed 主动发信号；这里保持无副作用。
     }
 }
 

@@ -2,8 +2,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElPathPicker 的默认样式。
+        约束：TargetType 固定为 el:ElPathPicker 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        结构：输入框 PART_Input + 浏览按钮 PART_Browse，按钮由 C# 接线打开系统文件 / 目录选择对话框。
+    -->
+
     <Style TargetType="{x:Type el:ElPathPicker}">
-        <Setter Property="MinWidth" Value="220" />
+        <Setter Property="MinWidth" Value="{DynamicResource ElPathPickerMinWidth}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Template">
             <Setter.Value>

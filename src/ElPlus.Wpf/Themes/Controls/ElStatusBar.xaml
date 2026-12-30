@@ -2,10 +2,16 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus">
 
+    <!--
+        ElStatusBar 的默认样式。
+        约束：TargetType 固定为 el:ElStatusBar 且不带 x:Key；颜色 / 尺寸 / 间距全部引用令牌（DynamicResource）。
+        项按 DockPanel 排列（LastChildFill=False），通过 DockPanel.Dock 放在左右两侧。
+    -->
+
     <Style TargetType="{x:Type el:ElStatusBar}">
         <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
         <Setter Property="Foreground" Value="{DynamicResource ElBrushTextSecondary}" />
-        <Setter Property="Padding" Value="{DynamicResource ElWizardFooterPadding}" />
+        <Setter Property="Padding" Value="{DynamicResource ElStatusBarPadding}" />
         <Setter Property="FontSize" Value="{DynamicResource ElFontSizeSmall}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Template">

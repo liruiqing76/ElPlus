@@ -166,6 +166,33 @@
                     </StackPanel>
                 </StackPanel>
             </el:ElDialog>
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}"
+                                       Text="&lt;el:ElForm x:Name=&quot;LoginForm&quot; LabelWidth=&quot;64&quot;&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="  &lt;el:ElFormItem Label=&quot;用户名&quot; Prop=&quot;UserName&quot;&gt;&lt;el:ElFormItem.Rules&gt;&lt;el:ElFormRule Required=&quot;True&quot; Message=&quot;请输入用户名&quot; /&gt;&lt;/el:ElFormItem.Rules&gt;&lt;el:ElInput Placeholder=&quot;admin&quot; Clearable=&quot;True&quot; /&gt;&lt;/el:ElFormItem&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;/el:ElForm&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElTable x:Name=&quot;AdminTable&quot; ItemsSource=&quot;{Binding Rows}&quot; Stripe=&quot;True&quot;&gt;&lt;el:ElTable.Columns&gt;&lt;el:ElTableColumn Header=&quot;姓名&quot; BindingPath=&quot;Name&quot; Width=&quot;120&quot; /&gt;&lt;/el:ElTable.Columns&gt;&lt;/el:ElTable&gt;" />
+                            <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                                       Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                                       Text="&lt;el:ElPagination Total=&quot;42&quot; PageSize=&quot;8&quot; Layout=&quot;total, prev, pager, next&quot; CurrentChanged=&quot;OnPageChanged&quot; /&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

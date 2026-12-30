@@ -67,6 +67,8 @@ public sealed class ElThemeSpec
     }
 
     /// <summary>设置主题描述。</summary>
+    /// <param name="description">主题描述文本；null 按空字符串处理。</param>
+    /// <returns>当前主题规格（链式调用）。</returns>
     public ElThemeSpec WithDescription(string description)
     {
         Description = description ?? string.Empty;
@@ -74,6 +76,8 @@ public sealed class ElThemeSpec
     }
 
     /// <summary>设置主色。</summary>
+    /// <param name="primary">主色种子颜色。</param>
+    /// <returns>当前主题规格（链式调用）。</returns>
     public ElThemeSpec WithPrimary(ElColor primary)
     {
         Primary = primary;
@@ -81,6 +85,11 @@ public sealed class ElThemeSpec
     }
 
     /// <summary>设置语义种子色。</summary>
+    /// <param name="success">成功色；null 保持未覆盖。</param>
+    /// <param name="warning">警告色；null 保持未覆盖。</param>
+    /// <param name="danger">危险色；null 保持未覆盖。</param>
+    /// <param name="info">信息色；null 保持未覆盖。</param>
+    /// <returns>当前主题规格（链式调用）。</returns>
     public ElThemeSpec WithSemanticColors(ElColor? success = null, ElColor? warning = null, ElColor? danger = null, ElColor? info = null)
     {
         Success = success;

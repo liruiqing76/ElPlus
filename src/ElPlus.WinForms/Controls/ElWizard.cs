@@ -6,7 +6,21 @@ namespace ElPlus.WinForms;
 /// <summary>步骤向导容器（简版）。</summary>
 public class ElWizard : ElControlBase
 {
+    private const float HeaderHeightDip = 40f;
+    private const float FooterHeightDip = 48f;
+    private const float PagePadXDip = 12f;
+    private const float PagePadTopDip = 44f;
+    private const float PagePadBottomDip = 52f;
+    private const float ButtonWidthDip = 88f;
+    private const float ButtonHeightDip = 32f;
+    private const float ButtonGapDip = 12f;
+    private const float FooterPadRightDip = 12f;
+    private const float TitlePadXDip = 12f;
+    private const float TitleTopDip = 10f;
+    private const float TitleHeightDip = 24f;
+
     private readonly Panel _contentHost;
+    private readonly Panel _footer;
     private readonly ElButton _prev;
     private readonly ElButton _next;
     private readonly List<Control> _pages = new();
@@ -16,20 +30,23 @@ public class ElWizard : ElControlBase
     public ElWizard()
     {
         Size = new Size(560, 260);
-        _contentHost = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 44, 12, 52) };
-        var footer = new Panel { Dock = DockStyle.Bottom, Height = 48 };
-        _prev = new ElButton { Text = "上一步", Width = 88, Left = Width - 200, Top = 8, Anchor = AnchorStyles.Top | AnchorStyles.Right };
-        _next = new ElButton { Text = "下一步", Width = 88, Left = Width - 100, Top = 8, Anchor = AnchorStyles.Top | AnchorStyles.Right, Type = ElButtonType.Primary };
+        _contentHost = new Panel { Dock = DockStyle.Fill };
+        _footer = new Panel { Dock = DockStyle.Bottom };
+        _prev = new ElButton();
+        _next = new ElButton { Type = ElButtonType.Primary };
         _prev.Click += (_, _) => { if (_index > 0) { _index--; Sync(); } };
         _next.Click += (_, _) =>
         {
             if (_index < _pages.Count - 1) { _index++; Sync(); }
             else Finished?.Invoke(this, EventArgs.Empty);
         };
-        footer.Controls.Add(_prev);
-        footer.Controls.Add(_next);
+        _footer.Resize += (_, _) => LayoutFooter();
+        _footer.Controls.Add(_prev);
+        _footer.Controls.Add(_next);
         Controls.Add(_contentHost);
-        Controls.Add(footer);
+        Controls.Add(_footer);
+        ApplyMetrics();
+        Sync();
     }
 
     /// <summary>步骤页集合。</summary>
@@ -52,6 +69,65 @@ public class ElWizard : ElControlBase
         Sync();
     }
 
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        ApplyMetrics();
+        LayoutFooter();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        ApplyMetrics();
+        LayoutFooter();
+    }
+
+    /// <inheritdoc />
+    protected override void OnThemeChanged()
+    {
+        base.OnThemeChanged();
+        ApplyMetrics();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        Sync();
+    }
+
+    private void ApplyMetrics()
+    {
+        var theme = Theme;
+        _contentHost.Padding = new Padding(
+            ScaleDip(PagePadXDip),
+            ScaleDip(PagePadTopDip),
+            ScaleDip(PagePadXDip),
+            ScaleDip(PagePadBottomDip));
+        _footer.Height = ScaleDip(FooterHeightDip);
+        _contentHost.BackColor = theme.Color("BgBase");
+        _footer.BackColor = theme.Color("BgBase");
+        var width = ScaleDip(ButtonWidthDip);
+        var height = ScaleDip(ButtonHeightDip);
+        _prev.Size = new Size(width, height);
+        _next.Size = new Size(width, height);
+    }
+
+    private void LayoutFooter()
+    {
+        var width = ScaleDip(ButtonWidthDip);
+        var height = ScaleDip(ButtonHeightDip);
+        var gap = ScaleDip(ButtonGapDip);
+        var right = _footer.ClientSize.Width - ScaleDip(FooterPadRightDip);
+        var top = Math.Max(0, (_footer.ClientSize.Height - height) / 2);
+        _next.Location = new Point(Math.Max(0, right - width), top);
+        _prev.Location = new Point(Math.Max(0, _next.Left - gap - width), top);
+    }
+
     private void Sync()
     {
         _contentHost.Controls.Clear();
@@ -61,8 +137,12 @@ public class ElWizard : ElControlBase
             p.Dock = DockStyle.Fill;
             _contentHost.Controls.Add(p);
         }
+
         _prev.Enabled = _index > 0;
-        _next.Text = _index >= _pages.Count - 1 ? "完成" : "下一步";
+        _prev.Text = ElWinLocale.Current.Get("el.step.prev");
+        _next.Text = _index >= _pages.Count - 1
+            ? ElWinLocale.Current.Get("el.step.finish")
+            : ElWinLocale.Current.Get("el.step.next");
         Invalidate();
     }
 
@@ -72,10 +152,18 @@ public class ElWizard : ElControlBase
         g.Clear(theme.Color("BgBase"));
         using var pen = new Pen(theme.Color("BorderLight"));
         g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
-        g.DrawLine(pen, 0, 40, Width, 40);
-        g.DrawLine(pen, 0, Height - 48, Width, Height - 48);
+        g.DrawLine(pen, 0, ScaleDip(HeaderHeightDip), Width, ScaleDip(HeaderHeightDip));
+        g.DrawLine(pen, 0, Height - _footer.Height, Width, Height - _footer.Height);
         var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeSmall), FontStyle.Regular, DpiScale);
-        var text = _pages.Count == 0 ? "步骤 0/0" : $"步骤 {_index + 1}/{_pages.Count}";
-        ElPainter.DrawText(g, text, new Rectangle(12, 10, Width - 24, 24), font, theme.Color("TextSecondary"), TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+        var text = _pages.Count == 0
+            ? ElWinLocale.Current.Format("el.step.format", 0, 0)
+            : ElWinLocale.Current.Format("el.step.format", _index + 1, _pages.Count);
+        ElPainter.DrawText(
+            g,
+            text,
+            new Rectangle(ScaleDip(TitlePadXDip), ScaleDip(TitleTopDip), Width - ScaleDip(TitlePadXDip * 2), ScaleDip(TitleHeightDip)),
+            font,
+            theme.Color("TextSecondary"),
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
     }
 }

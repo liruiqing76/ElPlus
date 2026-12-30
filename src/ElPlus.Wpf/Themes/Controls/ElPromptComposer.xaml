@@ -92,7 +92,7 @@
                                                         Margin="{DynamicResource ElPromptComposerAttachmentRemoveMargin}"
                                                         FontSize="{DynamicResource ElPromptComposerAttachmentRemoveFontSize}"
                                                         Foreground="{DynamicResource ElBrushTextSecondary}"
-                                                        ToolTip="移除附件" />
+                                                        ToolTip="{Binding RemoveAttachmentToolTip, RelativeSource={RelativeSource AncestorType={x:Type el:ElPromptComposer}}}" />
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

@@ -203,6 +203,33 @@
                 </StackPanel>
             </ContentControl>
 
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML / C# 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               Text="ElTheme.Apply(this);" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="ElTheme.ApplyTheme(&quot;Dark&quot;); // Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="ElTheme.SetPrimaryColor(ElPalette.FromHex(&quot;#409EFF&quot;));" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="ElTheme.SetToken(&quot;ElCornerRadiusBase&quot;, 10d); // 运行时覆盖单个令牌" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;Border Style=&quot;{StaticResource ElPopupSurface}&quot;&gt;&lt;TextBlock Text=&quot;浮层表面&quot; /&gt;&lt;/Border&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

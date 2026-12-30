@@ -43,6 +43,9 @@ public static class ElComponentTokens
 
         // ── ElListBox ───────────────────────────────────────────────────────
         ["ElListBoxItemPadding"] = new Thickness(8, 8, 8, 8),
+        ["ElListBoxItemPaddingSmall"] = new Thickness(6, 4, 6, 4),
+        ["ElListBoxItemPaddingDefault"] = new Thickness(8, 8, 8, 8),
+        ["ElListBoxItemPaddingLarge"] = new Thickness(10, 10, 10, 10),
         ["ElListBoxEmptyMargin"] = new Thickness(16),
 
         // ── Tag ─────────────────────────────────────────────────
@@ -222,6 +225,7 @@ public static class ElComponentTokens
         ["ElSelectOptionGroupFontWeight"] = FontWeights.SemiBold,
         ["ElSelectTagMargin"] = new Thickness(0, 2, 4, 2),
         ["ElSelectClearBoxSize"] = 16d,
+        ["ElSelectMinWidth"] = 220d,
         ["ElSelectEmptyFontSize"] = Ref("ElFontSizeBase"),
 
         // ── Slider ──────────────────────────────────────────────
@@ -230,6 +234,8 @@ public static class ElComponentTokens
         ["ElSliderHeightLarge"] = Ref("ElControlHeightLarge"),
         ["ElSliderThumbSizeSmall"] = 14d,
         ["ElSliderThumbSizeDefault"] = 18d,
+        ["ElSliderInputWidth"] = 56d,
+        ["ElSliderInputGap"] = new Thickness(8, 0, 0, 0),
         ["ElSliderThumbSizeLarge"] = 22d,
         ["ElSliderTrackHeightSmall"] = 4d,
         ["ElSliderTrackHeightDefault"] = 6d,
@@ -349,6 +355,7 @@ public static class ElComponentTokens
         ["ElProgressCircleSize"] = 126d,
         ["ElProgressStripeSize"] = 12d,
         ["ElProgressStripeDuration"] = 2d,
+        ["ElProgressStripeOpacity"] = 0.275d,
 
         // ── Skeleton ────────────────────────────────────────────
         ["ElSkeletonLineHeight"] = 16d,
@@ -389,7 +396,13 @@ public static class ElComponentTokens
         ["ElSegmentedVerticalPaddingDefault"] = new Thickness(11, 11, 11, 11),
         ["ElSegmentedVerticalPaddingLarge"] = new Thickness(11, 11, 11, 11),
 
+        // ── 焦点环 / 基础控件 ─────────────────────────────────────
+        ["ElFocusRingAlpha"] = 120d,
+        ["ElWidgetDefaultWidth"] = 120d,
+        ["ElWidgetDefaultHeight"] = Ref("ElControlHeightDefault"),
+
         // ── Icon ────────────────────────────────────────────────
+        ["ElIconViewBoxSize"] = 1024d,
         // Element Plus 图标默认 1em；这里按 Size 三档给字形边长（小 14 / 默认 16 / 大 18）
         ["ElIconSizeSmall"] = 14d,
         ["ElIconSizeDefault"] = 16d,
@@ -496,6 +509,7 @@ public static class ElComponentTokens
         ["ElRichTextToolbarPadding"] = new Thickness(8, 4, 8, 4),
         ["ElRichTextToolbarButtonSize"] = 28d,
         ["ElRichTextToolbarButtonMargin"] = new Thickness(2),
+        ["ElRichTextToolbarIconSize"] = 14d,
         ["ElRichTextToolbarButtonRadius"] = Ref("ElCornerRadiusSmall"),
         ["ElRichTextContentPadding"] = new Thickness(12),
         ["ElRichTextBorderWidth"] = new Thickness(1),
@@ -538,6 +552,8 @@ public static class ElComponentTokens
         ["ElDropdownDividerMargin"] = new Thickness(0, 4, 0, 4),
 
         // ── CommandPalette ───────────────────────────────────────
+        ["ElCommandPaletteWidth"] = 560d,
+        ["ElCommandPaletteMaxHeight"] = 320d,
         ["ElCommandPalettePadding"] = new Thickness(10),
         ["ElCommandPaletteRadius"] = Ref("ElCornerRadiusLarge"),
         ["ElCommandPaletteListMargin"] = new Thickness(0, 8, 0, 0),
@@ -550,12 +566,14 @@ public static class ElComponentTokens
         ["ElCommandPaletteEmptyFontSize"] = Ref("ElFontSizeSmall"),
 
         // ── ImageCropper ─────────────────────────────────────────
+        ["ElImageCropperMinHeight"] = 160d,
         ["ElImageCropperHandleSize"] = 8d,
         ["ElImageCropperMinSize"] = 8d,
         ["ElImageCropperZoomStep"] = 0.25d,
         ["ElImageCropperMaskOpacity"] = 0.45d,
 
         // ── NotificationCenter ───────────────────────────────────
+        ["ElNotificationCenterWidth"] = 320d,
         ["ElNotificationCenterPadding"] = new Thickness(12, 10, 12, 10),
         ["ElNotificationCenterRadius"] = Ref("ElCornerRadiusLarge"),
         ["ElNotificationCenterTimeMargin"] = new Thickness(8, 0, 0, 0),
@@ -563,16 +581,25 @@ public static class ElComponentTokens
         ["ElNotificationCenterEmptyMargin"] = new Thickness(16),
         ["ElNotificationCenterTitleFontWeight"] = FontWeights.SemiBold,
         ["ElNotificationCenterDividerThickness"] = new Thickness(0, 0, 0, 1),
+        ["ElNotificationCenterHeaderHeight"] = 32d,
+        ["ElNotificationCenterItemHeight"] = 58d,
 
         // ── SidePanel ───────────────────────────────────────────
         ["ElSidePanelPadding"] = new Thickness(12),
         ["ElSidePanelHeaderPadding"] = new Thickness(12, 10, 12, 10),
         ["ElSidePanelHeaderExtraMargin"] = new Thickness(8, 0, 0, 0),
         ["ElSidePanelCloseMargin"] = new Thickness(8, 0, 0, 0),
+        ["ElSidePanelCloseSize"] = 24d,
+        ["ElSidePanelCloseIconSize"] = 10d,
+        ["ElSidePanelHeaderDividerHeight"] = 1d,
         ["ElSidePanelTitleFontWeight"] = FontWeights.SemiBold,
 
         // ── PathPicker ──────────────────────────────────────────
+        ["ElPathPickerMinWidth"] = 220d,
         ["ElPathPickerButtonMargin"] = new Thickness(8, 0, 0, 0),
+
+        // ── SearchBox ───────────────────────────────────────────
+        ["ElSearchBoxMinWidth"] = 160d,
 
         // ── ToolBar / StatusBar ─────────────────────────────────
         ["ElToolBarPadding"] = new Thickness(8, 6, 8, 6),
@@ -599,6 +626,10 @@ public static class ElComponentTokens
         ["ElDialogCloseSize"] = 16d,
         ["ElDialogCloseGap"] = new Thickness(12, 0, 0, 0),
         ["ElDialogDefaultWidth"] = 520d,
+        ["ElDialogMinWidth"] = 200d,
+        ["ElDialogViewportMargin"] = 48d,
+        ["ElDialogMinBodyHeight"] = 24d,
+        ["ElDialogContentMinHeight"] = 40d,
 
         // ── Drawer ──────────────────────────────────────────────
         ["ElDrawerRadius"] = new CornerRadius(0),
@@ -663,6 +694,7 @@ public static class ElComponentTokens
         ["ElLoadingIconSize"] = 32d,
         ["ElLoadingFontSize"] = Ref("ElFontSizeSmall"),
         ["ElLoadingTextGap"] = new Thickness(0, 10, 0, 0),
+        ["ElLoadingMaskOpacity"] = 0.9d,
 
         // ── DatePicker ──────────────────────────────────────────
         ["ElDatePickerHeightSmall"] = Ref("ElControlHeightSmall"),
@@ -1383,6 +1415,7 @@ public static class ElComponentTokens
         ["ElModelPickerBorderWidth"] = new Thickness(1),
         ["ElModelPickerRadius"] = Ref("ElCornerRadiusBase"),
         ["ElModelPickerMinHeight"] = 38d,
+        ["ElModelPickerPopupMinWidth"] = 260d,
         ["ElModelPickerToggleRadius"] = Ref("ElCornerRadiusBase"),
         ["ElModelPickerTextFontSize"] = Ref("ElFontSizeBase"),
         ["ElModelPickerDetailFontSize"] = Ref("ElFontSizeExtraSmall"),

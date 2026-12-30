@@ -54,6 +54,41 @@ public class ElListBoxTests
     }
 
     [Fact]
+    public void SizeTrigger_ShouldSwitchItemContainerPaddingTokens()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var control = new ElListBox { ItemsSource = new[] { "A", "B" } };
+            var window = Wpf.ShowOffscreen(control, 200, 120);
+            try
+            {
+                Wpf.DoEvents();
+                var item = Assert.IsType<ListBoxItem>(control.ItemContainerGenerator.ContainerFromIndex(0));
+                var expectedDefault = Assert.IsType<Thickness>(Application.Current.TryFindResource("ElListBoxItemPaddingDefault"));
+                Assert.Equal(expectedDefault, item.Padding);
+
+                control.Size = ElSize.Small;
+                Wpf.DoEvents();
+                item = Assert.IsType<ListBoxItem>(control.ItemContainerGenerator.ContainerFromIndex(0));
+                var expectedSmall = Assert.IsType<Thickness>(Application.Current.TryFindResource("ElListBoxItemPaddingSmall"));
+                Assert.Equal(expectedSmall, item.Padding);
+
+                control.Size = ElSize.Large;
+                Wpf.DoEvents();
+                item = Assert.IsType<ListBoxItem>(control.ItemContainerGenerator.ContainerFromIndex(0));
+                var expectedLarge = Assert.IsType<Thickness>(Application.Current.TryFindResource("ElListBoxItemPaddingLarge"));
+                Assert.Equal(expectedLarge, item.Padding);
+            }
+            finally
+            {
+                window.Close();
+                Wpf.DoEvents();
+            }
+        });
+    }
+
+    [Fact]
     public void EmptyState_TogglesByItems()
     {
         Wpf.EnsureTheme();

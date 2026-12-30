@@ -61,7 +61,10 @@ public:
     /** @brief 鼠标是否悬停在控件上（自绘控件悬停态依据）。 */
     bool isHovered() const { return m_hovered; }
 
-    QSize sizeHint() const override { return QSize(120, 32); }
+    QSize sizeHint() const override {
+        return QSize(qRound(tokenNumber(QStringLiteral("ElWidgetDefaultWidth"))),
+                     qRound(tokenNumber(QStringLiteral("ElWidgetDefaultHeight"))));
+    }
 
 protected:
     /** @brief 子类实现：在控件完整矩形内绘制内容。 */

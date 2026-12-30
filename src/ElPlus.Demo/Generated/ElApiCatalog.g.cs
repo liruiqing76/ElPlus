@@ -217,6 +217,7 @@ public static class ElApiCatalog
             new("modern", "现代 · 布局 / 富文本 / V2"),
             new("native", "原生 · 窗口 / 系统消息"),
             new("navigation", "导航 · Tabs / Steps / Menu"),
+            new("overlay", "浮层 · OverlayManager"),
             new("skeleton", "组件 · Skeleton"),
             new("table", "表格 · 数据展示"),
             new("tag", "组件 · ElTag"),
@@ -872,9 +873,9 @@ public static class ElApiCatalog
         }),
         new("ElNotificationCenter", "通知中心：持久化消息列表（区别于瞬时 ElNotification）。", new ElApiMember[]
         {
-            new("EmptyText", "属性", "空状态文本。"),
+            new("EmptyText", "属性", "空状态文本，默认取 ElLocale 文案（中文为“暂无通知”）。"),
             new("Items", "属性", "消息列表。"),
-            new("Title", "属性", "标题。"),
+            new("Title", "属性", "标题，默认取 ElLocale 文案（中文为“通知中心”）。"),
         }, new ElApiDemoPage[]
         {
             new("client", "客户端 · 搜索 / 菜单 / 面板"),
@@ -905,16 +906,16 @@ public static class ElApiCatalog
             new("admin", "样例 · 后台管理"),
             new("table", "表格 · 数据展示"),
         }),
-        new("ElPathPicker", "路径选择器。用法：<el:ElPathPicker Path=\"{Binding FilePath}\" Mode=\"OpenFile\" />。 由输入框 + 浏览按钮组成；按钮打开系统对话框并回填路径。", new ElApiMember[]
+        new("ElPathPicker", "路径选择器。用法：<el:ElPathPicker Path=\"{Binding FilePath}\" Mode=\"OpenFile\" />。 由输入框 + 浏览按钮组成；按钮打开系统对话框并回填路径。可通过 PathPicking 事件取消或直接提供路径，也可通过 DialogService 注入自定义选择器。", new ElApiMember[]
         {
-            new("ButtonText", "属性", "按钮文本。"),
-            new("DialogTitle", "属性", "对话框标题。"),
+            new("ButtonText", "属性", "按钮文本，默认取 ElLocale 文案（中文为“浏览...”）。"),
+            new("DialogTitle", "属性", "对话框标题，默认取 ElLocale 文案（中文为“请选择路径”）。"),
             new("FileName", "属性", "默认文件名。"),
-            new("Filter", "属性", "文件过滤器。"),
+            new("Filter", "属性", "文件过滤器，默认取 ElLocale 文案（中文为“所有文件|*.*”）。"),
             new("IsReadOnly", "属性", "是否只读。"),
             new("Mode", "属性", "选择模式。"),
             new("Path", "属性", "当前路径。"),
-            new("Placeholder", "属性", "输入框占位文本。"),
+            new("Placeholder", "属性", "输入框占位文本，默认取 ElLocale 文案（中文为“请选择路径”）。"),
             new("Size", "属性", "控件尺寸。"),
         }, new ElApiDemoPage[]
         {
@@ -964,6 +965,7 @@ public static class ElApiCatalog
         {
             new("extras", "扩展 · Popconfirm / Anchor 等"),
             new("feedback", "反馈 · 浮层 / 消息 / 对话框"),
+            new("overlay", "浮层 · OverlayManager"),
         }),
         new("ElProgress", "Element Plus 风格进度条。用法：<el:ElProgress Percentage=\"60\" />。 对应 Element Plus 的 percentage / type / stroke-width / text-inside / status / show-text 与默认插槽（自定义文字）：Content 非空时用它替代百分比文字。 直线模式的填充宽度、圆环 / 仪表盘的圆弧几何均在代码里按 Percentage 计算； 颜色与尺寸仍全部来自模板里的令牌（填充色取 Foreground，状态色由样式触发器切换）。", new ElApiMember[]
         {
@@ -992,9 +994,9 @@ public static class ElApiCatalog
             new("IsStreaming", "属性", "是否正在流式输出，默认 false。"),
             new("ModelName", "属性", "底部展示的模型名称，默认空字符串（不显示）。"),
             new("Placeholder", "属性", "占位文案，默认空字符串。"),
-            new("SendText", "属性", "非流式状态下动作按钮的文案，默认“发送”。"),
+            new("SendText", "属性", "非流式状态下动作按钮的文案，默认取 ElLocale 文案（中文为“发送”）。"),
             new("StatusText", "属性", "底部展示的状态文本，默认空字符串（不显示）。"),
-            new("StopText", "属性", "流式状态下动作按钮的文案，默认“停止”。"),
+            new("StopText", "属性", "流式状态下动作按钮的文案，默认取 ElLocale 文案（中文为“停止”）。"),
             new("SubmitOnEnter", "属性", "是否允许按 Enter 提交（Shift+Enter 始终换行），默认 true。"),
             new("Text", "属性", "输入文本（双向绑定默认开启），默认空字符串。"),
         }, new ElApiDemoPage[]
@@ -1115,7 +1117,7 @@ public static class ElApiCatalog
         {
             new("Clearable", "属性", "是否可清空。"),
             new("DebounceMilliseconds", "属性", "防抖毫秒数。"),
-            new("Placeholder", "属性", "占位文本。"),
+            new("Placeholder", "属性", "占位文本，默认取 ElLocale 文案（中文为“搜索”）。"),
             new("SearchCommand", "属性", "搜索命令。"),
             new("SearchCommandParameter", "属性", "搜索命令参数。"),
             new("SearchOnEnter", "属性", "回车触发搜索。"),
@@ -1214,6 +1216,7 @@ public static class ElApiCatalog
             new("Title", "属性", "标题。"),
         }, new ElApiDemoPage[]
         {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("ElSignal", "信号强度指示（工业小件）：五根自左向右递进的圆角竖条，低于 Level 的档位点亮。", new ElApiMember[]
         {
@@ -1315,6 +1318,7 @@ public static class ElApiCatalog
         {
         }, new ElApiDemoPage[]
         {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("ElSteps", "Element Plus 风格步骤条。用法： <el:ElSteps Active=\"1\"><el:ElStep Title=\"填写信息\" /><el:ElStep Title=\"确认\" /></el:ElSteps>。 对应 Element Plus el-steps：按 Active 自动计算每个步骤状态 （已完成 / 进行中 / 等待，可通过 FinishStatus 与 ProcessStatus 覆盖； 显式设置了 Status 的步骤保持其显式状态，不被 Active 覆盖）， 支持水平 / 垂直方向、简化模式（Simple）、居中对齐（AlignCenter）、 步骤间距（Space）以及按状态自定义图标模板与步骤标题 / 描述模板。", new ElApiMember[]
         {
@@ -1542,6 +1546,7 @@ public static class ElApiCatalog
             new("Spacing", "属性", "项间距（DIP）。"),
         }, new ElApiDemoPage[]
         {
+            new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
         new("ElToolCallCard", "AI 工具调用卡片列表：每个 ElToolCall 展示工具名、摘要、运行状态、耗时与可折叠的入参 / 结果。 卡片头部点击（或键盘操作）双向切换 IsExpanded； 状态（待调用 / 调用中 / 成功 / 失败）到语义色与标签的映射由模板触发器完成，C# 只维护集合与模型。", new ElApiMember[]
         {
@@ -1570,6 +1575,7 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("feedback", "反馈 · 浮层 / 消息 / 对话框"),
+            new("overlay", "浮层 · OverlayManager"),
         }),
         new("ElTour", "漫游式引导，对应 Element Plus 的 el-tour。 用法：<el:ElTour x:Name=\"Tour\" IsOpen=\"{Binding ...}\"><el:ElTourStep Title=\"...\" Description=\"...\" Target=\"btn\" /></el:ElTour>。 打开后经 OverlayManager 在目标元素旁显示引导卡片（卡片视觉定义在 Themes/Controls/ElTour.xaml 的 ElTourCardTemplate）；支持 Next / Prev / Skip 与对应命令， 最后一步点击下一步会关闭并触发 Finished；用户按 Esc 或点击外部关闭时触发 Closed。", new ElApiMember[]
         {
@@ -1712,10 +1718,11 @@ public static class ElApiCatalog
         }),
         new("ElWizard", "简易向导容器：步骤标题 + 内容 + 上一步/下一步。 Items 每项可为 string（标题）或 FrameworkElement（内容，标题取 Tag/Name）。", new ElApiMember[]
         {
-            new("CanGoNext", "属性", "是否可下一步。"),
+            new("CanGoNext", "属性", "是否可下一步/完成（默认 true）。"),
             new("CanGoPrevious", "属性", "是否可上一步。"),
-            new("FinishText", "属性", "完成文本。"),
-            new("NextText", "属性", "下一步文本。"),
+            new("FinishText", "属性", "完成按钮文本，默认取 ElLocale 文案（中文为“完成”）。"),
+            new("NextText", "属性", "下一步按钮文本，默认取 ElLocale 文案（中文为“下一步”）。"),
+            new("PrevText", "属性", "上一步按钮文本，默认取 ElLocale 文案（中文为“上一步”）。"),
         }, new ElApiDemoPage[]
         {
             new("client", "客户端 · 搜索 / 菜单 / 面板"),

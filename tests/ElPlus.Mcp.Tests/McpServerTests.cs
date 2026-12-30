@@ -157,6 +157,22 @@ public class McpServerTests
         Assert.Equal("AiM4Page", winFormsMatch["pageClass"]!.GetValue<string>());
         Assert.Contains("ElApprovalCard", winFormsMatch["files"]![0]!["content"]!.GetValue<string>());
 
+        var overviewWpf = ToolJson(CallTool(server, "get_demo_page", new JsonObject
+        {
+            ["key"] = "overview",
+            ["framework"] = "wpf",
+        }));
+        Assert.Equal("OverviewPage", overviewWpf["matches"]![0]!["pageClass"]!.GetValue<string>());
+        Assert.Contains(overviewWpf["matches"]![0]!["files"]!.AsArray(), f => f!["path"]!.GetValue<string>().EndsWith("OverviewPage.xaml"));
+
+        var overviewWf = ToolJson(CallTool(server, "get_demo_page", new JsonObject
+        {
+            ["key"] = "overview",
+            ["framework"] = "winforms",
+        }));
+        Assert.Equal("OverviewPage", overviewWf["matches"]![0]!["pageClass"]!.GetValue<string>());
+        Assert.Contains(overviewWf["matches"]![0]!["files"]!.AsArray(), f => f!["path"]!.GetValue<string>().EndsWith("OverviewPage.cs"));
+
         var unknown = CallTool(server, "get_demo_page", new JsonObject { ["key"] = "not-a-page" });
         Assert.True(unknown["isError"]!.GetValue<bool>());
         Assert.Contains("未找到 Demo 页", unknown["content"]![0]!["text"]!.GetValue<string>());
@@ -270,25 +286,56 @@ public class McpServerTests
     [Fact]
     public void Screenshots_ShouldListAndReturnPngImage()
     {
-        var server = new McpServer(RepositoryContext.ForRoot(FindRepoRoot()));
-        var listed = ToolJson(CallTool(server, "list_screenshots", new JsonObject { ["query"] = "ai-m4" }));
-        Assert.Equal(4, listed["count"]!.GetValue<int>());
+        var repoRoot = FindRepoRoot();
+        var wpfFiles = Directory.GetFiles(Path.Combine(repoRoot, "artifacts", "shots"), "*.png")
+            .Select(Path.GetFileName)
+            .Where(n => n is not null)
+            .Select(n => n!)
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        var wfFiles = Directory.GetFiles(Path.Combine(repoRoot, "artifacts", "winforms-shots"), "*.png")
+            .Select(Path.GetFileName)
+            .Where(n => n is not null)
+            .Select(n => n!)
+            .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        Assert.NotEmpty(wpfFiles);
+        Assert.NotEmpty(wfFiles);
+
+        var server = new McpServer(RepositoryContext.ForRoot(repoRoot));
+        const string query = "ai-m4";
+        var expected = wpfFiles.Count(n => n.Contains(query, StringComparison.OrdinalIgnoreCase))
+            + wfFiles.Count(n => n.Contains(query, StringComparison.OrdinalIgnoreCase));
+        Assert.True(expected > 0);
+        var listed = ToolJson(CallTool(server, "list_screenshots", new JsonObject { ["query"] = query }));
+        Assert.Equal(expected, listed["count"]!.GetValue<int>());
         var items = listed["items"]!.AsArray();
-        Assert.Contains(items, i => i!["framework"]!.GetValue<string>() == "wpf" && i["name"]!.GetValue<string>() == "129-ai-m4-light.png");
-        Assert.Contains(items, i => i!["framework"]!.GetValue<string>() == "winforms" && i["name"]!.GetValue<string>() == "wf-34-ai-m4-dark.png");
+
+        var wpfSample = wpfFiles.First(n => n.Contains(query, StringComparison.OrdinalIgnoreCase));
+        var wfSample = wfFiles.First(n => n.Contains(query, StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(items, i => i!["framework"]!.GetValue<string>() == "wpf" && i["name"]!.GetValue<string>() == wpfSample);
+        Assert.Contains(items, i => i!["framework"]!.GetValue<string>() == "winforms" && i["name"]!.GetValue<string>() == wfSample);
         Assert.All(items, i => Assert.True(i!["sizeBytes"]!.GetValue<long>() > 1000));
 
-        var result = CallTool(server, "get_screenshot", new JsonObject { ["name"] = "129-ai-m4-light.png" });
-        var content = result["content"]!.AsArray();
-        Assert.Equal("image", content[0]!["type"]!.GetValue<string>());
-        Assert.Equal("image/png", content[0]!["mimeType"]!.GetValue<string>());
-        var bytes = Convert.FromBase64String(content[0]!["data"]!.GetValue<string>());
-        Assert.True(bytes.Length > 1000);
-        Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray());
-        Assert.Equal("text", content[1]!["type"]!.GetValue<string>());
-        Assert.Contains("129-ai-m4-light.png", content[1]!["text"]!.GetValue<string>());
+        foreach (var sample in new[] { wpfSample, wfSample })
+        {
+            var result = CallTool(server, "get_screenshot", new JsonObject { ["name"] = sample });
+            var content = result["content"]!.AsArray();
+            Assert.Equal("image", content[0]!["type"]!.GetValue<string>());
+            Assert.Equal("image/png", content[0]!["mimeType"]!.GetValue<string>());
+            var bytes = Convert.FromBase64String(content[0]!["data"]!.GetValue<string>());
+            Assert.True(bytes.Length > 1000);
+            Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray());
+            Assert.Equal("text", content[1]!["type"]!.GetValue<string>());
+            Assert.Contains(sample, content[1]!["text"]!.GetValue<string>());
+        }
 
-        var byPrefix = CallTool(server, "get_screenshot", new JsonObject { ["name"] = "wf-33" });
+        var allNames = wpfFiles.Concat(wfFiles).ToList();
+        var uniquePrefix = allNames
+            .SelectMany(name => Enumerable.Range(3, Math.Max(0, name.Length - 3)).Select(len => name[..len]))
+            .FirstOrDefault(prefix => allNames.Count(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) == 1);
+        Assert.NotNull(uniquePrefix);
+        var byPrefix = CallTool(server, "get_screenshot", new JsonObject { ["name"] = uniquePrefix! });
         Assert.Equal("image", byPrefix["content"]![0]!["type"]!.GetValue<string>());
 
         var missing = CallTool(server, "get_screenshot", new JsonObject { ["name"] = "no-such-shot.png" });
@@ -368,6 +415,30 @@ public class McpServerTests
         var missingArg = CallTool(server, "get_component", new JsonObject());
         Assert.True(missingArg["isError"]!.GetValue<bool>());
         Assert.Contains("name", missingArg["content"]![0]!["text"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void UnexpectedIoFailures_ShouldReturnProtocolAndToolErrors()
+    {
+        var temp = CreateFakeRepo();
+        try
+        {
+            var server = new McpServer(RepositoryContext.ForRoot(temp));
+            using (new FileStream(Path.Combine(temp, "README.md"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var protocol = Request(server, "resources/read", new JsonObject { ["uri"] = "elplus://repo/README.md" });
+                Assert.Equal(-32603, protocol["error"]!["code"]!.GetValue<int>());
+                Assert.Contains("Internal error", protocol["error"]!["message"]!.GetValue<string>());
+
+                var tool = CallTool(server, "read_doc", new JsonObject { ["path"] = "README.md" });
+                Assert.True(tool["isError"]!.GetValue<bool>());
+                Assert.Contains("read_doc", tool["content"]![0]!["text"]!.GetValue<string>());
+            }
+        }
+        finally
+        {
+            Directory.Delete(temp, recursive: true);
+        }
     }
 
     [Fact]

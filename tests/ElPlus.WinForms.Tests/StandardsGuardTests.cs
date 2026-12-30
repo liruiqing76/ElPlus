@@ -85,6 +85,52 @@ public class StandardsGuardTests
         Assert.True(violations.Count == 0, "WinForms 控件 / Base / Overlay 禁止硬编码颜色（应改用 theme.Color(\"令牌\")）：\n" + string.Join("\n", violations));
     }
 
+    private static readonly Regex WinFormsColorTokenLiteral = new(
+        @"\bColor\s*\(\s*""([^""]+)""\s*\)",
+        RegexOptions.Compiled);
+
+    [Fact]
+    public void WinFormsColorTokenLiterals_ShouldExistInPalette()
+    {
+        // 所有 theme.Color("X") 字面量必须存在于 Core 调色板（曾出现 BgContainer / FillDark 这类未定义键，悬停绘制直接抛 KeyNotFoundException）。
+        var valid = new HashSet<string>(new ElTokenSnapshot(ElBuiltInThemes.Light).Colors.Keys, StringComparer.Ordinal);
+        var violations = new List<string>();
+        foreach (var file in Directory.GetFiles(Path.Combine(Root, "src/ElPlus.WinForms"), "*.cs", SearchOption.AllDirectories))
+        {
+            var text = File.ReadAllText(file);
+            foreach (var token in FindUnknownColorTokens(text, valid))
+            {
+                violations.Add($"{Path.GetFileName(file)} 引用了未定义颜色令牌 {token}");
+            }
+        }
+
+        Assert.True(violations.Count == 0, "WinForms 代码引用了未定义的颜色令牌（theme.Color 字面量必须在 ElTokenPalette 中存在）：\n" + string.Join("\n", violations));
+    }
+
+    [Fact]
+    public void WinFormsColorTokenGuard_ShouldCatchInjectedViolations()
+    {
+        var valid = new HashSet<string>(new ElTokenSnapshot(ElBuiltInThemes.Light).Colors.Keys, StringComparer.Ordinal);
+        Assert.Single(FindUnknownColorTokens("var c = theme.Color(\"BgContainer\");", valid));
+        Assert.Single(FindUnknownColorTokens("var c = theme.Color(\"FillDark\");", valid));
+        Assert.Empty(FindUnknownColorTokens("var c = theme.Color(\"Primary\"); // theme.Color(\"NotAToken\") 注释不算", valid));
+    }
+
+    private static List<string> FindUnknownColorTokens(string text, ISet<string> valid)
+    {
+        var result = new List<string>();
+        foreach (Match match in WinFormsColorTokenLiteral.Matches(StripComments(text, keepStrings: true)))
+        {
+            var token = match.Groups[1].Value;
+            if (!valid.Contains(token))
+            {
+                result.Add(token);
+            }
+        }
+
+        return result;
+    }
+
     [Fact]
     public void WinFormsColorGuard_ShouldCatchInjectedViolations()
     {
@@ -293,7 +339,7 @@ public class StandardsGuardTests
         return WinFormsForbiddenColor.Matches(code).Cast<Match>().Select(m => m.Value.Trim()).ToArray();
     }
 
-    private static string StripComments(string source)
+    private static string StripComments(string source, bool keepStrings = false)
     {
         // 逐字符扫描：跳过字符串 / 字符字面量（字符串中的 //、/* 不是注释）与注释本身。
         var sb = new System.Text.StringBuilder(source.Length);
@@ -353,6 +399,7 @@ public class StandardsGuardTests
             if (c == '"' || (c is '@' or '$' && i + 1 < source.Length &&
                 (source[i + 1] == '"' || (source[i + 1] is '@' or '$' && i + 2 < source.Length && source[i + 2] == '"'))))
             {
+                var literalStart = i;
                 var verbatim = false;
                 while (i < source.Length && (source[i] is '@' or '$'))
                 {
@@ -407,7 +454,15 @@ public class StandardsGuardTests
                     }
                 }
 
-                sb.Append(' ');
+                if (keepStrings)
+                {
+                    sb.Append(source, literalStart, i - literalStart);
+                }
+                else
+                {
+                    sb.Append(' ');
+                }
+
                 continue;
             }
 

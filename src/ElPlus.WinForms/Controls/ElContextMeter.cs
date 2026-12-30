@@ -24,7 +24,7 @@ public class ElContextMeter : ElControlBase
     private const float BarMarginDip = 8f;
     private const float BarHeightDip = 8f;
 
-    private string _title = "上下文用量";
+    private string _title = string.Empty;
     private int _used;
     private int _limit;
     private double _warningThreshold = 0.75d;
@@ -43,11 +43,11 @@ public class ElContextMeter : ElControlBase
         UpdateDerived();
     }
 
-    /// <summary>标题，默认“上下文用量”。</summary>
-    [DefaultValue("上下文用量")]
+    /// <summary>标题，默认取 <see cref="ElWinLocale"/> 文案（中文为“上下文用量”）。</summary>
+    [DefaultValue("")]
     public string Title
     {
-        get => _title;
+        get => _title.Length > 0 ? _title : ElWinLocale.Current.Get("el.ai.context.title");
         set
         {
             var next = value ?? string.Empty;
@@ -154,6 +154,13 @@ public class ElContextMeter : ElControlBase
         ElContextMeterState.Danger => theme.Color("Danger"),
         _ => theme.Color("Primary"),
     };
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
+        Invalidate();
+    }
 
     /// <inheritdoc />
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)

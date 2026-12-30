@@ -158,7 +158,7 @@ public partial class MainWindow : Window
                     break;
                 case "client":
                     page = new ClientPage();
-                    entry = (page, "客户端", "ElSearchBox / ElPathPicker / ElListBox / ElContextMenu / ElCommandPalette / ElNotificationCenter / ElWizard / ElImageCropper");
+                    entry = (page, "客户端", "ElSearchBox / ElPathPicker / ElListBox / ElToolBar / ElStatusBar / ElSidePanel / ElCommandPalette / ElNotificationCenter / ElWizard / ElImageCropper");
                     break;
                 case "chart":
                     page = _chartPage = new ChartPage();

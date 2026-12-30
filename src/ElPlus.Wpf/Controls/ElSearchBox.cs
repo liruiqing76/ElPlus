@@ -23,12 +23,18 @@ public class ElSearchBox : Control
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ElSearchBox), new FrameworkPropertyMetadata(typeof(ElSearchBox)));
     }
 
+    /// <summary>初始化搜索框，并在卸载时停止未触发的防抖计时器。</summary>
+    public ElSearchBox()
+    {
+        Unloaded += OnUnloaded;
+    }
+
     /// <summary>搜索文本（双向绑定）。</summary>
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(
         nameof(Text), typeof(string), typeof(ElSearchBox),
         new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnTextPropertyChanged));
 
-    /// <summary>占位文本。</summary>
+    /// <summary>占位文本；默认取 <see cref="ElLocale"/> 文案（中文为“搜索”）。</summary>
     public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.Register(
         nameof(Placeholder), typeof(string), typeof(ElSearchBox),
         new FrameworkPropertyMetadata("搜索"));
@@ -68,8 +74,12 @@ public class ElSearchBox : Control
 
     /// <summary>搜索文本。</summary>
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
-    /// <summary>占位文本。</summary>
-    public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
+    /// <summary>占位文本，默认取 <see cref="ElLocale"/> 文案（中文为“搜索”）。</summary>
+    public string Placeholder
+    {
+        get => ElLocale.ReadDefaultText(this, PlaceholderProperty, "el.common.search");
+        set => SetValue(PlaceholderProperty, value);
+    }
     /// <summary>是否可清空。</summary>
     public bool Clearable { get => (bool)GetValue(ClearableProperty); set => SetValue(ClearableProperty, value); }
     /// <summary>回车触发搜索。</summary>
@@ -102,7 +112,11 @@ public class ElSearchBox : Control
         {
             _input.KeyDown += OnInputKeyDown;
         }
+
+        ElLocale.ApplyDefaultText(this, PlaceholderProperty, "el.common.search");
     }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e) => _debounceTimer?.Stop();
 
     /// <summary>主动触发搜索。</summary>
     public void RaiseSearch()

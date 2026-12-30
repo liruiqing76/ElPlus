@@ -498,6 +498,13 @@ QList<QPair<QString, Factory>> allWidgetFactories() {
         w->setDurationMs(128);
         return w;
     });
+    add(QStringLiteral("ElHeader"), [] {
+        auto* w = new ElHeader();
+        w->add(new ElText(QStringLiteral("头部")));
+        return w;
+    });
+    add(QStringLiteral("ElInput"), [] { return new ElInput(QStringLiteral("输入内容")); });
+    add(QStringLiteral("ElSidePanel"), [] { return new ElSidePanel(QStringLiteral("侧边面板")); });
     return list;
 }
 
@@ -520,7 +527,7 @@ void TestWidgets::allWpfControlsHaveFactories() {
     const QList<QPair<QString, Factory>> factories = allWidgetFactories();
     QSet<QString> names;
     for (const auto& entry : factories) names.insert(entry.first);
-    QCOMPARE(names.size(), 125);
+    QCOMPARE(names.size(), 128);
     // 关键名单抽查，防止漏项
     const QStringList required = {
         QStringLiteral("ElAffix"), QStringLiteral("ElAlert"), QStringLiteral("ElAnchor"), QStringLiteral("ElAvatar"),
@@ -532,7 +539,8 @@ void TestWidgets::allWpfControlsHaveFactories() {
         QStringLiteral("ElDialog"), QStringLiteral("ElDiffView"), QStringLiteral("ElDivider"), QStringLiteral("ElDrawer"),
         QStringLiteral("ElDropdown"), QStringLiteral("ElEmpty"), QStringLiteral("ElFooter"), QStringLiteral("ElForm"),
         QStringLiteral("ElFormItem"), QStringLiteral("ElGauge"), QStringLiteral("ElIcon"), QStringLiteral("ElImage"),
-        QStringLiteral("ElImageCropper"), QStringLiteral("ElInlineAiToolbar"), QStringLiteral("ElInputNumber"), QStringLiteral("ElInputTag"),
+        QStringLiteral("ElHeader"), QStringLiteral("ElImageCropper"), QStringLiteral("ElInlineAiToolbar"),
+        QStringLiteral("ElInput"), QStringLiteral("ElInputNumber"), QStringLiteral("ElInputTag"),
         QStringLiteral("ElLedLabel"), QStringLiteral("ElLink"), QStringLiteral("ElListBox"), QStringLiteral("ElLoading"),
         QStringLiteral("ElMain"), QStringLiteral("ElMarkdown"), QStringLiteral("ElMention"), QStringLiteral("ElMenu"),
         QStringLiteral("ElMessage"), QStringLiteral("ElMessageBox"), QStringLiteral("ElModelPicker"), QStringLiteral("ElNotification"),
@@ -541,6 +549,7 @@ void TestWidgets::allWpfControlsHaveFactories() {
         QStringLiteral("ElPromptComposer"), QStringLiteral("ElRadarChart"), QStringLiteral("ElRadio"), QStringLiteral("ElRadioButton"),
         QStringLiteral("ElRadioGroup"), QStringLiteral("ElRate"), QStringLiteral("ElReasoningTrace"), QStringLiteral("ElResult"),
         QStringLiteral("ElRichText"), QStringLiteral("ElRow"), QStringLiteral("ElScrollbar"), QStringLiteral("ElSearchBox"),
+        QStringLiteral("ElSidePanel"),
         QStringLiteral("ElSegmented"), QStringLiteral("ElSegmentedItem"), QStringLiteral("ElSelect"), QStringLiteral("ElSelectV2"),
         QStringLiteral("ElSignal"), QStringLiteral("ElSkeleton"), QStringLiteral("ElSkeletonItem"), QStringLiteral("ElSlider"),
         QStringLiteral("ElSpace"), QStringLiteral("ElSplitter"), QStringLiteral("ElStatistic"), QStringLiteral("ElStatusBar"),

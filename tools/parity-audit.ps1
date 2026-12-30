@@ -109,7 +109,7 @@ function Get-OptionsMembers {
     param([string]$Dir)
     $names = @{}
     Get-ChildItem $Dir -Recurse -Filter '*.cs' | ForEach-Object {
-        $text = Get-Content $_.FullName -Raw
+        $text = Get-Content $_.FullName -Raw -Encoding UTF8
         if ($text -match '(class|record)\s+El\w+(Options|Config|Props|Settings|Models?)\b') {
             [regex]::Matches($text, '(?m)^\s*public\s+[\w\<\>\?\[\]\.]+\s+(\w+)\s*(\{|=>)') |
                 ForEach-Object { $names[$_.Groups[1].Value] = $true }

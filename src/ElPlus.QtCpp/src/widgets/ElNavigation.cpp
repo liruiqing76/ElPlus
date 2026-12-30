@@ -30,11 +30,6 @@ double fontSizeOf(const ElWidget* w, const QString& prefix) {
     return scalar(w, prefix + w->sizeVariant());
 }
 
-QString elideText(const QFont& font, const QString& text, double width) {
-    const QFontMetricsF fm(font);
-    return fm.elidedText(text, Qt::ElideRight, qMax(0.0, width));
-}
-
 } // namespace
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -771,6 +766,7 @@ namespace {
 class MenuPopup : public ElOverlay {
 public:
     explicit MenuPopup(QWidget* parent = nullptr) : ElOverlay(parent) {
+        setAttribute(Qt::WA_DeleteOnClose, true);
         setPlacement(ElOverlayPlacement::BottomStart);
         setOffset(4);
     }
@@ -857,7 +853,7 @@ ElMenu::~ElMenu() {
     m_roots.clear();
     if (m_popup != nullptr) {
         if (auto* overlay = qobject_cast<ElOverlay*>(m_popup.data())) overlay->closeOverlay();
-        delete m_popup.data();
+        m_popup = nullptr;
     }
 }
 
@@ -981,9 +977,9 @@ void ElMenu::toggleSubmenu(ElSubMenu* submenu, const QRectF& rowRect) {
     if (isHorizontalPopupMode()) {
         if (m_popup != nullptr) {
             if (auto* overlay = qobject_cast<ElOverlay*>(m_popup.data())) overlay->closeOverlay();
-            delete m_popup.data();
+            m_popup = nullptr;
         }
-        auto* popup = new MenuPopup();
+        auto* popup = new MenuPopup(this);
         QList<MenuPopup::Entry> entries;
         std::function<void(const QList<ElMenuItem*>&, int)> collect = [&](const QList<ElMenuItem*>& items, int depth) {
             for (ElMenuItem* item : items) {
@@ -997,7 +993,12 @@ void ElMenu::toggleSubmenu(ElSubMenu* submenu, const QRectF& rowRect) {
         popup->setEntries(entries);
         popup->setMinimumWidth(scalar(this, QStringLiteral("ElMenuPopupMinWidth")));
         popup->setItemHeight(rowHeight());
-        popup->onSelect = [this](ElMenuItem* item) { selectItem(item); };
+        QPointer<ElMenu> self(this);
+        popup->onSelect = [self](ElMenuItem* item) {
+            if (self) {
+                self->selectItem(item);
+            }
+        };
         popup->setPlacement(m_mode == QLatin1String("horizontal") ? ElOverlayPlacement::BottomStart
                                                                   : ElOverlayPlacement::RightStart);
         popup->setOffset(4);
@@ -1681,7 +1682,7 @@ void ElAnchor::mouseReleaseEvent(QMouseEvent* event) {
 ElNotificationCenter::ElNotificationCenter(QWidget* parent) : ElWidget(parent) {
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
     setMouseTracking(true);
-    setFixedWidth(300);
+    setFixedWidth(qRound(tokenNumber(QStringLiteral("ElNotificationCenterWidth"))));
 }
 
 void ElNotificationCenter::addNotification(const ElNotificationItem& item) {
@@ -1719,18 +1720,19 @@ int ElNotificationCenter::unreadCount() const {
 }
 
 double ElNotificationCenter::itemHeight() const {
-    return 58;
+    return tokenNumber(QStringLiteral("ElNotificationCenterItemHeight"));
 }
 
 QSize ElNotificationCenter::sizeHint() const {
     const ElThickness pad = tokenThickness(QStringLiteral("ElNotificationCenterPadding"));
-    const double headerH = 32;
-    return QSize(300, qRound(pad.top + headerH + qMax(1, m_items.size()) * itemHeight() + pad.bottom));
+    const double headerH = tokenNumber(QStringLiteral("ElNotificationCenterHeaderHeight"));
+    return QSize(qRound(tokenNumber(QStringLiteral("ElNotificationCenterWidth"))),
+                 qRound(pad.top + headerH + qMax(1, m_items.size()) * itemHeight() + pad.bottom));
 }
 
 int ElNotificationCenter::itemAt(const QPointF& pos) const {
     const ElThickness pad = tokenThickness(QStringLiteral("ElNotificationCenterPadding"));
-    const double headerH = 32;
+    const double headerH = tokenNumber(QStringLiteral("ElNotificationCenterHeaderHeight"));
     const double y = pad.top + headerH;
     const int index = int((pos.y() - y) / itemHeight());
     if (index < 0 || index >= m_items.size()) return -1;
@@ -1750,8 +1752,8 @@ void ElNotificationCenter::paintContent(QPainter* painter) {
                                           qRound(scalar(this, QStringLiteral("ElNotificationCenterTitleFontWeight"))));
     const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElFontSizeBase")));
     const QFont small = makePixelFont(tokenNumber(QStringLiteral("ElFontSizeSmall")));
-    const double headerH = 32;
-    const QString title = m_title.isEmpty() ? localeText(QStringLiteral("el.notificationCenter.title"), QStringLiteral("通知")) : m_title;
+    const double headerH = tokenNumber(QStringLiteral("ElNotificationCenterHeaderHeight"));
+    const QString title = m_title.isEmpty() ? localeText(QStringLiteral("el.notification.title"), QStringLiteral("通知")) : m_title;
     const int unread = unreadCount();
     drawText(painter, QRectF(rect.left() + pad.left, rect.top() + pad.top, rect.width() - pad.left - pad.right, headerH),
              unread > 0 ? QStringLiteral("%1 (%2)").arg(title).arg(unread) : title,

@@ -188,19 +188,22 @@ public class ElPromptComposer : Control
         set => SetValue(SubmitOnEnterProperty, value);
     }
 
-    /// <summary>非流式状态下动作按钮的文案，默认“发送”。</summary>
+    /// <summary>非流式状态下动作按钮的文案，默认取 <see cref="ElLocale"/> 文案（中文为“发送”）。</summary>
     public string SendText
     {
-        get => (string?)GetValue(SendTextProperty) ?? string.Empty;
+        get => ElLocale.ReadDefaultText(this, SendTextProperty, "el.ai.composer.send");
         set => SetValue(SendTextProperty, value ?? string.Empty);
     }
 
-    /// <summary>流式状态下动作按钮的文案，默认“停止”。</summary>
+    /// <summary>流式状态下动作按钮的文案，默认取 <see cref="ElLocale"/> 文案（中文为“停止”）。</summary>
     public string StopText
     {
-        get => (string?)GetValue(StopTextProperty) ?? string.Empty;
+        get => ElLocale.ReadDefaultText(this, StopTextProperty, "el.ai.composer.stop");
         set => SetValue(StopTextProperty, value ?? string.Empty);
     }
+
+    /// <summary>附件移除按钮的提示文案，取当前 <see cref="ElLocale"/>（中文为“移除附件”）。</summary>
+    public string RemoveAttachmentToolTip => ElLocale.For(this).Get("el.ai.composer.removeAttachment");
 
     /// <summary>是否可提交（文本非空白且未在流式中），默认 false（只读）。</summary>
     public bool CanSubmit => (bool)GetValue(CanSubmitProperty);
@@ -269,6 +272,8 @@ public class ElPromptComposer : Control
     /// <inheritdoc />
     public override void OnApplyTemplate()
     {
+        ElLocale.ApplyDefaultText(this, SendTextProperty, "el.ai.composer.send");
+        ElLocale.ApplyDefaultText(this, StopTextProperty, "el.ai.composer.stop");
         if (_input is not null)
         {
             _input.PreviewKeyDown -= OnInputPreviewKeyDown;

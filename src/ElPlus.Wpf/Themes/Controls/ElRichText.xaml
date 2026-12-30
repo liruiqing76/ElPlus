@@ -197,12 +197,12 @@
                                     <Button x:Name="PART_Link"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             ToolTip="插入链接">
-                                        <el:ElIcon Data="{x:Static icons:ElIcons.Link}" IconSize="14" />
+                                        <el:ElIcon Data="{x:Static icons:ElIcons.Link}" IconSize="{DynamicResource ElRichTextToolbarIconSize}" />
                                     </Button>
                                     <Button x:Name="PART_Image"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             ToolTip="插入图片">
-                                        <el:ElIcon Data="{x:Static icons:ElIcons.Picture}" IconSize="14" />
+                                        <el:ElIcon Data="{x:Static icons:ElIcons.Picture}" IconSize="{DynamicResource ElRichTextToolbarIconSize}" />
                                     </Button>
                                     <Button x:Name="PART_Undo"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"

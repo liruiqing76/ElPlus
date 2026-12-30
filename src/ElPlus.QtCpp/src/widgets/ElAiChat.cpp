@@ -54,10 +54,10 @@ ElChatStream::ElChatStream(QWidget* parent) : ElWidget(parent) {
 QString ElChatStream::authorName(const ElChatMessage& message) const {
     if (!message.name.isEmpty()) return message.name;
     const QString role = message.role.toLower();
-    if (role == QLatin1String("user")) return localeText(QStringLiteral("el.chat.user"), QStringLiteral("用户"));
-    if (role == QLatin1String("system")) return localeText(QStringLiteral("el.chat.system"), QStringLiteral("系统"));
-    if (role == QLatin1String("tool")) return localeText(QStringLiteral("el.chat.tool"), QStringLiteral("工具"));
-    return localeText(QStringLiteral("el.chat.assistant"), QStringLiteral("助手"));
+    if (role == QLatin1String("user")) return localeText(QStringLiteral("el.ai.chat.role.user"), QStringLiteral("用户"));
+    if (role == QLatin1String("system")) return localeText(QStringLiteral("el.ai.chat.role.system"), QStringLiteral("系统"));
+    if (role == QLatin1String("tool")) return localeText(QStringLiteral("el.ai.chat.role.tool"), QStringLiteral("工具"));
+    return localeText(QStringLiteral("el.ai.chat.role.assistant"), QStringLiteral("助手"));
 }
 
 int ElChatStream::addMessage(const QString& role, const QString& content, const QString& name,
@@ -328,8 +328,8 @@ QRectF ElPromptComposer::actionButtonRect() const {
     const QRectF footer = footerRect();
     const QFont font = makePixelFont(scalar(this, QStringLiteral("ElPromptComposerActionFontSize")));
     const QFontMetricsF fm(font);
-    const QString label = m_loading ? localeText(QStringLiteral("el.common.stop"), QStringLiteral("停止"))
-                                    : localeText(QStringLiteral("el.common.send"), QStringLiteral("发送"));
+    const QString label = m_loading ? localeText(QStringLiteral("el.ai.composer.stop"), QStringLiteral("停止"))
+                                    : localeText(QStringLiteral("el.ai.composer.send"), QStringLiteral("发送"));
     const ElThickness aPad = tokenThickness(QStringLiteral("ElPromptComposerActionPadding"));
     const double w = qMax(footer.height(), fm.horizontalAdvance(label) + aPad.left + aPad.right + 16);
     return QRectF(footer.right() - w, footer.top(), w, footer.height());
@@ -385,7 +385,7 @@ void ElPromptComposer::paintContent(QPainter* painter) {
     const double hintX = modelRect.right() + tokenThickness(QStringLiteral("ElPromptComposerHintMargin")).left;
     const QRectF action = actionButtonRect();
     if (action.left() - hintX > 40) {
-        const QString hint = localeText(QStringLiteral("el.promptComposer.hint"),
+        const QString hint = localeText(QStringLiteral("el.ai.composer.hint"),
                                         QStringLiteral("Enter 发送 · Shift+Enter 换行"));
         drawText(painter, QRectF(hintX, footer.top(), qMax(0.0, action.left() - hintX - 8), actionH),
                  hint, footerFont, color(QStringLiteral("TextPlaceholder")),
@@ -470,7 +470,7 @@ void ElPromptComposer::submit() {
 // ElReasoningTrace
 // ═══════════════════════════════════════════════════════════════════════════
 ElReasoningTrace::ElReasoningTrace(const QString& title, QWidget* parent)
-    : ElWidget(parent), m_title(title.isEmpty() ? localeText(QStringLiteral("el.reasoning.title"), QStringLiteral("思考过程")) : title) {
+    : ElWidget(parent), m_title(title.isEmpty() ? localeText(QStringLiteral("el.ai.trace.title"), QStringLiteral("思考过程")) : title) {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setMouseTracking(true);
 }
@@ -558,8 +558,8 @@ void ElReasoningTrace::paintContent(QPainter* painter) {
     const double titleX = header.left() + hPad.left + arrow + tokenThickness(QStringLiteral("ElReasoningTraceTitleGap")).left;
     const QFont summaryFont = makePixelFont(scalar(this, QStringLiteral("ElReasoningTraceSummaryFontSize")));
     const QString summary = m_streaming
-        ? localeText(QStringLiteral("el.reasoning.thinking"), QStringLiteral("思考中…"))
-        : QStringLiteral("%1 %2").arg(m_steps.size()).arg(localeText(QStringLiteral("el.reasoning.steps"), QStringLiteral("步")));
+        ? localeText(QStringLiteral("el.ai.trace.thinking"), QStringLiteral("思考中…"))
+        : QStringLiteral("%1 %2").arg(m_steps.size()).arg(localeText(QStringLiteral("el.ai.trace.steps"), QStringLiteral("步")));
     const double summaryW = QFontMetricsF(summaryFont).horizontalAdvance(summary) + 14;
     drawText(painter, QRectF(titleX, header.top(), qMax(0.0, header.width() - (titleX - header.left()) - summaryW - hPad.right),
                              header.height()), m_title, titleFont, color(QStringLiteral("TextPrimary")),
@@ -621,10 +621,10 @@ void ElReasoningTrace::paintContent(QPainter* painter) {
                      color(QStringLiteral("TextPlaceholder")), int(Qt::AlignRight | Qt::AlignVCenter));
             statusRight -= durW + tokenThickness(QStringLiteral("ElReasoningTraceStepDurationGap")).left;
         }
-        const QString statusText = status == QLatin1String("running") ? localeText(QStringLiteral("el.common.running"), QStringLiteral("进行中"))
-                                  : status == QLatin1String("done") || status == QLatin1String("success") ? localeText(QStringLiteral("el.common.done"), QStringLiteral("已完成"))
-                                  : status == QLatin1String("error") || status == QLatin1String("failed") ? localeText(QStringLiteral("el.common.failed"), QStringLiteral("失败"))
-                                  : localeText(QStringLiteral("el.common.pending"), QStringLiteral("等待中"));
+        const QString statusText = status == QLatin1String("running") ? localeText(QStringLiteral("el.ai.step.running"), QStringLiteral("进行中"))
+                                  : status == QLatin1String("done") || status == QLatin1String("success") ? localeText(QStringLiteral("el.ai.step.success"), QStringLiteral("已完成"))
+                                  : status == QLatin1String("error") || status == QLatin1String("failed") ? localeText(QStringLiteral("el.ai.step.error"), QStringLiteral("失败"))
+                                  : localeText(QStringLiteral("el.ai.step.pending"), QStringLiteral("等待中"));
         const double stW = QFontMetricsF(statusFont).horizontalAdvance(statusText);
         drawText(painter, QRectF(statusRight - stW, y, stW, tfm.height()), statusText, statusFont,
                  status == QLatin1String("pending") ? color(QStringLiteral("TextPlaceholder")) : dotCol,
@@ -695,9 +695,9 @@ void ElToolCallCard::toggle() { setExpanded(!m_expanded); }
 
 QString ElToolCallCard::statusDisplay() const {
     const QString s = m_status.toLower();
-    if (s == QLatin1String("running")) return localeText(QStringLiteral("el.common.running"), QStringLiteral("运行中"));
-    if (s == QLatin1String("error") || s == QLatin1String("failed")) return localeText(QStringLiteral("el.common.failed"), QStringLiteral("失败"));
-    if (s == QLatin1String("success") || s == QLatin1String("done")) return localeText(QStringLiteral("el.common.success"), QStringLiteral("成功"));
+    if (s == QLatin1String("running")) return localeText(QStringLiteral("el.ai.step.running"), QStringLiteral("运行中"));
+    if (s == QLatin1String("error") || s == QLatin1String("failed")) return localeText(QStringLiteral("el.ai.step.error"), QStringLiteral("失败"));
+    if (s == QLatin1String("success") || s == QLatin1String("done")) return localeText(QStringLiteral("el.ai.tool.success"), QStringLiteral("成功"));
     return m_status;
 }
 
@@ -807,11 +807,11 @@ void ElToolCallCard::paintContent(QPainter* painter) {
                  text, codeFont, textColor, int(Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap), false);
         y += codeH + sectionMargin.bottom;
     };
-    drawSection(localeText(QStringLiteral("el.toolCall.arguments"), QStringLiteral("参数")), m_arguments,
+    drawSection(localeText(QStringLiteral("el.common.arguments"), QStringLiteral("参数")), m_arguments,
                 color(QStringLiteral("TextRegular")));
     const bool error = m_status.compare(QLatin1String("Error"), Qt::CaseInsensitive) == 0
                     || m_status.compare(QLatin1String("Failed"), Qt::CaseInsensitive) == 0;
-    drawSection(localeText(QStringLiteral("el.toolCall.result"), QStringLiteral("结果")), m_result,
+    drawSection(localeText(QStringLiteral("el.common.result"), QStringLiteral("结果")), m_result,
                 error ? color(QStringLiteral("Danger")) : color(QStringLiteral("TextRegular")));
     Q_UNUSED(statusReserve); Q_UNUSED(nfm);
 }
@@ -889,7 +889,7 @@ void ElContextMeter::paintContent(QPainter* painter) {
                                             qRound(scalar(this, QStringLiteral("ElContextMeterPercentFontWeight"))));
         const double rowH = qMax(QFontMetricsF(titleFont).height(), QFontMetricsF(pctFont).height());
         drawText(painter, QRectF(pad.left, y, innerW * 0.5, rowH),
-                 localeText(QStringLiteral("el.contextMeter.title"), QStringLiteral("上下文用量")),
+                 localeText(QStringLiteral("el.ai.context.title"), QStringLiteral("上下文用量")),
                  titleFont, color(QStringLiteral("TextPrimary")), int(Qt::AlignLeft | Qt::AlignVCenter), true);
         const QString pct = QString::number(qRound(r * 100.0)) + QStringLiteral("%");
         const double pctW = QFontMetricsF(pctFont).horizontalAdvance(pct);

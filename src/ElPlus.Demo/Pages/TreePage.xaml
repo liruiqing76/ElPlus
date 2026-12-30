@@ -55,6 +55,27 @@
                     </StackPanel>
                 </StackPanel>
             </ContentControl>
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               Text="&lt;el:ElTree x:Name=&quot;DemoTree&quot; Height=&quot;320&quot; Checkable=&quot;True&quot; Filterable=&quot;True&quot; DefaultExpandAll=&quot;True&quot; Data=&quot;{Binding Nodes}&quot; /&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElTree x:Name=&quot;StrictTree&quot; Checkable=&quot;True&quot; CheckStrictly=&quot;True&quot; Size=&quot;Small&quot; /&gt;" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="&lt;el:ElTree x:Name=&quot;LazyTree&quot; Height=&quot;320&quot; LoadChildren=&quot;OnLoadChildren&quot; /&gt;" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -725,8 +725,8 @@ ElApprovalCard::ElApprovalCard(const QString& title, QWidget* parent)
     : ElWidget(parent), m_title(title) {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setMouseTracking(true);
-    m_approveText = localeText(QStringLiteral("el.common.approve"), QStringLiteral("批准"));
-    m_rejectText = localeText(QStringLiteral("el.common.reject"), QStringLiteral("拒绝"));
+    m_approveText = localeText(QStringLiteral("el.ai.approval.approve"), QStringLiteral("批准"));
+    m_rejectText = localeText(QStringLiteral("el.ai.approval.reject"), QStringLiteral("拒绝"));
 }
 
 void ElApprovalCard::setStatus(const QString& status) { m_status = status; updateGeometry(); update(); }
@@ -855,9 +855,9 @@ void ElApprovalCard::paintContent(QPainter* painter) {
     const QString statusKey = m_status.compare(QLatin1String("Approved"), Qt::CaseInsensitive) == 0 ? QStringLiteral("Success")
                             : m_status.compare(QLatin1String("Rejected"), Qt::CaseInsensitive) == 0 ? QStringLiteral("Danger")
                             : QStringLiteral("Warning");
-    const QString badgeText = m_status.compare(QLatin1String("Approved"), Qt::CaseInsensitive) == 0 ? localeText(QStringLiteral("el.approval.approved"), QStringLiteral("已批准"))
-                            : m_status.compare(QLatin1String("Rejected"), Qt::CaseInsensitive) == 0 ? localeText(QStringLiteral("el.approval.rejected"), QStringLiteral("已拒绝"))
-                            : localeText(QStringLiteral("el.approval.pending"), QStringLiteral("待审批"));
+    const QString badgeText = m_status.compare(QLatin1String("Approved"), Qt::CaseInsensitive) == 0 ? localeText(QStringLiteral("el.ai.decision.approved"), QStringLiteral("已批准"))
+                            : m_status.compare(QLatin1String("Rejected"), Qt::CaseInsensitive) == 0 ? localeText(QStringLiteral("el.ai.decision.rejected"), QStringLiteral("已拒绝"))
+                            : localeText(QStringLiteral("el.ai.diff.pending"), QStringLiteral("待审批"));
     const ElThickness bPad = tokenThickness(QStringLiteral("ElApprovalCardBadgePadding"));
     const QFont badgeFont = makePixelFont(scalar(this, QStringLiteral("ElApprovalCardBadgeFontSize")),
                                           qRound(scalar(this, QStringLiteral("ElApprovalCardBadgeFontWeight"))));
@@ -927,10 +927,10 @@ void ElApprovalCard::paintContent(QPainter* painter) {
         const double rh = rPad.top + rPad.bottom + QFontMetricsF(resultFont).height();
         const QRectF resultRect(pad.left, y, innerW, rh);
         const QString resultText = m_status.compare(QLatin1String("Approved"), Qt::CaseInsensitive) == 0
-            ? localeText(QStringLiteral("el.approval.resultApproved"), QStringLiteral("已批准该操作"))
+            ? localeText(QStringLiteral("el.ai.decision.approved"), QStringLiteral("已批准该操作"))
             : m_status.compare(QLatin1String("Rejected"), Qt::CaseInsensitive) == 0
-              ? localeText(QStringLiteral("el.approval.resultRejected"), QStringLiteral("已拒绝该操作"))
-              : localeText(QStringLiteral("el.approval.readonly"), QStringLiteral("只读状态"));
+              ? localeText(QStringLiteral("el.ai.decision.rejected"), QStringLiteral("已拒绝该操作"))
+              : localeText(QStringLiteral("el.ai.approval.readonly"), QStringLiteral("只读状态"));
         paintBox(painter, resultRect, color(keyLightBg(statusKey)), kTransparent, 0,
                  scalar(this, QStringLiteral("ElApprovalCardResultRadius")));
         drawText(painter, resultRect.adjusted(rPad.left, 0, -rPad.right, 0), resultText, resultFont,

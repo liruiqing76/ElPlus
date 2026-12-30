@@ -64,6 +64,27 @@
                     </el:ElSpace>
                 </StackPanel>
             </ContentControl>
+
+            <!-- XAML 片段 -->
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML / C# 用法" />
+                    <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                            Background="{DynamicResource ElBrushFillLight}">
+                        <StackPanel>
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}"
+                               Text="var window = ElWindowService.Show(new ElWindowOptions { Title = &quot;独立窗口&quot;, Width = 420, Height = 260, Owner = owner, Content = content });" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="var result = ElSystemMessage.Show(&quot;操作成功&quot;, &quot;提示&quot;, ElSystemMessageIcon.Information, ElSystemMessageButtons.Ok, owner);" />
+                    <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
+                               Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
+                               Text="ElSystemNotification.Show(new ElSystemNotificationOptions { Title = &quot;构建完成&quot;, Message = &quot;ElPlus.sln 已通过&quot;, Owner = owner });" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

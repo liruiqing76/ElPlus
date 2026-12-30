@@ -78,12 +78,17 @@ internal static class DemoPageService
         var entry = regex.Matches(source)
             .Cast<Match>()
             .FirstOrDefault(m => m.Groups["key"].Value == key);
-        if (entry is null)
+        var pageClass = entry?.Groups["page"].Value;
+        if (pageClass is null && key == "overview")
+        {
+            // 两端导航的默认分支均落到 OverviewPage，源码里没有显式 overview case。
+            pageClass = "OverviewPage";
+        }
+
+        if (pageClass is null)
         {
             return;
         }
-
-        var pageClass = entry.Groups["page"].Value;
         var files = new List<string>();
         if (isWpf)
         {
@@ -145,10 +150,16 @@ internal static class DemoPageService
             return Array.Empty<string>();
         }
 
-        return regex.Matches(File.ReadAllText(full))
+        var keys = regex.Matches(File.ReadAllText(full))
             .Cast<Match>()
             .Select(m => m.Groups["key"].Value)
             .Distinct(StringComparer.Ordinal)
             .ToList();
+        if (!keys.Contains("overview", StringComparer.Ordinal))
+        {
+            keys.Insert(0, "overview");
+        }
+
+        return keys;
     }
 }

@@ -24,7 +24,8 @@ public class ElSuggestionChips : ElControlBase
     private const float BorderWidthDip = 1f;
 
     private readonly ObservableCollection<ElSuggestionItem> _items = new();
-    private string _header = "试试这样问";
+    private string _header = string.Empty;
+    private bool _headerSet;
     private int _hoverIndex = -1;
     private int _pressedIndex = -1;
     private int _selectedIndex = -1;
@@ -40,20 +41,21 @@ public class ElSuggestionChips : ElControlBase
         UpdatePreferredHeight();
     }
 
-    /// <summary>标题文案，默认“试试这样问”；null 或空表示不展示标题。</summary>
-    [DefaultValue("试试这样问")]
+    /// <summary>标题文案，默认取 <see cref="ElWinLocale"/> 文案（中文为“试试这样问”）；null 或空表示不展示标题。</summary>
+    [DefaultValue("")]
     public string Header
     {
-        get => _header;
+        get => _headerSet ? _header : ElWinLocale.Current.Get("el.ai.chips.header");
         set
         {
             var next = value ?? string.Empty;
-            if (_header == next)
+            if (_headerSet && _header == next)
             {
                 return;
             }
 
             _header = next;
+            _headerSet = true;
             UpdatePreferredHeight();
             Invalidate();
         }
@@ -103,6 +105,14 @@ public class ElSuggestionChips : ElControlBase
     protected override void OnThemeChanged()
     {
         base.OnThemeChanged();
+        UpdatePreferredHeight();
+        Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLocaleChanged()
+    {
+        base.OnLocaleChanged();
         UpdatePreferredHeight();
         Invalidate();
     }

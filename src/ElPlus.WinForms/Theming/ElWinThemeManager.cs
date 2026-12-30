@@ -47,16 +47,28 @@ public static class ElWinThemeManager
     public static void Apply(string name) => Apply(ElBuiltInThemes.Find(name));
 
     /// <summary>应用主题规格。</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="spec"/> 为 null。</exception>
+    /// <exception cref="InvalidOperationException">主题包含未知的标量 / 内边距令牌，或颜色覆盖非法。</exception>
+    /// <remarks>先校验并构造新主题快照，成功后才替换全局状态（失败保持原主题不变）；旧主题字体在通知刷新后释放。</remarks>
     public static void Apply(ElThemeSpec spec)
     {
         ElGuard.ThrowIfNull(spec);
+        ElWinTheme next;
+        ElWinTheme previous;
         lock (Gate)
         {
+            // 先在锁内完整构造（含未知令牌 / 别名环 / 颜色校验），失败时不得改动 _spec / _current。
+            next = new ElWinTheme(spec);
+            previous = _current;
             _spec = spec;
-            _current = new ElWinTheme(spec);
+            _current = next;
         }
 
         ThemeChanged?.Invoke(null, EventArgs.Empty);
+        if (!ReferenceEquals(previous, next))
+        {
+            previous.Dispose();
+        }
     }
 
     /// <summary>切换主题的明暗模式，保留当前主题的颜色与标量覆盖。</summary>

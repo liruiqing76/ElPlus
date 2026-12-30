@@ -4,8 +4,13 @@
 #include "ElPlus/ElPainting.h"
 
 #include <QCursor>
+#include <QDragEnterEvent>
+#include <QDropEvent>
 #include <QEvent>
+#include <QFileInfo>
 #include <QFontMetricsF>
+#include <QMimeData>
+#include <QUrl>
 #include <QFrame>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -69,11 +74,14 @@ public:
     QString optionRadiusToken;
     QString emptyFontToken;
     QString paddingTokenName = QStringLiteral("ElPopupPadding");
+    QString maxHeightToken;
     double widthOverride = 0;
+    double scroll = 0;
     std::function<void(const Entry&)> onSelect;
     int hoverIndex = -1;
 
-    SimpleListPopup() {
+    explicit SimpleListPopup(QWidget* parent = nullptr) : ElOverlay(parent) {
+        setAttribute(Qt::WA_DeleteOnClose, true);
         setShowArrow(false);
         setMouseTracking(true);
     }
@@ -101,13 +109,19 @@ public:
                 width = qMax(width, rowWidth);
             }
         }
+        if (!maxHeightToken.isEmpty()) {
+            const double maxHeight = scalar(this, maxHeightToken);
+            if (maxHeight > 0) {
+                height = qMin(height, maxHeight);
+            }
+        }
         return QSize(qRound(width), qRound(height));
     }
 
     void paintBody(QPainter* painter, const QRectF& content) override {
         if (entries.isEmpty()) {
             const QFont emptyFont = makePixelFont(tokenNumber(emptyFontToken));
-            drawText(painter, content, localeText(QStringLiteral("el.select.noData"),
+            drawText(painter, content, localeText(QStringLiteral("el.common.noData"),
                                                   QStringLiteral("无数据")),
                      emptyFont, color(QStringLiteral("TextPlaceholder")),
                      int(Qt::AlignCenter), true);
@@ -119,10 +133,14 @@ public:
         const double radius = scalar(this, optionRadiusToken);
         painter->save();
         painter->setClipRect(content);
-        double y = content.top();
+        double y = content.top() - scroll;
         for (int i = 0; i < entries.size(); ++i) {
             const Entry& entry = entries.at(i);
             const QRectF row(content.left(), y, content.width(), itemHeight);
+            if (row.bottom() < content.top() || row.top() > content.bottom()) {
+                y += itemHeight;
+                continue;
+            }
             if (i == hoverIndex && !entry.disabled) {
                 paintBox(painter, row, color(QStringLiteral("FillLight")), kTransparent, 0, radius);
             }
@@ -151,6 +169,22 @@ public:
         ElOverlay::mouseMoveEvent(event);
     }
 
+    void wheelEvent(QWheelEvent* event) override {
+        const double itemHeight = scalar(this, itemHeightToken);
+        if (itemHeight <= 0) {
+            ElOverlay::wheelEvent(event);
+            return;
+        }
+        const ElThickness pad = tokenThickness(paddingTokenName);
+        const double viewHeight = qMax(0.0, height() - pad.top - pad.bottom);
+        const double contentHeight = itemHeight * entries.size();
+        const double maxScroll = qMax(0.0, contentHeight - viewHeight);
+        const double delta = event->angleDelta().y() / 120.0 * itemHeight * 3.0;
+        scroll = qBound(0.0, scroll - delta, maxScroll);
+        update();
+        event->accept();
+    }
+
     void mouseReleaseEvent(QMouseEvent* event) override {
         if (event->button() == Qt::LeftButton) {
             const int row = rowAt(event->position());
@@ -177,7 +211,7 @@ private:
         if (!content.contains(pos)) return -1;
         const double itemHeight = scalar(this, itemHeightToken);
         if (itemHeight <= 0) return -1;
-        return int((pos.y() - content.top()) / itemHeight);
+        return int((pos.y() - content.top() + scroll) / itemHeight);
     }
 };
 
@@ -437,6 +471,11 @@ void ElInput::onEditorTextChanged() {
     emit textChanged(text());
 }
 
+void ElInput::onThemeChanged() {
+    applyEditorStyle();
+    layoutEditor();
+}
+
 void ElInput::resizeEvent(QResizeEvent* event) {
     ElWidget::resizeEvent(event);
     layoutEditor();
@@ -647,6 +686,10 @@ QRectF ElInputNumber::increaseRect() const {
     return QRectF(this->width() - width - 1, 1, width, height() - 2);
 }
 
+void ElInputNumber::onThemeChanged() {
+    applyEditorStyle();
+}
+
 void ElInputNumber::resizeEvent(QResizeEvent* event) {
     ElWidget::resizeEvent(event);
     if (m_editor != nullptr) {
@@ -782,7 +825,12 @@ QSize ElSelect::sizeHint() const {
 
 void ElSelect::openPopup() {
     if (isPopupOpen()) return;
-    auto* popup = new SimpleListPopup();
+    if (!m_popup.isNull()) {
+        if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+        m_popup = nullptr;
+    }
+    auto* popup = new SimpleListPopup(this);
+    popup->maxHeightToken = dropdownMaxHeightToken();
     popup->itemHeightToken = optionHeightToken();
     popup->optionPaddingToken = optionPaddingToken();
     popup->optionFontToken = optionFontToken();
@@ -800,10 +848,13 @@ void ElSelect::openPopup() {
         entry.selected = (option.value == m_value);
         popup->entries.append(entry);
     }
-    popup->onSelect = [this](const SimpleListPopup::Entry& entry) {
-        setValue(entry.value);
+    QPointer<ElSelect> self(this);
+    popup->onSelect = [self](const SimpleListPopup::Entry& entry) {
+        if (self) {
+            self->setValue(entry.value);
+        }
     };
-    connect(popup, &ElOverlay::closed, this, [this]() { update(); });
+    connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
     m_popup = popup;
     popup->showAt(this);
     update();
@@ -911,6 +962,7 @@ void ElAutoComplete::setText(const QString& value) {
     m_editor->setText(value);
     m_syncing = false;
     update();
+    emit textChanged(value);
 }
 
 void ElAutoComplete::setPlaceholder(const QString& placeholder) {
@@ -941,7 +993,6 @@ void ElAutoComplete::layoutEditor() {
     if (m_editor == nullptr) return;
     const QString suffix = sizeVariant();
     const ElThickness padding = tokenThickness(QStringLiteral("ElAutoCompletePadding") + suffix);
-    const double clearBox = scalar(this, QStringLiteral("ElAutoCompleteClearBoxSize"));
     double right = width() - padding.right;
     if (!m_clearRect.isNull()) right = qMin(right, m_clearRect.left() - 4);
     m_editor->setGeometry(qRound(padding.left), qRound(padding.top),
@@ -963,7 +1014,12 @@ void ElAutoComplete::showSuggestions() {
         }
         return;
     }
-    auto* popup = new SimpleListPopup();
+    if (!m_popup.isNull()) {
+        if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+        m_popup = nullptr;
+    }
+    auto* popup = new SimpleListPopup(this);
+    popup->maxHeightToken = QStringLiteral("ElAutoCompleteDropdownMaxHeight");
     popup->itemHeightToken = QStringLiteral("ElAutoCompleteOptionHeight");
     popup->optionPaddingToken = QStringLiteral("ElAutoCompleteOptionPadding");
     popup->optionFontToken = QStringLiteral("ElAutoCompleteOptionFontSize");
@@ -979,14 +1035,25 @@ void ElAutoComplete::showSuggestions() {
         entry.value = item;
         popup->entries.append(entry);
     }
-    popup->onSelect = [this](const SimpleListPopup::Entry& entry) {
-        setText(entry.value);
-        emit selected(entry.value);
-        m_editor->setFocus();
+    QPointer<ElAutoComplete> self(this);
+    popup->onSelect = [self](const SimpleListPopup::Entry& entry) {
+        if (!self) {
+            return;
+        }
+        self->setText(entry.value);
+        emit self->selected(entry.value);
+        if (self->m_editor != nullptr) {
+            self->m_editor->setFocus();
+        }
     };
     connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; });
     m_popup = popup;
     popup->showAt(this);
+}
+
+void ElAutoComplete::onThemeChanged() {
+    applyEditorStyle();
+    layoutEditor();
 }
 
 void ElAutoComplete::resizeEvent(QResizeEvent* event) {
@@ -1059,12 +1126,51 @@ ElCascader::ElCascader(QWidget* parent) : ElWidget(parent) {
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
 }
 
-void ElCascader::setOptions(const QList<ElCascaderOption>& options) { m_options = options; update(); }
+void ElCascader::setOptions(const QList<ElCascaderOption>& options) {
+    m_options = options;
+    if (!m_value.isEmpty()) {
+        m_valuePath = resolvePath(m_value);
+    }
+    update();
+}
 
 void ElCascader::setValue(const QString& value) {
     m_value = value;
-    m_valuePath.clear();
+    m_valuePath = resolvePath(value);
     update();
+}
+
+bool ElCascader::findPath(const QList<ElCascaderOption>& options, const QString& value,
+                          QStringList* prefix, QStringList* out) const {
+    for (const ElCascaderOption& option : options) {
+        QStringList path = *prefix;
+        path.append(option.value);
+        if (option.value == value && option.children.isEmpty()) {
+            *out = path;
+            return true;
+        }
+        if (!option.children.isEmpty()) {
+            *prefix = path;
+            const bool found = findPath(option.children, value, prefix, out);
+            prefix->removeLast();
+            if (found) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+QStringList ElCascader::resolvePath(const QString& value) const {
+    if (value.isEmpty()) {
+        return QStringList();
+    }
+    QStringList prefix;
+    QStringList out;
+    if (findPath(m_options, value, &prefix, &out)) {
+        return out;
+    }
+    return QStringList();
 }
 
 void ElCascader::setValuePath(const QStringList& path) {
@@ -1095,7 +1201,7 @@ void ElCascader::flatten(const QList<ElCascaderOption>& options, const QStringLi
 }
 
 QString ElCascader::displayText() const {
-    if (m_valuePath.isEmpty()) return m_placeholder;
+    if (m_valuePath.isEmpty()) return m_value.isEmpty() ? m_placeholder : m_value;
     QList<FlatEntry> entries;
     flatten(m_options, QStringList(), QStringList(), &entries);
     for (const FlatEntry& entry : entries) {
@@ -1140,7 +1246,12 @@ void ElCascader::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton && isEnabled()) {
         QList<FlatEntry> entries;
         flatten(m_options, QStringList(), QStringList(), &entries);
-        auto* popup = new SimpleListPopup();
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new SimpleListPopup(this);
+        popup->maxHeightToken = QStringLiteral("ElCascaderDropdownMaxHeight");
         popup->itemHeightToken = QStringLiteral("ElCascaderOptionHeight");
         popup->optionPaddingToken = QStringLiteral("ElCascaderOptionPadding");
         popup->optionFontToken = QStringLiteral("ElCascaderOptionFontSize");
@@ -1158,11 +1269,15 @@ void ElCascader::mouseReleaseEvent(QMouseEvent* event) {
             entry.selected = item.path == m_valuePath;
             popup->entries.append(entry);
         }
-        popup->onSelect = [this, entries](const SimpleListPopup::Entry& selected) {
+        QPointer<ElCascader> self(this);
+        popup->onSelect = [self, entries](const SimpleListPopup::Entry& selected) {
+            if (!self) {
+                return;
+            }
             for (const FlatEntry& item : entries) {
                 if (item.path.join(QStringLiteral("/")) == selected.value) {
-                    setValuePath(item.path);
-                    emit valueChanged(item.path);
+                    self->setValuePath(item.path);
+                    emit self->valueChanged(item.path);
                     break;
                 }
             }
@@ -1244,7 +1359,12 @@ void ElTreeSelect::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton && isEnabled()) {
         QList<FlatNode> flat;
         flatten(m_nodes, 0, &flat);
-        auto* popup = new SimpleListPopup();
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new SimpleListPopup(this);
+        popup->maxHeightToken = QStringLiteral("ElTreeSelectDropdownMaxHeight");
         popup->itemHeightToken = QStringLiteral("ElTreeSelectNodeHeight");
         popup->optionPaddingToken = QStringLiteral("ElTreeSelectNodePadding");
         popup->optionFontToken = QStringLiteral("ElTreeSelectNodeFontSize");
@@ -1254,7 +1374,6 @@ void ElTreeSelect::mouseReleaseEvent(QMouseEvent* event) {
         popup->widthOverride = width();
         popup->setPlacement(ElOverlayPlacement::BottomStart);
         popup->setOffset(qRound(scalar(this, QStringLiteral("ElTreeSelectDropdownOffset"))));
-        const double indent = scalar(this, QStringLiteral("ElTreeSelectIndent"));
         for (const FlatNode& node : flat) {
             SimpleListPopup::Entry entry;
             entry.text = QString(node.depth * 2, QLatin1Char(' ')) + node.label;
@@ -1263,7 +1382,14 @@ void ElTreeSelect::mouseReleaseEvent(QMouseEvent* event) {
             entry.selected = node.value == m_value;
             popup->entries.append(entry);
         }
-        popup->onSelect = [this](const SimpleListPopup::Entry& entry) { setValue(entry.value); };
+        QPointer<ElTreeSelect> self(this);
+        popup->onSelect = [self](const SimpleListPopup::Entry& entry) {
+            if (!self || self->value() == entry.value) {
+                return;
+            }
+            self->setValue(entry.value);
+            emit self->valueChanged(entry.value);
+        };
         connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
         m_popup = popup;
         popup->showAt(this);
@@ -1342,7 +1468,7 @@ void ElColorPicker::paintContent(QPainter* painter) {
     const QFont font = makeFont(QStringLiteral("ElColorPickerFontSize") + suffix);
     drawText(painter, QRectF(swatchRect.right() + gap, 0,
                              qMax(0.0, width() - swatchRect.right() - gap - padding.right - icon - gap), height),
-             m_color.isEmpty() ? localeText(QStringLiteral("el.colorPicker.empty"), QStringLiteral("选择颜色"))
+             m_color.isEmpty() ? localeText(QStringLiteral("el.colorpicker.select"), QStringLiteral("选择颜色"))
                                : m_color.toUpper(),
              font, color(QStringLiteral("TextRegular")), int(Qt::AlignLeft | Qt::AlignVCenter), true);
 }
@@ -1355,7 +1481,11 @@ void ElColorPicker::mouseReleaseEvent(QMouseEvent* event) {
             event->accept();
             return;
         }
-        auto* popup = new SimpleListPopup();
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new SimpleListPopup(this);
         popup->itemHeightToken = QStringLiteral("ElColorPickerInputHeight");
         popup->optionPaddingToken = QStringLiteral("ElColorPickerInputPadding");
         popup->optionFontToken = QStringLiteral("ElColorPickerInputFontSize");
@@ -1379,7 +1509,12 @@ void ElColorPicker::mouseReleaseEvent(QMouseEvent* event) {
             popup->entries.append(entry);
         }
         Q_UNUSED(itemH);
-        popup->onSelect = [this](const SimpleListPopup::Entry& entry) { setColor(entry.value); };
+        QPointer<ElColorPicker> self(this);
+        popup->onSelect = [self](const SimpleListPopup::Entry& entry) {
+            if (self) {
+                self->setColor(entry.value);
+            }
+        };
         connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
         m_popup = popup;
         popup->showAt(this);
@@ -1451,6 +1586,12 @@ void ElInputTag::layoutEditor() {
     m_editor->setGeometry(qRound(m_editorRect.x()), qRound(m_editorRect.y()),
                           qRound(qMin(m_editorRect.width(), qMax(minWidth, width() - x - padding.right))),
                           qRound(m_editorRect.height()));
+}
+
+void ElInputTag::onThemeChanged() {
+    applyEditorPalette(m_editor, this, !isEnabled());
+    m_editor->setFont(makeFont(QStringLiteral("ElInputTagFontSize")));
+    layoutEditor();
 }
 
 void ElInputTag::resizeEvent(QResizeEvent* event) {
@@ -1635,8 +1776,8 @@ void ElTransfer::paintContent(QPainter* painter) {
             y += itemH;
         }
     };
-    drawList(leftListRect(), leftItems(), localeText(QStringLiteral("el.transfer.source"), QStringLiteral("列表")));
-    drawList(rightListRect(), rightItems(), localeText(QStringLiteral("el.transfer.target"), QStringLiteral("已选")));
+    drawList(leftListRect(), leftItems(), localeText(QStringLiteral("el.transfer.leftTitle"), QStringLiteral("列表")));
+    drawList(rightListRect(), rightItems(), localeText(QStringLiteral("el.transfer.rightTitle"), QStringLiteral("已选")));
     auto drawButton = [&](const QRectF& rect, const QString& icon, bool enabled) {
         paintSurface(painter, rect.adjusted(0.5, 0.5, -0.5, -0.5),
                      enabled ? color(QStringLiteral("Primary")) : color(QStringLiteral("DisabledBg")),
@@ -1710,6 +1851,71 @@ void ElTransfer::mouseReleaseEvent(QMouseEvent* event) {
 ElUpload::ElUpload(const QString& accept, QWidget* parent) : ElWidget(parent), m_accept(accept) {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setCursor(Qt::PointingHandCursor);
+    setAcceptDrops(true);
+}
+
+bool ElUpload::matchesAccept(const QString& fileName) const {
+    if (m_accept.trimmed().isEmpty()) {
+        return true;
+    }
+    const QString suffix = QFileInfo(fileName).suffix().toLower();
+    const QStringList tokens = m_accept.split(QLatin1Char(','), Qt::SkipEmptyParts);
+    for (const QString& raw : tokens) {
+        const QString token = raw.trimmed().toLower();
+        if (token.isEmpty() || token == QLatin1String("*") || token == QLatin1String("*/*")) {
+            return true;
+        }
+        if (token.startsWith(QLatin1String("*."))) {
+            if (suffix == token.mid(2)) {
+                return true;
+            }
+        } else if (token.startsWith(QLatin1Char('.'))) {
+            if (QLatin1Char('.') + suffix == token) {
+                return true;
+            }
+        } else if (suffix == token) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void ElUpload::dragEnterEvent(QDragEnterEvent* event) {
+    if (isEnabled() && event->mimeData() != nullptr && event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+        return;
+    }
+    ElWidget::dragEnterEvent(event);
+}
+
+void ElUpload::dragMoveEvent(QDragMoveEvent* event) {
+    if (isEnabled() && event->mimeData() != nullptr && event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+        return;
+    }
+    ElWidget::dragMoveEvent(event);
+}
+
+void ElUpload::dropEvent(QDropEvent* event) {
+    if (!isEnabled() || event->mimeData() == nullptr || !event->mimeData()->hasUrls()) {
+        ElWidget::dropEvent(event);
+        return;
+    }
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (!url.isLocalFile()) {
+            continue;
+        }
+        const QString path = url.toLocalFile();
+        if (!matchesAccept(path)) {
+            continue;
+        }
+        ElUploadFile file(QFileInfo(path).fileName(), QFileInfo(path).size());
+        addFile(file);
+        if (!m_multiple) {
+            break;
+        }
+    }
+    event->acceptProposedAction();
 }
 
 void ElUpload::addFile(const ElUploadFile& file) {
@@ -1777,8 +1983,8 @@ void ElUpload::paintContent(QPainter* painter) {
              textFont, color(QStringLiteral("TextRegular")), int(Qt::AlignHCenter | Qt::AlignVCenter), true);
     y += tm.height() + gap - 2;
     const QString hintText = m_accept.isEmpty()
-        ? localeText(QStringLiteral("el.upload.hint"), QStringLiteral("支持单个或批量上传"))
-        : QStringLiteral("%1: %2").arg(localeText(QStringLiteral("el.upload.hint"), QStringLiteral("支持单个或批量上传"))).arg(m_accept);
+        ? localeText(QStringLiteral("el.upload.multipleHint"), QStringLiteral("支持单个或批量上传"))
+        : QStringLiteral("%1: %2").arg(localeText(QStringLiteral("el.upload.multipleHint"), QStringLiteral("支持单个或批量上传"))).arg(m_accept);
     drawText(painter, QRectF(dragRect.left(), y, dragRect.width(), hm.height()),
              hintText, hintFont, color(QStringLiteral("TextSecondary")),
              int(Qt::AlignHCenter | Qt::AlignVCenter), true);
@@ -1921,7 +2127,12 @@ void ElMention::maybeShowPopup() {
         }
     }
     if (filtered.isEmpty()) return;
-    auto* popup = new SimpleListPopup();
+    if (!m_popup.isNull()) {
+        if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+        m_popup = nullptr;
+    }
+    auto* popup = new SimpleListPopup(this);
+    popup->maxHeightToken = QStringLiteral("ElMentionPopupMaxHeight");
     popup->itemHeightToken = QStringLiteral("ElMentionItemHeight");
     popup->optionPaddingToken = QStringLiteral("ElMentionItemPadding");
     popup->optionFontToken = QStringLiteral("ElMentionItemFontSize");
@@ -1937,16 +2148,27 @@ void ElMention::maybeShowPopup() {
         entry.value = option.value;
         popup->entries.append(entry);
     }
-    popup->onSelect = [this](const SimpleListPopup::Entry& entry) {
-        const QString currentText = text();
+    QPointer<ElMention> self(this);
+    popup->onSelect = [self](const SimpleListPopup::Entry& entry) {
+        if (!self) {
+            return;
+        }
+        const QString currentText = self->text();
         const int index = currentText.lastIndexOf(QLatin1Char('@'));
         const QString replaced = currentText.left(index) + QLatin1Char('@') + entry.value + QLatin1Char(' ');
-        setText(replaced);
-        if (m_editor != nullptr) m_editor->setFocus();
+        self->setText(replaced);
+        if (self->m_editor != nullptr) {
+            self->m_editor->setFocus();
+        }
     };
     connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; });
     m_popup = popup;
     popup->showAt(this);
+}
+
+void ElMention::onThemeChanged() {
+    applyEditorStyle();
+    layoutEditor();
 }
 
 void ElMention::resizeEvent(QResizeEvent* event) {
@@ -1983,7 +2205,7 @@ void ElMention::paintContent(QPainter* painter) {
 // ElPathPicker
 // ═══════════════════════════════════════════════════════════════════════════
 ElPathPicker::ElPathPicker(const QString& pathValue, QWidget* parent)
-    : ElWidget(parent), m_buttonText(localeText(QStringLiteral("el.common.select"), QStringLiteral("选择"))) {
+    : ElWidget(parent), m_buttonText(localeText(QStringLiteral("el.a11y.selectOption"), QStringLiteral("选择"))) {
     m_editor = new QLineEdit(pathValue, this);
     m_editor->installEventFilter(this);
     connect(m_editor, &QLineEdit::textChanged, this, [this](const QString& value) {
@@ -2039,6 +2261,11 @@ void ElPathPicker::layoutEditor() {
                           qMax(0, qRound(height() - padding.top - padding.bottom)));
 }
 
+void ElPathPicker::onThemeChanged() {
+    applyEditorStyle();
+    layoutEditor();
+}
+
 void ElPathPicker::resizeEvent(QResizeEvent* event) {
     ElWidget::resizeEvent(event);
     layoutEditor();
@@ -2089,6 +2316,15 @@ ElSearchBox::ElSearchBox(const QString& textValue, QWidget* parent) : ElInput(te
     setPrefixIcon(QStringLiteral("search"));
     setClearable(true);
     connect(this, &ElInput::confirmed, this, [this]() { emit search(text()); });
+}
+
+void ElSearchBox::mouseReleaseEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton && isEnabled() && prefixRect().contains(event->position())) {
+        emit search(text());
+        event->accept();
+        return;
+    }
+    ElInput::mouseReleaseEvent(event);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2162,21 +2398,27 @@ void ElModelPicker::paintContent(QPainter* painter) {
                  int(Qt::AlignLeft | Qt::AlignVCenter), true);
     } else {
         drawText(painter, rect.adjusted(padding.left, 0, -padding.right, 0),
-                 localeText(QStringLiteral("el.modelPicker.empty"), QStringLiteral("选择模型")),
+                 localeText(QStringLiteral("el.ai.model.placeholder"), QStringLiteral("选择模型")),
                  nameFont, color(QStringLiteral("TextPlaceholder")), int(Qt::AlignLeft | Qt::AlignVCenter));
     }
 }
 
 void ElModelPicker::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton && isEnabled()) {
-        auto* popup = new SimpleListPopup();
+        if (!m_popup.isNull()) {
+            if (auto* old = qobject_cast<ElOverlay*>(m_popup.data())) old->closeOverlay();
+            m_popup = nullptr;
+        }
+        auto* popup = new SimpleListPopup(this);
+        popup->maxHeightToken = QStringLiteral("ElModelPickerPopupMaxHeight");
         popup->itemHeightToken = QStringLiteral("ElModelPickerMinHeight");
         popup->optionPaddingToken = QStringLiteral("ElModelPickerItemPadding");
         popup->optionFontToken = QStringLiteral("ElModelPickerItemNameFontSize");
         popup->optionRadiusToken = QStringLiteral("ElModelPickerItemRadius");
         popup->emptyFontToken = QStringLiteral("ElModelPickerPopupFontSize");
         popup->paddingTokenName = QStringLiteral("ElModelPickerPopupPadding");
-        popup->widthOverride = qMax(double(width()), 260.0);
+        popup->widthOverride = qMax(double(width()),
+                                    scalar(this, QStringLiteral("ElModelPickerPopupMinWidth")));
         popup->setPlacement(ElOverlayPlacement::BottomStart);
         popup->setOffset(qRound(scalar(this, QStringLiteral("ElModelPickerPopupOffset"))));
         for (int i = 0; i < m_models.size(); ++i) {
@@ -2188,8 +2430,11 @@ void ElModelPicker::mouseReleaseEvent(QMouseEvent* event) {
             entry.selected = i == m_currentIndex;
             popup->entries.append(entry);
         }
-        popup->onSelect = [this](const SimpleListPopup::Entry& entry) {
-            setCurrentIndex(entry.value.toInt());
+        QPointer<ElModelPicker> self(this);
+        popup->onSelect = [self](const SimpleListPopup::Entry& entry) {
+            if (self) {
+                self->setCurrentIndex(entry.value.toInt());
+            }
         };
         connect(popup, &ElOverlay::closed, this, [this]() { m_popup = nullptr; update(); });
         m_popup = popup;

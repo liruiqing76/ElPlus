@@ -1018,3 +1018,52 @@ override ElPlus.WinForms.ElTerminalView.OnMouseWheel(System.Windows.Forms.MouseE
 override ElPlus.WinForms.ElTerminalView.OnResize(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElTerminalView.OnThemeChanged() -> void
 override ElPlus.WinForms.ElTerminalView.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElWinTheme.Dispose() -> void
+override ElPlus.WinForms.ElAgentPlan.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElAgentPlan.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElAgentTree.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElAgentTree.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElApprovalCard.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElArtifactCard.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElChatStream.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElChatStream.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElCitationList.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElContextMeter.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElDiffView.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElDiffView.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElListBox.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElListBox.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElListBox.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElListBox.OnThemeChanged() -> void
+override ElPlus.WinForms.ElModelPicker.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElNotificationCenter.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElNotificationCenter.OnThemeChanged() -> void
+override ElPlus.WinForms.ElPathPicker.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPathPicker.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPathPicker.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElPromptComposer.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElReasoningTrace.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElReasoningTrace.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElSearchBox.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElSidePanel.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSidePanel.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElSidePanel.OnThemeChanged() -> void
+override ElPlus.WinForms.ElStatusBar.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElStatusBar.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElStatusBar.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElStatusBar.OnHandleDestroyed(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElStatusBar.OnPaintBackground(System.Windows.Forms.PaintEventArgs! e) -> void
+override ElPlus.WinForms.ElSuggestionChips.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElTerminalView.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElTerminalView.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElToolBar.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElToolBar.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolBar.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolBar.OnHandleDestroyed(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElToolBar.OnPaintBackground(System.Windows.Forms.PaintEventArgs! e) -> void
+override ElPlus.WinForms.ElToolCallCard.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElToolCallCard.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElWizard.OnDpiChangedAfterParent(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElWizard.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElWizard.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElWizard.OnThemeChanged() -> void

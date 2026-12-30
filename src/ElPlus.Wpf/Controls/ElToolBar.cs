@@ -23,4 +23,68 @@ public class ElToolBar : ItemsControl
     public Orientation Orientation { get => (Orientation)GetValue(OrientationProperty); set => SetValue(OrientationProperty, value); }
     /// <summary>项间距（DIP）。</summary>
     public double Spacing { get => (double)GetValue(SpacingProperty); set => SetValue(SpacingProperty, value); }
+
+    /// <inheritdoc />
+    protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
+    {
+        base.PrepareContainerForItemOverride(element, item);
+        ApplyContainerSpacing(element);
+    }
+
+    /// <inheritdoc />
+    protected override void ClearContainerForItemOverride(DependencyObject element, object item)
+    {
+        if (element is FrameworkElement element2)
+        {
+            element2.ClearValue(MarginProperty);
+        }
+
+        base.ClearContainerForItemOverride(element, item);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == SpacingProperty || e.Property == OrientationProperty)
+        {
+            UpdateContainerSpacing();
+        }
+    }
+
+    private void UpdateContainerSpacing()
+    {
+        if (ItemContainerGenerator is null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < Items.Count; i++)
+        {
+            if (ItemContainerGenerator.ContainerFromIndex(i) is DependencyObject container)
+            {
+                ApplyContainerSpacing(container);
+            }
+        }
+    }
+
+    private void ApplyContainerSpacing(DependencyObject container)
+    {
+        if (container is not FrameworkElement element)
+        {
+            return;
+        }
+
+        var spacing = Math.Max(0d, Spacing);
+        var index = ItemContainerGenerator?.IndexFromContainer(container) ?? -1;
+        if (spacing <= 0d || index <= 0)
+        {
+            element.Margin = new Thickness(0);
+            return;
+        }
+
+        element.Margin = Orientation == Orientation.Horizontal
+            ? new Thickness(spacing, 0, 0, 0)
+            : new Thickness(0, spacing, 0, 0);
+    }
 }

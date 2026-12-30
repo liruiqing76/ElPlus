@@ -6,6 +6,16 @@ namespace ElPlus.WinForms;
 /// <summary>侧栏面板容器。</summary>
 public class ElSidePanel : ElControlBase
 {
+    private const float PadXDip = 12f;
+    private const float PadTopDip = 44f;
+    private const float PadBottomDip = 12f;
+    private const float HeaderHeightDip = 40f;
+    private const float TitleTopDip = 10f;
+    private const float TitleHeightDip = 24f;
+    private const float TitleRightReserveDip = 48f;
+    private const float CloseRightDip = 32f;
+    private const float CloseSizeDip = 20f;
+
     private readonly Panel _contentHost;
     private Rectangle _closeRect;
     private bool _hoverClose;
@@ -14,9 +24,9 @@ public class ElSidePanel : ElControlBase
     public ElSidePanel()
     {
         Size = new Size(280, 300);
-        _contentHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+        _contentHost = new Panel { Dock = DockStyle.Fill };
         Controls.Add(_contentHost);
-        Padding = new Padding(12, 44, 12, 12);
+        ApplyMetrics();
     }
 
     /// <summary>标题。</summary>
@@ -36,6 +46,27 @@ public class ElSidePanel : ElControlBase
     public Panel ContentHost => _contentHost;
 
     /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        ApplyMetrics();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        ApplyMetrics();
+    }
+
+    /// <inheritdoc />
+    protected override void OnThemeChanged()
+    {
+        base.OnThemeChanged();
+        ApplyMetrics();
+    }
+
+    /// <inheritdoc />
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
@@ -50,15 +81,39 @@ public class ElSidePanel : ElControlBase
         if (_hoverClose) { _hoverClose = false; Invalidate(); }
     }
 
+    /// <summary>关闭按钮当前命中区域（控件坐标），用于测试与诊断。</summary>
+    internal Rectangle CloseBounds
+    {
+        get
+        {
+            if (!Closable)
+            {
+                return Rectangle.Empty;
+            }
+
+            var size = ScaleDip(CloseSizeDip);
+            return new Rectangle(Width - ScaleDip(CloseRightDip), ScaleDip(TitleTopDip), size, size);
+        }
+    }
+
+    /// <summary>按指定控件坐标尝试触发关闭（按钮有效且命中关闭区域时隐藏并触发 <see cref="Closed"/>）。</summary>
+    internal bool TryCloseAt(Point location)
+    {
+        if (!Closable || !CloseBounds.Contains(location))
+        {
+            return false;
+        }
+
+        Visible = false;
+        Closed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
     /// <inheritdoc />
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
-        if (Closable && _closeRect.Contains(e.Location))
-        {
-            Visible = false;
-            Closed?.Invoke(this, EventArgs.Empty);
-        }
+        TryCloseAt(e.Location);
     }
 
     /// <inheritdoc />
@@ -68,23 +123,51 @@ public class ElSidePanel : ElControlBase
         using (var pen = new Pen(theme.Color("BorderLight")))
         {
             g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
-            g.DrawLine(pen, 0, 40, Width, 40);
+            g.DrawLine(pen, 0, ScaleDip(HeaderHeightDip), Width, ScaleDip(HeaderHeightDip));
         }
+
         var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeMedium), FontStyle.Bold, DpiScale);
-        ElPainter.DrawText(g, Title, new Rectangle(12, 10, Width - 48, 24), font, theme.Color("TextPrimary"), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        ElPainter.DrawText(
+            g,
+            Title,
+            new Rectangle(
+                ScaleDip(PadXDip),
+                ScaleDip(TitleTopDip),
+                Math.Max(0, Width - ScaleDip(TitleRightReserveDip)),
+                ScaleDip(TitleHeightDip)),
+            font,
+            theme.Color("TextPrimary"),
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         if (Closable)
         {
-            _closeRect = new Rectangle(Width - 32, 10, 20, 20);
+            _closeRect = CloseBounds;
             if (_hoverClose)
             {
                 using var b = new SolidBrush(theme.Color("FillLight"));
                 g.FillRectangle(b, _closeRect);
             }
-            ElPainter.DrawText(g, "×", _closeRect, theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, DpiScale), theme.Color("TextSecondary"), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+
+            ElPainter.DrawText(
+                g,
+                "×",
+                _closeRect,
+                theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeLarge), FontStyle.Regular, DpiScale),
+                theme.Color("TextSecondary"),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
         else
         {
             _closeRect = Rectangle.Empty;
         }
+    }
+
+    private void ApplyMetrics()
+    {
+        Padding = new Padding(
+            ScaleDip(PadXDip),
+            ScaleDip(PadTopDip),
+            ScaleDip(PadXDip),
+            ScaleDip(PadBottomDip));
+        _contentHost.BackColor = Theme.Color("BgBase");
     }
 }
