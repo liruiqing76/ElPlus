@@ -116,13 +116,13 @@ QImage makeSampleImage() {
 // ── 总览 ────────────────────────────────────────────────────────────────
 ElWidget* createOverviewPage() {
     auto* page = new DemoPage(QStringLiteral("总览"),
-                              QStringLiteral("ElPlus Qt C++ · 令牌驱动 · 原生自绘 · 125 个控件全覆盖"));
+                              QStringLiteral("ElPlus Qt C++ · 令牌驱动 · 原生自绘 · 118 个真实控件 · 13 页 Demo"));
     auto makeStat = [](double value, const QString& title, const QString& suffix) {
         auto* stat = new ElStatistic(value, 0);
         stat->setSuffix(suffix);
         return card(title, row({stat}), 0);
     };
-    page->body()->addWidget(row({makeStat(125, QStringLiteral("控件覆盖"), QStringLiteral("个")),
+    page->body()->addWidget(row({makeStat(118, QStringLiteral("控件覆盖"), QStringLiteral("个")),
                                  makeStat(8, QStringLiteral("内置主题"), QStringLiteral("套")),
                                  makeStat(8, QStringLiteral("语言包"), QStringLiteral("种")),
                                  makeStat(293, QStringLiteral("图标"), QStringLiteral("枚"))},
@@ -154,6 +154,51 @@ ElWidget* createOverviewPage() {
                                       new ElTag(QStringLiteral("Shadow + Highlight")),
                                       new ElTag(QStringLiteral("一档阴影")),
                                       new ElTag(QStringLiteral("二档阴影"))})));
+
+    auto* groupTags = grid({
+        new ElTag(QStringLiteral("基础组件")),
+        new ElTag(QStringLiteral("表单组件"), ElTagType::Success),
+        new ElTag(QStringLiteral("布局容器"), ElTagType::Info),
+        new ElTag(QStringLiteral("数据展示"), ElTagType::Warning),
+        new ElTag(QStringLiteral("导航组件")),
+        new ElTag(QStringLiteral("反馈与浮层"), ElTagType::Danger),
+        new ElTag(QStringLiteral("图表与工业"), ElTagType::Warning),
+        new ElTag(QStringLiteral("文档与编辑"), ElTagType::Info),
+        new ElTag(QStringLiteral("AI · 对话"), ElTagType::Success),
+        new ElTag(QStringLiteral("AI · 卡片"), ElTagType::Warning),
+        new ElTag(QStringLiteral("主题与令牌")),
+        new ElTag(QStringLiteral("更多组件"), ElTagType::Info)}, 4, 8);
+    auto* coverage = new ElProgress(100.0);
+    coverage->setStatus(ElProgressStatus::Success);
+    auto* behavior = new ElProgress(74.6);
+    behavior->setStatus(ElProgressStatus::Warning);
+    auto* localeAssets = new ElProgress(100.0);
+    localeAssets->setStatus(ElProgressStatus::Success);
+    auto* quality = column({
+        new ElText(QStringLiteral("控件覆盖 · 118 / 118")),
+        coverage,
+        new ElText(QStringLiteral("行为覆盖 · 88 / 118（74.6%）")),
+        behavior,
+        new ElText(QStringLiteral("共享数据 · 8 语言 × 193 键 / 293 图标")),
+        localeAssets});
+    page->body()->addWidget(row({card(QStringLiteral("组件分组"), groupTags),
+                                 card(QStringLiteral("覆盖与验证"), quality)}, 14, 1));
+
+    auto* pageTags = grid({
+        new ElTag(QStringLiteral("总览")),
+        new ElTag(QStringLiteral("基础组件"), ElTagType::Success),
+        new ElTag(QStringLiteral("表单组件"), ElTagType::Info),
+        new ElTag(QStringLiteral("布局容器"), ElTagType::Warning),
+        new ElTag(QStringLiteral("数据展示")),
+        new ElTag(QStringLiteral("导航组件"), ElTagType::Success),
+        new ElTag(QStringLiteral("反馈与浮层"), ElTagType::Danger),
+        new ElTag(QStringLiteral("图表与工业"), ElTagType::Warning),
+        new ElTag(QStringLiteral("文档与编辑"), ElTagType::Info),
+        new ElTag(QStringLiteral("AI · 对话"), ElTagType::Success),
+        new ElTag(QStringLiteral("AI · 卡片"), ElTagType::Warning),
+        new ElTag(QStringLiteral("主题与令牌")),
+        new ElTag(QStringLiteral("更多组件"), ElTagType::Info)}, 5, 8);
+    page->body()->addWidget(card(QStringLiteral("Demo 页面 · 13 页"), pageTags));
     return page;
 }
 
@@ -416,7 +461,7 @@ ElWidget* createDataPage() {
     descriptions->addItem(QStringLiteral("依赖"), QStringLiteral("Qt 6.5+"));
     auto* timeline = new ElTimeline();
     timeline->addItem(ElTimelineItem(QStringLiteral("完成核心与令牌加载"), QStringLiteral("09:00"), true));
-    timeline->addItem(ElTimelineItem(QStringLiteral("125 个控件全部通过渲染"), QStringLiteral("10:30"), true));
+    timeline->addItem(ElTimelineItem(QStringLiteral("118 个真实控件全部通过渲染"), QStringLiteral("10:30"), true));
     timeline->addItem(QStringLiteral("生成 Demo 与截图"), QStringLiteral("11:15"));
 
     page->body()->addWidget(row({card(QStringLiteral("表格 Table"), table),
@@ -502,7 +547,7 @@ ElWidget* createNavigationPage() {
     anchor->setActiveHref(QStringLiteral("#theme"));
 
     auto* notes = new ElNotificationCenter();
-    notes->addNotification(ElNotificationItem(QStringLiteral("构建完成"), QStringLiteral("125 个控件全部通过渲染"),
+    notes->addNotification(ElNotificationItem(QStringLiteral("构建完成"), QStringLiteral("118 个真实控件全部通过渲染"),
                                               QStringLiteral("10:30")));
     notes->addNotification(ElNotificationItem(QStringLiteral("评论提醒"), QStringLiteral("有一篇笔记收到回复"),
                                               QStringLiteral("10:12")));
@@ -755,14 +800,14 @@ ElWidget* createDocumentPage() {
     auto* markdown = new ElMarkdown(
         QStringLiteral("# ElPlus Qt C++\n\n"
                        "支持 **流式输出** 与 `inline code`。\n\n"
-                       "- 令牌统一\n- 主题自动切换\n- 125 个控件\n\n"
+                       "- 令牌统一\n- 主题自动切换\n- 118 个真实控件\n\n"
                        "> 行为与 API 对齐 Element Plus，底层用 Qt 原生自绘实现。"));
     markdown->setFixedHeight(250);
     auto* rich = new ElRichText(QStringLiteral("富文本编辑器：支持加粗、斜体、下划线、标题、列表与对齐。"));
     rich->setFixedHeight(250);
     auto* terminal = new ElTerminalView(QStringLiteral("构建日志"));
     terminal->appendLine(QStringLiteral("$ cmake --build build"), QStringLiteral("input"));
-    terminal->appendLine(QStringLiteral("[125/125] Linking CXX executable ElPlusQtDemo"), QStringLiteral("stdout"));
+    terminal->appendLine(QStringLiteral("[118/118] Linking CXX executable ElPlusQtDemo"), QStringLiteral("stdout"));
     terminal->appendLine(QStringLiteral("warning: 0 errors, 0 warnings"), QStringLiteral("stdout"));
     terminal->appendLine(QStringLiteral("Build finished successfully."), QStringLiteral("system"));
     terminal->setFixedHeight(180);
@@ -791,7 +836,7 @@ ElWidget* createAiChatPage() {
                               QStringLiteral("ChatStream / PromptComposer / ReasoningTrace / ToolCallCard / 上下文计量"));
     auto* stream = new ElChatStream();
     stream->addMessage(QStringLiteral("user"), QStringLiteral("帮我总结一下 ElPlus.QtCpp 的交付内容。"));
-    stream->addMessage(QStringLiteral("assistant"), QStringLiteral("已完成 125 个控件的 Qt C++ 移植，"), QString(), QString(), true);
+    stream->addMessage(QStringLiteral("assistant"), QStringLiteral("已完成 118 个真实控件的 Qt C++ 移植，"), QString(), QString(), true);
     stream->appendChunk(QStringLiteral("支持共享令牌、主题、语言包与图标。"));
     stream->finishStreaming();
     stream->setFixedHeight(280);
@@ -848,7 +893,7 @@ ElWidget* createAiCardsPage() {
 
     auto* artifact = new ElArtifactCard();
     artifact->setArtifact(QStringLiteral("验证报告"), QStringLiteral("qtcpp-report.pdf"),
-                          QStringLiteral("pdf"), 245760, QStringLiteral("包含 125 控件渲染与 26 项行为测试结果"));
+                          QStringLiteral("pdf"), 245760, QStringLiteral("包含 118 控件渲染与 35 个测试函数结果"));
     artifact->setActions({QStringLiteral("打开"), QStringLiteral("下载")});
 
     auto* citations = new ElCitationList();

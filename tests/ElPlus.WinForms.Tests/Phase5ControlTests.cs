@@ -530,4 +530,54 @@ public class Phase5AdvancedTests
             }
         });
     }
+
+    [Fact]
+    public void Transfer_ShouldScrollWithMouseWheelAndClampToBounds()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var transfer = new WheelTransfer { Width = 640, Height = 200 };
+                for (var i = 0; i < 20; i++)
+                {
+                    transfer.Items.Add(new ElOption($"项目 {i}", $"k{i}"));
+                }
+
+                using var form = WinFormsTestHost.ShowOffscreen(transfer, 700, 260);
+                Paint(transfer);
+
+                LeftClick(transfer, 100, 50);
+                Assert.Contains("k0", transfer.SelectedLeftKeys);
+                transfer.ClearSelection();
+
+                transfer.Wheel(-120, 100, 100);
+                Paint(transfer);
+                LeftClick(transfer, 100, 50);
+                Assert.Contains("k2", transfer.SelectedLeftKeys);
+                transfer.ClearSelection();
+
+                transfer.Wheel(120 * 20, 100, 100);
+                Paint(transfer);
+                LeftClick(transfer, 100, 50);
+                Assert.Contains("k0", transfer.SelectedLeftKeys);
+
+                transfer.Wheel(-120 * 40, 100, 100);
+                Paint(transfer);
+                LeftClick(transfer, 100, 150);
+                Assert.Contains("k18", transfer.SelectedLeftKeys);
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
+    private sealed class WheelTransfer : ElTransfer
+    {
+        public void Wheel(int delta, int x, int y) =>
+            OnMouseWheel(new MouseEventArgs(MouseButtons.None, 0, x, y, delta));
+    }
 }

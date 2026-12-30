@@ -375,7 +375,7 @@ QList<QPair<QString, Factory>> allWidgetFactories() {
     add(QStringLiteral("ElTableV2"), [] {
         auto* w = new ElTableV2(
             {ElTableColumn(QStringLiteral("名称"), QStringLiteral("name")), ElTableColumn(QStringLiteral("数量"), QStringLiteral("count"))},
-            {ElTableRow({QStringLiteral("组件"), QStringLiteral("125")})});
+            {ElTableRow({QStringLiteral("组件"), QStringLiteral("118")})});
         return w;
     });
     add(QStringLiteral("ElTabs"), [] {

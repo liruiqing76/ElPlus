@@ -6,7 +6,7 @@ namespace ElPlus.WinForms;
 /// <summary>
 /// WinForms 日历，对应 Element Plus 的 <c>el-calendar</c>。
 /// 展示整月日期网格（复用 Core <see cref="ElDateEngine"/> 与 <see cref="ElClock"/>），支持翻月、回到今天、
-/// 禁用日期与键盘方向键切换选中日期。
+/// 禁用日期与键盘方向键切换选中日期，Enter / Space 确认当前选中日期并触发 <see cref="DateSelected"/>。
 /// </summary>
 public class ElCalendar : ElControlBase
 {
@@ -285,6 +285,7 @@ public class ElCalendar : ElControlBase
             Keys.Down => _value.AddDays(7),
             Keys.PageUp => _value.AddMonths(-1),
             Keys.PageDown => _value.AddMonths(1),
+            Keys.Enter or Keys.Space => _value,
             _ => null,
         };
         if (target is null)
@@ -300,7 +301,8 @@ public class ElCalendar : ElControlBase
     }
 
     protected override bool IsInputKey(Keys keyData) =>
-        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown || base.IsInputKey(keyData);
+        keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown or Keys.Enter or Keys.Space
+        || base.IsInputKey(keyData);
 
     protected override void Render(Graphics g, ElWinTheme theme, RectangleF bounds)
     {

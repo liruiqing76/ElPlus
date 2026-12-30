@@ -11,6 +11,9 @@ internal sealed class MainForm : Form
     private readonly Label _brandSubtitle;
     private readonly Label _modeLabel;
     private readonly ElButton _themeToggle;
+    private readonly Font _brandTitleFont;
+    private readonly Font _brandSubtitleFont;
+    private readonly Font _brandMarkFont;
     private readonly Dictionary<string, PageBase> _pages = new();
     private readonly Dictionary<string, ElButton> _navButtons = new();
     private PageBase? _currentPage;
@@ -25,28 +28,48 @@ internal sealed class MainForm : Form
         Font = new Font("Microsoft YaHei UI", 9.5f);
         DoubleBuffered = true;
 
+        _brandTitleFont = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold);
+        _brandSubtitleFont = new Font("Microsoft YaHei UI", 8.5f);
+        _brandMarkFont = new Font("Microsoft YaHei UI", 14f, FontStyle.Bold);
+
         _sidebar = new Panel { Dock = DockStyle.Left, Width = 200, Padding = new Padding(14, 16, 14, 14) };
+        _sidebar.Paint += (_, e) =>
+        {
+            var theme = ElWinThemeManager.ResolveFor(_sidebar);
+            using var pen = new Pen(theme.Color("BorderLighter"));
+            e.Graphics.DrawLine(pen, _sidebar.Width - 1, 0, _sidebar.Width - 1, _sidebar.Height);
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var mark = new RectangleF(16, 18, 34, 34);
+            ElPainter.FillRounded(e.Graphics, mark, 10f, theme.Color("Primary"));
+            ElPainter.DrawText(
+                e.Graphics,
+                "E",
+                Rectangle.Round(mark),
+                _brandMarkFont,
+                theme.Color("White"),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        };
         _content = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0) };
 
         _brandTitle = new Label
         {
-            Text = "ElPlus · WinForms",
+            Text = "ElPlus",
             AutoSize = true,
-            Font = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold),
-            Location = new Point(16, 18),
+            Font = _brandTitleFont,
+            Location = new Point(58, 17),
         };
         _brandSubtitle = new Label
         {
-            Text = "原生自绘 · 共享 Core 令牌",
+            Text = "WinForms · v1.4.0",
             AutoSize = true,
-            Font = new Font("Microsoft YaHei UI", 8.5f),
-            Location = new Point(16, 46),
+            Font = _brandSubtitleFont,
+            Location = new Point(58, 41),
         };
 
         var navStack = new FlowLayoutPanel
         {
-            Location = new Point(12, 82),
-            Size = new Size(176, 632),
+            Location = new Point(12, 78),
+            Size = new Size(176, 630),
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             BackColor = Color.Transparent,
@@ -199,7 +222,7 @@ internal sealed class MainForm : Form
         _brandTitle.ForeColor = theme.Color("TextPrimary");
         _brandSubtitle.ForeColor = theme.Color("TextSecondary");
         _modeLabel.ForeColor = theme.Color("TextSecondary");
-        _modeLabel.Text = $"当前主题：{theme.Name} · {theme.Mode}";
+        _modeLabel.Text = $"主题：{theme.Name} · {(theme.Mode == ElThemeMode.Light ? "浅色" : "深色")}模式";
         _sidebar.Invalidate(true);
         _content.Invalidate(true);
     }
@@ -209,6 +232,9 @@ internal sealed class MainForm : Form
         if (disposing)
         {
             ElWinThemeManager.ThemeChanged -= OnThemeChanged;
+            _brandTitleFont.Dispose();
+            _brandSubtitleFont.Dispose();
+            _brandMarkFont.Dispose();
         }
 
         base.Dispose(disposing);

@@ -1508,9 +1508,10 @@ void ElProgress::paintContent(QPainter* painter) {
         const QFontMetricsF metrics(font);
         const double lineH = qMax(m_strokeWidth, metrics.height());
         painter->setRenderHint(QPainter::Antialiasing, true);
+        const auto textMargin = tokenThickness(QStringLiteral("ElProgressTextMargin"));
         const double textW = m_showText && !m_textInside
             ? qMax(tokenNumber(QStringLiteral("ElProgressTextMinWidth")),
-                   textWidth(displayText(), font) + tokenThickness(QStringLiteral("ElProgressTextMargin")).left)
+                   textWidth(displayText(), font) + textMargin.left + textMargin.right)
             : 0;
         const QRectF trackRect(rect.left(), rect.center().y() - m_strokeWidth / 2.0,
                                qMax(0.0, rect.width() - textW), m_strokeWidth);
@@ -1531,9 +1532,9 @@ void ElProgress::paintContent(QPainter* painter) {
                 drawText(painter, trackRect, displayText(), font, color(QStringLiteral("White")),
                          int(Qt::AlignCenter));
             } else {
-                drawText(painter, QRectF(trackRect.right() + tokenThickness(QStringLiteral("ElProgressTextMargin")).left,
+                drawText(painter, QRectF(trackRect.right() + textMargin.left,
                                          rect.center().y() - metrics.height() / 2.0,
-                                         qMax(0.0, rect.right() - trackRect.right()), metrics.height()),
+                                         qMax(0.0, textW - textMargin.left - textMargin.right), metrics.height()),
                          displayText(), font, color(QStringLiteral("TextRegular")),
                          int(Qt::AlignRight | Qt::AlignVCenter));
             }

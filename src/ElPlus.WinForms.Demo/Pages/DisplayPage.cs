@@ -62,6 +62,7 @@ internal sealed class DisplayPage : PageBase
         var card = new ElCard
         {
             Header = "ElCard 标题",
+            Shadow = ElCardShadow.Always,
             Width = 280,
             Height = 150,
             Margin = new Padding(0, 0, 12, 10),

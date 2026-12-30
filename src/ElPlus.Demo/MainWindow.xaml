@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:el="https://elplus.dev/wpf"
         xmlns:icons="https://elplus.dev/wpf"
-        Title="ElPlus · WPF 组件库地基"
+        Title="ElPlus · WPF 组件库"
         Width="1180" Height="800" MinWidth="1020" MinHeight="680"
         Background="{DynamicResource ElBrushBgPage}"
         FontFamily="{DynamicResource ElFontFamily}"
@@ -24,13 +24,13 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,20,20">
                     <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource ElBrushPrimary}">
-                        <el:ElIcon Data="{x:Static icons:ElIcons.ElementPlus}" IconSize="18" Foreground="White"
+                        <el:ElIcon Data="{x:Static icons:ElIcons.ElementPlus}" IconSize="18" Foreground="{DynamicResource ElBrushWhite}"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="ElPlus" FontSize="16" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ElBrushTextPrimary}" />
-                        <TextBlock Text="WPF 组件库 · P0 地基" FontSize="11" Margin="0,2,0,0"
+                        <TextBlock Text="WPF · Element Plus 风格" FontSize="11" Margin="0,2,0,0"
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />
                     </StackPanel>
                 </StackPanel>
@@ -38,11 +38,13 @@
                 <Border DockPanel.Dock="Bottom" Margin="16,0,16,16" Padding="12,10" CornerRadius="8"
                         Background="{DynamicResource ElBrushFillLight}">
                     <StackPanel>
-                        <TextBlock Text="M6 · 交付与稳定化" FontSize="12" FontWeight="SemiBold"
+                        <TextBlock Text="v1.4.0 · 全端组件库" FontSize="12" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ElBrushTextPrimary}" />
-                        <TextBlock Text="i18n / 主题序列化 / 可访问性 / 性能基准" FontSize="11" Margin="0,3,0,0"
+                        <TextBlock Text="118 控件 · 8 主题 · 8 语言" FontSize="11" Margin="0,3,0,0"
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />
-                        <TextBlock Text="ElPlus 1.0.0" FontFamily="{DynamicResource ElFontFamilyMono}"
+                        <TextBlock Text="293 图标" FontSize="11" Margin="0,2,0,0"
+                                   Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        <TextBlock Text="ElPlus 1.4.0" FontFamily="{DynamicResource ElFontFamilyMono}"
                                    FontSize="11" Margin="0,6,0,0" Foreground="{DynamicResource ElBrushTextSecondary}" />
                     </StackPanel>
                 </Border>

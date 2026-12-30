@@ -16,8 +16,15 @@ public class ElCard : Panel
     /// <summary>初始化卡片。</summary>
     public ElCard()
     {
+        SetStyle(
+            ControlStyles.UserPaint |
+            ControlStyles.AllPaintingInWmPaint |
+            ControlStyles.OptimizedDoubleBuffer |
+            ControlStyles.ResizeRedraw |
+            ControlStyles.SupportsTransparentBackColor,
+            true);
         DoubleBuffered = true;
-        BackColor = ElWinThemeManager.Current.Color("BgBase");
+        BackColor = Color.Transparent;
         Padding = new Padding(20, 18, 20, 18);
         ElWinThemeManager.ThemeChanged += OnGlobalThemeChanged;
     }
@@ -93,16 +100,36 @@ public class ElCard : Panel
         var g = e.Graphics;
         g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
-        var bounds = new RectangleF(0, 0, Width, Height);
-        var radius = (float)theme.Scalar(ElTokenKeys.CornerRadiusBase) * (DeviceDpi <= 0 ? 1f : DeviceDpi / 96f);
+        var scale = DeviceDpi <= 0 ? 1f : DeviceDpi / 96f;
+        var gap = (float)Math.Round(4 * scale);
+        var bounds = new RectangleF(0, 0, Math.Max(0, Width - gap), Math.Max(0, Height - gap));
+        if (bounds.Width <= 1 || bounds.Height <= 1)
+        {
+            return;
+        }
+
+        var radius = (float)theme.Scalar(ElTokenKeys.CornerRadiusLarge) * scale;
         var showShadow = Shadow == ElCardShadow.Always || (Shadow == ElCardShadow.Hover && _hovered);
         if (showShadow)
         {
-            var shadowRect = new RectangleF(2, 3, Math.Max(0, Width - 4), Math.Max(0, Height - 4));
-            ElPainter.FillRounded(g, shadowRect, radius, theme.Color("Fill"));
+            // 用多层低透明度圆角填充近似柔和投影（对应 WPF ElCardShadow / ElCardShadowHover 的分级阴影）。
+            var shadow = theme.Color("Black");
+            var alphas = _hovered && Shadow == ElCardShadow.Hover
+                ? new[] { 0, 7, 12, 18, 26 }
+                : new[] { 0, 5, 8, 13, 20 };
+            for (var i = 4; i >= 1; i--)
+            {
+                var spread = i * 1.15f * scale;
+                var shadowRect = new RectangleF(bounds.X + 0.5f, bounds.Y + gap - 1f, bounds.Width - 1f, bounds.Height);
+                shadowRect.Inflate(spread, spread);
+                ElPainter.FillRounded(g, shadowRect, radius + spread, ElPainter.WithAlpha(shadow, alphas[i]));
+            }
         }
 
         ElPainter.FillRounded(g, bounds, radius, theme.Color("BgBase"));
+        var highlightAlpha = theme.Mode == ElThemeMode.Dark ? 24 : 150;
+        using var highlight = new Pen(ElPainter.WithAlpha(theme.Color("White"), highlightAlpha), 1f);
+        g.DrawLine(highlight, bounds.Left + radius, bounds.Top + 0.5f, bounds.Right - radius, bounds.Top + 0.5f);
         ElPainter.DrawRounded(g, bounds, radius, theme.Color("BorderLight"), 1f);
     }
 
@@ -151,7 +178,10 @@ public class ElCard : Panel
 
     private void ApplyThemeColors()
     {
-        BackColor = ElWinThemeManager.ResolveFor(this).Color("BgBase");
+        if (BackColor != Color.Transparent)
+        {
+            BackColor = Color.Transparent;
+        }
     }
 
     private void UpdatePadding()

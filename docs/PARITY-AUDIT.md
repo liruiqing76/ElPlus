@@ -76,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 | `ElTree` | 无 | Up / Down / Left / Right / Home / End / Space（完整） | 无缺口（WinForms 领先） |
 | `ElSlider` | PageUp / PageDown | Up / Down / Left / Right / Home / End / PageUp / PageDown | 已补（P2-5，2026-12-28） |
 | `ElRate` | Home / End | Left / Right / Up / Down / Home / End | 已补（P2-5，2026-12-28） |
-| `ElCalendar` | Enter / Space | Up / Down / Left / Right / PageUp / PageDown | 缺 Enter / Space（P2-5 候选） |
+| `ElCalendar` | Enter / Space | Up / Down / Left / Right / PageUp / PageDown / Enter / Space | 已补（2026-12-30，Enter / Space 确认当前选中并触发 `DateSelected`） |
 | `ElTabs` / `ElMenu` / `ElCascader` / `ElPagination` / `ElAnchor` / `ElTour` / `ElCarousel` / `ElBacktop` | 无 | 均已实现（`ElCascader` 含字符定位、`ElCalendar` 含翻页） | 无缺口（WinForms 领先） |
 
 ### 虚拟化与绘制
@@ -85,7 +85,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 |---|---|---|---|
 | `ElTable` | `ElTableRowsPanel`（`IScrollInfo` 行回收） | 自绘，按滚动偏移只画可见行 | 机制不同，效果等价（固有） |
 | `ElTree` | `VirtualizingStackPanel`（Recycling） | 绘制遍历全部节点（离屏 `continue`） | 固有（节点数大时 WinForms 待优化） |
-| `ElTransfer` | 虚拟化列表 | 按 `visibleRows` 截断绘制，**无滚轮滚动** | 待补缺口（非键盘，另行挂账） |
+| `ElTransfer` | 虚拟化列表 | 自绘裁剪视图区 + 像素滚动偏移 + 滚动条，支持鼠标滚轮滚动并按边界 clamp | 已补（2026-12-30；大列表渲染仍非虚拟化，属性能取舍） |
 
 ### 可访问性
 
@@ -121,4 +121,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 - 只补 **Element Plus 真实语义**（属性 / 事件 / 公开方法）；WPF 侧的 WPF 机制泄漏物不补。
 - 补齐项必须有测试（`tests/ElPlus.WinForms.Tests/`）与 Demo（`src/ElPlus.WinForms.Demo/`）。
 - 同名同义属性直接对齐；WinForms 已有等价成员时用别名（如 `DisplayText`）而非改语义。
-- 行为级差异按上表定性处理：**固有取舍**登记不追平；**待补缺口**（P2-5 键盘导航、`ElTransfer` 滚动）列入整改后逐项闭环，闭环后把表格状态从「待补」改为「已补」。
+- 行为级差异按上表定性处理：**固有取舍**登记不追平；**待补缺口**列入整改后逐项闭环，闭环后把表格状态从「待补」改为「已补」。P2-5 键盘导航与 `ElTransfer` 滚动已于 2026-12-30 全部闭环。

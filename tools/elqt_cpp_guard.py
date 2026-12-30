@@ -9,6 +9,7 @@
 5. 所有 `color(...)` 引用的颜色名必须属于调色板允许集合（基础色 + Primary/Success/Warning/Danger/Info 派生色）。
 6. 所有 `localeText(...)` 引用的本地化键必须存在于共享 locales.json（且 8 套语言都提供该键）。
 7. 库源码禁止 `ElColor(数字, 数字, ...)` 颜色构造字面量与 `setFixedWidth/Height/Size(数字)` 固定尺寸字面量。
+8. Demo 文案禁止残留过时的覆盖 / 测试计数（如 `125 个控件`、`125/125`、`26 项行为测试`）。
 """
 
 from __future__ import annotations
@@ -55,6 +56,7 @@ COLOR_REF = re.compile(r'(?:ElTheme::)?color\(QStringLiteral\("([^"]+)"\)\)')
 LOCALE_REF = re.compile(r'localeText\s*\(\s*QStringLiteral\("([^"]+)"\)')
 ELCOLOR_LITERAL = re.compile(r'\bElColor\s*\(\s*\d+\s*,\s*\d+')
 FIXED_SIZE_LITERAL = re.compile(r'\bsetFixed(?:Width|Height|Size)\s*\(\s*\d')
+STALE_DEMO_COUNT = re.compile(r'125\s*个控件|125\s*控件|125/125|26\s*项行为测试|41\s*项测试')
 ELCOLOR_ALLOWLIST = {
     "src/core/ElTokens.cpp",
     "src/core/ElColor.cpp",
@@ -172,6 +174,12 @@ def main() -> int:
                 errors.append(f"[颜色构造字面量] {relpath}:{lineno}: {line.strip()}")
             if FIXED_SIZE_LITERAL.search(line):
                 errors.append(f"[固定尺寸字面量] {relpath}:{lineno}: {line.strip()}")
+
+    for path in source_files([QT_CPP / "demo"]):
+        relpath = rel(path)
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if STALE_DEMO_COUNT.search(line):
+                errors.append(f"[过时演示计数] {relpath}:{lineno}: {line.strip()}")
 
     if errors:
         print(f"ElPlus.QtCpp 规范守卫失败：{len(errors)} 项")

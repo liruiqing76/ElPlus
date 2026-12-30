@@ -4,6 +4,25 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 广度 / 深度 / 视觉与美观性打磨（2026-12-30）
+
+> 以截图与控件面差距为切入点做一轮打磨：WinForms Demo 与 `ElCard` 同步景深体系，补齐 `ElTransfer` 滚动与 `ElCalendar` Enter / Space，QtCpp 总览页展示真实覆盖与质量指标并加过时计数守卫，WPF Demo 品牌与版本对齐 v1.4.0；无破坏性变更。
+
+### 变更与修复
+
+- **WinForms Demo 视觉**：`PageBase` 改为圆角满宽响应式卡片，新增多层柔和阴影、顶部高光与独立留白（`DemoCard`），侧栏绘制品牌 mark、分隔细线与 `WinForms · v1.4.0` 副标题，主题状态补充浅色 / 深色模式文案。
+- **WinForms 控件景深**：`ElCard` 改为圆角表面 + 分层阴影 + 顶部高光（`Shadow=Always` 常显 / `Hover` 悬停抬升），背景透明化避免方形底边；Demo `ElCard` 示例开常显阴影。
+- **WinForms 行为深度**：`ElTransfer` 新增自绘裁剪视图区、按侧像素滚动偏移、鼠标滚轮滚动与滚动条，并在上下边界 clamp；`ElCalendar` 新增 Enter / Space 确认当前选中日期并触发 `DateSelected`（`IsInputKey` 放行）；`PublicAPI.Unshipped.txt` 登记 `ElTransfer.OnMouseWheel` protected override。
+- **QtCpp 总览与守卫**：总览页补 12 个组件分组标签、覆盖 / 行为 / 共享数据三条进度指标与 13 页 Demo 列表，替换过时的 `125 个控件` / `125/125` / `26 项行为测试` 文案为 `118` 与 `35 个测试函数`；`tools/elqt_cpp_guard.py` 新增 Demo 过时计数检查。
+- **QtCpp `ElProgress` 文本裁切**：修复行内进度条右侧百分比文字向右溢出 6px 导致 `%` 被父容器裁切的问题（`ElProgressTextMargin` 统一计入文字区域宽度，左右边距对称）。
+- **WPF Demo 品牌**：主窗口标题 / 副标题与侧栏页脚对齐 v1.4.0（`118 控件 · 8 主题 · 8 语言` / `293 图标`），`ElIcon` 前景改 `{DynamicResource ElBrushWhite}` 消除颜色字面量。
+
+### 测试与验证
+
+- 新增测试：WinForms `ElTransfer` 滚轮滚动与边界 clamp、`ElCalendar` Enter / Space 确认；WPF Demo 交付守卫新增 `MainWindowBranding_ShouldReflectCurrentReleaseAndAvoidColorLiterals`。
+- 测试：WPF 1075、WinForms 382 × 2（`net9.0-windows` / `net48`）、DiaryDemo 38、MCP 13、ElQT 119、QtCpp ctest 3/3（35 个测试函数）。
+- 截图基线：WPF 130 / WinForms 36 / WeChatDemo 1 / QtCpp 31 全部重拍或复核；`tools/elqt_cpp_guard.py` / `elqt_cpp_coverage.py` 通过。
+
 ## [未发布] · 代码审核整改：规范 / 文档 / 正确性与稳态（2026-12-30）
 
 > 按 `docs/AUDIT-2026-12-30.md` 与 `docs/AUDIT-FIX-SDD.md` 执行 S0–S6：修复 30 项 P1 与高价值 P2，补齐守卫与自动化测试，同步文档计数与生成物；无公共类型 / 成员删除或重命名。

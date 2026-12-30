@@ -32,6 +32,10 @@ public class ElTransfer : ElControlBase
     private RectangleF _rightButtonRect;
     private RectangleF _leftFilterRect;
     private RectangleF _rightFilterRect;
+    private RectangleF _leftPanelRect;
+    private RectangleF _rightPanelRect;
+    private float _leftScrollOffset;
+    private float _rightScrollOffset;
     private string _titleLeft = string.Empty;
     private string _titleRight = string.Empty;
     private string _filterPlaceholder = string.Empty;
@@ -342,6 +346,28 @@ public class ElTransfer : ElControlBase
     }
 
     /// <inheritdoc />
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        if (!Enabled)
+        {
+            return;
+        }
+
+        var step = -e.Delta / 120f * ScaleF(RowDip) * 2f;
+        if (_leftPanelRect.Contains(e.Location))
+        {
+            _leftScrollOffset = ClampScroll(_leftScrollOffset + step, _leftVisible.Count, _leftPanelRect);
+            Invalidate();
+        }
+        else if (_rightPanelRect.Contains(e.Location))
+        {
+            _rightScrollOffset = ClampScroll(_rightScrollOffset + step, _rightVisible.Count, _rightPanelRect);
+            Invalidate();
+        }
+    }
+
+    /// <inheritdoc />
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
@@ -413,7 +439,7 @@ public class ElTransfer : ElControlBase
 
         for (var i = 0; i < _leftRowRects.Count && i < _leftVisible.Count; i++)
         {
-            if (_leftRowRects[i].Contains(e.Location))
+            if (!_leftRowRects[i].IsEmpty && _leftRowRects[i].Contains(e.Location))
             {
                 ToggleSelection(_leftVisible[i], _leftSelected);
                 return;
@@ -422,7 +448,7 @@ public class ElTransfer : ElControlBase
 
         for (var i = 0; i < _rightRowRects.Count && i < _rightVisible.Count; i++)
         {
-            if (_rightRowRects[i].Contains(e.Location))
+            if (!_rightRowRects[i].IsEmpty && _rightRowRects[i].Contains(e.Location))
             {
                 ToggleSelection(_rightVisible[i], _rightSelected);
                 return;
@@ -484,6 +510,8 @@ public class ElTransfer : ElControlBase
         var panelWidth = Math.Max(ScaleF(80), (bounds.Width - buttonArea) / 2f);
         var leftRect = new RectangleF(bounds.X, bounds.Y, panelWidth, bounds.Height);
         var rightRect = new RectangleF(bounds.Right - panelWidth, bounds.Y, panelWidth, bounds.Height);
+        _leftPanelRect = leftRect;
+        _rightPanelRect = rightRect;
 
         SyncTargetsFromValues();
         _leftVisible.Clear();
@@ -503,6 +531,7 @@ public class ElTransfer : ElControlBase
             _activeFilterSide == 0,
             disabled,
             _leftRowRects,
+            ref _leftScrollOffset,
             out _leftFilterRect);
 
         DrawPanel(
@@ -517,6 +546,7 @@ public class ElTransfer : ElControlBase
             _activeFilterSide == 1,
             disabled,
             _rightRowRects,
+            ref _rightScrollOffset,
             out _rightFilterRect);
 
         var buttonWidth = ScaleF(40);
@@ -865,6 +895,7 @@ public class ElTransfer : ElControlBase
         bool filterFocused,
         bool disabled,
         List<RectangleF> rowRects,
+        ref float scrollOffset,
         out RectangleF filterRect)
     {
         rowRects.Clear();
@@ -930,52 +961,100 @@ public class ElTransfer : ElControlBase
 
         var rowHeight = ScaleF(RowDip);
         var startY = rect.Y + headerH + filterH;
+        var viewportH = Math.Max(0f, rect.Height - headerH - filterH);
+        scrollOffset = ClampScroll(scrollOffset, options.Count, rect);
+        var contentH = options.Count * rowHeight;
+        var scrollable = contentH > viewportH + 0.5f;
+        var scrollReserve = scrollable ? ScaleF(10) : 0f;
         var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
-        var visibleRows = Math.Max(0, (int)((rect.Height - headerH - filterH) / rowHeight));
-        for (var i = 0; i < options.Count && i < visibleRows; i++)
+        var state = g.Save();
+        try
         {
-            var option = options[i];
-            var rowRect = new RectangleF(rect.X + 1, startY + i * rowHeight, rect.Width - 2, rowHeight);
-            rowRects.Add(rowRect);
-            var isChecked = selected.Contains(option.EffectiveValue);
-            var itemDisabled = disabled || option.Disabled;
-            if (isChecked && !itemDisabled)
+            g.SetClip(new RectangleF(rect.X + 1, startY, Math.Max(0, rect.Width - 2), viewportH));
+            for (var i = 0; i < options.Count; i++)
             {
-                ElPainter.FillRounded(g, RectangleF.Inflate(rowRect, -ScaleF(2), -ScaleF(1)), ScaleF(3), theme.Color("FillLight"));
-            }
-
-            var boxSize = ScaleF(14);
-            var box = new RectangleF(rowRect.X + ScaleF(10), rowRect.Y + (rowRect.Height - boxSize) / 2f, boxSize, boxSize);
-            if (isChecked)
-            {
-                ElPainter.FillRounded(g, box, ScaleF(2), itemDisabled ? theme.Color("DisabledBorder") : theme.Color("Primary"));
-                using var checkPen = new Pen(theme.Color("White"), Math.Max(1f, 1.6f * DpiScale))
+                var option = options[i];
+                var rowTop = startY + i * rowHeight - scrollOffset;
+                var rowRect = new RectangleF(rect.X + 1, rowTop, Math.Max(0, rect.Width - 2 - scrollReserve), rowHeight);
+                if (rowTop + rowHeight <= startY + 0.5f || rowTop >= startY + viewportH - 0.5f)
                 {
-                    StartCap = System.Drawing.Drawing2D.LineCap.Round,
-                    EndCap = System.Drawing.Drawing2D.LineCap.Round,
-                };
-                g.DrawLines(checkPen, new[]
-                {
-                    new PointF(box.X + boxSize * 0.22f, box.Y + boxSize * 0.52f),
-                    new PointF(box.X + boxSize * 0.43f, box.Y + boxSize * 0.72f),
-                    new PointF(box.X + boxSize * 0.78f, box.Y + boxSize * 0.28f),
-                });
-            }
-            else
-            {
-                ElPainter.FillRounded(g, box, ScaleF(2), itemDisabled ? theme.Color("DisabledBg") : theme.Color("BgBase"));
-                ElPainter.DrawRounded(g, box, ScaleF(2), itemDisabled ? theme.Color("DisabledBorder") : theme.Color("Border"), 1f);
-            }
+                    rowRects.Add(RectangleF.Empty);
+                    continue;
+                }
 
-            var textLeft = box.Right + ScaleF(8);
-            ElPainter.DrawText(
-                g,
-                GetDisplayLabel(option),
-                new Rectangle((int)textLeft, (int)rowRect.Y, Math.Max(0, (int)(rowRect.Right - textLeft - ScaleF(6))), (int)rowRect.Height),
-                font,
-                itemDisabled ? theme.Color("DisabledText") : theme.Color("TextRegular"),
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+                var hitTop = Math.Max(rowTop, startY);
+                var hitBottom = Math.Min(rowTop + rowHeight, startY + viewportH);
+                rowRects.Add(new RectangleF(rowRect.X, hitTop, rowRect.Width, Math.Max(0, hitBottom - hitTop)));
+
+                var isChecked = selected.Contains(option.EffectiveValue);
+                var itemDisabled = disabled || option.Disabled;
+                if (isChecked && !itemDisabled)
+                {
+                    ElPainter.FillRounded(g, RectangleF.Inflate(rowRect, -ScaleF(2), -ScaleF(1)), ScaleF(3), theme.Color("FillLight"));
+                }
+
+                var boxSize = ScaleF(14);
+                var box = new RectangleF(rowRect.X + ScaleF(10), rowRect.Y + (rowRect.Height - boxSize) / 2f, boxSize, boxSize);
+                if (isChecked)
+                {
+                    ElPainter.FillRounded(g, box, ScaleF(2), itemDisabled ? theme.Color("DisabledBorder") : theme.Color("Primary"));
+                    using var checkPen = new Pen(theme.Color("White"), Math.Max(1f, 1.6f * DpiScale))
+                    {
+                        StartCap = System.Drawing.Drawing2D.LineCap.Round,
+                        EndCap = System.Drawing.Drawing2D.LineCap.Round,
+                    };
+                    g.DrawLines(checkPen, new[]
+                    {
+                        new PointF(box.X + boxSize * 0.22f, box.Y + boxSize * 0.52f),
+                        new PointF(box.X + boxSize * 0.43f, box.Y + boxSize * 0.72f),
+                        new PointF(box.X + boxSize * 0.78f, box.Y + boxSize * 0.28f),
+                    });
+                }
+                else
+                {
+                    ElPainter.FillRounded(g, box, ScaleF(2), itemDisabled ? theme.Color("DisabledBg") : theme.Color("BgBase"));
+                    ElPainter.DrawRounded(g, box, ScaleF(2), itemDisabled ? theme.Color("DisabledBorder") : theme.Color("Border"), 1f);
+                }
+
+                var textLeft = box.Right + ScaleF(8);
+                ElPainter.DrawText(
+                    g,
+                    GetDisplayLabel(option),
+                    new Rectangle((int)textLeft, (int)rowRect.Y, Math.Max(0, (int)(rowRect.Right - textLeft - ScaleF(6))), (int)rowRect.Height),
+                    font,
+                    itemDisabled ? theme.Color("DisabledText") : theme.Color("TextRegular"),
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            }
         }
+        finally
+        {
+            g.Restore(state);
+        }
+
+        if (scrollable && viewportH > 0)
+        {
+            var trackWidth = ScaleF(3);
+            var trackRect = new RectangleF(rect.Right - ScaleF(8), startY + ScaleF(4), trackWidth, Math.Max(0, viewportH - ScaleF(8)));
+            var thumbRadius = trackWidth / 2f;
+            ElPainter.FillRounded(g, trackRect, thumbRadius, theme.Color("FillLight"));
+            var maxScroll = Math.Max(0f, contentH - viewportH);
+            var thumbHeight = Math.Min(trackRect.Height, Math.Max(ScaleF(20), trackRect.Height * viewportH / Math.Max(1f, contentH)));
+            var thumbY = trackRect.Y + (trackRect.Height - thumbHeight) * (maxScroll > 0 ? scrollOffset / maxScroll : 0f);
+            ElPainter.FillRounded(g, new RectangleF(trackRect.X, thumbY, trackWidth, thumbHeight), thumbRadius, theme.Color("TextPlaceholder"));
+        }
+    }
+
+    private float ClampScroll(float offset, int count, RectangleF panelRect)
+    {
+        if (panelRect.Width <= 0 || panelRect.Height <= 0)
+        {
+            return 0f;
+        }
+
+        var rowHeight = ScaleF(RowDip);
+        var viewport = panelRect.Height - ScaleF(HeaderDip) - (_filterable ? ScaleF(FilterRowDip) : 0f);
+        var max = Math.Max(0f, count * rowHeight - viewport);
+        return Math.Max(0f, Math.Min(max, offset));
     }
 
     private void DrawActionButton(Graphics g, ElWinTheme theme, RectangleF rect, bool pointRight, bool enabled, bool hover, int index)

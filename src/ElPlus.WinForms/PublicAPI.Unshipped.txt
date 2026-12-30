@@ -1063,6 +1063,7 @@ override ElPlus.WinForms.ElToolBar.OnHandleDestroyed(System.EventArgs! e) -> voi
 override ElPlus.WinForms.ElToolBar.OnPaintBackground(System.Windows.Forms.PaintEventArgs! e) -> void
 override ElPlus.WinForms.ElToolCallCard.Dispose(bool disposing) -> void
 override ElPlus.WinForms.ElToolCallCard.OnLocaleChanged() -> void
+override ElPlus.WinForms.ElTransfer.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
 override ElPlus.WinForms.ElWizard.OnDpiChangedAfterParent(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElWizard.OnHandleCreated(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElWizard.OnLocaleChanged() -> void

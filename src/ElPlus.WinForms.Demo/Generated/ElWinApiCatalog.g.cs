@@ -256,7 +256,7 @@ public static class ElWinApiCatalog
         {
             new("phase7", "补充 · 编辑器 / 交互"),
         }),
-        new("ElCalendar", "WinForms 日历，对应 Element Plus 的 el-calendar。 展示整月日期网格（复用 Core ElDateEngine 与 ElClock），支持翻月、回到今天、 禁用日期与键盘方向键切换选中日期。", new ElWinApiMember[]
+        new("ElCalendar", "WinForms 日历，对应 Element Plus 的 el-calendar。 展示整月日期网格（复用 Core ElDateEngine 与 ElClock），支持翻月、回到今天、 禁用日期与键盘方向键切换选中日期，Enter / Space 确认当前选中日期并触发 DateSelected。", new ElWinApiMember[]
         {
             new("Cells", "属性", "当前月视图的 42 个日期单元格（含前后月补位）。"),
             new("DisabledDate", "属性", "禁用日期判定；返回 true 的日期不可选择，默认 null 表示全部可选。"),

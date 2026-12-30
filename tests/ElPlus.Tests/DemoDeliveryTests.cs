@@ -64,6 +64,24 @@ public class DemoDeliveryTests
     }
 
     [Fact]
+    public void MainWindowBranding_ShouldReflectCurrentReleaseAndAvoidColorLiterals()
+    {
+        var path = Path.Combine(Root, "src", "ElPlus.Demo", "MainWindow.xaml");
+        var text = File.ReadAllText(path);
+        Assert.DoesNotContain("地基", text);
+        Assert.DoesNotContain("ElPlus 1.0.0", text);
+        Assert.DoesNotContain("M6 · 交付与稳定化", text);
+        Assert.Contains("v1.4.0 · 全端组件库", text);
+        Assert.Contains("118 控件 · 8 主题 · 8 语言", text);
+        Assert.Contains("293 图标", text);
+        Assert.Contains("ElPlus 1.4.0", text);
+
+        var doc = XDocument.Load(path);
+        var icon = doc.Descendants(El + "ElIcon").First();
+        Assert.Equal("{DynamicResource ElBrushWhite}", icon.Attribute("Foreground")?.Value);
+    }
+
+    [Fact]
     public void WinFormsScreenshotRunner_ShouldIncludeClientLightAndDarkSteps()
     {
         var path = Path.Combine(Root, "src", "ElPlus.WinForms.Demo", "ScreenshotRunner.cs");

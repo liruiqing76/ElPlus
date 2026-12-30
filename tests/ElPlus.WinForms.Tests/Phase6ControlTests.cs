@@ -292,6 +292,15 @@ public class Phase6NavigationTests
                 Assert.Equal(new DateTime(2026, 11, 9), calendar.Value);
                 InvokeNonPublic(calendar, "OnKeyDown", new KeyEventArgs(Keys.PageDown));
                 Assert.Equal(new DateTime(2026, 12, 9), calendar.Value);
+                var beforeConfirm = selectedEvents;
+                InvokeNonPublic(calendar, "OnKeyDown", new KeyEventArgs(Keys.Enter));
+                Assert.Equal(new DateTime(2026, 12, 9), calendar.Value);
+                Assert.Equal(beforeConfirm + 1, selectedEvents);
+                InvokeNonPublic(calendar, "OnKeyDown", new KeyEventArgs(Keys.Space));
+                Assert.Equal(beforeConfirm + 2, selectedEvents);
+                var isInputKey = calendar.GetType().GetMethod("IsInputKey", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                Assert.Equal(true, isInputKey.Invoke(calendar, new object[] { Keys.Enter }));
+                Assert.Equal(true, isInputKey.Invoke(calendar, new object[] { Keys.Space }));
                 calendar.GoToToday();
                 Assert.Equal(new DateTime(2026, 12, 24), calendar.Value);
                 Paint(calendar);
