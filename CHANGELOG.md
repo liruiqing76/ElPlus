@@ -15,6 +15,7 @@
 - **ElQT Demo 7 → 14 页**：拆分为总览、基础组件、展示组件、表单控件、日期与选择、浮层反馈、数据展示、高级组件、图表文档、文档编辑、AI · 对话、AI · 卡片、布局导航、杂项辅助；侧栏宽 224，交互与截图窗口统一 1180×800；重拍 30 张截图（14 页 × 深浅 + 反馈页 Dialog 2 张）。
 - **QtCpp 离屏插件部署**：`windeployqt` POST_BUILD 追加 `--include-plugins qoffscreen`，避免自动部署 `qwindows` 后 `--screenshot` 离屏运行找不到 `offscreen` 平台插件（本地与 CI 均可直接运行截图命令）。
 - **一致性守卫**：WPF `DemoDeliveryTests` 新增四端 Demo 窗口 1180×800 校验；ElQT `test_demo.py` 增加 14 页 / 30 张 / 1180×800 尺寸断言。
+- **ApiGen 兼容**：`ElPlus.ApiGen` 解析 WinForms `NavGroups` 元组表作为页面标签来源（保留旧 `CreateNavButton` 兜底），重新生成 `ElWinApiCatalog.g.cs` 以同步新版导航文案。
 - **文档与 CI**：同步 README、AGENTS、STANDARDS、BACKLOG、COMPARISON、Qt 两端 README 与 `docs/COVERAGE-QTCPP.md` 的页数 / 截图计数；CI 截图数量门槛更新为 ElQT 30、QtCpp 53。
 
 ### 测试与验证

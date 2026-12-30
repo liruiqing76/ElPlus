@@ -229,7 +229,7 @@ public static class ElWinApiCatalog
             new("PerformClick", "方法", "程序化触发一次点击（等同用户点击）；Loading 为 true 时不触发。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
             new("ai", "AI · 提示词 / 轨迹"),
             new("ai2", "AI · 对话 / 工具 / 差异"),
             new("ai3", "AI · 产物 / 计划 / 用量"),
@@ -238,9 +238,9 @@ public static class ElWinApiCatalog
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
             new("display", "展示 · 文本 / 容器"),
-            new("form", "表单 · 输入控件"),
-            new("overlay", "反馈 · 浮层 / 容器"),
-            new("overview", "概览 · 主题令牌"),
+            new("form", "输入 · 表单 / 校验"),
+            new("overlay", "浮层 · 消息 / 对话框"),
+            new("overview", "概览 · 设计令牌"),
             new("phase7", "补充 · 编辑器 / 交互"),
             new("phase8", "浮层 · 抽屉 / 引导"),
             new("phase9", "对齐 · 步骤 / 富文本"),
@@ -351,7 +351,7 @@ public static class ElWinApiCatalog
             new("TogglePanel", "方法", "切换级联浮层打开 / 关闭。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElChart", "WinForms 原生自绘直角坐标系图表，对应 Element Plus 生态常用柱状图 / 折线图能力（P4 超集扩围）。 多系列可混排柱状与折线；坐标轴 / 网格 / 文本取主题中性色，系列色走主题主色派生色板，深浅主题切换即时重绘。", new ElWinApiMember[]
         {
@@ -410,14 +410,14 @@ public static class ElWinApiCatalog
             new("Toggle", "方法", "程序化切换选中状态（等同点击）。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
-            new("overlay", "反馈 · 浮层 / 容器"),
+            new("form", "输入 · 表单 / 校验"),
+            new("overlay", "浮层 · 消息 / 对话框"),
         }),
         new("ElCheckboxButton", "复选框按钮样式，对应 Element Plus 的 el-checkbox-button。", new ElWinApiMember[]
         {
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElCheckboxGroup", "复选框组，对应 Element Plus 的 el-checkbox-group。 作为容器管理多个 ElCheckbox 子控件，汇总选中值并参与表单校验。", new ElWinApiMember[]
         {
@@ -430,7 +430,7 @@ public static class ElWinApiCatalog
             new("SelectAll", "方法", "将全部子复选框勾选或取消勾选。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElCitationList", "WinForms 版引用来源列表：自绘编号徽标、标题 / 域名、摘要与跳转指示。 条目不自行打开链接；鼠标点击或键盘 Enter / 空格激活条目时触发 ItemClicked。 集合变化后自动重算高度并重绘，支持纵向滚动查看超出可视区的条目。", new ElWinApiMember[]
         {
@@ -455,7 +455,7 @@ public static class ElWinApiCatalog
             new("ToggleItem", "方法", "切换指定折叠项的展开状态，对齐 WPF ElCollapse.ToggleItem：禁用项忽略。"),
         }, new ElWinApiDemoPage[]
         {
-            new("overlay", "反馈 · 浮层 / 容器"),
+            new("overlay", "浮层 · 消息 / 对话框"),
         }),
         new("ElCollapseItem", "折叠面板单项，对应 Element Plus 的 el-collapse-item。 标题栏点击展开 / 收起，内容控件添加到 Content 面板。", new ElWinApiMember[]
         {
@@ -470,7 +470,7 @@ public static class ElWinApiCatalog
             new("Toggle", "方法", "切换展开 / 收起状态。"),
         }, new ElWinApiDemoPage[]
         {
-            new("overlay", "反馈 · 浮层 / 容器"),
+            new("overlay", "浮层 · 消息 / 对话框"),
         }),
         new("ElColorPicker", "WinForms 颜色选择器，对应 Element Plus 的 el-color-picker。 点击后在经 ElWinOverlayManager 创建的浮层中展示预置色板，支持清空与十六进制写入。", new ElWinApiMember[]
         {
@@ -497,7 +497,7 @@ public static class ElWinApiCatalog
             new("TrySetHex", "方法", "尝试按十六进制文本设置颜色。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElCommandPalette", "WinForms 命令面板：支持搜索过滤、分组展示、最近使用、键盘导航与全局快捷键（默认 Ctrl+K）。", new ElWinApiMember[]
         {
@@ -570,7 +570,7 @@ public static class ElWinApiCatalog
             new("TrySetText", "方法", "尝试把文本按当前格式解析并写入 Value（范围类型同时写入 EndValue）。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElDateTimePicker", "WinForms 日期时间选择器，对应 Element Plus el-date-picker type=\"datetime\"。 浮层左侧为日历、右侧为时 / 分 / 秒滚动列，底部提供「此刻 / 确定」。", new ElWinApiMember[]
         {
@@ -591,7 +591,7 @@ public static class ElWinApiCatalog
             new("TrySetText", "方法", "尝试解析日期时间文本并写入 Value。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElDescriptions", "WinForms 原生自绘描述列表，对应 Element Plus 的 el-descriptions。 支持列数、跨列（Span）、带边框表格风格与自动高度。", new ElWinApiMember[]
         {
@@ -662,7 +662,7 @@ public static class ElWinApiCatalog
             new("ValidateField", "方法", "校验指定字段（按 Prop 匹配）。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElFormItem", "表单项容器，对应 Element Plus 的 el-form-item：负责标签、必填星号、内容区与校验错误提示。 子控件放入 Controls，布局时自动填入内容区。", new ElWinApiMember[]
         {
@@ -692,7 +692,7 @@ public static class ElWinApiCatalog
             new("ValidateAsync", "方法", "按触发时机异步校验本项。对齐 Element Plus validate 的 Promise 形态； WinForms 侧校验是同步的，因此返回一个已完成的任务，结果与 ElFormTrigger 一致。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElGauge", "WinForms 原生自绘仪表盘（P4 工业小件）：半圆弧 + 指针 + 当前值文本。 达到或超过 WarnValue 后弧色与指针走警告色。", new ElWinApiMember[]
         {
@@ -784,8 +784,8 @@ public static class ElWinApiCatalog
         {
             new("controls", "控件 · Button / Input"),
             new("data", "数据 · 表格 / 树 / 步骤"),
-            new("form", "表单 · 输入控件"),
-            new("overview", "概览 · 主题令牌"),
+            new("form", "输入 · 表单 / 校验"),
+            new("overview", "概览 · 设计令牌"),
         }),
         new("ElInputNumber", "WinForms 数值输入框，对应 Element Plus 的 el-input-number。 自绘外框与右侧上下步进按钮，内部使用无边框原生 TextBox 保留输入法能力。", new ElWinApiMember[]
         {
@@ -811,7 +811,7 @@ public static class ElWinApiCatalog
             new("Increase", "方法", "将当前数值增加一个步长；Readonly 为 true 时无效。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElInputTag", "WinForms 标签输入框，对应 Element Plus 的 el-input-tag。 内部使用原生 TextBox：Enter 确认新增标签，空输入时 Backspace 删除最后一个标签，点击标签上的 × 删除。", new ElWinApiMember[]
         {
@@ -831,7 +831,7 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("ai", "AI · 提示词 / 轨迹"),
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElLedLabel", "WinForms 原生自绘 LED 指示灯 + 文本（P4 工业小件）：圆点灯亮灭 + 状态文本，灯色默认走语义色。", new ElWinApiMember[]
         {
@@ -1109,13 +1109,13 @@ public static class ElWinApiCatalog
             new("PerformClick", "方法", "模拟点击选中当前项。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElRadioButton", "单选框按钮样式，对应 Element Plus 的 el-radio-button。", new ElWinApiMember[]
         {
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElRadioGroup", "单选框组，对应 Element Plus 的 el-radio-group。 作为容器管理多个 ElRadio / ElRadioButton 子控件并保证互斥。", new ElWinApiMember[]
         {
@@ -1124,7 +1124,7 @@ public static class ElWinApiCatalog
             new("SelectedValueChanged", "事件", "选中值变化时触发。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElRate", "WinForms 原生自绘评分，对应 Element Plus 的 el-rate。 支持星数上限、半星（AllowHalf）、清除（Clearable）与数值文字。", new ElWinApiMember[]
         {
@@ -1148,7 +1148,7 @@ public static class ElWinApiCatalog
             new("ValueChanged", "事件", "分值变化时触发。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElReasoningTrace", "WinForms 版 AI 推理 / 执行轨迹：自绘可折叠头部与步骤列表。 点击头部或按 Space / Enter 切换 IsExpanded；步骤状态映射到主题语义色； 控件随展开状态与步骤内容自动调整高度，步骤属性变化通过 INotifyPropertyChanged 实时刷新。", new ElWinApiMember[]
         {
@@ -1287,7 +1287,7 @@ public static class ElWinApiCatalog
             new("ToggleDropdown", "方法", "打开或关闭下拉浮层。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElSidePanel", "侧栏面板容器。", new ElWinApiMember[]
         {
@@ -1339,7 +1339,7 @@ public static class ElWinApiCatalog
             new("Snap", "方法", "把值按步长吸附到最近的合法值并钳制到 [Min, Max]。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElSpace", "间距布局容器，对应 Element Plus 的 el-space。 按统一间距排列子控件，支持水平 / 垂直方向与自动换行。", new ElWinApiMember[]
         {
@@ -1432,7 +1432,7 @@ public static class ElWinApiCatalog
             new("Toggle", "方法", "切换选中状态。"),
         }, new ElWinApiDemoPage[]
         {
-            new("form", "表单 · 输入控件"),
+            new("form", "输入 · 表单 / 校验"),
         }),
         new("ElTabPane", "标签页面板，对应 Element Plus 的 el-tab-pane；业务控件添加到本面板的 Controls。", new ElWinApiMember[]
         {
@@ -1441,7 +1441,7 @@ public static class ElWinApiCatalog
             new("Header", "属性", "标签标题文本，默认空字符串。"),
         }, new ElWinApiDemoPage[]
         {
-            new("overlay", "反馈 · 浮层 / 容器"),
+            new("overlay", "浮层 · 消息 / 对话框"),
         }),
         new("ElTable", "Element Plus 风格表格，GDI+ 自绘，支持排序、筛选、树形、合并单元格、汇总与选择。", new ElWinApiMember[]
         {
@@ -1558,7 +1558,7 @@ public static class ElWinApiCatalog
             new("SelectPane", "方法", "选中指定面板，对齐 WPF ElTabs.SelectPane：禁用或不属于本容器的面板忽略。"),
         }, new ElWinApiDemoPage[]
         {
-            new("overlay", "反馈 · 浮层 / 容器"),
+            new("overlay", "浮层 · 消息 / 对话框"),
         }),
         new("ElTag", "WinForms 原生自绘标签，对应 Element Plus 的 el-tag。", new ElWinApiMember[]
         {
@@ -1604,7 +1604,7 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("display", "展示 · 文本 / 容器"),
-            new("overlay", "反馈 · 浮层 / 容器"),
+            new("overlay", "浮层 · 消息 / 对话框"),
         }),
         new("ElTimePicker", "WinForms 时间选择器，对应 Element Plus 的 el-time-picker。 浮层经 ElWinOverlayManager 统一创建，以时 / 分 / 秒滚动列选择时间，并支持「此刻 / 确定」。", new ElWinApiMember[]
         {
@@ -1640,7 +1640,7 @@ public static class ElWinApiCatalog
             new("TrySetText", "方法", "尝试解析时间文本并写入 Value（范围模式同时写入 EndValue）。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElTimeSelect", "WinForms 固定步长时间选择器，对应 Element Plus 的 el-time-select。 按 Start / End / Step 生成候选时间列表， 浮层经 ElWinOverlayManager 创建并支持滚轮滚动与点击选择。", new ElWinApiMember[]
         {
@@ -1764,7 +1764,7 @@ public static class ElWinApiCatalog
             new("MoveToRight", "方法", "把左侧已勾选条目移动到右侧。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElTree", "WinForms 原生自绘树形控件，对应 Element Plus 的 el-tree。 支持节点展开 / 收起、点击选择、禁用节点、勾选（级联 / 父子独立）、节点过滤、 懒加载、拖拽排序与滚轮 / 键盘导航，空数据时显示占位文本。", new ElWinApiMember[]
         {
@@ -1921,7 +1921,7 @@ public static class ElWinApiCatalog
             new("SubmitAsync", "方法", "上传所有处于待上传状态的文件并等待全部完成（便于测试与异步编排）。"),
         }, new ElWinApiDemoPage[]
         {
-            new("advanced", "高级 · 日期 / 上传"),
+            new("advanced", "日期 / 上传 / 穿梭框"),
         }),
         new("ElWatermark", "水印容器，对应 Element Plus 的 el-watermark。 在背景上平铺倾斜文字水印，子控件绘制在其上。", new ElWinApiMember[]
         {

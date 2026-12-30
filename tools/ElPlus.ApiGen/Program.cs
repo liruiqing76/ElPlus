@@ -360,6 +360,16 @@ internal static class Program
             labels[match.Groups[1].Value] = match.Groups[2].Value;
         }
 
+        // 新版 WinForms Demo 使用 NavGroups 元组表定义导航标签；旧版 CreateNavButton 作为兜底保留。
+        var navGroups = Regex.Match(form, @"NavGroups\s*=\s*\{(?<body>.*?)\n\s*\};", RegexOptions.Singleline);
+        if (navGroups.Success)
+        {
+            foreach (Match match in Regex.Matches(navGroups.Groups["body"].Value, @"\(""([^""]+)"",\s*""([^""]+)""\)"))
+            {
+                labels[match.Groups[1].Value] = match.Groups[2].Value;
+            }
+        }
+
         var pageClasses = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (Match match in Regex.Matches(form, "\"([^\"]+)\"\\s*=>\\s*new (\\w+)\\(\\)"))
         {
