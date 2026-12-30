@@ -1,0 +1,126 @@
+# ElPlus.QtCpp（ElQT C++）
+
+ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库**，
+控件全部基于 `QPainter` 自绘（需要文本编辑的控件内嵌透明 `QLineEdit` / `QPlainTextEdit` / `QTextEdit`）；
+设计令牌、主题、图标与语言包直接复用 ElQT（Python）导出的同一套数据，由 CMake 编译进 Qt 资源，
+运行期不依赖源码目录，也不引入任何第三方库。
+
+- 与 WPF / WinForms / ElQT 对齐的 **125 / 125 控件覆盖**（逐项对照见 `docs/COVERAGE-QTCPP.md`）
+- 8 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent），主题是数据（`ElThemeSpec`），可原子切换
+- 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
+- 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `assets/icons/*.svg`（`tools/elqt_export.py` 导出）
+- 13 页 Demo + 31 张离屏截图（深浅主题、额外主题与浮层展示）
+
+## 目录结构
+
+```
+src/ElPlus.QtCpp/
+  CMakeLists.txt                 # 静态库 ElPlusQt（alias ElPlus::Qt）+ 资源嵌入 + 测试 / Demo
+  include/ElPlus/
+    ElWidget.h                   # 控件基类：令牌 / 颜色 / 字体 / 主题联动 / 尺寸档位
+    ElColor.h                    # ElColor（ARGB + Hex 解析）
+    ElTokens.h / ElPalette.h     # 令牌加载、别名解析、语义调色板推导
+    ElTheme.h                    # ElThemeSpec / 8 套内置主题 / ElTheme 静态入口
+    ElConfig.h / ElLocale.h / ElIcons.h
+    ElOverlay.h                  # ElOverlayManager / ElOverlay / Tooltip / Popover / Dropdown / Popconfirm
+    ElBasic.h / ElSelection.h / ElInputs.h / ElDateTime.h
+    ElLayout.h / ElData.h / ElNavigation.h / ElFeedback.h
+    ElCharts.h / ElDocument.h / ElAi.h
+  src/core/                      # 颜色、令牌、调色板、主题、配置、语言、图标、绘制、浮层、基类
+  src/widgets/                   # 按领域拆分的控件实现
+  demo/
+    DemoWindow.{h,cpp}           # 左侧导航 + 页面栈 + 浅色 / 深色切换
+    DemoPages.{h,cpp}            # 13 个页面（见下）
+    main.cpp                     # --screenshot <dir> 离屏截图；offscreen 下自动设置系统字体目录
+  tests/
+    test_core.cpp                # 令牌 / 主题 / 语言 / 图标 / 浮层定位等 10 项
+    test_widgets.cpp             # 125 个控件工厂在 Light / Dark 下的渲染与主题切换 5 项
+    test_behavior.cpp            # 26 项行为与交互测试
+```
+
+## 构建与运行
+
+环境（本机验证）：Qt 6.8.3 MinGW 64-bit、MinGW 13.1.0、CMake 4.3+、Ninja、C++17。
+
+```bash
+cd src/ElPlus.QtCpp
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 \
+  -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe \
+  -DELPLUS_QT_BUILD_DEMO=ON
+cmake --build build
+
+# 运行测试（offscreen 平台；Windows 下建议同时设置字体目录）
+export PATH="/c/Qt/6.8.3/mingw_64/bin:/c/Qt/Tools/mingw1310_64/bin:$PATH"
+export QT_QPA_PLATFORM=offscreen
+export QT_QPA_FONTDIR=C:/Windows/Fonts
+ctest --test-dir build --output-on-failure
+
+# 交互式运行 Demo
+build/demo/ElPlusQtDemo.exe
+
+# 离屏截图（31 张：13 页 × 深浅 + 3 张额外主题总览 + 2 张浮层展示）
+build/demo/ElPlusQtDemo.exe --screenshot ../../artifacts/qtcpp-shots
+```
+
+> 离屏（`offscreen`）平台没有默认字体目录，`demo/main.cpp` 在 Windows 上会自动把 `QT_QPA_FONTDIR`
+> 指向 `C:/Windows/Fonts`，避免中文变成方框；CI 里也显式设置了该环境变量。
+
+### 规范守卫与覆盖检查
+
+```bash
+# 仓库根目录执行
+python -X utf8 tools/elqt_cpp_guard.py      # 颜色字面量 / 系统对话框绕过 / 调试残留 / 令牌与颜色名有效性
+python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.md，并校验 125 控件覆盖
+```
+
+`elqt_cpp_guard.py` 检查内容：
+
+1. 控件库（`src/`、`include/`）禁止十六进制颜色字面量与 Qt 命名颜色（仅调色板 / 主题默认色定义处白名单）；
+2. 禁止 `QMessageBox` / `QFileDialog` / `QDialog` 等系统对话框绕过 `ElOverlayManager`；
+3. 禁止 `TODO` / `FIXME` / `qDebug` / `qInfo` / `qWarning` / `printf` 等调试残留；
+4. `token*` / `scalar` 的静态令牌键必须存在于 `tokens.json`（含 `+ sizeVariant()` / `.arg(suffix)` 的 Default / Small / Large 三档展开）；
+5. `color(...)` 引用的颜色名必须属于调色板允许集合。
+
+## Demo 页面
+
+| 序号 | 页面 | 内容 |
+|---|---|---|
+| 01 | 总览 | 统计卡、Alert、按钮 / 标签、进度 / 分段、卡片层级 |
+| 02 | 基础组件 | Button、Tag、Badge、Avatar、Alert、Progress、Skeleton、Empty、Result、Segmented、Divider、Text |
+| 03 | 表单组件 | Input / Password / TextArea、InputNumber、Select、AutoComplete、DatePicker、TimePicker、ColorPicker、InputTag、Checkbox / Radio、Switch、Slider、Rate、Form 校验、Mention、PathPicker、Cascader、TreeSelect、ModelPicker、Upload、Transfer |
+| 04 | 布局容器 | Container / Header / Aside / Main / Footer、Row / Col、Collapse、Splitter、ToolBar、StatusBar、Scrollbar、Affix、Backtop、SidePanel |
+| 05 | 数据展示 | Table、Descriptions、Timeline、Tree、ListBox、Carousel、Image |
+| 06 | 导航组件 | Tabs、Breadcrumb、Pagination、Steps、Menu、Anchor、NotificationCenter |
+| 07 | 反馈与浮层 | Dialog、Drawer、Message、Notification、MessageBox、Loading、Tooltip、Popover、Dropdown、Popconfirm、CommandPalette、Tour |
+| 08 | 图表与工业 | ElChart、ElPieChart、ElRadarChart、ElGauge、ElBattery、ElSignal、ElLedLabel、ElProgress |
+| 09 | 文档与编辑 | Markdown、RichText、TerminalView、ImageCropper、Watermark |
+| 10 | AI · 对话 | ChatStream、PromptComposer、ReasoningTrace、ToolCallCard、SuggestionChips、ContextMeter、InlineAiToolbar |
+| 11 | AI · 卡片 | ApprovalCard、DiffView、ArtifactCard、CitationList、AgentPlan、AgentTree |
+| 12 | 主题与令牌 | 8 套内置主题切换卡 + 调色板 / 输入框 / 开关 / Alert 预览 |
+| 13 | 更多组件 | Icon、Link、Paragraph、Space、ButtonGroup、CheckboxButton、RadioButton、SearchBox、SelectV2、TimeSelect、FormItem、SegmentedItem、SkeletonItem、Calendar、TableV2、TreeV2、Wizard |
+
+此外 `--screenshot` 会生成 `overlay-showcase-light/dark.png`（Dialog / MessageBox / Drawer / Popover / Popconfirm /
+Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overview-{violet,highcontrast,fluent}.png`。
+
+## 架构与约束
+
+- **令牌是唯一外观来源**：控件只通过 `color("Primary")` / `tokenNumber("ElButtonHeightDefault")` 读取令牌；
+  不写死字号、圆角、内边距、控件高度；三档尺寸通过 `ElWidget::sizeVariant()` 拼接 `*Small/*Default/*Large` 令牌。
+- **主题是数据**：主题由 `ElThemeSpec`（`.withToken` / `.withColor` / `.withPrimary` / `.withStyles`）描述并注册；
+  `ElTheme::apply` 先完成全部校验再原子写入，失败抛 `ElTokenError`，不留下半应用状态。
+- **浮层统一出口**：`ElOverlayManager` 登记与关闭所有浮层；`ElOverlay` 为 `Qt::Popup` 无边框顶层，
+  支持 12 方位 + 翻转 + 视口收敛定位；Demo / 测试均不直接使用 `QMessageBox` 等系统对话框。
+- **共享数据**：`tokens.json`（1409 个有效令牌键）、`locales.json`（8 语言）、`icons.json`（293 枚图标）来自
+  `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
+- **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
+  内嵌编辑器（Input / RichText / PromptComposer / CommandPalette）的样式表颜色均取自语义色 `toHex()`，主题切换时刷新。
+- **测试**：`test_core`（10）、`test_widgets`（5，含 125 控件 × 2 主题渲染与主题切换）、`test_behavior`（26）共 41 项全部通过。
+
+## 已知取舍
+
+- C++ 侧直接复用 Python ElQT 导出的令牌 / 语言 / 图标数据，不重复维护外观数据；修改 .NET 令牌后需重新运行 `tools/elqt_export.py`。
+- 目前验证环境为 Windows + Qt 6.8.3 MinGW；代码只使用 Qt 跨平台 API，未针对 macOS / Linux 做 CI 验证。
+- 为保持 `QPainter` 自绘与令牌统一，内嵌编辑器仅作为输入载体（透明背景、无边框），边框 / 图标 / 清除按钮由外层控件绘制。
+- 截图中的文本效果依赖系统字体：CI / 离屏环境需设置 `QT_QPA_FONTDIR`（见上）。

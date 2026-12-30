@@ -5,7 +5,7 @@
 
 ## 项目一句话
 
-ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的工程：`ElPlus.Core`（纯公共核心）、`ElPlus.Wpf`（WPF 完整实现）、`ElPlus.WinForms`（WinForms 原生自绘，进行中）。**行为 / API 对齐 Element Plus，底层用各自 UI 框架的原生机制重新实现**（不是照搬 CSS/DOM）。
+ElPlus = Element Plus 风格的桌面组件库：.NET 侧拆成 `ElPlus.Core`（纯公共核心）、`ElPlus.Wpf`（WPF 完整实现）、`ElPlus.WinForms`（WinForms 原生自绘）；Qt 侧拆成 `ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17 原生自绘）。各端共享同一套设计令牌 / 主题 / 图标 / 语言包数据，**行为 / API 对齐 Element Plus，底层用各自 UI 框架的原生机制重新实现**（不是照搬 CSS/DOM）。
 仓库根：本仓库根目录（唯一开发目录，不要再往别处复制代码）。
 
 ## 铁律（违反即返工）
@@ -19,7 +19,7 @@ ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的�
 3. **三级令牌方向不可逆：** 组件令牌默认值优先写 `ElTokenRef.To("...")` 别名指向全局令牌；不得让全局令牌反向依赖组件令牌。
 4. **主题是数据，不是代码。** 新主题 / 换肤 = 写一个 `ElThemeDefinition`（`.WithToken` / `.WithColor` / `.WithPrimary` / `.WithStyles`），并 `ElThemes.Register`。禁止为某个主题改控件模板或加 `if (主题 == ...)`。
 5. **状态×类型的颜色映射不能写死在 C# 里。** 应通过 XAML 模板触发器 / VisualState / 额外样式字典完成；C# 只负责状态、属性、命令、事件。
-6. **Element Plus 对齐层的浮层只有一个出口：`OverlayManager`。** 对齐层控件内禁止 `new Window`、`Popup`、`MessageBox.Show`、`ToolTip` 独立窗口等；Tooltip / Popover / Dropdown / Select / Dialog / Drawer / Message 全部挂在 `OverlayManager`（基于窗口 `AdornerLayer`）。**WPF / Windows 原生能力单独放在 `src/ElPlus.Wpf/Native/`**（`ElWindow` / `ElWindowService`、`ElSystemMessage`、`ElSystemNotification`），可使用原生窗口、`MessageBoxW` 与系统通知，不经过 `OverlayManager`，不监听系统事件；对齐层控件不得反向依赖 `Native/`。**WinForms 侧对应约束**：`ElPlus.WinForms` 的浮层只能通过 `ElWinOverlayManager` 创建（`ElDialog` 也只是它的门面），`Controls/` 内禁止 `new Form` / `MessageBox.Show`；`ElPlus.Core` 不得引用 WPF / WinForms，`ElPlus.WinForms` 不得引用 WPF。
+6. **Element Plus 对齐层的浮层只有一个出口：`OverlayManager`。** 对齐层控件内禁止 `new Window`、`Popup`、`MessageBox.Show`、`ToolTip` 独立窗口等；Tooltip / Popover / Dropdown / Select / Dialog / Drawer / Message 全部挂在 `OverlayManager`（基于窗口 `AdornerLayer`）。**WPF / Windows 原生能力单独放在 `src/ElPlus.Wpf/Native/`**（`ElWindow` / `ElWindowService`、`ElSystemMessage`、`ElSystemNotification`），可使用原生窗口、`MessageBoxW` 与系统通知，不经过 `OverlayManager`，不监听系统事件；对齐层控件不得反向依赖 `Native/`。**WinForms 侧对应约束**：`ElPlus.WinForms` 的浮层只能通过 `ElWinOverlayManager` 创建（`ElDialog` 也只是它的门面），`Controls/` 内禁止 `new Form` / `MessageBox.Show`；`ElPlus.Core` 不得引用 WPF / WinForms，`ElPlus.WinForms` 不得引用 WPF。**Qt 侧对应约束**：`ElPlus.Qt` 与 `ElPlus.QtCpp` 的浮层只能通过 `ElOverlayManager` 创建（`ElOverlay` 为 `Qt::Popup` 无边框顶层），控件库内禁止 `QMessageBox` / `QFileDialog` / `QDialog` 等系统对话框绕过。
 7. **每个控件必须成套交付（缺一不可）：**
    - `src/ElPlus.Wpf/Controls/ElXxx.cs`（行为 + 依赖属性）
    - `src/ElPlus.Wpf/Themes/Controls/ElXxx.xaml`（隐式默认样式：`Style TargetType="{x:Type el:ElXxx}"`，**不带 x:Key**）
@@ -29,7 +29,7 @@ ElPlus = Element Plus 风格的 .NET 组件库，拆成三个可独立引用的�
    - `ScreenshotRunner` 截图步骤（视觉类改动）
 8. **模板部件用 `PART_` 常量。** `[TemplatePart(Name = PartXxx, Type = ...)]` 列出所有部件，`OnApplyTemplate` 里 `GetTemplateChild`；模板换载时必须先退订旧部件事件再绑定新部件。
 9. **图标只能来自 `assets/icons`。** 通过 `tools/ElPlus.IconGen` 生成 `ElIcons.g.cs`（不要手改生成物）；新增图标就放 SVG 再重新生成。
-10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.Wpf.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
+10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.Wpf.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。`ElPlus.Qt` 仅依赖 Python 标准库 + PySide6，`ElPlus.QtCpp` 仅依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库，均不引入第三方运行时依赖。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
 11. **UI 线程假设。** 所有控件、主题、浮层 API 只在 UI 线程调用，不做跨线程同步；后台线程先 `Dispatcher.Invoke`。
 12. **失败必须原子。** 任何主题 / 令牌 / 样式应用先完成全部校验（未知令牌、类型不符、别名环）再写入；抛异常时不得留下半应用状态。
 13. **公共 API 必须有中文 XML 文档**（`GenerateDocumentationFile=true`，无参数名缩写、写清默认值和异常）；标识符英文、注释中文。
@@ -47,6 +47,16 @@ dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # �
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 dotnet test tests\ElPlus.DiaryDemo.Tests\ElPlus.DiaryDemo.Tests.csproj
 src\ElPlus.DiaryDemo\bin\Debug\net9.0-windows\ElPlus.DiaryDemo.exe --screenshot artifacts\diary-shots
+
+# ElPlus.QtCpp（Qt 6 C++17 / MinGW；本机 Qt 6.8.3 + MinGW 13.1）
+cmake -S src\ElPlus.QtCpp -B src\ElPlus.QtCpp\build -G Ninja -DCMAKE_BUILD_TYPE=Debug `
+  -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe `
+  -DELPLUS_QT_BUILD_DEMO=ON
+cmake --build src\ElPlus.QtCpp\build
+ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 3 套件 / 41 项
+src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 31 张
+python -X utf8 tools\elqt_cpp_guard.py
+python -X utf8 tools\elqt_cpp_coverage.py
 ```
 
 Windows 下 git-bash 里路径按 `/d/...` 形式书写。
@@ -55,6 +65,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 
 - [ ] `dotnet build ElPlus.sln`：0 error / 0 warning
 - [ ] `dotnet test`：全部通过（守卫测试会拦住硬编码颜色、静态令牌引用、未注册样式、未成套的控件）
+- [ ] `cmake --build src/ElPlus.QtCpp/build` + `ctest` 全绿 + `python -X utf8 tools/elqt_cpp_guard.py` / `elqt_cpp_coverage.py` 通过（Qt C++ 改动）
 - [ ] 新 / 改控件：有模板装载测试 + 至少 1 个行为测试 + Demo 示例 + 截图确认（深浅两套主题都看）
 - [ ] 无 `TODO` / 调试输出 / 注释掉的死代码残留
 - [ ] 公共 API 变更同步 XML 文档；破坏性变更已登记
@@ -79,6 +90,13 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
 | `src/ElPlus.DiaryDemo/` | 用 ElPlus.Wpf 搭建的 eDiary 风格本地日记应用（示例实战 + 缺陷回归验证） |
 | `tests/ElPlus.DiaryDemo.Tests/` | DiaryDemo 的存储 / ViewModel / 真实窗口交互测试 |
+| `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：125/125 WPF 控件覆盖、8 套主题、共享数据源 |
+| `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 13 页 Demo + 3 套 QtTest + 截图） |
+| `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 125 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
+| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（13 页 × 深浅 + 额外主题 + 浮层展示，共 31 张） |
+| `tools/elqt_export.py` | 从 .NET / XAML 源数据导出 tokens.json / locales.json / icons.json 与 SVG 资源 |
+| `tools/elqt_cpp_guard.py` | ElPlus.QtCpp 静态规范守卫（颜色字面量 / 系统对话框 / 调试残留 / 令牌键 / 颜色名） |
+| `tools/elqt_cpp_coverage.py` | 生成 ElPlus.QtCpp 覆盖对照表并校验 125 控件 / Demo / 渲染测试覆盖 |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
 | `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
 | `tools/ElPlus.Mcp/` | 面向编码 Agent 的 stdio MCP 服务端（只读暴露 API 目录 / 令牌 / 文档 / Demo 源码 / 截图，零第三方依赖） |
@@ -97,6 +115,8 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 - **`docs/AOT.md`**：NativeAOT 兼容验证报告与 WinForms 零反射绑定指南（`ElPlus.Core` / `ElPlus.WinForms` 均启用 `IsAotCompatible=true`）
 - **`docs/MCP.md`**：MCP Server 操作手册（快速开始、各客户端配置、9 个工具 / 资源参考、排障与安全约束）
 - **`docs/MCP-INTEGRATION.md`**：MCP Server 集成方案（架构与数据流、客户端矩阵、分发形态、分阶段落地路线与验收清单）
+- **`docs/COVERAGE-QTCPP.md`**：ElPlus.QtCpp ↔ WPF 125 控件覆盖对照（生成物）
+- **`src/ElPlus.QtCpp/README.md`**：ElPlus.QtCpp 构建 / 测试 / 截图 / 13 页 Demo / 架构与取舍
 - **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
 - **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）
 - `.editorconfig`：格式化与风格规则

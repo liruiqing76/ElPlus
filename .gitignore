@@ -48,3 +48,6 @@ artifacts/nuget/
 artifacts/release-pack/
 *.nupkg
 *.snupkg
+
+# CMake build output for ElPlus.QtCpp
+src/ElPlus.QtCpp/build/

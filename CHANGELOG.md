@@ -3,6 +3,66 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElPlus.QtCpp：Qt 6 C++ 原生组件库（125 控件全覆盖）（2026-12-30）
+
+> 面向「桌面端全覆盖」新增原生 C++ Qt 6 实现 `src/ElPlus.QtCpp`：只依赖 Qt 官方模块（Core / Gui / Widgets / Svg）+ C++17，与 WPF / WinForms / Python ElQT 共享令牌、主题、图标与语言包；无破坏性变更。
+
+### 新增
+
+- **静态库 `ElPlusQt`（alias `ElPlus::Qt`）**：`src/ElPlus.QtCpp/include/ElPlus/*.h` 与 `src/ElPlus.QtCpp/src/{core,widgets}`，`QPainter` 原生自绘，`ElWidget` 统一提供令牌 / 颜色 / 字体 / 尺寸档位 / 主题联动 / 焦点环。
+- **125 / 125 控件覆盖**：对齐 WPF / Python ElQT 覆盖表（`docs/COVERAGE-QTCPP.md`），涵盖基础、表单、日期时间、布局、数据展示、导航、浮层、反馈、图表与工业、文档 / 编辑器、AI 对话与卡片；`ElHeader` / `ElInput` / `ElSidePanel` 等额外类型同样实现。
+- **主题与令牌**：复用共享 `tokens.json`（1409 个有效键）/ `locales.json`（8 语言）/ `icons.json`（293 图标），通过 `qt_add_resources` 嵌入；`ElThemeSpec` 数据化主题、8 套内置主题、原子应用与失败回滚。
+- **浮层系统**：`ElOverlayManager` 统一登记与关闭；`ElOverlay` 基于 `Qt::Popup` 无边框顶层，12 方位 + 翻转 + 视口收敛定位；Tooltip / Popover / Dropdown / Popconfirm / Dialog / Drawer / Message / Notification / MessageBox / Loading / Tour / CommandPalette 全部经此体系。
+- **Demo 与截图**：13 页可交互 Demo（总览、基础、表单、布局、数据、导航、反馈、图表、文档、AI 对话、AI 卡片、主题、更多组件），`--screenshot` 生成 31 张离屏截图（13 页 × 深浅 + 3 张额外主题总览 + 2 张浮层展示）；offscreen 下自动设置系统字体目录，中文正常渲染。
+- **测试与守卫**：QtTest 三套件共 41 项（`test_core` 10、`test_widgets` 5 含 125 控件浅深主题渲染、`test_behavior` 26）；`tools/elqt_cpp_guard.py` 检查颜色字面量 / 系统对话框绕过 / 调试残留 / 令牌键与颜色名有效性；`tools/elqt_cpp_coverage.py` 生成并校验覆盖表。
+- **文档与 CI**：新增 `src/ElPlus.QtCpp/README.md`、`docs/COVERAGE-QTCPP.md`；`.github/workflows/ci.yml` 新增 Qt 6.8.3 MinGW C++ job（构建 / ctest / 守卫与覆盖校验 / 截图 artifact）。
+
+### 修复（Qt C++ 实现期间）
+
+- `ElWidget::enterEvent/leaveEvent/changeEvent` 改为调用 `QWidget` 基类，消除递归；删除 `ElInputs` / `ElDateTime` 中 `setProperty("el_value", ...)` 与 `Q_PROPERTY` setter 的相互递归。
+- 修正多处令牌类型解析（`ElPopupArrowStrokeThickness` / `ElDividerBorderWidth` / `ElTimelineNodeBorderWidth` 等按 number，`ElPopconfirmMessageGap` / `ElProgressTextMargin` 等按 thickness）。
+- `ElFormItem` 清除错误时校验状态回到 `Idle`；`ElCollapse` 手风琴模式 `setActiveNames` 只展开首个匹配项；`ElModelPicker::sizeHint` 计入两行文本与间距，修复第二行被裁切。
+- `ElBattery` / `ElSignal` 在构造时固定为 `sizeHint()` 尺寸，避免在布局中被纵向拉伸。
+
+### 已知取舍
+
+- C++ 侧直接复用 `tools/elqt_export.py` 从 .NET / XAML 导出的共享数据，不重复维护外观数据。
+- 目前验证环境为 Windows + Qt 6.8.3 MinGW；代码仅使用 Qt 跨平台 API，macOS / Linux 尚未纳入 CI。
+
+## [未发布] · 景深视觉体系：分级阴影、表面高光与立体交互（WPF）（2026-12-30）
+
+> 针对「组件生硬、像平铺、缺少立体感」升级 WPF 外观体系：在不引入颜色字面量、不破坏令牌与主题切换机制的前提下，为核心控件补充分级阴影、内沿高光、内阴影与按压回弹；无破坏性变更。
+
+### 新增
+
+- **`Primitives.xaml` 景深令牌**：新增 `ElShadowPressed`（按压回落）与 `ElHighlightOpacity`（0.18）/ `ElHighlightSubtleOpacity`（0.08）/ `ElInsetShadowOpacity`（0.06）；四级阴影 `ElShadowLighter/Light/Base/Dark` 的模糊、深度与透明度整体提升（8/14/24/40 模糊，1/2/6/12 深度，0.10/0.14/0.16/0.22 透明度）。
+- **组件景深令牌（`ElComponentTokens.cs`）**：按钮 `ElButtonShadow` / `ElButtonShadowHover` / `ElButtonShadowActive`；输入框 `ElInputShadow` / `ElInputShadowFocus` / `ElInputInsetThickness`；分段器 `ElSegmentedBorderWidth` / `ElSegmentedItemShadow` / `ElSegmentedItemShadowSelected`；`ElCardShadow` / `ElCardShadowHover` 提升为 Base / Dark，`ElPopupShadow` / `ElMessageShadow` / `ElNotificationShadow` / `ElTableFixedShadow` / `ElBacktopShadow` 提升为 Base，`ElDialogShadow` 提升为 Dark。
+
+### 变更
+
+- **`ElButton`**：模板新增独立阴影层 `PART_Shadow` 与内沿高光 `PART_Highlight`；悬停切换 `ElButtonShadowHover` 抬升、按下切换 `ElButtonShadowActive` 回落；`Text=True` 与禁用态收起景深层；Round / Circle 同步阴影与高光圆角。
+- **`ElInput`**：新增独立阴影层与顶部内阴影 `PART_Inset`（轻微下凹）；聚焦时阴影切换 `ElInputShadowFocus`；禁用时收起两层。
+- **`ElCard`**：新增 `PART_Highlight` 内沿高光；头部改用 `ElBrushFillLighter` 浅底与分隔线形成层次；卡片阴影提升到 Base、悬停到 Dark。
+- **`ElSegmented` / `ElSegmentedItem`**：容器新增 1px 边框与内边距形成凹槽；选中项新增浮起阴影与内沿高光，选中禁用时收起；保留选中 / 禁用 / 按下颜色触发逻辑。
+- **浮层表面**：`ElDialog` / `ElDrawer` / `ElMessageBox` / `ElMessage` / `ElNotification` / `ElPopover` / `ElTooltip` 将投影从内容表面移到独立 `PART_Shadow` 底层 Border（正文不再进入 `Effect` 栅格化管线，文字保持清晰），并补 `PART_Highlight` 内沿高光；`ElPopover` / `ElTooltip` 的 Dark 效果同步切换阴影层底色。
+- **九个表单触发器**：`ElSelect` / `ElInputNumber` / `ElDatePicker` / `ElTimePicker` / `ElTimeSelect` / `ElCascader` / `ElAutoComplete` / `ElColorPicker` / `ElTreeSelect` 的根边框统一增加独立阴影层 `PART_Shadow`、顶部内阴影 `PART_Inset` 与禁用收起，观感与 `ElInput` 对齐。
+- **Demo 与日记示例**：`src/ElPlus.Demo/Styles/Demo.xaml` 的 `CardStyle` 改为带独立阴影层 / 表面层 / 内沿高光的 `ContentControl` 模板（207 处页面卡片由 `Border` 同步替换为 `ContentControl`）；`DemoButtonStyle` / `PrimaryButtonStyle` / `DemoTextBoxStyle` 同步景深与按压反馈；`ElPlus.DiaryDemo` 编辑区卡片升级为景深卡片。
+- **规范文档**：`docs/STANDARDS.md` §11 增补「景深与表面层次」实现要求（投影使用独立底层 Border、正文不挂 `Effect`、透明度与阴影只引用令牌）。
+
+### 测试
+
+- 新增 `tests/ElPlus.Tests/DepthVisualTests.cs` 7 条：分级阴影单调性与组件别名解析、Button / Card / Input / Segmented 景深部件与禁用 / 文本收起、九个表单触发器共享景深层与禁用收起、浮层表面独立投影层。
+- `ElSegmentedTests.Vertical_ShouldStackItems_AndApplyVerticalPadding` 的 Block 宽度差值区间适配容器 1px 边框。
+- 同步 `src/ElPlus.Qt/elqt/data/tokens.json`（新增景深令牌与阴影数据）；`docs/COVERAGE.md` 不变。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj`：1045/1045 通过（含 7 条 `DepthVisualTests` 与 `StandardsGuardTests`）。
+- `dotnet test tests/ElPlus.DiaryDemo.Tests/ElPlus.DiaryDemo.Tests.csproj`：38/38 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 372/372、`net48` 372/372 通过；`ElPlus.Mcp.Tests` 12/12 通过。
+- `ElPlus.Demo.exe --screenshot artifacts/shots`：130 张全部重拍；`ElPlus.DiaryDemo.exe --screenshot artifacts/diary-shots`：7 张全部重拍；深浅主题人工目检通过。
+
 ## [未发布] · 本地日记应用 Demo（ElPlus.DiaryDemo）、富文本工具栏补齐与实地组件缺陷修复（2026-12-30）
 
 > 用 ElPlus.Wpf 搭建 eDiary 风格本地日记应用（不含账号 / 云同步），在真实交互与截图验证中暴露并修复多处组件缺陷，并补齐富文本工具栏与图片附件持久化；无破坏性 API 变更。

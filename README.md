@@ -4,7 +4,7 @@
 ![.NET](https://img.shields.io/badge/.NET-9.0--windows%20%7C%20net48-512BD4)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 / API 对齐 Element Plus，底层用 WPF / WinForms 各自的原生机制重新实现。**
+Element Plus 风格的桌面组件库（.NET + Qt），零第三方运行时依赖。**行为 / API 对齐 Element Plus，底层用 WPF / WinForms / Qt 各自的原生机制重新实现。**
 
 | WPF · Light | WPF · Dark |
 |---|---|
@@ -14,18 +14,25 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 |---|---|
 | <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/winforms-shots/wf-01-overview-light.png" width="420" alt="WinForms 浅色主题"/> | <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/winforms-shots/wf-02-overview-dark.png" width="420" alt="WinForms 深色主题"/> |
 
-仓库拆成三个可独立引用的工程：
+| Qt C++ · Light | Qt C++ · Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/qtcpp-shots/01-overview-light.png" width="420" alt="Qt C++ 浅色主题"/> | <img src="https://raw.githubusercontent.com/liruiqing76/ElPlus/main/artifacts/qtcpp-shots/01-overview-dark.png" width="420" alt="Qt C++ 深色主题"/> |
+
+仓库拆成以下可独立引用的实现：
 
 | 工程 | 用途 | 引用方式 |
 |---|---|---|
 | `ElPlus.Wpf` | WPF 组件库（现有完整实现） | `dotnet add package ElPlus.Wpf` |
 | `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–8 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
+| `ElPlus.Qt` | Qt（PySide6）原生自绘组件库 ElQT（125/125 覆盖、8 套主题） | `pip install` / 直接 `import elqt` |
+| `ElPlus.QtCpp` | Qt 6 C++17 原生自绘静态库 `ElPlusQt`（125/125 覆盖、13 页 Demo） | CMake `add_subdirectory` 后链接 `ElPlus::Qt` |
 
 **目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
 - WPF 侧：128 个公开控件类（`src/ElPlus.Wpf/Controls/` 共 123 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / 图表 / AI 场景 / 客户端提效组件 / 工业小件）
 - WinForms 侧：115 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 119 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 8 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–8
+- Qt 侧：`ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17，静态库 `ElPlusQt`）均实现 125/125 WPF 控件对照，复用同一套令牌 / 语言 / 图标数据；`ElPlus.QtCpp` 含 8 套主题、`ElOverlayManager` 浮层系统、13 页 Demo、3 套 QtTest（41 项）与 31 张离屏截图，详见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) 与 [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md)
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
 - 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
@@ -93,6 +100,20 @@ public partial class MainForm : Form
 
 控件自动跟随主题切换（自绘 + 自动重绘）；浮层（Tooltip / Popover / Dialog / Drawer / Message 等）统一由 `ElWinOverlayManager` 托管，不创建独立窗体。
 
+## Qt C++ 快速开始
+
+```bash
+cmake -S src/ElPlus.QtCpp -B src/ElPlus.QtCpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 \
+  -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe \
+  -DELPLUS_QT_BUILD_DEMO=ON
+cmake --build src/ElPlus.QtCpp/build
+# 运行 Demo 或离屏截图（31 张）
+src/ElPlus.QtCpp/build/demo/ElPlusQtDemo.exe --screenshot artifacts/qtcpp-shots
+```
+
+最小用法：在 `CMakeLists.txt` 中 `add_subdirectory(src/ElPlus.QtCpp)` 后 `target_link_libraries(app PRIVATE ElPlus::Qt)`，代码中 `ElTheme::apply("Light")`，然后使用 `ElButton` / `ElInput` / `ElTable` 等控件；浮层统一通过 `ElOverlayManager` 管理。完整说明见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md)。
+
 ## 主题与语言
 
 ```csharp
@@ -150,6 +171,8 @@ ElWinLocale.Reset();
 | [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md) | AI 场景界面元素方案（M1 / M2 / M3 / M4 已交付） |
 | [docs/MCP.md](docs/MCP.md) | ElPlus MCP Server 操作手册（快速开始、客户端配置、9 个工具 / 资源参考、排障与安全约束） |
 | [docs/MCP-INTEGRATION.md](docs/MCP-INTEGRATION.md) | ElPlus MCP Server 集成方案（架构与数据流、客户端矩阵、分发形态、分阶段路线与验收清单） |
+| [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md) | ElPlus.QtCpp ↔ WPF 125 控件覆盖对照（生成物） |
+| [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) | ElPlus.QtCpp（Qt 6 C++）构建 / 测试 / 截图 / 架构说明 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图与里程碑 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 
@@ -163,6 +186,9 @@ dotnet run --project src\ElPlus.Demo                      # 运行 WPF 文档站
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 dotnet run --project src\ElPlus.WinForms.Demo             # 运行 WinForms 原型 Demo
 src\ElPlus.WinForms.Demo\bin\Debug\net9.0-windows\ElPlus.WinForms.Demo.exe --screenshot artifacts\winforms-shots
+cmake --build src\ElPlus.QtCpp\build                            # Qt 6 C++（先按 README 配置）
+ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure
+python -X utf8 tools\elqt_cpp_guard.py
 ```
 
 ## 许可
