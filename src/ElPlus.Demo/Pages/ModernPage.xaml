@@ -135,7 +135,7 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="富文本与 Markdown · ElRichText / ElMarkdown" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
-                               Text="ElRichText 基于原生 RichTextBox，工具栏支持粗体 / 斜体 / 下划线 / 删除线 / 列表 / 对齐 / 撤销重做 / 清除格式；ElMarkdown 渲染标题、粗体、斜体、代码、链接与列表。" />
+                               Text="ElRichText 基于原生 RichTextBox，工具栏支持粗体 / 斜体 / 下划线 / 删除线 / 列表 / 对齐 / 撤销重做 / 清除格式，以及字号增减、文字颜色、插入链接与本地图片（可配合 AttachmentDirectory 复制附件）；ElMarkdown 渲染标题、粗体、斜体、代码、链接与列表。" />
                     <el:ElRichText x:Name="RichTextDemo" Height="190" />
                     <el:ElMarkdown x:Name="MarkdownDemo" Height="190" Margin="0,12,0,0" />
                 </StackPanel>

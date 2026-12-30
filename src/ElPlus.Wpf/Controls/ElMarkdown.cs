@@ -1,3 +1,4 @@
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -24,11 +25,15 @@ public enum ElMarkdownMode
 /// Markdown 编辑与渲染组件，基于 WPF <see cref="FlowDocument"/>。
 /// 用法：<c>&lt;el:ElMarkdown Source="{Binding Markdown, Mode=TwoWay}" Mode="Split" /&gt;</c>。
 /// <para>
-/// 支持标题（# ~ ######）、段落、粗体、斜体、删除线、行内代码、链接、图片链接、无序 / 有序 / 任务列表、
-/// 引用、围栏代码块、分隔线与表格；<see cref="Mode"/> 支持预览 / 编辑 / 分屏，
+/// 支持标题（# ~ ######，4~6 级逐级缩小）、多行段落合并、粗体、斜体、删除线、行内代码、链接、图片链接、
+/// 无序 / 有序 / 任务列表（支持多位序号与缩进嵌套）、引用、围栏代码块、分隔线与表格；<see cref="Mode"/> 支持预览 / 编辑 / 分屏，
 /// 编辑态工具栏可插入常用 Markdown 语法，<see cref="Source"/> 双向绑定默认开启。
 /// 流式场景可设置 <see cref="IsStreaming"/> 并用 <see cref="AppendChunk"/> 分块追加，预览末尾会显示光标并自动滚底；
 /// 围栏代码块显示语言标签与“复制”链接，复制成功触发 <see cref="CodeCopied"/>。
+/// </para>
+/// <para>
+/// <see cref="Source"/> 连续变更会合并到 Dispatcher 后台统一重绘，并在重建文档后保留预览滚动位置；
+/// Split 模式下源码编辑框与预览区按比例同步纵向滚动。
 /// </para>
 /// </summary>
 [TemplatePart(Name = PartViewer, Type = typeof(FlowDocumentScrollViewer))]
@@ -140,12 +145,53 @@ public class ElMarkdown : Control
 
     private FlowDocumentScrollViewer? _viewer;
     private TextBox? _sourceBox;
+    private ScrollViewer? _viewerScroll;
+    private ScrollChangedEventHandler? _sourceScrollHandler;
+    private bool _themeHooked;
+    private bool _renderQueued;
+    private int _renderVersion;
+    private bool _syncingScroll;
     private readonly List<(Button Button, RoutedEventHandler Handler)> _handlers = new();
 
     static ElMarkdown()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(ElMarkdown), new FrameworkPropertyMetadata(typeof(ElMarkdown)));
     }
+
+    /// <summary>初始化 Markdown 组件，并在载入 / 卸载时挂接主题切换刷新。</summary>
+    public ElMarkdown()
+    {
+        Loaded += OnLoadedThemeHook;
+        Unloaded += OnUnloadedThemeHook;
+    }
+
+    private void OnLoadedThemeHook(object sender, RoutedEventArgs e)
+    {
+        if (_themeHooked)
+        {
+            return;
+        }
+
+        ElTheme.Changed += OnThemeChanged;
+        _themeHooked = true;
+        AttachScrollSync();
+        // 载入时按当前主题重建一次预览，避免在深色主题下仍使用浅色画刷快照
+        Render();
+    }
+
+    private void OnUnloadedThemeHook(object sender, RoutedEventArgs e)
+    {
+        if (!_themeHooked)
+        {
+            return;
+        }
+
+        ElTheme.Changed -= OnThemeChanged;
+        _themeHooked = false;
+        DetachScrollSync();
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e) => Render();
 
     /// <summary>Markdown 源文本（双向绑定默认开启），默认空字符串。</summary>
     public string Source
@@ -227,6 +273,7 @@ public class ElMarkdown : Control
         }
 
         _handlers.Clear();
+        DetachScrollSync();
         base.OnApplyTemplate();
         ElLocale.ApplyDefaultText(this, PreviewTextProperty, "el.markdown.preview");
         ElLocale.ApplyDefaultText(this, EditTextProperty, "el.markdown.edit");
@@ -244,6 +291,7 @@ public class ElMarkdown : Control
         Attach(PartQuote, (_, _) => PrefixLine("> "));
         Attach(PartList, (_, _) => PrefixLine("- "));
         Attach(PartLink, (_, _) => WrapSelection("[", "](https://example.com)", "链接"));
+        AttachScrollSync();
         Render();
     }
 
@@ -259,7 +307,7 @@ public class ElMarkdown : Control
     }
 
     private static void OnSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-        ((ElMarkdown)d).Render();
+        ((ElMarkdown)d).ScheduleRender();
 
     private static void OnStreamingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -271,17 +319,231 @@ public class ElMarkdown : Control
         }
     }
 
-    private void Render()
+    private void ScheduleRender()
     {
         if (_viewer is null)
         {
             return;
         }
 
+        if (!IsLoaded)
+        {
+            Render();
+            return;
+        }
+
+        if (_renderQueued)
+        {
+            return;
+        }
+
+        _renderQueued = true;
+        Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                _renderQueued = false;
+                if (_viewer is null || !IsLoaded)
+                {
+                    return;
+                }
+
+                Render();
+            }),
+            DispatcherPriority.Background);
+    }
+
+    private void Render()
+    {
+        _renderQueued = false;
+        if (_viewer is null)
+        {
+            return;
+        }
+
+        var scroll = _viewerScroll ?? FindVisualChild<ScrollViewer>(_viewer);
+        var verticalOffset = scroll?.VerticalOffset ?? 0;
+        var horizontalOffset = scroll?.HorizontalOffset ?? 0;
+        var version = ++_renderVersion;
         _viewer.Document = BuildDocument(Source);
         if (IsStreaming)
         {
             ScrollToEnd();
+            return;
+        }
+
+        if (verticalOffset <= 0.5 && horizontalOffset <= 0.5)
+        {
+            return;
+        }
+
+        // 文档替换后等待布局完成，再恢复预览滚动位置，避免分屏输入时预览跳回顶部
+        Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                if (version != _renderVersion || _viewer is null)
+                {
+                    return;
+                }
+
+                var target = FindVisualChild<ScrollViewer>(_viewer);
+                if (target is null)
+                {
+                    return;
+                }
+
+                _syncingScroll = true;
+                try
+                {
+                    if (verticalOffset > 0.5)
+                    {
+                        target.ScrollToVerticalOffset(Math.Min(verticalOffset, target.ScrollableHeight));
+                    }
+
+                    if (horizontalOffset > 0.5)
+                    {
+                        target.ScrollToHorizontalOffset(Math.Min(horizontalOffset, target.ScrollableWidth));
+                    }
+                }
+                finally
+                {
+                    _syncingScroll = false;
+                }
+            }),
+            DispatcherPriority.Background);
+    }
+
+    private void AttachScrollSync()
+    {
+        if (_sourceBox is not null && _sourceScrollHandler is null)
+        {
+            _sourceScrollHandler = OnSourceScrollChanged;
+            _sourceBox.AddHandler(ScrollViewer.ScrollChangedEvent, _sourceScrollHandler);
+        }
+
+        if (_viewer is not null)
+        {
+            _viewer.Loaded -= OnViewerLoadedForScroll;
+            _viewer.Loaded += OnViewerLoadedForScroll;
+            if (_viewer.IsLoaded)
+            {
+                AttachViewerScroll();
+            }
+        }
+    }
+
+    private void DetachScrollSync()
+    {
+        if (_sourceBox is not null && _sourceScrollHandler is not null)
+        {
+            _sourceBox.RemoveHandler(ScrollViewer.ScrollChangedEvent, _sourceScrollHandler);
+            _sourceScrollHandler = null;
+        }
+
+        if (_viewer is not null)
+        {
+            _viewer.Loaded -= OnViewerLoadedForScroll;
+        }
+
+        if (_viewerScroll is not null)
+        {
+            _viewerScroll.ScrollChanged -= OnViewerScrollChanged;
+            _viewerScroll = null;
+        }
+    }
+
+    private void OnViewerLoadedForScroll(object sender, RoutedEventArgs e) => AttachViewerScroll();
+
+    private void AttachViewerScroll()
+    {
+        if (_viewer is null)
+        {
+            return;
+        }
+
+        var scroll = FindVisualChild<ScrollViewer>(_viewer);
+        if (ReferenceEquals(scroll, _viewerScroll))
+        {
+            return;
+        }
+
+        if (_viewerScroll is not null)
+        {
+            _viewerScroll.ScrollChanged -= OnViewerScrollChanged;
+        }
+
+        _viewerScroll = scroll;
+        if (_viewerScroll is not null)
+        {
+            _viewerScroll.ScrollChanged += OnViewerScrollChanged;
+        }
+    }
+
+    private void OnSourceScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (Mode != ElMarkdownMode.Split || _syncingScroll || _sourceBox is null)
+        {
+            return;
+        }
+
+        var viewerScroll = _viewerScroll ?? (_viewer is null ? null : FindVisualChild<ScrollViewer>(_viewer));
+        if (viewerScroll is null || viewerScroll.ScrollableHeight <= 0)
+        {
+            return;
+        }
+
+        var sourceScrollable = Math.Max(0, _sourceBox.ExtentHeight - _sourceBox.ViewportHeight);
+        if (sourceScrollable <= 0)
+        {
+            return;
+        }
+
+        var ratio = Math.Clamp(_sourceBox.VerticalOffset / sourceScrollable, 0, 1);
+        var target = ratio * viewerScroll.ScrollableHeight;
+        if (Math.Abs(viewerScroll.VerticalOffset - target) < 0.5)
+        {
+            return;
+        }
+
+        _syncingScroll = true;
+        try
+        {
+            viewerScroll.ScrollToVerticalOffset(target);
+        }
+        finally
+        {
+            _syncingScroll = false;
+        }
+    }
+
+    private void OnViewerScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        if (Mode != ElMarkdownMode.Split || _syncingScroll || _sourceBox is null)
+        {
+            return;
+        }
+
+        var sourceScrollable = Math.Max(0, _sourceBox.ExtentHeight - _sourceBox.ViewportHeight);
+        var viewerScrollable = Math.Max(0, e.ExtentHeight - e.ViewportHeight);
+        if (sourceScrollable <= 0 || viewerScrollable <= 0)
+        {
+            return;
+        }
+
+        var ratio = Math.Clamp(e.VerticalOffset / viewerScrollable, 0, 1);
+        var target = ratio * sourceScrollable;
+        if (Math.Abs(_sourceBox.VerticalOffset - target) < 0.5)
+        {
+            return;
+        }
+
+        _syncingScroll = true;
+        try
+        {
+            _sourceBox.ScrollToVerticalOffset(target);
+        }
+        finally
+        {
+            _syncingScroll = false;
         }
     }
 
@@ -337,7 +599,7 @@ public class ElMarkdown : Control
 
     private void WrapSelection(string prefix, string suffix, string placeholder)
     {
-        if (_sourceBox is null)
+        if (_sourceBox is null || IsReadOnly)
         {
             return;
         }
@@ -357,7 +619,7 @@ public class ElMarkdown : Control
 
     private void PrefixLine(string prefix)
     {
-        if (_sourceBox is null)
+        if (_sourceBox is null || IsReadOnly)
         {
             return;
         }
@@ -463,11 +725,13 @@ public class ElMarkdown : Control
                     1 => "ElFontSizeExtraLarge",
                     2 => "ElFontSizeLarge",
                     3 => "ElFontSizeMedium",
-                    _ => "ElFontSizeBase",
+                    4 => "ElFontSizeBase",
+                    5 => "ElFontSizeSmall",
+                    _ => "ElFontSizeExtraSmall",
                 };
                 var heading = new Paragraph
                 {
-                    FontSize = ReadFontSize(sizeToken, 16d),
+                    FontSize = ReadFontSize(sizeToken, 14d),
                     FontWeight = FontWeights.SemiBold,
                     Margin = new Thickness(0, 8, 0, 4),
                 };
@@ -490,65 +754,42 @@ public class ElMarkdown : Control
                 continue;
             }
 
-            if (IsUnorderedListItem(trimmed))
+            if (TryParseListItem(lines[index], out _))
             {
-                var list = new List { MarkerStyle = TextMarkerStyle.Disc, Margin = new Thickness(0, 4, 0, 8) };
-                while (index < lines.Length)
+                var items = new List<ListItemLine>();
+                while (index < lines.Length && TryParseListItem(lines[index], out var item))
                 {
-                    var itemLine = lines[index].Trim();
-                    if (!IsUnorderedListItem(itemLine))
-                    {
-                        break;
-                    }
-
-                    var content = itemLine[2..].Trim();
-                    var item = new ListItem(new Paragraph());
-                    var paragraph = (Paragraph)item.Blocks.FirstBlock;
-                    if (content.StartsWith("[ ] ", StringComparison.Ordinal))
-                    {
-                        paragraph.Inlines.Add(new Run("☐ "));
-                        content = content[4..];
-                    }
-                    else if (content.StartsWith("[x] ", StringComparison.OrdinalIgnoreCase))
-                    {
-                        paragraph.Inlines.Add(new Run("☑ "));
-                        content = content[4..];
-                    }
-
-                    AddInlines(paragraph.Inlines, content);
-                    list.ListItems.Add(item);
+                    items.Add(item);
                     index++;
                 }
 
-                document.Blocks.Add(list);
+                var itemIndex = 0;
+                while (itemIndex < items.Count)
+                {
+                    var list = BuildList(items, ref itemIndex, items[itemIndex].Indent, items[itemIndex].Ordered);
+                    document.Blocks.Add(list);
+                }
+
                 continue;
             }
 
-            if (trimmed.Length > 2 && char.IsDigit(trimmed[0]) && trimmed[1] == '.' && trimmed[2] == ' ')
+            var paragraphLines = new List<string> { trimmed };
+            index++;
+            while (index < lines.Length)
             {
-                var list = new List { MarkerStyle = TextMarkerStyle.Decimal, Margin = new Thickness(0, 4, 0, 8) };
-                while (index < lines.Length)
+                var nextTrimmed = lines[index].Trim();
+                if (nextTrimmed.Length == 0 || IsBlockStart(lines, index, nextTrimmed))
                 {
-                    var itemLine = lines[index].Trim();
-                    if (itemLine.Length <= 2 || !char.IsDigit(itemLine[0]) || itemLine[1] != '.' || itemLine[2] != ' ')
-                    {
-                        break;
-                    }
-
-                    var item = new ListItem(new Paragraph());
-                    AddInlines(((Paragraph)item.Blocks.FirstBlock).Inlines, itemLine[3..].Trim());
-                    list.ListItems.Add(item);
-                    index++;
+                    break;
                 }
 
-                document.Blocks.Add(list);
-                continue;
+                paragraphLines.Add(nextTrimmed);
+                index++;
             }
 
             var paragraphLine = new Paragraph { Margin = new Thickness(0, 0, 0, 8) };
-            AddInlines(paragraphLine.Inlines, trimmed);
+            AddInlines(paragraphLine.Inlines, JoinParagraphLines(paragraphLines));
             document.Blocks.Add(paragraphLine);
-            index++;
         }
 
         if (IsStreaming)
@@ -611,11 +852,140 @@ public class ElMarkdown : Control
         return codeParagraph;
     }
 
+    private readonly record struct ListItemLine(int Indent, bool Ordered, int Number, string Content);
+
+    private static bool TryParseListItem(string line, out ListItemLine item)
+    {
+        item = default;
+        var indent = 0;
+        var i = 0;
+        while (i < line.Length && (line[i] == ' ' || line[i] == '\t'))
+        {
+            indent += line[i] == '\t' ? 4 : 1;
+            i++;
+        }
+
+        if (i >= line.Length)
+        {
+            return false;
+        }
+
+        if ((line[i] == '-' || line[i] == '*') && i + 1 < line.Length && line[i + 1] == ' ')
+        {
+            item = new ListItemLine(indent, false, 0, line[(i + 2)..].Trim());
+            return true;
+        }
+
+        var digitStart = i;
+        while (i < line.Length && char.IsDigit(line[i]))
+        {
+            i++;
+        }
+
+        if (i > digitStart && i + 1 < line.Length && line[i] == '.' && line[i + 1] == ' ')
+        {
+            _ = int.TryParse(line[digitStart..i], out var number);
+            item = new ListItemLine(indent, true, number, line[(i + 2)..].Trim());
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsBlockStart(string[] lines, int index, string trimmed)
+    {
+        if (trimmed.StartsWith("```", StringComparison.Ordinal)
+            || IsHorizontalRule(trimmed)
+            || trimmed.StartsWith("#", StringComparison.Ordinal)
+            || trimmed.StartsWith(">", StringComparison.Ordinal)
+            || TryParseListItem(trimmed, out _))
+        {
+            return true;
+        }
+
+        return trimmed.StartsWith("|", StringComparison.Ordinal)
+            && index + 1 < lines.Length
+            && IsTableSeparator(lines[index + 1]);
+    }
+
+    private List BuildList(List<ListItemLine> items, ref int index, int indent, bool ordered)
+    {
+        var list = new List
+        {
+            MarkerStyle = ordered ? TextMarkerStyle.Decimal : TextMarkerStyle.Disc,
+            Margin = new Thickness(0, 4, 0, 8),
+        };
+        if (ordered && index < items.Count && items[index].Number > 0)
+        {
+            list.StartIndex = items[index].Number;
+        }
+
+        while (index < items.Count && items[index].Indent == indent && items[index].Ordered == ordered)
+        {
+            var current = items[index];
+            var content = current.Content;
+            var paragraph = new Paragraph();
+            if (!ordered)
+            {
+                if (content.StartsWith("[ ] ", StringComparison.Ordinal))
+                {
+                    paragraph.Inlines.Add(new Run("☐ "));
+                    content = content[4..];
+                }
+                else if (content.StartsWith("[x] ", StringComparison.OrdinalIgnoreCase))
+                {
+                    paragraph.Inlines.Add(new Run("☑ "));
+                    content = content[4..];
+                }
+            }
+
+            AddInlines(paragraph.Inlines, content);
+            var listItem = new ListItem(paragraph);
+            index++;
+            while (index < items.Count && items[index].Indent > indent)
+            {
+                var child = BuildList(items, ref index, items[index].Indent, items[index].Ordered);
+                listItem.Blocks.Add(child);
+            }
+
+            list.ListItems.Add(listItem);
+        }
+
+        return list;
+    }
+
+    private static string JoinParagraphLines(List<string> lines)
+    {
+        if (lines.Count == 1)
+        {
+            return lines[0];
+        }
+
+        var builder = new StringBuilder();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (i > 0)
+            {
+                var previous = lines[i - 1];
+                var current = lines[i];
+                if (previous.Length > 0 && current.Length > 0
+                    && !IsCjk(previous[^1]) && !IsCjk(current[0]))
+                {
+                    builder.Append(' ');
+                }
+            }
+
+            builder.Append(lines[i]);
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsCjk(char c) =>
+        (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFF00 && c <= 0xFFEF);
+
     private static bool IsHorizontalRule(string trimmed) =>
         trimmed.Length >= 3 && (trimmed.All(c => c == '-') || trimmed.All(c => c == '*') || trimmed.All(c => c == '_'));
-
-    private static bool IsUnorderedListItem(string trimmed) =>
-        trimmed.StartsWith("- ", StringComparison.Ordinal) || trimmed.StartsWith("* ", StringComparison.Ordinal);
 
     private static bool IsTableSeparator(string line)
     {

@@ -329,6 +329,7 @@ public class ElCalendar : Control, IElFormControl
     /// <summary>切换到上一页（月视图减 1 月，年视图减 1 年，十年视图减 10 年）。</summary>
     public void PreviousMonth()
     {
+        _viewDate = NormalizeViewDate(_viewDate);
         _viewDate = View switch
         {
             ElCalendarView.Year => _viewDate.AddYears(-1),
@@ -341,6 +342,7 @@ public class ElCalendar : Control, IElFormControl
     /// <summary>切换到下一页（月视图加 1 月，年视图加 1 年，十年视图加 10 年）。</summary>
     public void NextMonth()
     {
+        _viewDate = NormalizeViewDate(_viewDate);
         _viewDate = View switch
         {
             ElCalendarView.Year => _viewDate.AddYears(1),
@@ -349,6 +351,13 @@ public class ElCalendar : Control, IElFormControl
         };
         Rebuild();
     }
+
+    /// <summary>
+    /// 把无效的展示日期（默认值 / 公元 1 年，常见于绑定在 DataContext 就绪前的占位写入）回退到今天，
+    /// 避免 <see cref="ElDateEngine.BuildDateCells"/> 计算前后月补位时日期下溢。
+    /// </summary>
+    private static DateTime NormalizeViewDate(DateTime value) =>
+        value == default || value.Year < 2 ? ElClock.Today : value;
 
     /// <summary>回到今天所在月份并切回月视图（不改变选中值）。</summary>
     public void GoToToday()
@@ -371,7 +380,7 @@ public class ElCalendar : Control, IElFormControl
             calendar._rangeSelecting = false;
         }
 
-        calendar._viewDate = calendar.Value;
+        calendar._viewDate = NormalizeViewDate(calendar.Value);
         calendar.Rebuild();
     }
 
@@ -406,31 +415,32 @@ public class ElCalendar : Control, IElFormControl
         }
 
         var today = ElClock.Today;
+        var viewDate = NormalizeViewDate(_viewDate);
         var locale = ElLocale.For(this);
         IReadOnlyList<ElDateCell> cells;
         string header;
         switch (View)
         {
             case ElCalendarView.Year:
-                cells = ElDateEngine.BuildMonthCells(_viewDate.Year, Value, DisabledDate, today);
-                header = locale.CalendarYear(_viewDate.Year);
+                cells = ElDateEngine.BuildMonthCells(viewDate.Year, Value, DisabledDate, today);
+                header = locale.CalendarYear(viewDate.Year);
                 break;
             case ElCalendarView.Decade:
             {
-                var decadeStart = _viewDate.Year - (_viewDate.Year % 10);
+                var decadeStart = viewDate.Year - (viewDate.Year % 10);
                 cells = ElDateEngine.BuildYearCells(decadeStart, Value, DisabledDate, today);
                 header = $"{decadeStart} - {decadeStart + 9}";
                 break;
             }
             default:
                 cells = ElDateEngine.BuildDateCells(
-                    _viewDate,
+                    viewDate,
                     FirstDayOfWeek,
                     Value,
                     Range ? EndValue : null,
                     DisabledDate,
                     today);
-                header = locale.CalendarYearMonth(_viewDate.Year, _viewDate.Month);
+                header = locale.CalendarYearMonth(viewDate.Year, viewDate.Month);
                 break;
         }
 
@@ -453,7 +463,7 @@ public class ElCalendar : Control, IElFormControl
         }
 
         SetValue(CellsPropertyKey, cells);
-        SetValue(ViewDatePropertyKey, _viewDate);
+        SetValue(ViewDatePropertyKey, viewDate);
         if (!string.Equals(HeaderText, header, StringComparison.Ordinal))
         {
             SetValue(HeaderTextPropertyKey, header);

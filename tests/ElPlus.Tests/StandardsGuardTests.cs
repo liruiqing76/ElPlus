@@ -70,6 +70,7 @@ public class StandardsGuardTests
         ["src/ElPlus.Wpf/Models/ElColorUtil.cs"] = "颜色字符串解析 / 格式化工具",
         ["src/ElPlus.Wpf/Models/ElColorPickerMath.cs"] = "取色器 HSV / RGB 颜色空间与渐变算法",
         ["src/ElPlus.Wpf/Theme/ElChartPalette.cs"] = "图表系列色板从主题主色派生（纯计算，无硬编码颜色字面量）",
+        ["src/ElPlus.Wpf/Theme/ElTextColorNormalizer.cs"] = "富文本载入后识别 WPF 默认黑色前景并还原为继承（颜色归一化算法，避免深色主题出现黑字）",
     };
 
     [Fact]

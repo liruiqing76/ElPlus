@@ -185,6 +185,9 @@
                         <Trigger Property="IsStreaming" Value="True">
                             <Setter TargetName="PART_FormatTools" Property="Visibility" Value="Collapsed" />
                         </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="PART_FormatTools" Property="IsEnabled" Value="False" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

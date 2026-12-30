@@ -42,6 +42,29 @@ public class ElCalendarTests
     }
 
     [Fact]
+    public void DefaultDateTimeValue_ShouldFallbackToTodayWithoutThrowing()
+    {
+        // 绑定在 DataContext 就绪前写入 DateTime.MinValue（依赖属性默认值）时不能日期下溢崩溃
+        Wpf.EnsureTheme();
+        WithClock(new DateTime(2026, 3, 15), () => Wpf.Run(() =>
+        {
+            var calendar = new ElCalendar();
+            var exception = Record.Exception(() => calendar.Value = default);
+            Assert.Null(exception);
+            Assert.Equal(new DateTime(2026, 3, 15), calendar.ViewDate);
+            Assert.Equal("2026 年 3 月", calendar.HeaderText);
+            Assert.Equal(42, calendar.Cells.Count);
+            Assert.DoesNotContain(calendar.Cells, c => c.IsSelected);
+
+            // 页面切换仍可正常工作（展示日期已被回退到今天）
+            calendar.PreviousMonth();
+            Assert.Equal("2026 年 2 月", calendar.HeaderText);
+            calendar.NextMonth();
+            Assert.Equal("2026 年 3 月", calendar.HeaderText);
+        }));
+    }
+
+    [Fact]
     public void FirstDayOfWeek_ShouldReorderWeekHeaderAndGrid()
     {
         Wpf.EnsureTheme();

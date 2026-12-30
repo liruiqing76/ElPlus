@@ -918,3 +918,16 @@ static readonly ElPlus.ElTerminalView.IsRunningProperty -> System.Windows.Depend
 static readonly ElPlus.ElTerminalView.IsSuccessProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElTerminalView.StatusTextProperty -> System.Windows.DependencyProperty!
 static readonly ElPlus.ElTerminalView.TitleProperty -> System.Windows.DependencyProperty!
+ElPlus.ElRichText.AttachmentDirectory.get -> string!
+ElPlus.ElRichText.AttachmentDirectory.set -> void
+ElPlus.ElRichText.InsertImageFromFile(string! filePath) -> void
+ElPlus.ElRichText.SetFontSize(double fontSize) -> void
+ElPlus.ElRichText.SetTextColor(string? colorText) -> void
+const ElPlus.ElRichText.PartColorDropdown = "PART_ColorDropdown" -> string!
+const ElPlus.ElRichText.PartFontSizeDecrease = "PART_FontSizeDecrease" -> string!
+const ElPlus.ElRichText.PartFontSizeIncrease = "PART_FontSizeIncrease" -> string!
+const ElPlus.ElRichText.PartImage = "PART_Image" -> string!
+const ElPlus.ElRichText.PartLink = "PART_Link" -> string!
+static readonly ElPlus.ElRichText.AttachmentDirectoryProperty -> System.Windows.DependencyProperty!
+ElPlus.ElRichText.InsertImageFromBitmap(System.Windows.Media.Imaging.BitmapSource! source) -> void
+ElPlus.ElRichText.InsertImageFromUrlAsync(string! url) -> System.Threading.Tasks.Task<bool>!

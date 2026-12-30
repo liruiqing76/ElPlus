@@ -3,6 +3,52 @@
 > 格式参照 Keep a Changelog；版本号与 `docs/ROADMAP.md` 的里程碑对应（M0 → v0.1，M1 → v0.2 …）。
 > 每个里程碑关闭时追加一节：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 本地日记应用 Demo（ElPlus.DiaryDemo）、富文本工具栏补齐与实地组件缺陷修复（2026-12-30）
+
+> 用 ElPlus.Wpf 搭建 eDiary 风格本地日记应用（不含账号 / 云同步），在真实交互与截图验证中暴露并修复多处组件缺陷，并补齐富文本工具栏与图片附件持久化；无破坏性 API 变更。
+
+### 新增
+
+- **`src/ElPlus.DiaryDemo`（WinExe，net9.0-windows）**：eDiary 风格本地日记工具，界面与交互参照 eDiary 4.3.8 但数据用本地 JSON 保存（`%LocalAppData%\ElPlusDiaryDemo\diary.json`，临时文件 + 原子替换）；`ElWindow` 标题栏 + `ElDropdown` 菜单（文件 / 编辑 / 视图 / 帮助）、侧栏 `ElSearchBox`（150ms 防抖）、紧凑配置的 `ElCalendar`（日记标记点 / 选中 / 今天 / 日期跳转）、标签 `ElListBox`、年 / 月 / 日记 `ElTree`（含回收站、节点模板图标与高亮）、主区标题 `ElInput`、`ElRichText` 富文本编辑（工具栏、全选联动字数与光标行列）、`ElMarkdown` 分屏编辑 / 预览、`ElEmpty` 空态、`ElInputTag` 标签增删、`ElStatusBar` 状态（本地模式 / 保存状态 / 最近保存 / 字数 / 行 / 列）；支持新建富文本 / Markdown、800ms 防抖自动保存、删除 / 还原 / 彻底删除、按日期 / 标签 / 关键字过滤、明暗主题切换；富文本插入图片时自动复制到数据文件同级的 `attachments/<noteId>` 目录并在彻底删除时清理；每篇日记记录并自动恢复光标偏移与纵向滚动位置（`DiaryNote.CaretOffset` / `ScrollOffset`，富文本与 Markdown 均支持）；内置 7 篇示例日记（6 篇活跃 + 1 篇回收站）；`--screenshot <dir>` 输出 7 张离屏截图（主界面 / Markdown / 回收站 / 搜索 / 标签过滤，含深色）。
+- **`ElRichText` 工具栏补齐**：新增字号减小 / 增大（`SetFontSize` 按字号令牌阶梯切换）、文字颜色下拉（默认文字 / 主色 / 成功 / 警告 / 危险 / 次要文字，走 `ElDropdown` 浮层）、插入链接（`ElMessageBox.PromptAsync`，选中文本作为链接文字）、插入本地图片（`OpenFileDialog`）；所有工具栏按钮与切换按钮补齐中文 `ToolTip`；点击工具栏按钮或完成颜色 / 链接 / 图片命令后焦点回到编辑器；只读时工具栏整体禁用。
+- **`ElRichText` 剪贴板与远程图片**：新增 `InsertImageFromBitmap(BitmapSource)`（PNG 保存到 `AttachmentDirectory`，未设置时写入系统临时目录 `ElPlusImages`）；编辑器挂载 `DataObject.Pasting` 处理器，剪贴板仅含位图时自动拦截粘贴并插入，同时含文本时仍按文本粘贴；新增 `InsertImageFromUrlAsync(string)`（仅 http / https，15 秒超时、10 MB 上限，下载后保存为 PNG 再插入，失败返回 false 且不改文档）。
+- **`ElRichText` 图片附件与持久化**：新增 `AttachmentDirectory` 与 `InsertImageFromFile(string)`——设置附件目录时先按唯一文件名复制图片再引用副本；新增 `SetTextColor(string?)`、`GetXaml` / `SetXaml` 对完整 FlowDocument XAML 的兼容、`GetRtf` / `SetRtf` 的 `{\*\elplusxaml <base64>}` 扩展组以保留 `InlineUIContainer` 图片；新增组件令牌 `ElRichTextImageMaxHeight`（默认 120）；本地图片路径插入改为 `UriKind.Absolute` 解析，修复相对路径图片无法加载的问题。新增 `[TemplatePart]` 常量 `PartFontSizeDecrease` / `PartFontSizeIncrease` / `PartColorDropdown` / `PartLink` / `PartImage`。
+- **`tests/ElPlus.DiaryDemo.Tests`**：38 条 xUnit 测试（存储往返与损坏容错、附件目录安全拆分与删除、ViewModel 树 / 过滤 / 日期 / 回收站 / 标签 / 字数 / 保存、真实 `MainWindow` 装载与编辑 / 主题 / 回收站 / 空日期新建 / 搜索 / 标签绑定 / Markdown 编辑 / 标签输入 Enter 提交与去重 / 图片附件复制与笔记切换后持久化 / 富文本与 Markdown 光标与滚动位置记忆 / 格式互转往返与 HTML 导出转义 / 本地服务端远程图片下载保存）。
+- **`ElPlus.DiaryDemo` 格式互转、远程图片与 HTML 导出**：新增 `DiaryFormatConverter`（富文本 FlowDocument ⇄ Markdown 互转：标题、段落、粗体 / 斜体 / 删除线 / 行内代码、链接、嵌套 / 任务列表、引用、代码块、表格与本地图片往返）与 `DiaryHtmlExporter`（带内联样式的独立 HTML 文档，转义文本与标题）；编辑菜单新增「转换当前日记格式（富文本 ⇄ Markdown）」与「插入远程图片（URL）」，文件菜单新增「导出当前日记为 HTML」。
+- **截图**：`artifacts/diary-shots/01-main-light.png` ～ `07-tag-filter-light.png`。
+
+### 变更
+
+- **`ElMarkdown` 渲染调度与滚动体验**：`Source` 连续变更合并到 Dispatcher 后台（`Background` 优先级）统一重绘，避免每个按键都同步重建 `FlowDocument`；重建文档后保留预览纵向 / 横向滚动位置；Split 模式下源码 `TextBox` 与预览 `FlowDocumentScrollViewer` 按比例双向同步纵向滚动。
+- **`ElMarkdown` 块级解析增强**：连续普通行合并为同一段落（中文行直接拼接、英文行以空格连接）；有序列表支持多位数字并从首个序号开始编号（如 `8.` / `10.`）；无序 / 有序 / 任务列表支持按缩进嵌套构建子列表；`####`～`######` 标题分别映射到 Base / Small / ExtraSmall 字号并保持半粗，不再退化为同一字号。
+- **`ElRichText` 图片与附件持久化**：`GetXaml` 在文档含 `InlineUIContainer` 图片时保存完整 `FlowDocument` XAML，`SetXaml` 自动识别并还原；`GetRtf` 在含图片时于 RTF 末尾写入 `{\*\elplusxaml <base64>}` 扩展组，`SetRtf` 优先识别并还原完整文档，普通 RTF 仍走原有路径。
+- **测试**：新增 `ElMarkdownEnhancementTests` 4 条（多行段落、多位有序列表与嵌套列表、4~6 级标题字号递减、分屏滚动同步与重建后滚动位置保持）；新增 `ElRichTextToolbarTests` 9 条（新部件与 tooltip、字号设置与增减按钮、文字颜色设置与下拉命令、只读忽略、附件复制与 RTF / XAML 图片往返、无附件目录直接引用原件、工具栏点击后焦点回到编辑器、位图保存与剪贴板粘贴拦截、远程图片下载保存）；新增 `DiaryFormatAndExportTests` 3 条（Markdown / 富文本块级与行内往返、图片往返、HTML 格式化与转义）与 `WindowTests` 3 条（格式互转、HTML 导出、远程图片写入附件）。
+
+### 修复
+
+- **`ElCalendar` 默认日期崩溃**：`Value` 设为 `default(DateTime)` 时 `ElDateEngine.BuildDateCells` 执行 `DateTime.MinValue.AddDays(-offset)` 抛 `ArgumentOutOfRangeException`；现在 `default` 或年份小于 2 的日期统一回落到 `ElClock.Today`，`ViewDate` 同步规范化；新增 `DefaultDateTimeValue_ShouldFallbackToTodayWithoutThrowing`。
+- **`ElRichText` / `ElInputTag` / `ElMention` 占位文案不隐藏**：模板里绑定 `TemplatedParent` 的 `DataTrigger` 在输入后不刷新，改为 `<Trigger Property="Text" Value="">` 控制 `PART_Placeholder`；新增 `ElRichTextRegressionTests` 与 `PlaceholderRegressionTests`。
+- **`ElRichText` 深色主题文字仍为黑色**：RTF / XAML 载入时 WPF 会写入默认黑色前景本地值；新增 `Theme/ElTextColorNormalizer.ClearDefaultBlack`（登记进 `StandardsGuardTests` 颜色算法白名单）只清掉显式黑色，保留蓝色等显式颜色；新增 `LoadedRtf_DefaultBlackText_ShouldFollowTheme_ButKeepExplicitColor`。
+- **`ElMarkdown` 切换主题后表格边框等内联画刷不刷新**：`ElMarkdown` 在 `Loaded` / `Unloaded` 订阅 / 退订 `ElTheme.Changed`，主题变化时重新渲染；新增 `ElMarkdownThemeTests.TableBorder_ShouldFollowThemeChange`。
+- **`ElRichText` 本地图片路径解析与图片序列化丢失**：`InsertImage` 对本地路径改用绝对 URI 并设置 `MaxHeight` 令牌；此前 `TextRange.Save(RTF/Xaml)` 会丢弃 `InlineUIContainer` 图片，现按上文持久化方案保留图片。
+- **`ElRichText` / `ElMarkdown` 只读态可被工具栏改写**：`ElRichText` 的 H1/H2/H3/P、删除线、清除格式与 `InsertLink` / `InsertImage`，以及 `ElMarkdown` 的语法插入按钮此前会绕过 `IsReadOnly` 直接改文档；现在只读时工具栏禁用且对应命令忽略，载入 API（`SetRtf` / `SetXaml`）仍可用于只读展示；新增 `RichText_ReadOnly_ShouldDisableToolbarAndIgnoreFormattingCommands` 与 `Markdown_ReadOnly_ShouldDisableFormatToolsAndIgnoreSyntaxInsertion`。
+
+### 已知取舍
+
+- 不实现 eDiary 的单文件加密格式与云同步 / 会员 / 在线 AI；数据为未加密本地 JSON。
+- 富文本以 RTF 字符串保存在 JSON 中（含图片时附带 FlowDocument XAML 扩展组），Markdown 为纯文本源码；图片支持本地文件、剪贴板位图与 http / https 远程下载（15 秒超时、10 MB 上限，统一转存 PNG 到附件目录）。
+- 格式互转是轻量实现：复杂排版（如合并单元格、任意自定义字号层级）会按常用 Markdown 语法简化；远程图片与 Markdown 图片链接仅支持本地文件往返，不内置图片压缩。
+- 界面为中文单语言，侧栏日历与树以桌面常用尺寸定制了组件令牌覆盖（写在 Demo 的 `DiaryTheme`，不改库默认值）。
+
+### 验证
+
+- `dotnet build ElPlus.sln`：0 警告 0 错误。
+- `dotnet test tests/ElPlus.Tests/ElPlus.Tests.csproj`：1038/1038 通过（含 `StandardsGuardTests`、`ElMarkdownEnhancementTests` 与新增 `ElRichTextToolbarTests`）。
+- `dotnet test tests/ElPlus.DiaryDemo.Tests/ElPlus.DiaryDemo.Tests.csproj`：38/38 通过。
+- `dotnet test tests/ElPlus.WinForms.Tests/ElPlus.WinForms.Tests.csproj`：`net9.0-windows` 372/372、`net48` 372/372 通过；`ElPlus.Mcp.Tests` 12/12 通过。
+- `dotnet build ElPlus.sln -c Release` 与 `tools/ElPlus.ApiGen`：0 警告 0 错误，`ElApiCatalog.g.cs` 已同步（WPF 112 / WinForms 103 个控件目录项）。
+- `ElPlus.Demo.exe --screenshot artifacts/shots`：130 张重拍检查，`113-modern-editors-light.png` / `114-modern-editors-dark.png` 基线更新为带新工具栏与 Markdown 解析效果；`ElPlus.DiaryDemo.exe --screenshot artifacts/diary-shots`：7 张截图重拍完成，深浅主题人工目检通过。
+
 ## [v1.4.0] · ElPlus MCP Server（给编码 Agent 调用）（2026-12-30）
 
 > 新增独立工具工程 `tools/ElPlus.Mcp`（net9.0，stdio JSON-RPC 2.0 / Model Context Protocol）与 `tests/ElPlus.Mcp.Tests`；不修改三个运行时库，零第三方运行时依赖（仅 .NET 9 与 `System.Text.Json`，引用 `ElPlus.Core` 复用令牌 / 主题数据）。

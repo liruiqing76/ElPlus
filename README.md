@@ -32,6 +32,7 @@ Element Plus 风格的 .NET 组件库，零第三方运行时依赖。**行为 /
 - i18n（`ElLocale`：8 套内置语言包 `zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`，可自定义）与 `ElConfigScope` 局部配置作用域
 - UI 自动化（AutomationPeer）覆盖输入、选择、日期、菜单、对话框、表格、标签页、树、分页等主要控件
 - AI 场景组件（M1 + M2 + M3 + M4）：输入与过程 —— `ElPromptComposer`（多行提示词输入 / 附件 chip / IME 安全 Enter 提交 / 流式停止）与 `ElReasoningTrace`（可折叠推理与执行轨迹、步骤状态语义色）；对话与核验 —— `ElChatStream`（流式消息 / 光标 / 失败重试 / 滚动跟随）、`ElToolCallCard`（工具调用入参 / 结果折叠与状态耗时）、`ElDiffView`（差异行高亮 / 逐块接受拒绝）、`ElCitationList`（编号 / 域名 / 摘要 / 点击事件）；产物与编排 —— `ElArtifactCard`（产物卡片：文件 / 图表 / 代码预览与导出事件）、`ElAgentPlan`（Agent 步骤计划 / 依赖 / 失败重试）、`ElContextMeter`（上下文用量计 / 阈值状态）、`ElModelPicker`（模型选择浮层 / 键盘选择）、`ElSuggestionChips`（快捷建议指令 / 点击事件）、`ElInlineAiToolbar`（文本内联 AI 操作条）；审批与执行闭环 —— `ElApprovalCard`（人工审批卡片：风险徽标 / 工具参数 / 允许本次 · 始终允许 · 拒绝）、`ElTerminalView`（终端输出视图：运行状态 / 退出码 / 分块追加 / 自动滚动）、`ElAgentTree`（多 Agent 协作树：层级缩进 / 展开收起 / 五态状态点）、`ElMarkdown` 流式增强（流式光标 / 代码块语言标签与复制事件），详见 [docs/AI-UI-PLAN.md](docs/AI-UI-PLAN.md)
+- 本地日记应用示例（`src/ElPlus.DiaryDemo`）：eDiary 风格本地日记工具，覆盖菜单 / 搜索 / 日历标记 / 标签 / 年-月-日记树 / 回收站 / 富文本与 Markdown 双编辑器 / 自动保存 / 明暗主题；富文本工具栏支持字号、文字颜色、链接与本地 / 剪贴板 / 远程图片附件（`attachments/<noteId>`），支持富文本 ⇄ Markdown 互转、HTML 导出与每篇笔记光标 / 滚动位置记忆，`--screenshot` 可输出 7 张验证截图
 - MCP Server（`tools/ElPlus.Mcp`）：面向编码 Agent 的 stdio Model Context Protocol 服务端，只读暴露双端控件 API 目录、设计令牌 / 主题、规范文档、Demo 源码与视觉基线截图；零第三方运行时依赖，详见 [docs/MCP.md](docs/MCP.md)
 
 ## 三步接入（WPF）

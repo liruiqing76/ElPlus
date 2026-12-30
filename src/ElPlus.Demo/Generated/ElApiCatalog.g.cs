@@ -811,7 +811,7 @@ public static class ElApiCatalog
         {
             new("client", "客户端 · 搜索 / 菜单 / 面板"),
         }),
-        new("ElMarkdown", "Markdown 编辑与渲染组件，基于 WPF FlowDocument。 用法：<el:ElMarkdown Source=\"{Binding Markdown, Mode=TwoWay}\" Mode=\"Split\" />。 支持标题（# ~ ######）、段落、粗体、斜体、删除线、行内代码、链接、图片链接、无序 / 有序 / 任务列表、 引用、围栏代码块、分隔线与表格；Mode 支持预览 / 编辑 / 分屏， 编辑态工具栏可插入常用 Markdown 语法，Source 双向绑定默认开启。 流式场景可设置 IsStreaming 并用 String 分块追加，预览末尾会显示光标并自动滚底； 围栏代码块显示语言标签与“复制”链接，复制成功触发 CodeCopied。", new ElApiMember[]
+        new("ElMarkdown", "Markdown 编辑与渲染组件，基于 WPF FlowDocument。 用法：<el:ElMarkdown Source=\"{Binding Markdown, Mode=TwoWay}\" Mode=\"Split\" />。 支持标题（# ~ ######，4~6 级逐级缩小）、多行段落合并、粗体、斜体、删除线、行内代码、链接、图片链接、 无序 / 有序 / 任务列表（支持多位序号与缩进嵌套）、引用、围栏代码块、分隔线与表格；Mode 支持预览 / 编辑 / 分屏， 编辑态工具栏可插入常用 Markdown 语法，Source 双向绑定默认开启。 流式场景可设置 IsStreaming 并用 String 分块追加，预览末尾会显示光标并自动滚底； 围栏代码块显示语言标签与“复制”链接，复制成功触发 CodeCopied。 Source 连续变更会合并到 Dispatcher 后台统一重绘，并在重建文档后保留预览滚动位置； Split 模式下源码编辑框与预览区按比例同步纵向滚动。", new ElApiMember[]
         {
             new("EditText", "属性", "编辑模式按钮文案，默认取当前语言包的「编辑」。"),
             new("IsReadOnly", "属性", "源码编辑框是否只读，默认 false。"),
@@ -1080,8 +1080,9 @@ public static class ElApiCatalog
         {
             new("empty-result", "组件 · Empty / Result"),
         }),
-        new("ElRichText", "富文本编辑器，基于 WPF 原生 RichTextBox / FlowDocument 实现。 用法：<el:ElRichText Height=\"240\" ShowToolbar=\"True\" />。 工具栏提供粗体 / 斜体 / 下划线 / 删除线 / 项目符号 / 编号 / 对齐 / 撤销 / 重做 / 清除格式； Text 为纯文本双向属性，GetRtf / String 用于富文本往返； 占位文案走语言包 el.richText.placeholder。", new ElApiMember[]
+        new("ElRichText", "富文本编辑器，基于 WPF 原生 RichTextBox / FlowDocument 实现。 用法：<el:ElRichText Height=\"240\" ShowToolbar=\"True\" />。 工具栏提供标题 / 粗体 / 斜体 / 下划线 / 删除线 / 列表 / 对齐 / 字号增减 / 文字颜色 / 链接 / 图片 / 撤销重做 / 清除格式，所有按钮均带 tooltip 且点击后自动把焦点还给编辑区； Text 为纯文本双向属性，GetRtf / String 与 GetXaml / String 用于富文本往返（含图片）； AttachmentDirectory 非空时通过工具栏插入的本地图片会自动复制到该目录再引用； 占位文案走语言包 el.richText.placeholder。", new ElApiMember[]
         {
+            new("AttachmentDirectory", "属性", "本地图片附件目录，默认空字符串；非空时通过工具栏或 String 插入的图片会复制到该目录后引用。"),
             new("IsReadOnly", "属性", "是否只读，默认 false。"),
             new("Placeholder", "属性", "占位文案；默认使用当前语言包文案。"),
             new("ShowToolbar", "属性", "是否显示工具栏，默认 true。"),

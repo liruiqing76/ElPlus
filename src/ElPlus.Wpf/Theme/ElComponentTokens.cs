@@ -493,6 +493,7 @@ public static class ElComponentTokens
         ["ElRichTextToolbarBorderThickness"] = new Thickness(0, 0, 0, 1),
         ["ElRichTextContentFontSize"] = Ref("ElFontSizeBase"),
         ["ElRichTextPlaceholderFontSize"] = Ref("ElFontSizeBase"),
+        ["ElRichTextImageMaxHeight"] = 120d,
         ["ElMarkdownPadding"] = new Thickness(12),
         ["ElMarkdownFontSize"] = Ref("ElFontSizeBase"),
         ["ElMarkdownBorderWidth"] = new Thickness(1),

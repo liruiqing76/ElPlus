@@ -108,12 +108,9 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                        <Trigger Property="Text" Value="">
                             <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
-                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="PART_Border" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
                         </Trigger>

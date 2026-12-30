@@ -85,7 +85,7 @@ public partial class ModernPage : UserControl
             RateDemo.VoidColor = voidBrush;
         }
 
-        RichTextDemo.Text = "ElPlus 富文本编辑器：选中文字后使用工具栏切换格式，支持 RTF 往返。";
+        RichTextDemo.Text = "ElPlus 富文本编辑器：选中文字后使用工具栏切换格式、字号与颜色，也可以插入链接与图片，支持 RTF / XAML 往返。";
         MarkdownDemo.Mode = ElMarkdownMode.Split;
         MarkdownDemo.Source = """
             # ElPlus Markdown

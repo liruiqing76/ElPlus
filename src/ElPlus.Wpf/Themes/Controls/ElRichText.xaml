@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:el="clr-namespace:ElPlus"
+                    xmlns:icons="clr-namespace:ElPlus.Icons"
                     xmlns:doc="clr-namespace:System.Windows.Documents;assembly=PresentationFramework"
                     xmlns:inp="clr-namespace:System.Windows.Input;assembly=PresentationCore"
                     xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework">
@@ -121,62 +122,102 @@
                                 <WrapPanel>
                                     <Button x:Name="PART_H1"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
-                                            Content="H1" />
+                                            Content="H1"
+                                            ToolTip="一级标题" />
                                     <Button x:Name="PART_H2"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
-                                            Content="H2" />
+                                            Content="H2"
+                                            ToolTip="二级标题" />
                                     <Button x:Name="PART_H3"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
-                                            Content="H3" />
+                                            Content="H3"
+                                            ToolTip="三级标题" />
                                     <Button x:Name="PART_P"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
-                                            Content="P" />
+                                            Content="P"
+                                            ToolTip="正文" />
                                     <ToggleButton x:Name="PART_Bold"
                                                   Style="{StaticResource ElRichTextToggleButtonStyle}"
                                                   Content="B"
+                                                  ToolTip="粗体"
                                                   Command="{x:Static doc:EditingCommands.ToggleBold}" />
                                     <ToggleButton x:Name="PART_Italic"
                                                   Style="{StaticResource ElRichTextToggleButtonStyle}"
                                                   Content="I"
+                                                  ToolTip="斜体"
                                                   Command="{x:Static doc:EditingCommands.ToggleItalic}" />
                                     <ToggleButton x:Name="PART_Underline"
                                                   Style="{StaticResource ElRichTextToggleButtonStyle}"
                                                   Content="U"
+                                                  ToolTip="下划线"
                                                   Command="{x:Static doc:EditingCommands.ToggleUnderline}" />
                                     <ToggleButton x:Name="PART_Strike"
                                                   Style="{StaticResource ElRichTextToggleButtonStyle}"
-                                                  Content="S" />
+                                                  Content="S"
+                                                  ToolTip="删除线" />
                                     <Button x:Name="PART_Bullets"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="•"
+                                            ToolTip="无序列表"
                                             Command="{x:Static doc:EditingCommands.ToggleBullets}" />
                                     <Button x:Name="PART_Numbering"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="1."
+                                            ToolTip="有序列表"
                                             Command="{x:Static doc:EditingCommands.ToggleNumbering}" />
                                     <Button x:Name="PART_AlignLeft"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="L"
+                                            ToolTip="左对齐"
                                             Command="{x:Static doc:EditingCommands.AlignLeft}" />
                                     <Button x:Name="PART_AlignCenter"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="C"
+                                            ToolTip="居中对齐"
                                             Command="{x:Static doc:EditingCommands.AlignCenter}" />
                                     <Button x:Name="PART_AlignRight"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="R"
+                                            ToolTip="右对齐"
                                             Command="{x:Static doc:EditingCommands.AlignRight}" />
+                                    <Button x:Name="PART_FontSizeDecrease"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="A-"
+                                            ToolTip="减小字号" />
+                                    <Button x:Name="PART_FontSizeIncrease"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            Content="A+"
+                                            ToolTip="增大字号" />
+                                    <el:ElDropdown x:Name="PART_ColorDropdown" Trigger="Click">
+                                        <Button Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                                Content="A"
+                                                Foreground="{DynamicResource ElBrushPrimary}"
+                                                ToolTip="文字颜色" />
+                                    </el:ElDropdown>
+                                    <Button x:Name="PART_Link"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            ToolTip="插入链接">
+                                        <el:ElIcon Data="{x:Static icons:ElIcons.Link}" IconSize="14" />
+                                    </Button>
+                                    <Button x:Name="PART_Image"
+                                            Style="{StaticResource ElRichTextToolbarButtonStyle}"
+                                            ToolTip="插入图片">
+                                        <el:ElIcon Data="{x:Static icons:ElIcons.Picture}" IconSize="14" />
+                                    </Button>
                                     <Button x:Name="PART_Undo"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="↶"
+                                            ToolTip="撤销"
                                             Command="{x:Static inp:ApplicationCommands.Undo}" />
                                     <Button x:Name="PART_Redo"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
                                             Content="↷"
+                                            ToolTip="重做"
                                             Command="{x:Static inp:ApplicationCommands.Redo}" />
                                     <Button x:Name="PART_Clear"
                                             Style="{StaticResource ElRichTextToolbarButtonStyle}"
-                                            Content="⌫" />
+                                            Content="⌫"
+                                            ToolTip="清除格式" />
                                 </WrapPanel>
                             </Border>
 
@@ -206,14 +247,14 @@
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                        <Trigger Property="Text" Value="">
                             <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="{x:Null}">
-                            <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
-                        </DataTrigger>
+                        </Trigger>
                         <Trigger Property="ShowToolbar" Value="False">
                             <Setter TargetName="PART_Toolbar" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="PART_Toolbar" Property="IsEnabled" Value="False" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

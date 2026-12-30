@@ -259,6 +259,91 @@ public class EditorsTests
     }
 
     [Fact]
+    public void RichText_ReadOnly_ShouldDisableToolbarAndIgnoreFormattingCommands()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var editor = new ElRichText { Width = 420, Height = 200, Text = "只读正文" };
+            var window = Wpf.ShowOffscreen(editor, 460, 240);
+            try
+            {
+                Wpf.DoEvents();
+                var rich = Assert.IsType<RichTextBox>(editor.Template!.FindName(ElRichText.PartEditor, editor));
+                var toolbar = Assert.IsType<Border>(editor.Template!.FindName(ElRichText.PartToolbar, editor));
+
+                editor.IsReadOnly = true;
+                Wpf.DoEvents();
+                Assert.True(rich.IsReadOnly);
+                Assert.False(toolbar.IsEnabled);
+
+                rich.Selection.Select(rich.Document.ContentStart, rich.Document.ContentEnd);
+                var before = editor.GetRtf();
+                editor.SetHeading(1);
+                editor.ToggleStrikethrough();
+                editor.ClearFormatting();
+                editor.InsertLink("链接", "https://example.com");
+                editor.InsertImage("https://example.com/a.png");
+                Wpf.DoEvents();
+
+                Assert.Equal("只读正文", editor.Text);
+                Assert.Equal(before, editor.GetRtf());
+
+                editor.IsReadOnly = false;
+                Wpf.DoEvents();
+                Assert.True(toolbar.IsEnabled);
+                editor.SetHeading(1);
+                Wpf.DoEvents();
+                Assert.NotEqual(before, editor.GetRtf());
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
+    public void Markdown_ReadOnly_ShouldDisableFormatToolsAndIgnoreSyntaxInsertion()
+    {
+        Wpf.EnsureTheme();
+        Wpf.Run(() =>
+        {
+            var markdown = new ElMarkdown { Width = 480, Height = 260, Mode = ElMarkdownMode.Split, Source = "正文" };
+            var window = Wpf.ShowOffscreen(markdown, 520, 300);
+            try
+            {
+                Wpf.DoEvents();
+                markdown.IsReadOnly = true;
+                Wpf.DoEvents();
+                var source = Assert.IsType<TextBox>(markdown.Template!.FindName(ElMarkdown.PartSource, markdown));
+                var formatTools = Assert.IsType<Border>(markdown.Template!.FindName("PART_FormatTools", markdown));
+                Assert.True(source.IsReadOnly);
+                Assert.False(formatTools.IsEnabled);
+
+                source.CaretIndex = source.Text.Length;
+                foreach (var part in new[] { ElMarkdown.PartH1, ElMarkdown.PartH2, ElMarkdown.PartBold, ElMarkdown.PartItalic, ElMarkdown.PartCode, ElMarkdown.PartQuote, ElMarkdown.PartList, ElMarkdown.PartLink })
+                {
+                    var button = Assert.IsType<Button>(markdown.Template!.FindName(part, markdown));
+                    button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, button));
+                }
+
+                Wpf.DoEvents();
+                Assert.Equal("正文", markdown.Source);
+                Assert.Equal("正文", source.Text);
+
+                markdown.IsReadOnly = false;
+                Wpf.DoEvents();
+                Assert.True(formatTools.IsEnabled);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    [Fact]
     public void RichText_Placeholder_ShouldFollowLocale()
     {
         Wpf.EnsureTheme();

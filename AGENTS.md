@@ -45,6 +45,8 @@ dotnet run  --project tools\ElPlus.Mcp -- --stdio       # 启动面向编码 Age
 dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus.Wpf\Icons\ElIcons.g.cs
 dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # 生成控件三件套并注册 Foundation
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
+dotnet test tests\ElPlus.DiaryDemo.Tests\ElPlus.DiaryDemo.Tests.csproj
+src\ElPlus.DiaryDemo\bin\Debug\net9.0-windows\ElPlus.DiaryDemo.exe --screenshot artifacts\diary-shots
 ```
 
 Windows 下 git-bash 里路径按 `/d/...` 形式书写。
@@ -75,6 +77,8 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.WinForms.Demo/` | WinForms Demo 与 `--screenshot artifacts\winforms-shots` 截图验证 |
 | `tests/ElPlus.WinForms.Tests/` | WinForms STA 测试 + Core / WinForms 规范守卫 |
 | `src/ElPlus.Demo/` | 可运行的文档应用 + 离屏截图验证（`--screenshot`） |
+| `src/ElPlus.DiaryDemo/` | 用 ElPlus.Wpf 搭建的 eDiary 风格本地日记应用（示例实战 + 缺陷回归验证） |
+| `tests/ElPlus.DiaryDemo.Tests/` | DiaryDemo 的存储 / ViewModel / 真实窗口交互测试 |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫 |
 | `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
 | `tools/ElPlus.Mcp/` | 面向编码 Agent 的 stdio MCP 服务端（只读暴露 API 目录 / 令牌 / 文档 / Demo 源码 / 截图，零第三方依赖） |
