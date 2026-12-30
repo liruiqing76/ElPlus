@@ -291,6 +291,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElDatePicker}">
+                    <Grid>
+                        <!-- 景深层：独立投影，文字不进入 Effect 管线 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElDatePickerRadius}"
+                                Effect="{DynamicResource ElInputShadow}" />
                     <Border x:Name="PART_Root"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
@@ -351,6 +357,14 @@
                             </StackPanel>
                         </Grid>
                     </Border>
+                        <!-- 内阴影：顶部暗沿制造轻微下凹感 -->
+                        <Border x:Name="PART_Inset"
+                                CornerRadius="{DynamicResource ElDatePickerRadius}"
+                                BorderBrush="{DynamicResource ElBrushBlack}"
+                                BorderThickness="{DynamicResource ElInputInsetThickness}"
+                                Opacity="{DynamicResource ElInsetShadowOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="HasSelection" Value="False">
                             <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
@@ -393,6 +407,8 @@
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Inset" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
                         </Trigger>

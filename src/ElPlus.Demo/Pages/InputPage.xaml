@@ -7,7 +7,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElInput · 输入框" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -24,7 +24,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="基础 · Clearable / 图标" />
                                 <el:ElInput Margin="0,10,0,0" Placeholder="请输入内容" Clearable="True" Text="Element Plus" />
@@ -32,18 +32,18 @@
                                             PrefixIcon="{x:Static icons:ElIcons.Search}"
                                             SuffixIcon="{x:Static icons:ElIcons.Calendar}" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="密码 · ShowPassword / 文本域" />
                                 <el:ElInput Margin="0,10,0,0" Type="Password" ShowPassword="True" Placeholder="请输入密码" Text="secret" />
                                 <el:ElInput Margin="0,10,0,0" Type="TextArea" MaxLength="100" ShowWordLimit="True"
                                             Placeholder="多行文本，最多 100 字" Text="ElPlus 用 WPF 原生机制重新实现 Element Plus 的表单体验。" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="只读 / 禁用 / 尺寸" />
                                 <el:ElInput Margin="0,10,0,0" Text="只读内容" Readonly="True" />
@@ -54,9 +54,9 @@
                                     <el:ElInput Width="110" Size="Large" Placeholder="Large" />
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElInputNumber · 数字输入" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -78,13 +78,13 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            Text="调整数字查看 ValueChanged 反馈" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -108,7 +108,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

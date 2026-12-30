@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElPromptComposer · AI 提示词输入器" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
@@ -29,9 +29,9 @@
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElReasoningTrace · 思考 / 执行轨迹" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
@@ -56,9 +56,9 @@
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -76,7 +76,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -18,13 +18,19 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContentControl}">
                     <Grid>
+                        <!-- 景深层：独立投影，正文不进入 Effect 管线 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{DynamicResource ElBrushBgOverlay}"
+                                CornerRadius="{DynamicResource ElPopoverRadius}"
+                                MinWidth="{DynamicResource ElPopoverMinWidth}"
+                                Effect="{DynamicResource ElPopupShadow}" />
+
                         <Border x:Name="PART_Surface"
                                 Background="{DynamicResource ElBrushBgOverlay}"
                                 BorderBrush="{DynamicResource ElBrushBorderLight}"
                                 BorderThickness="{DynamicResource ElPopupBorderWidth}"
                                 CornerRadius="{DynamicResource ElPopoverRadius}"
                                 Padding="{DynamicResource ElPopoverPadding}"
-                                Effect="{DynamicResource ElPopupShadow}"
                                 MinWidth="{DynamicResource ElPopoverMinWidth}"
                                 TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
                                 TextElement.FontFamily="{DynamicResource ElFontFamily}"
@@ -55,6 +61,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding Effect}" Value="{x:Static el:ElPopupEffect.Dark}">
+                            <Setter TargetName="PART_Shadow" Property="Background" Value="{DynamicResource ElBrushTextPrimary}" />
                             <Setter TargetName="PART_Surface" Property="Background" Value="{DynamicResource ElBrushTextPrimary}" />
                             <Setter TargetName="PART_Surface" Property="BorderBrush" Value="{DynamicResource ElBrushTextPrimary}" />
                             <Setter TargetName="PART_Surface" Property="TextElement.Foreground" Value="{DynamicResource ElBrushBgBase}" />

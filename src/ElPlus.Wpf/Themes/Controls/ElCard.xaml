@@ -45,6 +45,7 @@
 
                                 <Border x:Name="PART_Header"
                                         Grid.Row="0"
+                                        Background="{DynamicResource ElBrushFillLighter}"
                                         Padding="{DynamicResource ElCardHeaderPadding}"
                                         BorderBrush="{DynamicResource ElBrushBorderLighter}"
                                         BorderThickness="{DynamicResource ElCardHeaderBorderThickness}">
@@ -64,6 +65,14 @@
                                 </Border>
                             </Grid>
                         </Border>
+
+                        <!-- 内沿高光：卡片边缘受光，浅色卡片下也保留厚度 -->
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElCardRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElCardBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                                IsHitTestVisible="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Header" Value="{x:Null}">

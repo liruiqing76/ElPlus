@@ -15,17 +15,23 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContentControl}">
-                    <Border x:Name="PART_Surface"
-                            Background="{DynamicResource ElBrushBgBase}"
-                            BorderBrush="{DynamicResource ElBrushBorderLighter}"
-                            BorderThickness="{DynamicResource ElDialogBorderWidth}"
-                            CornerRadius="{DynamicResource ElMessageBoxRadius}"
-                            Padding="{DynamicResource ElMessageBoxPadding}"
-                            Effect="{DynamicResource ElDialogShadow}"
-                            TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
-                            TextElement.FontFamily="{DynamicResource ElFontFamily}"
-                            TextElement.FontSize="{DynamicResource ElMessageBoxFontSize}"
-                            SnapsToDevicePixels="True">
+                    <Grid>
+                        <!-- 景深层：独立投影，正文不进入 Effect 管线 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                CornerRadius="{DynamicResource ElMessageBoxRadius}"
+                                Effect="{DynamicResource ElDialogShadow}" />
+
+                        <Border x:Name="PART_Surface"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                                BorderThickness="{DynamicResource ElDialogBorderWidth}"
+                                CornerRadius="{DynamicResource ElMessageBoxRadius}"
+                                Padding="{DynamicResource ElMessageBoxPadding}"
+                                TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
+                                TextElement.FontFamily="{DynamicResource ElFontFamily}"
+                                TextElement.FontSize="{DynamicResource ElMessageBoxFontSize}"
+                                SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -150,7 +156,16 @@
                                              Margin="{DynamicResource ElMessageBoxButtonGap}" />
                             </StackPanel>
                         </Grid>
-                    </Border>
+                        </Border>
+
+                        <!-- 内沿高光 -->
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElMessageBoxRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElDialogBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

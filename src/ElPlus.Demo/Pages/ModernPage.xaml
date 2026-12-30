@@ -6,7 +6,7 @@
     <ScrollViewer x:Name="RootScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="布局容器 · Container / Header / Aside / Main / Footer" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -56,9 +56,9 @@
                         </el:ElCol>
                     </el:ElRow>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElScrollbar · 滚动条容器" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,10"
@@ -71,9 +71,9 @@
                                Foreground="{DynamicResource ElBrushTextSecondary}"
                                Text="垂直偏移：0" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="V2 入口 · TableV2 / TreeV2 / SelectV2" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -90,9 +90,9 @@
                     <el:ElSelectV2 x:Name="SelectV2Demo" Width="240" Margin="0,12,0,0"
                                    DisplayMemberPath="Label" ValueMemberPath="Value" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElAffix 底部固钉 / ElRate 自定义色 / ElSegmented 按下态" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -129,9 +129,9 @@
                                    Text="当前语言：zh-CN" />
                     </el:ElSpace>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="富文本与 Markdown · ElRichText / ElMarkdown" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -139,7 +139,7 @@
                     <el:ElRichText x:Name="RichTextDemo" Height="190" />
                     <el:ElMarkdown x:Name="MarkdownDemo" Height="190" Margin="0,12,0,0" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
         </StackPanel>
     </ScrollViewer>

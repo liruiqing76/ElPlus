@@ -434,39 +434,47 @@
                     </Grid>
                 </Border>
 
-                <!-- 编辑器卡片 -->
-                <Border Grid.Row="1"
-                        Margin="16,12,16,8"
-                        Background="{DynamicResource ElBrushBgBase}"
-                        BorderBrush="{DynamicResource ElBrushBorderLight}"
-                        BorderThickness="1"
-                        CornerRadius="{DynamicResource ElCornerRadiusLarge}">
-                    <Grid>
-                        <el:ElRichText x:Name="RichEditor"
-                                       ShowToolbar="True"
-                                       BorderThickness="0"
-                                       Background="{DynamicResource ElBrushBgBase}"
-                                       Placeholder="开始写日记..."
-                                       IsReadOnly="{Binding IsDeletedSelected}"
-                                       Visibility="{Binding IsRichNote, Converter={StaticResource BoolToVis}}" />
-                        <el:ElMarkdown x:Name="MarkdownEditor"
-                                       Mode="Split"
-                                       IsReadOnly="{Binding IsDeletedSelected}"
-                                       Source="{Binding SelectedNote.Markdown, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Visibility="{Binding IsMarkdownNote, Converter={StaticResource BoolToVis}}" />
-                        <StackPanel x:Name="EmptyPanel"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Visibility="{Binding HasSelectedNote, Converter={StaticResource InverseBoolToVis}}">
-                            <el:ElEmpty Description="这一天还没有日记">
-                                <el:ElButton x:Name="EmptyWriteButton"
-                                             Type="Primary"
-                                             Content="写这一天的日记"
-                                             Click="OnWriteSelectedDateClick" />
-                            </el:ElEmpty>
-                        </StackPanel>
-                    </Grid>
-                </Border>
+                <!-- 编辑器卡片：独立阴影层 + 表面层 + 内沿高光 -->
+                <Grid Grid.Row="1" Margin="16,12,16,8">
+                    <Border Background="{DynamicResource ElBrushBgBase}"
+                            CornerRadius="{DynamicResource ElCornerRadiusLarge}"
+                            Effect="{DynamicResource ElCardShadow}" />
+                    <Border Background="{DynamicResource ElBrushBgBase}"
+                            BorderBrush="{DynamicResource ElBrushBorderLight}"
+                            BorderThickness="{DynamicResource ElCardBorderWidth}"
+                            CornerRadius="{DynamicResource ElCornerRadiusLarge}">
+                        <Grid>
+                            <el:ElRichText x:Name="RichEditor"
+                                           ShowToolbar="True"
+                                           BorderThickness="0"
+                                           Background="{DynamicResource ElBrushBgBase}"
+                                           Placeholder="开始写日记..."
+                                           IsReadOnly="{Binding IsDeletedSelected}"
+                                           Visibility="{Binding IsRichNote, Converter={StaticResource BoolToVis}}" />
+                            <el:ElMarkdown x:Name="MarkdownEditor"
+                                           Mode="Split"
+                                           IsReadOnly="{Binding IsDeletedSelected}"
+                                           Source="{Binding SelectedNote.Markdown, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                           Visibility="{Binding IsMarkdownNote, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel x:Name="EmptyPanel"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding HasSelectedNote, Converter={StaticResource InverseBoolToVis}}">
+                                <el:ElEmpty Description="这一天还没有日记">
+                                    <el:ElButton x:Name="EmptyWriteButton"
+                                                 Type="Primary"
+                                                 Content="写这一天的日记"
+                                                 Click="OnWriteSelectedDateClick" />
+                                </el:ElEmpty>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border CornerRadius="{DynamicResource ElCornerRadiusLarge}"
+                            BorderBrush="{DynamicResource ElBrushWhite}"
+                            BorderThickness="{DynamicResource ElCardBorderWidth}"
+                            Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                            IsHitTestVisible="False" />
+                </Grid>
 
                 <!-- 标签栏 -->
                 <Border Grid.Row="2"

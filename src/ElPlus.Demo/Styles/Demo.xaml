@@ -4,12 +4,37 @@
 
     <!-- Demo 自身的样式：全部消费 ElPlus 的令牌（颜色与尺寸均 DynamicResource），用于演示「换主题即换皮」 -->
 
-    <Style x:Key="CardStyle" TargetType="{x:Type Border}">
+    <!-- Demo 卡片：与 ElCard 相同的「独立阴影层 + 表面层 + 内沿高光」结构，正文不进入 Effect 管线 -->
+    <Style x:Key="CardStyle" TargetType="{x:Type ContentControl}">
         <Setter Property="Background" Value="{DynamicResource ElBrushBgBase}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{DynamicResource ElCardRadius}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElCardBorderWidth}" />
         <Setter Property="Padding" Value="{DynamicResource ElCardPadding}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ContentControl}">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElCardRadius}"
+                                Effect="{DynamicResource ElCardShadow}" />
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ElCardRadius}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <Border CornerRadius="{DynamicResource ElCardRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElCardBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="SectionTitleStyle" TargetType="{x:Type TextBlock}">
@@ -98,23 +123,37 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource ElCornerRadiusBase}"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="sh"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                                Effect="{DynamicResource ElButtonShadow}" />
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="hl"
+                                CornerRadius="{DynamicResource ElCornerRadiusBase}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElButtonBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight9}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="sh" Property="Effect" Value="{DynamicResource ElButtonShadowHover}" />
                             <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight7}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryDark2}" />
+                            <Setter TargetName="sh" Property="Effect" Value="{DynamicResource ElButtonShadowActive}" />
                             <Setter Property="Foreground" Value="{DynamicResource ElBrushPrimary}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
@@ -123,6 +162,8 @@
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                            <Setter TargetName="sh" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="hl" Property="Visibility" Value="Collapsed" />
                             <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -144,26 +185,42 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="bd"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource ElButtonRadius}"
-                            Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="sh"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElButtonRadius}"
+                                Effect="{DynamicResource ElButtonShadow}" />
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ElButtonRadius}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <Border x:Name="hl"
+                                CornerRadius="{DynamicResource ElButtonRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElButtonBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryLight3}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight3}" />
+                            <Setter TargetName="sh" Property="Effect" Value="{DynamicResource ElButtonShadowHover}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushPrimaryDark2}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryDark2}" />
+                            <Setter TargetName="sh" Property="Effect" Value="{DynamicResource ElButtonShadowActive}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="bd" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                            <Setter TargetName="sh" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="hl" Property="Visibility" Value="Collapsed" />
                             <Setter Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -248,19 +305,32 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
-                    <Border x:Name="bd" Background="{DynamicResource ElBrushBgBase}"
-                            BorderBrush="{DynamicResource ElBrushBorder}" BorderThickness="{DynamicResource ElInputBorderWidth}"
-                            CornerRadius="{DynamicResource ElInputRadius}">
-                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
-                                      VerticalAlignment="Center" Focusable="False"
-                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="sh"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                CornerRadius="{DynamicResource ElInputRadius}"
+                                Effect="{DynamicResource ElInputShadow}" />
+                        <Border x:Name="bd" Background="{DynamicResource ElBrushBgBase}"
+                                BorderBrush="{DynamicResource ElBrushBorder}" BorderThickness="{DynamicResource ElInputBorderWidth}"
+                                CornerRadius="{DynamicResource ElInputRadius}">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <Border x:Name="inset"
+                                CornerRadius="{DynamicResource ElInputRadius}"
+                                BorderBrush="{DynamicResource ElBrushBlack}"
+                                BorderThickness="{DynamicResource ElInputInsetThickness}"
+                                Opacity="{DynamicResource ElInsetShadowOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushTextDisabled}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="sh" Property="Effect" Value="{DynamicResource ElInputShadowFocus}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

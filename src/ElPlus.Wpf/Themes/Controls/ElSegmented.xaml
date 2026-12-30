@@ -13,8 +13,9 @@
 
     <Style TargetType="{x:Type el:ElSegmented}">
         <Setter Property="Background" Value="{DynamicResource ElBrushFillLight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ElBrushBorderLighter}" />
         <Setter Property="Foreground" Value="{DynamicResource ElBrushTextRegular}" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderThickness" Value="{DynamicResource ElSegmentedBorderWidth}" />
         <Setter Property="Padding" Value="{DynamicResource ElSegmentedPadding}" />
         <Setter Property="FontSize" Value="{DynamicResource ElSegmentedFontSizeDefault}" />
         <Setter Property="MinHeight" Value="{DynamicResource ElSegmentedHeightDefault}" />

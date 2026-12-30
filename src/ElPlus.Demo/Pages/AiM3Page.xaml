@@ -15,7 +15,7 @@
 
                 <!-- 左列：生成产物 + Agent 任务计划 -->
                 <StackPanel Grid.Column="0">
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,10">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,10">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElArtifactCard · 产物卡片" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
@@ -41,9 +41,9 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElAgentPlan · 任务计划" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
@@ -64,12 +64,12 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
 
                 <!-- 右列：模型选择 + 上下文用量 + 快捷建议 + 内联操作 -->
                 <StackPanel Grid.Column="2">
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElModelPicker · 模型选择器" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
@@ -89,9 +89,9 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElContextMeter · 上下文用量" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,8"
@@ -113,9 +113,9 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,8">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElSuggestionChips · 快捷建议" />
                             <el:ElSuggestionChips x:Name="ChipsDemo"
@@ -128,9 +128,9 @@
                                        TextTrimming="CharacterEllipsis"
                                        Text="点击 chip 触发 ItemClicked" />
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElInlineAiToolbar · 内联操作" />
                             <el:ElInlineAiToolbar x:Name="ToolbarDemo"
@@ -143,11 +143,11 @@
                                        TextTrimming="CharacterEllipsis"
                                        Text="点击操作触发 ActionInvoked" />
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
             </Grid>
 
-            <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -174,7 +174,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

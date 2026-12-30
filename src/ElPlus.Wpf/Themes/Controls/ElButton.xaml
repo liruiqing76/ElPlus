@@ -33,40 +33,56 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElButton}">
-                    <Border x:Name="PART_Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource ElButtonRadius}"
-                            Padding="{TemplateBinding Padding}"
-                            SnapsToDevicePixels="True">
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
-                            <el:ElIcon x:Name="IconElem"
-                                       Data="{TemplateBinding Icon}"
-                                       IconSize="{TemplateBinding FontSize}"
-                                       Margin="{DynamicResource ElButtonIconGap}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       VerticalAlignment="Center" />
-                            <el:ElIcon x:Name="LoadingIcon"
-                                       Data="{x:Static icons:ElIcons.Loading}"
-                                       IconSize="{TemplateBinding FontSize}"
-                                       Margin="{DynamicResource ElButtonIconGap}"
-                                       Foreground="{TemplateBinding Foreground}"
-                                       Spin="{TemplateBinding Loading}"
-                                       Visibility="Collapsed"
-                                       VerticalAlignment="Center" />
-                            <ContentPresenter x:Name="PART_Content"
-                                              Content="{TemplateBinding DisplayContent}"
-                                              ContentTemplate="{TemplateBinding ContentTemplate}"
-                                              ContentStringFormat="{TemplateBinding ContentStringFormat}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"
-                                              TextElement.Foreground="{TemplateBinding Foreground}" />
-                        </StackPanel>
-                    </Border>
+                    <Grid>
+                        <!-- 景深层：与按钮同底色同圆角，只负责投影，避免正文被 Effect 栅格化 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElButtonRadius}"
+                                Effect="{DynamicResource ElButtonShadow}" />
+
+                        <Border x:Name="PART_Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ElButtonRadius}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                <el:ElIcon x:Name="IconElem"
+                                           Data="{TemplateBinding Icon}"
+                                           IconSize="{TemplateBinding FontSize}"
+                                           Margin="{DynamicResource ElButtonIconGap}"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           VerticalAlignment="Center" />
+                                <el:ElIcon x:Name="LoadingIcon"
+                                           Data="{x:Static icons:ElIcons.Loading}"
+                                           IconSize="{TemplateBinding FontSize}"
+                                           Margin="{DynamicResource ElButtonIconGap}"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           Spin="{TemplateBinding Loading}"
+                                           Visibility="Collapsed"
+                                           VerticalAlignment="Center" />
+                                <ContentPresenter x:Name="PART_Content"
+                                                  Content="{TemplateBinding DisplayContent}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  RecognizesAccessKey="True"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 内沿高光：让实心 / 朴素按钮有一圈受光边缘，深浅主题都能看出厚度 -->
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElButtonRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElButtonBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Icon" Value="{x:Null}">
                             <Setter TargetName="IconElem" Property="Visibility" Value="Collapsed" />
@@ -76,12 +92,31 @@
                             <Setter TargetName="LoadingIcon" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="Round" Value="True">
+                            <Setter TargetName="PART_Shadow" Property="CornerRadius" Value="{DynamicResource ElButtonRadiusRound}" />
                             <Setter TargetName="PART_Root" Property="CornerRadius" Value="{DynamicResource ElButtonRadiusRound}" />
+                            <Setter TargetName="PART_Highlight" Property="CornerRadius" Value="{DynamicResource ElButtonRadiusRound}" />
                         </Trigger>
                         <Trigger Property="Circle" Value="True">
+                            <Setter TargetName="PART_Shadow" Property="CornerRadius" Value="{DynamicResource ElButtonRadiusCircle}" />
                             <Setter TargetName="PART_Root" Property="CornerRadius" Value="{DynamicResource ElButtonRadiusCircle}" />
+                            <Setter TargetName="PART_Highlight" Property="CornerRadius" Value="{DynamicResource ElButtonRadiusCircle}" />
                             <Setter TargetName="IconElem" Property="Margin" Value="0" />
                             <Setter TargetName="LoadingIcon" Property="Margin" Value="0" />
+                        </Trigger>
+                        <!-- 悬停抬升、按下回落：通过阴影深度变化模拟按压反馈 -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{DynamicResource ElButtonShadowHover}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{DynamicResource ElButtonShadowActive}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Highlight" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="True">
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Highlight" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

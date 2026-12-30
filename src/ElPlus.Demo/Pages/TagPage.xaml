@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTag · 标签" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -23,7 +23,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- 类型 -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Type · 类型（默认 Effect=Light）" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -38,10 +38,10 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            Text="鼠标左键点击标签查看 Click 反馈" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 主题效果 -->
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Effect · 主题效果（Dark / Light / Plain）" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -75,10 +75,10 @@
                                     </WrapPanel>
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 圆角 / 描边 -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Round · 胶囊  /  Hit · 高亮边框" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -93,10 +93,10 @@
                                     <el:ElTag Hit="True" Effect="Plain" Type="Danger" Content="高亮" Margin="0,0,8,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 可关闭 -->
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Closable · 可关闭（Close 事件）" />
                                 <StackPanel x:Name="ClosableDemoPanel" Orientation="Horizontal" Margin="0,10,0,0">
@@ -112,13 +112,13 @@
                                                Text="点击关闭按钮只触发 Close，不自动隐藏" />
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 三档尺寸 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Size · 三档尺寸（令牌映射）" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -165,10 +165,10 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -189,7 +189,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

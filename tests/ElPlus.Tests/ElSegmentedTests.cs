@@ -215,7 +215,7 @@ public class ElSegmentedTests
                 var blockItem0 = Item(segmented, 0);
                 var blockItem1 = Item(segmented, 1);
                 Assert.Equal(blockItem0.ActualWidth, blockItem1.ActualWidth, 0.5);
-                Assert.InRange(blockItem0.ActualWidth, segmented.ActualWidth - 5, segmented.ActualWidth);
+                Assert.InRange(blockItem0.ActualWidth, segmented.ActualWidth - 8, segmented.ActualWidth);
 
                 segmented.Block = false;
                 segmented.Size = ElSize.Small;

@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="客户端提效组件 · 搜索 / 路径 / 列表 / 菜单" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -21,9 +21,9 @@
                     <el:ElListBox x:Name="DemoList" Margin="0,12,0,0" Height="140" />
                     <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource ElBrushTextSecondary}" Text="提示：在列表项上右键可打开 ElContextMenu。" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="命令面板 / 通知中心 / 向导 / 裁剪" />
                     <el:ElSpace Direction="Horizontal" Alignment="Center" Wrap="True" Margin="0,10,0,0">
@@ -58,7 +58,7 @@
                         <TextBlock x:Name="CropResultText" VerticalAlignment="Center" Foreground="{DynamicResource ElBrushTextSecondary}" Text="裁剪结果：-" />
                     </el:ElSpace>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <el:ElCommandPalette x:Name="DemoPalette" />
         </StackPanel>

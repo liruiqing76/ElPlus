@@ -7,7 +7,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElLink · 链接" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -24,7 +24,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- 类型 -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Type · 类型（悬停显示下划线）" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -40,10 +40,10 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            Text="点击链接查看 Click 反馈；鼠标悬停显示下划线" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 下划线与禁用 -->
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Underline · 下划线时机  /  IsEnabled=False · 禁用" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -57,10 +57,10 @@
                                     <el:ElLink Type="Danger" Underline="Always" Content="危险禁用" IsEnabled="False" Margin="0,0,16,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 图标与 Href -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Icon · 图标  /  Href · RequestNavigate" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -78,10 +78,10 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            Text="未导航：点击上面的链接查看 RequestNavigate 反馈" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 尺寸 -->
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Size · 三档字号（12 / 14 / 16）" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0" el:ElSizeScope.Size="Small">
@@ -99,13 +99,13 @@
                                 <el:ElLink Type="Success" Size="Large" Content="自身覆盖 Large（不受外层作用域影响）"
                                            HorizontalAlignment="Left" Margin="0,8,0,0" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -126,7 +126,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

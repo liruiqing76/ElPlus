@@ -15,16 +15,16 @@
 
                 <!-- 左列：混排图表 + 饼图 -->
                 <StackPanel Grid.Column="0">
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElChart · 柱 / 折线 / 面积 / 散点混排" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
                                        Text="悬停显示类目参考线与提示框；系列色默认由当前主题主色派生。" />
                             <el:ElChart x:Name="DemoMixed" Height="250" Title="近 6 个月访问量" />
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElPieChart · 饼图 / 环形图" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -38,12 +38,12 @@
                                 <el:ElPieChart x:Name="DemoDonut" Grid.Column="1" InnerRatio="0.62" Title="设备占比" Margin="6,0,0,0" />
                             </Grid>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
 
                 <!-- 右列：堆叠柱状图 + 雷达图 + 交互控制 -->
                 <StackPanel Grid.Column="2">
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElChart · 堆叠柱状图" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -54,20 +54,20 @@
                                 <el:ElButton Size="Small" Content="切换网格" Click="OnToggleGrid" />
                             </el:ElSpace>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElRadarChart · 雷达图" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
                                        Text="多维度指标 + 多系列填充多边形，Max 控制量程上限（默认 100）。" />
                             <el:ElRadarChart x:Name="DemoRadar" Height="270" Title="产品能力评估" />
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
             </Grid>
 
-            <Border x:Name="IndustrialSection" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+            <ContentControl x:Name="IndustrialSection" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="工业小件 · ElBattery / ElSignal / ElLedLabel / ElGauge" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -105,9 +105,9 @@
                         </StackPanel>
                     </WrapPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -128,7 +128,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

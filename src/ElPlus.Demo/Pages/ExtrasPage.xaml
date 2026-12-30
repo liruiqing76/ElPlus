@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="补齐组件 · Popconfirm / ButtonGroup / InputTag" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -55,9 +55,9 @@
                         </el:ElSplitter.Second>
                     </el:ElSplitter>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Anchor · 锚点导航" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -90,9 +90,9 @@
                         </ScrollViewer>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Watermark · 水印" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -106,9 +106,9 @@
                         </Border>
                     </el:ElWatermark>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Tour · 漫游式引导" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -122,9 +122,9 @@
                     </el:ElSpace>
                     <el:ElTour x:Name="TourDemo" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="InfiniteScroll · 触底加载" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -150,7 +150,7 @@
                                Foreground="{DynamicResource ElBrushTextSecondary}"
                                Text="触底次数：0" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
         </StackPanel>
     </ScrollViewer>

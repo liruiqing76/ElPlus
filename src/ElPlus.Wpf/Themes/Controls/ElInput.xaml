@@ -58,14 +58,21 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElInput}">
-                    <Border x:Name="PART_Root"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource ElInputRadius}"
-                            Padding="{TemplateBinding Padding}"
-                            SnapsToDevicePixels="True">
-                        <Grid>
+                    <Grid>
+                        <!-- 景深层：轻微离地投影，聚焦时抬升 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElInputRadius}"
+                                Effect="{DynamicResource ElInputShadow}" />
+
+                        <Border x:Name="PART_Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{DynamicResource ElInputRadius}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -208,8 +215,18 @@
                                     </ControlTemplate>
                                 </Thumb.Template>
                             </Thumb>
-                        </Grid>
-                    </Border>
+
+                            <!-- 内阴影：顶部 1px 暗沿让输入框看起来略微下凹，与按钮的浮起形成对比 -->
+                            <Border x:Name="PART_Inset"
+                                    Grid.ColumnSpan="3"
+                                    CornerRadius="{DynamicResource ElInputRadius}"
+                                    BorderBrush="{DynamicResource ElBrushBlack}"
+                                    BorderThickness="{DynamicResource ElInputInsetThickness}"
+                                    Opacity="{DynamicResource ElInsetShadowOpacity}"
+                                    IsHitTestVisible="False" />
+                            </Grid>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="HasText" Value="False">
                             <Setter TargetName="PART_Placeholder" Property="Visibility" Value="Visible" />
@@ -300,12 +317,14 @@
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushTextDisabled}" />
                         </MultiTrigger>
 
-                        <!-- 焦点 -->
+                        <!-- 焦点：边框换主色 + 景深抬升 -->
                         <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=PART_TextBox}" Value="True">
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{DynamicResource ElInputShadowFocus}" />
                         </DataTrigger>
                         <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=PART_Password}" Value="True">
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="PART_Shadow" Property="Effect" Value="{DynamicResource ElInputShadowFocus}" />
                         </DataTrigger>
 
                         <!-- 最小长度不足（独立使用时由控件自身提示；表单校验态优先覆盖） -->
@@ -327,10 +346,12 @@
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
                         </Trigger>
 
-                        <!-- 禁用 -->
+                        <!-- 禁用：收起投影与内阴影 -->
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
                             <Setter TargetName="PART_Root" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Inset" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

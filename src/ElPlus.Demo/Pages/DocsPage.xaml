@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="文档站 · 控件 API 目录与 Vue → ElPlus 对照" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
@@ -68,9 +68,9 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Vue → ElPlus 对照" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -82,7 +82,7 @@
                         </el:ElTable.Columns>
                     </el:ElTable>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
         </StackPanel>
     </ScrollViewer>

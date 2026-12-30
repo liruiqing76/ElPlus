@@ -37,6 +37,9 @@ public static class ElComponentTokens
         ["ElButtonRadiusRound"] = Ref("ElCornerRadiusRound"),
         ["ElButtonRadiusCircle"] = Ref("ElCornerRadiusCircle"),
         ["ElButtonBorderWidth"] = new Thickness(1),
+        ["ElButtonShadow"] = Ref("ElShadowLighter"),
+        ["ElButtonShadowHover"] = Ref("ElShadowLight"),
+        ["ElButtonShadowActive"] = Ref("ElShadowPressed"),
 
         // ── ElListBox ───────────────────────────────────────────────────────
         ["ElListBoxItemPadding"] = new Thickness(8, 8, 8, 8),
@@ -103,6 +106,9 @@ public static class ElComponentTokens
         ["ElInputWordLimitGap"] = new Thickness(8, 0, 0, 0),
         ["ElInputRadius"] = Ref("ElCornerRadiusBase"),
         ["ElInputBorderWidth"] = new Thickness(1),
+        ["ElInputShadow"] = Ref("ElShadowLighter"),
+        ["ElInputShadowFocus"] = Ref("ElShadowLight"),
+        ["ElInputInsetThickness"] = new Thickness(0, 1, 0, 0),
 
         // ── Form / FormItem ─────────────────────────────────────
         ["ElFormLabelFontSize"] = Ref("ElFontSizeBase"),
@@ -250,8 +256,8 @@ public static class ElComponentTokens
         ["ElCardHeaderBorderThickness"] = new Thickness(0, 0, 0, 1),
         ["ElCardHeaderFontSize"] = Ref("ElFontSizeMedium"),
         ["ElCardHeaderFontWeight"] = FontWeights.SemiBold,
-        ["ElCardShadow"] = Ref("ElShadowLight"),
-        ["ElCardShadowHover"] = Ref("ElShadowBase"),
+        ["ElCardShadow"] = Ref("ElShadowBase"),
+        ["ElCardShadowHover"] = Ref("ElShadowDark"),
 
         // ── Divider ─────────────────────────────────────────────
         ["ElDividerBorderWidth"] = 1d,
@@ -373,6 +379,9 @@ public static class ElComponentTokens
         ["ElSegmentedPadding"] = new Thickness(2),
         ["ElSegmentedRadius"] = Ref("ElCornerRadiusBase"),
         ["ElSegmentedItemRadius"] = Ref("ElCornerRadiusSmall"),
+        ["ElSegmentedBorderWidth"] = new Thickness(1),
+        ["ElSegmentedItemShadow"] = Ref("ElShadowLighter"),
+        ["ElSegmentedItemShadowSelected"] = Ref("ElShadowLight"),
         ["ElSegmentedItemPaddingSmall"] = new Thickness(7, 0, 7, 0),
         ["ElSegmentedItemPaddingDefault"] = new Thickness(11, 0, 11, 0),
         ["ElSegmentedItemPaddingLarge"] = new Thickness(11, 0, 11, 0),
@@ -391,7 +400,7 @@ public static class ElComponentTokens
         // ── Popup（Tooltip / Popover / Dropdown / Select 面板共用表面） ──
         ["ElPopupRadius"] = Ref("ElCornerRadiusBase"),
         ["ElPopupPadding"] = new Thickness(12),
-        ["ElPopupShadow"] = Ref("ElShadowLight"),
+        ["ElPopupShadow"] = Ref("ElShadowBase"),
         ["ElPopupBorderWidth"] = new Thickness(1),
         // 箭头边长（DIP）、描边宽度（DIP）与关闭淡出时长（毫秒）
         ["ElPopupArrowSize"] = 8d,
@@ -582,7 +591,7 @@ public static class ElComponentTokens
         // ── Dialog ──────────────────────────────────────────────
         ["ElDialogRadius"] = Ref("ElCornerRadiusBase"),
         ["ElDialogBorderWidth"] = new Thickness(1),
-        ["ElDialogShadow"] = Ref("ElShadowBase"),
+        ["ElDialogShadow"] = Ref("ElShadowDark"),
         ["ElDialogHeaderPadding"] = new Thickness(20, 16, 20, 16),
         ["ElDialogTitleFontSize"] = Ref("ElFontSizeMedium"),
         ["ElDialogTitleFontWeight"] = FontWeights.SemiBold,
@@ -622,7 +631,7 @@ public static class ElComponentTokens
         ["ElMessagePadding"] = new Thickness(14, 10, 14, 10),
         ["ElMessageRadius"] = Ref("ElCornerRadiusBase"),
         ["ElMessageBorderWidth"] = new Thickness(1),
-        ["ElMessageShadow"] = Ref("ElShadowLight"),
+        ["ElMessageShadow"] = Ref("ElShadowBase"),
         ["ElMessageFontSize"] = Ref("ElFontSizeBase"),
         ["ElMessageIconSize"] = 16d,
         ["ElMessageIconGap"] = new Thickness(8, 0, 0, 0),
@@ -637,7 +646,7 @@ public static class ElComponentTokens
         ["ElNotificationPadding"] = new Thickness(16, 14, 16, 14),
         ["ElNotificationRadius"] = Ref("ElCornerRadiusBase"),
         ["ElNotificationBorderWidth"] = new Thickness(1),
-        ["ElNotificationShadow"] = Ref("ElShadowLight"),
+        ["ElNotificationShadow"] = Ref("ElShadowBase"),
         ["ElNotificationTitleFontSize"] = Ref("ElFontSizeBase"),
         ["ElNotificationTitleFontWeight"] = FontWeights.SemiBold,
         ["ElNotificationFontSize"] = Ref("ElFontSizeSmall"),
@@ -964,7 +973,7 @@ public static class ElComponentTokens
         ["ElTableSelectionColumnWidth"] = 48d,
         ["ElTableSortIconSize"] = 10d,
         ["ElTableSortIconGap"] = new Thickness(4, 0, 0, 0),
-        ["ElTableFixedShadow"] = Ref("ElShadowLight"),
+        ["ElTableFixedShadow"] = Ref("ElShadowBase"),
 
         // ── Pagination ──────────────────────────────────────────
         ["ElPaginationButtonHeightSmall"] = 24d,
@@ -1135,7 +1144,7 @@ public static class ElComponentTokens
         ["ElBacktopIconSize"] = 18d,
         ["ElBacktopFontSize"] = Ref("ElFontSizeSmall"),
         ["ElBacktopMargin"] = new Thickness(0, 0, 24, 24),
-        ["ElBacktopShadow"] = Ref("ElShadowLight"),
+        ["ElBacktopShadow"] = Ref("ElShadowBase"),
 
         // ── Carousel ────────────────────────────────────────────
         ["ElCarouselHeight"] = 300d,

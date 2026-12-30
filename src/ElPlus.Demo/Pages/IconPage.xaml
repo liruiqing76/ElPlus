@@ -10,7 +10,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="18,14">
+        <ContentControl Grid.Row="0" Style="{StaticResource CardStyle}" Padding="18,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -34,9 +34,9 @@
                 <TextBlock x:Name="CopyStatus" Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0"
                            FontSize="12" Foreground="{DynamicResource ElBrushPrimary}" />
             </Grid>
-        </Border>
+        </ContentControl>
 
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,14,0,0" Padding="10">
+        <ContentControl Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,14,0,0" Padding="10">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                 <ItemsControl x:Name="IconList">
                     <ItemsControl.ItemsPanel>
@@ -58,6 +58,6 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-        </Border>
+        </ContentControl>
     </Grid>
 </UserControl>

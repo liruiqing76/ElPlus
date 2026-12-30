@@ -20,14 +20,21 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContentControl}">
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{DynamicResource ElMessageBorderWidth}"
-                            CornerRadius="{DynamicResource ElMessageRadius}"
-                            Padding="{DynamicResource ElMessagePadding}"
-                            Effect="{DynamicResource ElMessageShadow}"
-                            SnapsToDevicePixels="True">
-                        <Grid>
+                    <Grid>
+                        <!-- 景深层：独立投影，正文不进入 Effect 管线 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElMessageRadius}"
+                                Effect="{DynamicResource ElMessageShadow}" />
+
+                        <Border x:Name="PART_Surface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{DynamicResource ElMessageBorderWidth}"
+                                CornerRadius="{DynamicResource ElMessageRadius}"
+                                Padding="{DynamicResource ElMessagePadding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -153,8 +160,24 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
-                        </Grid>
-                    </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 内沿高光 -->
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElMessageRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElMessageBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!-- 纯文本模式无底色，去掉投影与高光边缘，避免透明表面出现轮廓 -->
+                        <DataTrigger Binding="{Binding Plain}" Value="True">
+                            <Setter TargetName="PART_Highlight" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -5,7 +5,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <Grid>
                         <StackPanel>
@@ -31,9 +31,9 @@
                                   IsChecked="True" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -47,15 +47,15 @@
                     <Button x:Name="ModalButton" Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
                             Content="打开模态浮层" VerticalAlignment="Center" Margin="24,0,0,0" Click="OnModalClick" />
                 </Grid>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="定位规则" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,6,0,0"
                                Text="① 按首选方位放置 → ② 主轴放不下且对侧空间更大时翻转 → ③ 交叉轴平移，保证不越出视口 → ④ 仍越界则在主轴贴边。四步是纯函数 OverlayPlacementCalculator.Place(anchor, popup, viewport, placement, offset, flip, padding)，不依赖任何可视元素，已被单元测试覆盖。" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
         </StackPanel>
     </ScrollViewer>

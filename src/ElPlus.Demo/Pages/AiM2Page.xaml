@@ -15,7 +15,7 @@
 
                 <!-- 左列：流式消息 + 引用来源 -->
                 <StackPanel Grid.Column="0">
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <ContentControl Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElChatStream · 流式消息列表" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -35,9 +35,9 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Margin="0">
+                    <ContentControl Style="{StaticResource CardStyle}" Margin="0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElCitationList · 引用来源" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -55,12 +55,12 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
 
                 <!-- 右列：工具调用 + 差异审核 -->
                 <StackPanel Grid.Column="2">
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                    <ContentControl Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElToolCallCard · 工具调用卡片" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -78,9 +78,9 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
-                    <Border Style="{StaticResource CardStyle}" Margin="0">
+                    <ContentControl Style="{StaticResource CardStyle}" Margin="0">
                         <StackPanel>
                             <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElDiffView · 变更审核" />
                             <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,2,0,10"
@@ -99,11 +99,11 @@
                                            TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
                 </StackPanel>
             </Grid>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -124,7 +124,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -7,7 +7,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="后台管理样例 · Admin" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -28,7 +28,7 @@
                         <el:ElButton Content="English" Tag="en-US" Click="OnLocaleClick" Margin="0,0,8,8" />
                     </WrapPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <Grid Margin="0,16,0,0">
                 <Grid.ColumnDefinitions>
@@ -38,7 +38,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- 登录表单 -->
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16,14" VerticalAlignment="Top">
+                <ContentControl Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16,14" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Style="{StaticResource GroupLabelStyle}" Text="登录 · Login" />
                         <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,10"
@@ -75,10 +75,10 @@
                                    TextWrapping="Wrap"
                                    Text="点击「登录」查看校验结果" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
                 <!-- 员工数据表格 -->
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16,14" VerticalAlignment="Top">
+                <ContentControl Grid.Column="2" Style="{StaticResource CardStyle}" Padding="16,14" VerticalAlignment="Top">
                     <StackPanel>
                         <TextBlock Style="{StaticResource GroupLabelStyle}" Text="员工列表 · ElTable / ElPagination / ElDialog / ElMessageBox" />
 
@@ -125,7 +125,7 @@
                                          Layout="total, prev, pager, next, jumper"
                                          PageSize="8" Total="0" CurrentChanged="OnPageChanged" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
             </Grid>
 
             <!-- 新增员工弹窗 -->

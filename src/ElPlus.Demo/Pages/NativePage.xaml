@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="WPF 原生能力 · 独立于 Element Plus 对齐层" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -31,9 +31,9 @@
                                    Text="var window = ElWindowService.Show(new ElWindowOptions { Title = &quot;独立窗口&quot;, Width = 420, Height = 260, Owner = owner, Size = ElSize.Small, Content = content });" />
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Windows 系统消息 · ElSystemMessage" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -48,9 +48,9 @@
                                    Text="尚未调用系统消息框" />
                     </el:ElSpace>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Windows 系统通知 · ElSystemNotification" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -63,7 +63,7 @@
                                    Text="尚未发送系统通知" />
                     </el:ElSpace>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

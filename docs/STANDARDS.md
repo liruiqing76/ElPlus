@@ -391,6 +391,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - 禁止在 `MeasureOverride` / `ArrangeOverride` / `OnRender` 中分配对象、查资源字典或触发全局主题变更。
 - 不使用 `BitmapEffect`（已废弃）；阴影用 `DropShadowEffect` 且尽量冻结/复用。
 - 不在每个视觉元素上单独挂 `Effect`（性能炸弹），需要时用共享资源。
+- **景深与表面层次**：投影画在独立底层 Border（如 `PART_Shadow`）上，正文表面不挂 `Effect`（避免文字被栅格化发虚）；立体层次由分级阴影令牌（`ElShadowLighter/Light/Base/Dark/Pressed`）+ 内沿高光（`ElHighlightOpacity` / `ElHighlightSubtleOpacity`）+ 内阴影（`ElInsetShadowOpacity`）组合，模板不得写死透明度或颜色；悬停 / 按下的抬升与回落通过切换组件阴影令牌完成（如 `ElButtonShadowHover` / `ElButtonShadowActive`）。
 - 动效时长 ≤ `ElDurationBase`（250ms），尊重系统设置（可选：未来接 `SystemParameters.ClientAreaAnimation`）。
 - 库代码启动不阻塞 UI 线程；主题应用只做一次（`ElTheme.Apply` 幂等）。
 - 用户可见文本全部资源化前不硬编码？——P0 阶段中文写死作为默认文案，控件须暴露 `Content` / `Text` / `Placeholder` 等可覆写入口；i18n 在 P5 统一处理，不提前造轮子。

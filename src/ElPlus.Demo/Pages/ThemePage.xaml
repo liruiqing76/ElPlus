@@ -6,7 +6,7 @@
         <StackPanel Margin="24,20,24,32">
 
             <!-- 主题包：整套切换 -->
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="主题包 · 多主题" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -15,10 +15,10 @@
                     <TextBlock x:Name="ThemePackDesc" Margin="0,14,0,0" FontSize="{DynamicResource ElFontSizeSmall}"
                                TextWrapping="Wrap" Foreground="{DynamicResource ElBrushTextSecondary}" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 组件级令牌实时预览 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <Grid>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="组件级令牌 · 实时预览" />
@@ -89,10 +89,10 @@
                         <StackPanel Grid.Column="2" x:Name="TokenValuePanel" VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 运行时调参 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="运行时调参 · SetToken" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -121,10 +121,10 @@
                     <Button Content="清除运行时覆盖" Style="{StaticResource DemoButtonStyle}" HorizontalAlignment="Left"
                             Margin="0,16,0,0" Click="OnResetTokensClick" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 主题模式 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="主题模式" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -158,10 +158,10 @@
                         </RadioButton>
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 主色 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <Grid>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="主色" />
@@ -175,10 +175,10 @@
                     <TextBlock Style="{StaticResource GroupLabelStyle}" Text="当前主色推导出的色阶" Margin="0,22,0,10" />
                     <UniformGrid x:Name="DerivedRow" Rows="1" Columns="7" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 接入方式 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="接入只要三行" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
@@ -201,7 +201,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
         </StackPanel>
     </ScrollViewer>

@@ -57,10 +57,17 @@
     <Thickness x:Key="ElFocusRingThickness">2</Thickness>
     <Thickness x:Key="ElFocusRingMargin">-2</Thickness>
 
-    <!-- 阴影：Element Plus 的 box-shadow 是多层叠加，WPF 侧用单层 DropShadowEffect 近似 -->
-    <DropShadowEffect x:Key="ElShadowLighter" po:Freeze="True" BlurRadius="6" ShadowDepth="0" Direction="270" Opacity="0.12" Color="Black" />
-    <DropShadowEffect x:Key="ElShadowLight" po:Freeze="True" BlurRadius="12" ShadowDepth="0" Direction="270" Opacity="0.12" Color="Black" />
-    <DropShadowEffect x:Key="ElShadowBase" po:Freeze="True" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.12" Color="Black" />
-    <DropShadowEffect x:Key="ElShadowDark" po:Freeze="True" BlurRadius="32" ShadowDepth="8" Direction="270" Opacity="0.18" Color="Black" />
+    <!-- 阴影：Element Plus 的 box-shadow 是多层叠加，WPF 侧用单层 DropShadowEffect 近似。
+         四级景深从贴地微抬（Lighter）到模态浮起（Dark）；Pressed 用于按下态回弹，让按压看起来「陷下去」。 -->
+    <DropShadowEffect x:Key="ElShadowLighter" po:Freeze="True" BlurRadius="8" ShadowDepth="1" Direction="270" Opacity="0.10" Color="Black" />
+    <DropShadowEffect x:Key="ElShadowLight" po:Freeze="True" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.14" Color="Black" />
+    <DropShadowEffect x:Key="ElShadowBase" po:Freeze="True" BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.16" Color="Black" />
+    <DropShadowEffect x:Key="ElShadowDark" po:Freeze="True" BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.22" Color="Black" />
+    <DropShadowEffect x:Key="ElShadowPressed" po:Freeze="True" BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.10" Color="Black" />
+
+    <!-- 表面高光 / 内阴影不透明度：以半透明叠层模拟立体倒角，不引入额外颜色令牌 -->
+    <sys:Double x:Key="ElHighlightOpacity">0.18</sys:Double>
+    <sys:Double x:Key="ElHighlightSubtleOpacity">0.08</sys:Double>
+    <sys:Double x:Key="ElInsetShadowOpacity">0.06</sys:Double>
 
 </ResourceDictionary>

@@ -7,7 +7,7 @@
         <StackPanel Margin="24,20,24,32">
 
             <!-- 表格 -->
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTable · 虚拟化表格" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,14"
@@ -43,10 +43,10 @@
                     <TextBlock x:Name="RowClickText" Margin="0,8,0,0"
                                Foreground="{DynamicResource ElBrushTextSecondary}" Text="行点击：—" />
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 分页 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElPagination · 分页" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -58,7 +58,7 @@
                         <el:ElPagination Total="68" PageSize="10" CurrentPage="3" Size="Large" Margin="16,0,0,0" Layout="prev, pager, next" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 描述列表 / 统计数值 -->
             <Grid Margin="0,16,0,0">
@@ -68,7 +68,7 @@
                     <ColumnDefinition Width="1*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <ContentControl Grid.Column="0" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElDescriptions · 描述列表" />
                         <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -82,9 +82,9 @@
                                                    Content="描述列表条目支持 Span 跨列，内容可以是任意对象或控件。" />
                         </el:ElDescriptions>
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <ContentControl Grid.Column="2" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElStatistic · 统计数值" />
                         <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -99,7 +99,7 @@
                         </Grid>
                         <el:ElStatistic Margin="0,14,0,0" Title="上线时间" Value="2026-12-23" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
             </Grid>
 
             <!-- 时间线 / 折叠面板 / 图片 -->
@@ -112,7 +112,7 @@
                     <ColumnDefinition Width="1*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <ContentControl Grid.Column="0" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTimeline · 时间线" />
                         <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12" Text="节点类型、镂空节点与时间戳。" />
@@ -123,9 +123,9 @@
                             <el:ElTimelineItem Timestamp="2026-12-23" Type="Info" Hollow="True" Content="M5 数据展示与导航" />
                         </el:ElTimeline>
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <ContentControl Grid.Column="2" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElCollapse · 折叠面板" />
                         <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12" Text="点击标题展开 / 折叠，支持手风琴与禁用条目。" />
@@ -141,16 +141,16 @@
                             </el:ElCollapseItem>
                         </el:ElCollapse>
                     </StackPanel>
-                </Border>
+                </ContentControl>
 
-                <Border Grid.Column="4" Style="{StaticResource CardStyle}">
+                <ContentControl Grid.Column="4" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElImage · 图片预览" />
                         <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12" Text="点击图片经 OverlayManager 居中预览，Esc 或点击外部关闭。" />
                         <el:ElImage x:Name="DemoImage" Height="150" Fit="Cover" Previewable="True" Alt="示例图片" />
                         <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource ElBrushTextSecondary}" Text="Fit=Cover · Previewable=True" />
                     </StackPanel>
-                </Border>
+                </ContentControl>
             </Grid>
         </StackPanel>
     </ScrollViewer>

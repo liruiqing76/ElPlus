@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElSelect · 选择器" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -24,7 +24,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="基础 · Clearable / 禁用 / 分组" />
                                 <el:ElSelect x:Name="CitySelect" Width="220" Margin="0,10,0,0" HorizontalAlignment="Left"
@@ -60,9 +60,9 @@
                                     </el:ElSelect.Options>
                                 </el:ElSelect>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="多选 + 搜索 / 自定义选项模板" />
                                 <el:ElSelect x:Name="MultiSelect" Width="260" Margin="0,10,0,0" HorizontalAlignment="Left"
@@ -116,9 +116,9 @@
                                     </el:ElSelect>
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="远程搜索 · Remote + Filterable" />
                                 <el:ElSelect x:Name="RemoteSelect" Width="240" Margin="0,10,0,0" HorizontalAlignment="Left"
@@ -127,9 +127,9 @@
                                 <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,8,0,0"
                                            Text="输入“北”“上”等关键字，250ms 模拟远程请求后返回结果。" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="大数据量 · 500 项虚拟化" />
                                 <el:ElSelect x:Name="LargeSelect" Width="240" Margin="0,10,0,0" HorizontalAlignment="Left"
@@ -137,13 +137,13 @@
                                 <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,8,0,0"
                                            Text="列表开启 VirtualizingStackPanel 与 Recycling，打开时只实例化可视区域的容器。" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -170,7 +170,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

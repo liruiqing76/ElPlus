@@ -7,7 +7,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElButton · 按钮" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -25,7 +25,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- 类型 -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Type · 类型" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -41,10 +41,10 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            Text="点击任意按钮查看反馈" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 朴素 -->
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Plain · 朴素按钮" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -55,10 +55,10 @@
                                     <el:ElButton Type="Danger" Plain="True" Content="朴素" Margin="0,0,8,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 圆角 / 圆形 -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Round · 圆角  /  Circle · 圆形" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -69,10 +69,10 @@
                                     <el:ElButton Round="True" Circle="True" Icon="{x:Static icons:ElIcons.Edit}" Margin="0,0,8,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 图标 -->
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Icon · 图标" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -81,10 +81,10 @@
                                     <el:ElButton Type="Success" Plain="True" Icon="{x:Static icons:ElIcons.Check}" Content="通过" Margin="0,0,8,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 加载 -->
-                        <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="2" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Loading · 加载中（吞掉点击）" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -93,10 +93,10 @@
                                                  Click="OnLoadDemoClick" Margin="0,0,8,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 禁用 -->
-                        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="2" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="IsEnabled=&quot;False&quot; · 禁用" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -105,13 +105,13 @@
                                     <el:ElButton Type="Primary" Plain="True" Content="禁用" IsEnabled="False" Margin="0,0,8,8" />
                                 </WrapPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 三档尺寸 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Size · 三档尺寸（令牌映射）" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,12"
@@ -155,10 +155,10 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -178,7 +178,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

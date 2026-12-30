@@ -17,14 +17,21 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContentControl}">
-                    <Border Background="{DynamicResource ElBrushBgOverlay}"
-                            BorderBrush="{DynamicResource ElBrushBorderLighter}"
-                            BorderThickness="{DynamicResource ElNotificationBorderWidth}"
-                            CornerRadius="{DynamicResource ElNotificationRadius}"
-                            Padding="{DynamicResource ElNotificationPadding}"
-                            Effect="{DynamicResource ElNotificationShadow}"
-                            SnapsToDevicePixels="True">
-                        <Grid>
+                    <Grid>
+                        <!-- 景深层：独立投影，正文不进入 Effect 管线 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{DynamicResource ElBrushBgOverlay}"
+                                CornerRadius="{DynamicResource ElNotificationRadius}"
+                                Effect="{DynamicResource ElNotificationShadow}" />
+
+                        <Border x:Name="PART_Surface"
+                                Background="{DynamicResource ElBrushBgOverlay}"
+                                BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                                BorderThickness="{DynamicResource ElNotificationBorderWidth}"
+                                CornerRadius="{DynamicResource ElNotificationRadius}"
+                                Padding="{DynamicResource ElNotificationPadding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -146,8 +153,17 @@
                                     </Style>
                                 </Button.Style>
                             </Button>
-                        </Grid>
-                    </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- 内沿高光 -->
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElNotificationRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElNotificationBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

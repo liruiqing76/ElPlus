@@ -6,14 +6,14 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElSpace / ElDivider · 间距与分割线" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
                                Text="ElSpace 是纯布局面板（Panel 派生，无需套 Item），间距取 ElSpaceGap* 令牌（8 / 12 / 16），随 Size 三档或祖先 ElSizeScope 切换；ElDivider 支持横向 / 纵向、文字左中右，竖线自动撑满所在容器高度。" />
 
                     <!-- Divider -->
-                    <Border Style="{StaticResource CardStyle}" Padding="14,12">
+                    <ContentControl Style="{StaticResource CardStyle}" Padding="14,12">
                         <StackPanel>
                             <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElDivider · 横向（无文字 / 居中 / 靠左 / 靠右）与纵向" />
                             <el:ElDivider Margin="0,18,0,0" />
@@ -31,7 +31,7 @@
                                            Foreground="{DynamicResource ElBrushTextRegular}" />
                             </StackPanel>
                         </StackPanel>
-                    </Border>
+                    </ContentControl>
 
                     <Grid Margin="0,12,0,0">
                         <Grid.ColumnDefinitions>
@@ -45,7 +45,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- 水平 / 垂直 -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Direction · Horizontal（默认，间距 12）" />
                                 <el:ElSpace Margin="0,10,0,0">
@@ -61,10 +61,10 @@
                                     <el:ElButton Type="Danger" Plain="True" Content="第三行按钮" />
                                 </el:ElSpace>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 换行 -->
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Wrap · 宽度不足自动换行（Width=280）" />
                                 <el:ElSpace Wrap="True" Width="280" HorizontalAlignment="Left" Alignment="Start" Margin="0,10,0,0">
@@ -78,10 +78,10 @@
                                     <el:ElTag Type="Success" Effect="Plain" Content="标签八" />
                                 </el:ElSpace>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 三档尺寸 -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Size · 三档间距（Small 8 / Default 12 / Large 16）" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -109,10 +109,10 @@
                                     </el:ElSpace>
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 对齐 -->
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Alignment · Center / Start / End / Stretch（定高 76 的行）" />
                                 <Border Height="76" Margin="0,10,0,0" Background="{DynamicResource ElBrushFillLight}"
@@ -140,13 +140,13 @@
                                     </el:ElSpace>
                                 </Border>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -167,7 +167,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

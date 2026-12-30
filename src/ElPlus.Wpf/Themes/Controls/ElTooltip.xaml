@@ -19,6 +19,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContentControl}">
                     <Grid>
+                        <!-- 景深层：独立投影，提示文字保持清晰 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{DynamicResource ElBrushTextPrimary}"
+                                CornerRadius="{DynamicResource ElTooltipRadius}"
+                                Effect="{DynamicResource ElPopupShadow}" />
+
                         <Border x:Name="PART_Surface"
                                 Background="{DynamicResource ElBrushTextPrimary}"
                                 BorderBrush="{x:Null}"
@@ -46,6 +52,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding Effect}" Value="{x:Static el:ElPopupEffect.Light}">
+                            <Setter TargetName="PART_Shadow" Property="Background" Value="{DynamicResource ElBrushBgOverlay}" />
                             <Setter TargetName="PART_Surface" Property="Background" Value="{DynamicResource ElBrushBgOverlay}" />
                             <Setter TargetName="PART_Surface" Property="BorderBrush" Value="{DynamicResource ElBrushBorderLight}" />
                             <Setter TargetName="PART_Surface" Property="BorderThickness" Value="{DynamicResource ElPopupBorderWidth}" />

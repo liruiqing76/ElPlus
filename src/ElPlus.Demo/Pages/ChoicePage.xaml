@@ -6,7 +6,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="24,20,24,32">
 
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElRadio / ElCheckbox / ElSwitch · 选择控件" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -25,7 +25,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- 单选 -->
-                        <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElRadioGroup · 单选" />
                                 <el:ElRadioGroup x:Name="GenderGroup" Margin="0,10,0,0" SelectedValue="female">
@@ -53,10 +53,10 @@
                                     <Run x:Name="ModeText" Text="standard" />
                                 </TextBlock>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 复选 -->
-                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Row="0" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElCheckbox · 基础 / 半选 / 禁用" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -83,10 +83,10 @@
                                     <el:ElCheckboxButton Value="sql" Content="SQL" />
                                 </el:ElCheckboxGroup>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 尺寸 -->
-                        <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="Size · 三档尺寸" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0" el:ElSizeScope.Size="Small">
@@ -102,10 +102,10 @@
                                     <el:ElCheckbox Content="Large" IsChecked="True" />
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
                         <!-- 开关 -->
-                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
+                        <ContentControl Grid.Row="1" Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,12,0,0">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElSwitch · 开关" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -123,13 +123,13 @@
                                     <el:ElSwitch Size="Large" IsChecked="True" />
                                 </StackPanel>
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -150,7 +150,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

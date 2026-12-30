@@ -16,16 +16,22 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContentControl}">
-                    <Border x:Name="PART_Surface"
-                            Background="{DynamicResource ElBrushBgBase}"
-                            BorderBrush="{DynamicResource ElBrushBorderLighter}"
-                            BorderThickness="{DynamicResource ElDialogBorderWidth}"
-                            CornerRadius="{DynamicResource ElDialogRadius}"
-                            Effect="{DynamicResource ElDialogShadow}"
-                            TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
-                            TextElement.FontFamily="{DynamicResource ElFontFamily}"
-                            TextElement.FontSize="{DynamicResource ElFontSizeBase}"
-                            SnapsToDevicePixels="True">
+                    <Grid>
+                        <!-- 景深层：独立投影，正文不进入 Effect 管线，保持文字清晰 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                CornerRadius="{DynamicResource ElDialogRadius}"
+                                Effect="{DynamicResource ElDialogShadow}" />
+
+                        <Border x:Name="PART_Surface"
+                                Background="{DynamicResource ElBrushBgBase}"
+                                BorderBrush="{DynamicResource ElBrushBorderLighter}"
+                                BorderThickness="{DynamicResource ElDialogBorderWidth}"
+                                CornerRadius="{DynamicResource ElDialogRadius}"
+                                TextElement.Foreground="{DynamicResource ElBrushTextRegular}"
+                                TextElement.FontFamily="{DynamicResource ElFontFamily}"
+                                TextElement.FontSize="{DynamicResource ElFontSizeBase}"
+                                SnapsToDevicePixels="True">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -103,7 +109,16 @@
                                               Margin="{DynamicResource ElDialogBodyPadding}"
                                               Visibility="Collapsed" />
                         </Grid>
-                    </Border>
+                        </Border>
+
+                        <!-- 内沿高光：与表面同圆角，给弹窗一圈受光边缘 -->
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElDialogRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElDialogBorderWidth}"
+                                Opacity="{DynamicResource ElHighlightSubtleOpacity}"
+                                IsHitTestVisible="False" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

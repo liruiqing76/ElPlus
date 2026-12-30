@@ -7,7 +7,7 @@
         <StackPanel Margin="24,20,24,32">
 
             <!-- 日期与时间选择器 -->
-            <Border Style="{StaticResource CardStyle}">
+            <ContentControl Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElDatePicker · 日期与时间" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -22,7 +22,7 @@
                             <ColumnDefinition Width="1.05*" />
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="基础类型" />
                                 <el:ElDatePicker x:Name="DemoDate" Margin="0,10,0,0" Width="200" HorizontalAlignment="Left"
@@ -34,9 +34,9 @@
                                 <el:ElDatePicker x:Name="DemoYear" Margin="0,8,0,0" Width="200" HorizontalAlignment="Left"
                                                  Type="Year" Placeholder="选择年份" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="范围 / 禁用 / 快捷" />
                                 <el:ElDatePicker x:Name="DemoDateRange" Margin="0,10,0,0" Width="230" HorizontalAlignment="Left"
@@ -48,9 +48,9 @@
                                 <el:ElDatePicker x:Name="DemoDateShortcut" Margin="0,8,0,0" Width="230" HorizontalAlignment="Left"
                                                  Type="DateRange" Placeholder="快捷选项" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Column="4" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="尺寸 / 只读 / 禁用" />
                                 <WrapPanel Margin="0,10,0,0">
@@ -67,13 +67,13 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            TextWrapping="Wrap" Text="范围：未选择" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- 时间与日历 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="ElTimePicker / ElTimeSelect / ElCalendar" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
@@ -86,7 +86,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Column="0" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElTimePicker / ElTimeSelect · 时间" />
                                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -108,9 +108,9 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}" TextWrapping="Wrap"
                                            Text="日期与时间均通过可注入时钟 ElClock 取「今天 / 此刻」，测试与截图可固定时间。" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
 
-                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
+                        <ContentControl Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,12">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource GroupLabelStyle}" Text="ElCalendar · 日历" />
                                 <el:ElCalendar x:Name="DemoCalendar" Width="320" Margin="0,10,0,0" HorizontalAlignment="Left" />
@@ -119,13 +119,13 @@
                                            Foreground="{DynamicResource ElBrushTextSecondary}"
                                            Text="点击日期或使用方向键 / PageUp / PageDown 选择" />
                             </StackPanel>
-                        </Border>
+                        </ContentControl>
                     </Grid>
                 </StackPanel>
-            </Border>
+            </ContentControl>
 
             <!-- XAML 片段 -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
+            <ContentControl Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="XAML / C# 用法" />
                     <Border Margin="0,10,0,0" Padding="12,10" CornerRadius="{DynamicResource ElCornerRadiusBase}"
@@ -152,7 +152,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Border>
+            </ContentControl>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

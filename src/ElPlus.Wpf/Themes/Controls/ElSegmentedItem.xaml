@@ -25,16 +25,32 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type el:ElSegmentedItem}">
-                    <Border x:Name="PART_Root"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="{DynamicResource ElSegmentedItemRadius}"
-                            Padding="{TemplateBinding Padding}"
-                            SnapsToDevicePixels="True">
-                        <ContentPresenter x:Name="PART_Content"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
+                    <Grid>
+                        <!-- 选中项浮起阴影：默认折叠，避免未选中项也带投影 -->
+                        <Border x:Name="PART_Shadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElSegmentedItemRadius}"
+                                Effect="{DynamicResource ElSegmentedItemShadowSelected}"
+                                Visibility="Collapsed" />
+
+                        <Border x:Name="PART_Root"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource ElSegmentedItemRadius}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter x:Name="PART_Content"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+
+                        <Border x:Name="PART_Highlight"
+                                CornerRadius="{DynamicResource ElSegmentedItemRadius}"
+                                BorderBrush="{DynamicResource ElBrushWhite}"
+                                BorderThickness="{DynamicResource ElSegmentedBorderWidth}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <!-- 1. 禁用：文字占位色 -->
                         <Trigger Property="IsEnabled" Value="False">
@@ -52,19 +68,24 @@
                             <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{DynamicResource ElBrushTextPrimary}" />
                         </MultiTrigger>
 
-                        <!-- 3. 选中：主色底 + 白字 -->
+                        <!-- 3. 选中：主色底 + 白字 + 浮起阴影与内沿高光 -->
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="PART_Shadow" Property="Background" Value="{DynamicResource ElBrushPrimary}" />
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Highlight" Property="Opacity" Value="{DynamicResource ElHighlightOpacity}" />
                             <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{DynamicResource ElBrushWhite}" />
                         </Trigger>
 
-                        <!-- 4. 选中且禁用（声明在选中之后以覆盖底色） -->
+                        <!-- 4. 选中且禁用（声明在选中之后以覆盖底色，同时收起投影与高光） -->
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsSelected" Value="True" />
                                 <Condition Property="IsEnabled" Value="False" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="PART_Root" Property="Background" Value="{DynamicResource ElBrushPrimaryLight5}" />
+                            <Setter TargetName="PART_Shadow" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_Highlight" Property="Opacity" Value="0" />
                             <Setter TargetName="PART_Content" Property="TextElement.Foreground" Value="{DynamicResource ElBrushWhite}" />
                         </MultiTrigger>
 
