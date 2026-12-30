@@ -15,6 +15,7 @@ if(WIN32)
         add_custom_command(TARGET ElPlusQtDemo POST_BUILD
             COMMAND "${ELPLUS_WINDEPLOYQT}" --release --compiler-runtime
                 --no-translations --no-system-d3d-compiler --no-opengl-sw
+                --include-plugins qoffscreen
                 "$<TARGET_FILE:ElPlusQtDemo>"
             COMMENT "Deploying Qt runtime for ElPlusQtDemo"
             VERBATIM)

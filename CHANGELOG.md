@@ -13,6 +13,7 @@
 - **WinForms Demo 外壳重构**：`MainForm` 改为 1180×800、224 侧栏 + 56 顶栏 + 88 底部品牌卡；侧栏按 7 组 18 个扁平 `NavItem` 分组（选中圆角底 / 悬停底 / 键盘 Enter / Space），顶栏显示页面标题与描述并提供浅色 / 深色 `ElSegmented` 切换，`PageBase` 将标题与说明移出正文由顶栏承载；所有 36 张 WinForms 截图重拍。
 - **ElPlus.QtCpp Demo 13 → 24 页**：按领域拆分为总览、基础组件、展示组件、表单输入、选择校验、布局容器、布局辅助、数据展示、树与列表、导航组件、菜单与通知、反馈与浮层、浮层与引导、图表、工业组件、文档编辑、终端与媒体、AI · 对话、AI · 推理与工具、AI · 卡片、AI · 协作、主题与令牌、更多组件、更多数据组件；侧栏加滚动区适配 24 项，窗口统一 1180×800；`DemoPage` 内容区改为 `QScrollArea` 并修复总览统计卡被压缩导致数值不显示的问题；重拍 53 张截图。
 - **ElQT Demo 7 → 14 页**：拆分为总览、基础组件、展示组件、表单控件、日期与选择、浮层反馈、数据展示、高级组件、图表文档、文档编辑、AI · 对话、AI · 卡片、布局导航、杂项辅助；侧栏宽 224，交互与截图窗口统一 1180×800；重拍 30 张截图（14 页 × 深浅 + 反馈页 Dialog 2 张）。
+- **QtCpp 离屏插件部署**：`windeployqt` POST_BUILD 追加 `--include-plugins qoffscreen`，避免自动部署 `qwindows` 后 `--screenshot` 离屏运行找不到 `offscreen` 平台插件（本地与 CI 均可直接运行截图命令）。
 - **一致性守卫**：WPF `DemoDeliveryTests` 新增四端 Demo 窗口 1180×800 校验；ElQT `test_demo.py` 增加 14 页 / 30 张 / 1180×800 尺寸断言。
 - **文档与 CI**：同步 README、AGENTS、STANDARDS、BACKLOG、COMPARISON、Qt 两端 README 与 `docs/COVERAGE-QTCPP.md` 的页数 / 截图计数；CI 截图数量门槛更新为 ElQT 30、QtCpp 53。
 
