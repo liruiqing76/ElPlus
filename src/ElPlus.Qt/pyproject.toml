@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elplus-qt"
+version = "0.1.0"
+description = "ElPlus for Qt (PySide6)：Element Plus 风格的 Qt 自绘组件库，共享 ElPlus 令牌 / 主题 / 图标 / 语言包"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.6"]
+license = { text = "MIT" }
+
+[project.scripts]
+elqt-demo = "elqt.demo.app:run"
+
+[tool.setuptools.packages.find]
+include = ["elqt*"]
+
+[tool.setuptools.package-data]
+elqt = ["data/*.json", "assets/icons/*.svg", "assets/icons/LICENSE"]

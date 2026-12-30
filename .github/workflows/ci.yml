@@ -170,3 +170,69 @@ jobs:
           path: |
             artifacts/ci-visual-diff
             artifacts/ci-shots
+
+  elqt-test:
+    name: ElQT (PySide6) Tests & Screenshots
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_QPA_FONTDIR: 'C:\Windows\Fonts'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+
+      - name: Cache pip
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~\AppData\Local\pip\Cache
+          key: pip-windows-elqt-${{ hashFiles('src/ElPlus.Qt/pyproject.toml') }}
+          restore-keys: pip-windows-elqt-
+
+      - name: Install PySide6（唯一运行时依赖，官方 Qt 模块）
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "PySide6>=6.6"
+
+      - name: Test ElQT（unittest + 规范守卫，offscreen）
+        run: python -X utf8 -m unittest discover -s tests/ElPlus.Qt.Tests -t tests/ElPlus.Qt.Tests
+
+      - name: Verify ElQT token / icon data & coverage freshness（生成物过期即红）
+        run: |
+          python tools/elqt_export.py
+          python tools/elqt_coverage.py
+          if [ -n "$(git status --porcelain -- docs/COVERAGE.md src/ElPlus.Qt/elqt/data src/ElPlus.Qt/elqt/assets)" ]; then
+            git status --short -- docs/COVERAGE.md src/ElPlus.Qt/elqt/data src/ElPlus.Qt/elqt/assets
+            echo "::error::ElQT 导出数据或覆盖表已过期：本地运行 python tools/elqt_export.py && python tools/elqt_coverage.py 并提交更新"
+            exit 1
+          fi
+
+      - name: Capture ElQT demo screenshots（7 页 × 深浅 + Dialog）
+        working-directory: src/ElPlus.Qt
+        run: python -X utf8 -m elqt.demo --screenshot ../../artifacts/qt-shots-ci
+
+      - name: Verify ElQT screenshot count
+        run: |
+          count=$(find artifacts/qt-shots-ci -maxdepth 1 -name '*.png' | wc -l)
+          echo "ElQT screenshots: $count"
+          if [ "$count" -ne 16 ]; then
+            echo "::error::ElQT 截图数量应为 16，实际 $count"
+            ls -la artifacts/qt-shots-ci || true
+            exit 1
+          fi
+
+      - name: Upload ElQT screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: elqt-shots
+          path: artifacts/qt-shots-ci
+          if-no-files-found: ignore
