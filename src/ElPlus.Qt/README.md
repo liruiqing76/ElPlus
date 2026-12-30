@@ -16,6 +16,7 @@ cd src/ElPlus.Qt
 
 # 运行演示程序（控件画廊 + 主题 / 尺寸 / 语言切换）
 python -m elqt.demo
+# Windows 也可直接双击本目录的 run-demo.bat
 
 # 离屏截图（7 个页面浅色 / 深色各一张 + 反馈页 Dialog 2 张 = 16 张）
 python -m elqt.demo --screenshot artifacts/qt-shots

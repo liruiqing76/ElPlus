@@ -57,7 +57,7 @@ export QT_QPA_PLATFORM=offscreen
 export QT_QPA_FONTDIR=C:/Windows/Fonts
 ctest --test-dir build --output-on-failure
 
-# 交互式运行 Demo
+# 交互式运行 Demo（Windows 构建后自动 windeployqt 部署运行时，可直接双击 exe 或本目录 run-demo.bat）
 build/demo/ElPlusQtDemo.exe
 
 # 离屏截图（31 张：13 页 × 深浅 + 3 张额外主题总览 + 2 张浮层展示）
