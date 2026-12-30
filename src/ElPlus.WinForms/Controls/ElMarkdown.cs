@@ -741,7 +741,7 @@ public class ElMarkdown : Control
 
     private Font GetFont(float sizeDip, FontStyle style, bool mono = false)
     {
-        var family = mono ? _theme.MonoFontFamily : _theme.DefaultFontFamily;
+        var family = mono ? _theme.ResolvedMonoFontFamily : _theme.ResolvedDefaultFontFamily;
         var dpi = DeviceDpi <= 0 ? 1f : DeviceDpi / 96f;
         var key = (family, sizeDip, style, mono, dpi);
         if (!_fonts.TryGetValue(key, out var font))

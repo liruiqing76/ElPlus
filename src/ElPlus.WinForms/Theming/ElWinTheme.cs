@@ -7,9 +7,12 @@ public sealed class ElWinTheme : IDisposable
 {
     private static readonly object FontPoolGate = new();
     private static readonly Dictionary<(string Family, float PixelSize, FontStyle Style), (Font Font, int RefCount)> FontPool = new();
+    private static readonly Dictionary<string, string> ResolvedFamilyCache = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, Color> _colors = new(StringComparer.Ordinal);
     private readonly Dictionary<(string Family, float PixelSize, FontStyle Style), Font> _fontCache = new();
+    private readonly string _resolvedDefaultFontFamily;
+    private readonly string _resolvedMonoFontFamily;
 
     /// <summary>按主题规格创建 WinForms 主题快照。</summary>
     public ElWinTheme(ElThemeSpec spec)
@@ -20,6 +23,9 @@ public sealed class ElWinTheme : IDisposable
         {
             _colors[token] = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
         }
+
+        _resolvedDefaultFontFamily = ResolveFamily(DefaultFontFamily);
+        _resolvedMonoFontFamily = ResolveFamily(MonoFontFamily);
     }
 
     /// <summary>Core 解析后的令牌快照。</summary>
@@ -58,11 +64,17 @@ public sealed class ElWinTheme : IDisposable
     /// <summary>取等宽字体族。</summary>
     public string MonoFontFamily => Snapshot.MonoFontFamily;
 
+    /// <summary>已解析为字面字体名的默认字体族（GDI+ 不支持逗号回退列表）。</summary>
+    internal string ResolvedDefaultFontFamily => _resolvedDefaultFontFamily;
+
+    /// <summary>已解析为字面字体名的等宽字体族（GDI+ 不支持逗号回退列表）。</summary>
+    internal string ResolvedMonoFontFamily => _resolvedMonoFontFamily;
+
     /// <summary>将 DIP 字号与字体族转为 GDI+ 字体（按 DPI 缩放，单位为像素）。</summary>
     /// <remarks>返回新实例，调用方拥有所有权并负责释放；仅需在绘制期间复用的高频路径请改用 <see cref="GetFont"/>。</remarks>
     public Font CreateFont(float dipSize, FontStyle style, float dpiScale, bool mono = false)
     {
-        var family = mono ? MonoFontFamily : DefaultFontFamily;
+        var family = mono ? _resolvedMonoFontFamily : _resolvedDefaultFontFamily;
         var pixel = Math.Max(1f, dipSize * dpiScale);
         return new Font(family, pixel, style, GraphicsUnit.Pixel);
     }
@@ -75,7 +87,7 @@ public sealed class ElWinTheme : IDisposable
     /// <returns>由当前 <see cref="ElWinTheme"/> 实例持有的共享字体，调用方不得释放；主题切换后新主题使用自己的缓存。</returns>
     internal Font GetFont(float dipSize, FontStyle style, float dpiScale, bool mono = false)
     {
-        var family = mono ? MonoFontFamily : DefaultFontFamily;
+        var family = mono ? _resolvedMonoFontFamily : _resolvedDefaultFontFamily;
         var pixel = Math.Max(1f, dipSize * dpiScale);
         var key = (family, pixel, style);
         if (_fontCache.TryGetValue(key, out var cached))
@@ -129,5 +141,50 @@ public sealed class ElWinTheme : IDisposable
         }
 
         _fontCache.Clear();
+    }
+
+    /// <summary>解析 <c>FontFamily</c> 令牌中的逗号回退列表，取首个本机已安装的字体族名。</summary>
+    private static string ResolveFamily(string requested)
+    {
+        if (string.IsNullOrWhiteSpace(requested))
+        {
+            return FontFamily.GenericSansSerif.Name;
+        }
+
+        lock (FontPoolGate)
+        {
+            if (ResolvedFamilyCache.TryGetValue(requested, out var cached))
+            {
+                return cached;
+            }
+        }
+
+        var resolved = FontFamily.GenericSansSerif.Name;
+        foreach (var candidate in requested.Split(','))
+        {
+            var name = candidate.Trim();
+            if (name.Length == 0)
+            {
+                continue;
+            }
+
+            try
+            {
+                using var family = new FontFamily(name);
+                resolved = family.Name;
+                break;
+            }
+            catch (ArgumentException)
+            {
+                // 本机未安装该候选字体族，继续尝试回退列表中的下一项。
+            }
+        }
+
+        lock (FontPoolGate)
+        {
+            ResolvedFamilyCache[requested] = resolved;
+        }
+
+        return resolved;
     }
 }

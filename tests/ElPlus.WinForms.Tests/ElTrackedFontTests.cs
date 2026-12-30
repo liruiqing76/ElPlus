@@ -180,6 +180,70 @@ public class ElTrackedFontTests
         });
     }
 
+    [Fact]
+    public void ElWinTheme_FontFamilyList_ShouldResolveInstalledFamilyInsteadOfGdiFallback()
+    {
+        var spec = ElThemeSpec.Create("FontListProbe", ElThemeMode.Light)
+            .WithFontFamily("__ElPlusMissingFont__, Segoe UI, Arial");
+        using var theme = new ElWinTheme(spec);
+        using var font = theme.CreateFont(12f, FontStyle.Regular, 1f);
+        Assert.NotEqual(FontFamily.GenericSansSerif.Name, font.Name);
+        Assert.Equal("Segoe UI", font.Name);
+    }
+
+    [Fact]
+    public void ElWinTheme_PooledFont_ShouldShareInstanceWhenDifferentListsResolveToSameFamily()
+    {
+        var specA = ElThemeSpec.Create("FontProbeA", ElThemeMode.Light)
+            .WithFontFamily("__ElPlusMissingFontA__");
+        var specB = ElThemeSpec.Create("FontProbeB", ElThemeMode.Light)
+            .WithFontFamily("__ElPlusMissingFontB__");
+        var a = new ElWinTheme(specA);
+        var b = new ElWinTheme(specB);
+        try
+        {
+            var first = a.GetFont(37.5f, FontStyle.Regular, 1f);
+            var second = b.GetFont(37.5f, FontStyle.Regular, 1f);
+            Assert.Same(first, second);
+            a.Dispose();
+            Assert.Equal(37.5f, second.Size);
+            _ = second.Height;
+        }
+        finally
+        {
+            b.Dispose();
+        }
+    }
+
+    [Fact]
+    public void ThemeSwitchToDifferentFontFamily_ShouldKeepPlaceholderTextBoxFontAlive()
+    {
+        WinFormsTestHost.Run(() =>
+        {
+            try
+            {
+                ElWinThemeManager.Reset();
+                var input = new ElInput { Placeholder = "切换主题占位", Width = 260, Height = 32 };
+                using var form = WinFormsTestHost.ShowOffscreen(input, 320, 120);
+                Paint(input);
+                AssertFontAlive(input);
+                AssertFontAlive(input.Editor);
+
+                foreach (var theme in new[] { "Dark", "Fluent", "Compact", "Fluent", "Light" })
+                {
+                    ElWinThemeManager.Apply(theme);
+                    Paint(input);
+                    AssertFontAlive(input);
+                    AssertFontAlive(input.Editor);
+                }
+            }
+            finally
+            {
+                ElWinThemeManager.Reset();
+            }
+        });
+    }
+
     private sealed class DpiProbeControl : ElControlBase
     {
         public int SizeCallbackCount { get; private set; }

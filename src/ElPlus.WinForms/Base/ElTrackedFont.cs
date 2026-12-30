@@ -26,7 +26,7 @@ internal sealed class ElTrackedFont : IDisposable
     public Font Get(ElWinTheme theme, float dipSize, FontStyle style, float dpiScale)
     {
         ElGuard.ThrowIfNull(theme);
-        var key = (theme.DefaultFontFamily, dipSize, style, dpiScale);
+        var key = (theme.ResolvedDefaultFontFamily, dipSize, style, dpiScale);
         if (_font is not null && _key == key)
         {
             return _font;
