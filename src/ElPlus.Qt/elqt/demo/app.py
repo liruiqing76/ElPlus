@@ -1,6 +1,6 @@
 """ElQT 演示应用主窗口。
 
-左/顶部导航切换页面，右上角可切换 8 套内置主题、尺寸档位与语言。
+左/顶部导航切换页面，右上角可切换 9 套内置主题、尺寸档位与语言。
 ``python -m elqt.demo --screenshot artifacts/qt-shots`` 会把各页面在浅色 / 深色主题下
 分别渲染为 PNG，便于离屏验收。
 """
@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 from .. import ElBuiltInThemes, ElConfig, ElConfigScope, ElSize, ElSizeScope, ElTheme
 from ..icons import ElIcons
 from ..painting import draw_text, paint_box, to_qcolor
-from ..theme import ElThemeMode
+from ..theme import ElThemeMode, resolve_theme
 from ..widget_base import ElWidget
 from ..widgets import (
     ElAlert,
@@ -99,7 +99,7 @@ def build_overview_page() -> Page:
     page.add(
         ElParagraph(
             "PySide6 自绘 · 与 WPF / WinForms / QtCpp 同源令牌 / 主题 / 图标 / 语言包 · "
-            "118 个真实控件 · 14 页 Demo"
+            "118 个真实控件 · 15 页 Demo"
         )
     )
 
@@ -107,7 +107,7 @@ def build_overview_page() -> Page:
     row = ElRow(gutter=12)
     for value, title, suffix in [
         (118, "控件覆盖", " 个"),
-        (8, "内置主题", " 套"),
+        (9, "内置主题", " 套"),
         (8, "语言包", " 种"),
         (293, "图标", " 枚"),
     ]:
@@ -121,7 +121,7 @@ def build_overview_page() -> Page:
     page.add(ElAlert("与 WPF / WinForms / QtCpp 同源", alert_type="Info", description="复用 tokens.json / locales.json / icons.json，无需重复定义外观。"))
     page.add(ElAlert("视觉体系已就绪", alert_type="Success", description="分级阴影、高光与内阴影令牌均在共享 token 数据中定义，深浅主题自动切换。"))
 
-    pages_card = page.add_section("Demo 页面 · 14 页")
+    pages_card = page.add_section("Demo 页面 · 15 页")
     tags = ElSpace(wrap=True)
     for label in [
         "总览",
@@ -138,6 +138,7 @@ def build_overview_page() -> Page:
         "AI · 卡片",
         "布局导航",
         "杂项辅助",
+        "主题与令牌",
     ]:
         tags.add(ElTag(label))
     pages_card.add(tags)
@@ -904,6 +905,93 @@ def build_misc_page() -> Page:
         _log_build_error("杂项与辅助组件", exc)
     return page
 
+class _ThemePreviewSwatches(ElWidget):
+    """主题卡内的语义色预览条：用该主题解析后的调色板直接绘制 9 枚色块。"""
+
+    def __init__(self, spec, parent=None) -> None:
+        super().__init__(parent)
+        self._palette = resolve_theme(spec).palette
+        self.setMinimumHeight(42)
+
+    def paint_content(self, painter: QPainter) -> None:
+        from PySide6.QtCore import QRectF
+
+        rect = QRectF(self.rect())
+        names = ["Primary", "Success", "Warning", "Danger", "Info", "BgPage", "BgBase", "TextPrimary", "Border"]
+        gap = 6.0
+        chip_w = max(8.0, (rect.width() - gap * (len(names) - 1)) / len(names))
+        chip_h = min(32.0, max(12.0, rect.height() - 4.0))
+        y = (rect.height() - chip_h) / 2.0
+        border = self._palette["BorderLight"] if "BorderLight" in self._palette else self._palette["Primary"]
+        for index, name in enumerate(names):
+            color = self._palette[name] if name in self._palette else self._palette["Primary"]
+            paint_box(
+                painter,
+                QRectF(index * (chip_w + gap), y, chip_w, chip_h),
+                bg=color,
+                border=border,
+                border_width=1.0,
+                radius=4.0,
+            )
+
+
+def build_themes_page() -> Page:
+    """主题与令牌页：展示全部内置主题的解析后色板并支持一键切换。"""
+    page = Page()
+    page.add(ElTitle("主题与令牌", level=2))
+    page.add(
+        ElParagraph(
+            "9 套内置主题全部由共享 tokens.json 数据驱动：主题是数据而不是代码，"
+            "每张卡片直接展示该主题解析后的主色 / 语义色 / 表面色，点击即可整站切换。"
+        )
+    )
+    from PySide6.QtWidgets import QGridLayout
+
+    grid_host = QWidget()
+    grid = QGridLayout(grid_host)
+    grid.setContentsMargins(0, 0, 0, 0)
+    grid.setHorizontalSpacing(14)
+    grid.setVerticalSpacing(14)
+    for index, spec in enumerate(ElBuiltInThemes.all()):
+        card = ElCard(spec.name)
+        card.add(_ThemePreviewSwatches(spec, card))
+        card.add(ElParagraph(spec.description or ""))
+        tags = ElSpace(wrap=True)
+        tags.add(ElTag(spec.mode, tag_type="Info"))
+        tags.add(ElTag(spec.primary_color.to_hex().upper(), tag_type="Primary"))
+        tags.add(ElTag(f"{float(spec.token_overrides.get('ElCornerRadiusBase', 4)):g}px 圆角"))
+        card.add(tags)
+        button = ElButton("应用此主题", button_type="Primary")
+        name = spec.name
+        button.clicked.connect(lambda _checked=False, target=name: ElTheme.apply_theme(target))
+        card.add(button)
+        grid.addWidget(card, index // 3, index % 3)
+    page.add(grid_host)
+
+    palette_card = page.add_section("运行时调色板与控件预览")
+    preview_row = ElHBox()
+    for label, token in [
+        ("主色", "Primary"),
+        ("成功", "Success"),
+        ("警告", "Warning"),
+        ("危险", "Danger"),
+        ("信息", "Info"),
+    ]:
+        preview_row.add_widget(ElTag(label, tag_type=token if token != "Primary" else "Primary"))
+    preview_row.add_widget(ElButton("主按钮", button_type="Primary"))
+    preview_row.add_widget(ElButton("朴素按钮", plain=True))
+    preview_row.add_widget(ElSwitch(True))
+    palette_card.add(preview_row)
+    palette_card.add(
+        ElAlert(
+            "主题切换即时生效",
+            alert_type="Info",
+            description="所有控件颜色 / 圆角 / 尺寸均来自语义令牌，切换后自动重绘，无需重建页面。",
+        )
+    )
+    return page
+
+
 def build_all_pages(actions: dict | None = None, window=None) -> list[tuple[str, Page]]:
     """构建全部演示页面：``[(key, page), ...]``。"""
     pages: list[tuple[str, Page]] = [
@@ -921,6 +1009,7 @@ def build_all_pages(actions: dict | None = None, window=None) -> list[tuple[str,
         ("ai-cards", build_ai_cards_page()),
         ("layout", build_layout_page()),
         ("misc", build_misc_page()),
+        ("themes", build_themes_page()),
     ]
     return pages
 
@@ -1083,6 +1172,7 @@ class _NavRail(ElWidget):
             "ai-cards": ("AI · 卡片", "magic-stick"),
             "layout": ("布局导航", "menu"),
             "misc": ("杂项辅助", "tools"),
+            "themes": ("主题与令牌", "brush"),
         }
         self._selected = self._keys[0]
         self._rects: list[tuple[str, object]] = []
@@ -1190,7 +1280,7 @@ def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="ElQT 演示程序")
     parser.add_argument("--screenshot", metavar="DIR", help="离屏截图输出目录")
     parser.add_argument("--theme", default="Light", help="截图/启动主题（默认 Light）")
-    parser.add_argument("--all-themes", action="store_true", help="截图为全部 8 套内置主题各生成一份")
+    parser.add_argument("--all-themes", action="store_true", help="截图为全部 9 套内置主题各生成一份")
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
 
     app = QApplication.instance() or QApplication(sys.argv[:1])

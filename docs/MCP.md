@@ -249,7 +249,7 @@ dotnet publish tools\ElPlus.Mcp\ElPlus.Mcp.csproj -c Release -o <发布目录>
 | `search_components` | `query?`、`framework?`（`all` / `wpf` / `winforms`，默认 `all`）、`limit?`（1–100，默认 20） | 搜索 WPF / WinForms 控件 API 目录（类名、摘要、成员说明、Demo 页）；返回名称、框架、摘要、Demo 页入口与被匹配总数 |
 | `get_component` | `name`（必填，可省略 `El` 前缀）、`framework?`（默认 `all`） | 返回控件完整中文 API 目录：类摘要、公共成员（属性 / 事件 / 方法 / 命令）与 Demo 页 |
 | `get_demo_page` | `key`（必填，如 `components` / `ai-m4` / `ai4`）、`framework?`（默认 `all`） | 按导航 key 解析 `MainWindow` / `MainForm` 映射并读取 Demo 页面源码（WPF `.xaml` + `.xaml.cs` 或 WinForms `.cs`）；每文件最多返回 20000 字符并标记截断 |
-| `list_themes` | 无 | 列出 8 套内置主题：名称、模式、描述、语义色（含 `#RRGGBB`）与标量覆盖 |
+| `list_themes` | 无 | 列出 9 套内置主题：名称、模式、描述、语义色（含 `#RRGGBB`）与标量覆盖 |
 | `list_tokens` | `keyword?`、`kind?`（`all` / `core` / `color` / `component`，默认 `all`） | 列出核心令牌键与 Light 默认值、语义颜色令牌（含 Light / Dark 十六进制与 `ElBrush*` / `ElColor*` 引用名），以及源码可读时的 WPF 组件令牌默认表达式 |
 | `search_docs` | `query`（必填；多个词用空格分隔时要求同一行同时包含）、`limit?`（1–100，默认 20） | 在 `README.md` / `AGENTS.md` / `CHANGELOG.md` / `docs/*.md` 中搜索关键词，返回文件、行号与片段 |
 | `read_doc` | `path`（必填，相对仓库根）、`maxChars?`（1000–100000，默认 24000） | 读取白名单内的 Markdown 文档；超出 `maxChars` 截断并标记 `truncated` |
@@ -298,7 +298,7 @@ dotnet publish tools\ElPlus.Mcp\ElPlus.Mcp.csproj -c Release -o <发布目录>
 |---|---|---|
 | `elplus://catalog/wpf` | `application/json` | 完整 WPF 控件 API 目录（由 `ElPlus.ApiGen` 生成物编译链接，随公共 API 同步） |
 | `elplus://catalog/winforms` | `application/json` | 完整 WinForms 控件 API 目录 |
-| `elplus://themes` | `application/json` | 8 套内置主题及语义色 / 标量覆盖 |
+| `elplus://themes` | `application/json` | 9 套内置主题及语义色 / 标量覆盖 |
 | `elplus://tokens` | `application/json` | 核心令牌、语义颜色、组件令牌默认值 |
 | `elplus://docs/<file>.md` | `text/markdown` | `docs/` 下的 Markdown 文档（如 `elplus://docs/STANDARDS.md`） |
 | `elplus://repo/README.md` 等 | `text/markdown` | 仓库根文档（`README.md` / `AGENTS.md` / `CHANGELOG.md`） |

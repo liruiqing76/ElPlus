@@ -4,6 +4,29 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · Midnight 主题与 WinForms ElIcon 矢量图标（2026-12-31）
+
+> 围绕广度 / 深度 / 视觉效果再打磨一轮：全端新增第 9 套深色主题 `Midnight`，WinForms 补齐原生矢量图标控件 `ElIcon` 与 SVG path 解析管线，并升级 WinForms Demo 的状态横幅、品牌与导航图标；无破坏性变更。
+
+### 新增
+
+- **Midnight 内置主题**（`Midnight` / 子夜）：Core `ElBuiltInThemes.Midnight` 与 WPF `ElThemes.Midnight` 同步定义，深蓝夜色背景 `#0A0F1F`、靛蓝主色 `#6C8CFF`、8px 圆角、控件高度 26 / 34 / 42，带完整中性色令牌覆盖；同步导出 `tokens.json`，WinForms / ElQT / QtCpp 直接复用；WPF 主题页补齐 `Fluent` / `Midnight` 切换按钮，ElQT 新增「主题与令牌」页（9 套主题色板卡 + 一键切换），QtCpp 主题页与额外主题截图纳入 Midnight。
+- **WinForms `ElIcon`**：`ElIcon : ElControlBase` 提供 `Icon`（293 个官方 kebab-case 图标名，不区分大小写，未知名称抛 `ArgumentException`）、`Type`（复用 `ElTextType` 语义色）、`IconSize`（显式 DIP，`NaN` 自动按 `ControlSize` 取 `ElIconSize*` 令牌）、`Spin`（`ElIconSpinDuration` 驱动旋转，不可见 / 禁用 / 未创建句柄时自动停表）与静态 `DrawIcon` / `Exists` / `Names`。
+- **SVG 图标管线扩展**：`tools/ElPlus.IconGen` 新增可选第 3 参数，生成 WinForms 原始 path 数据 `src/ElPlus.WinForms/Icons/ElWinIcons.g.cs`（WPF `ElIcons.g.cs` 输出保持不变）；`ElSvgPath` 完整支持 M/L/H/V/C/S/Q/T/A/Z 全部大小写命令、隐式重复坐标组与 W3C 椭圆弧转三次贝塞尔，nonzero 填充规则与 WPF `ElIcon` 对齐。
+- **图标令牌**：Core 新增 `ElIconSizeSmall`（14）/ `ElIconSizeDefault`（16）/ `ElIconSizeLarge`（18）/ `ElIconSpinDuration`（1000ms）标量令牌，WPF 已有同名组件令牌保持同步。
+
+### 变更与修复
+
+- **WinForms Demo 视觉升级**：新增 `DemoStatusBanner` 圆角状态横幅（`PrimaryLight9` 底 + `PrimaryLight7` 描边 + `info-filled` 图标 + 主色文本），替换 Overview / Controls / Form / Overlay / Data / Navigation / Advanced / Phase7 / Phase8 / Phase9 / Client 页顶部的裸 Label；侧栏 18 项导航增加矢量图标、品牌 mark 改用 `element-plus` 图标；Overview 主题按钮改为遍历 `ElBuiltInThemes.BuiltIn`（自动包含 Midnight），主题横幅显示 `#RRGGBB` 主色与 9 套主题；ControlsPage 新增 `ElIcon` 图标展示卡（语义色 / 尺寸 / Spin 加载态）。
+- **截图基线扩展**：WPF 新增 `131-theme-fluent.png` / `132-theme-midnight.png`（共 132 张）；WinForms 新增 `wf-37-overview-midnight.png` / `wf-38-form-midnight.png`（共 38 张）；QtCpp 新增 `extra-overview-midnight.png`（共 54 张）；ElQT 新增 `15-themes-light/dark.png`（共 32 张）。
+- **文档与守卫**：同步 `AGENTS.md` / `README.md` / `STANDARDS.md` / `BACKLOG.md` / `COMPARISON.md` / `MIGRATION.md` / `THEMING.md` / `MCP*.md` / `NET48.md` / `PARITY-AUDIT.md` / Qt 两端 README 与 CI 截图门槛；MCP `list_themes` 与 `elplus://themes` 资源返回 9 套主题。
+
+### 测试与验证
+
+- 新增 `ElIconTests` 9 条（图标目录、参数校验、尺寸令牌继承、Midnight 令牌、位图绘制、窗体渲染、Spin 起停、全 293 图标 SVG path 解析、圆弧 / 二次 / 相对命令与畸形输入）；更新主题与 Demo 计数测试（WPF `ModernFeaturesTests`、WinForms `ThemeAndScopeTests`、MCP `McpServerTests`、ElQT `test_core.py` / `test_demo.py`、QtCpp `test_core.cpp`）。
+- 测试：WPF 1076、WinForms 394 × 2（`net9.0-windows` / `net48`）、DiaryDemo 38、MCP 13、ElQT 120、QtCpp ctest 3/3（35 个测试函数）。
+- 截图基线：WPF 132 / WinForms 38 / QtCpp 54 / ElQT 32 / WeChatDemo 1。
+
 ## [未发布] · 四端 Demo 一致性与 WinForms 外壳重构（2026-12-31）
 
 > 统一 WPF / WinForms / ElQT / ElPlus.QtCpp 四端 Demo 的窗口尺寸、侧栏风格与导航粒度：窗口统一 1180×800，Qt 两端拆分分类页以对齐 WPF 菜单粒度，WinForms 外壳按 WPF 风格重做；不删除任何示例控件，无公共 API 变更。

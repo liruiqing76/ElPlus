@@ -28,7 +28,7 @@ class DemoAppTests(unittest.TestCase):
 
     def test_build_all_pages(self):
         pages = build_all_pages()
-        self.assertEqual(len(pages), 14)
+        self.assertEqual(len(pages), 15)
         keys = [key for key, _ in pages]
         self.assertEqual(
             keys,
@@ -47,6 +47,7 @@ class DemoAppTests(unittest.TestCase):
                 "ai-cards",
                 "layout",
                 "misc",
+                "themes",
             ],
         )
         for key, page in pages:
@@ -87,7 +88,7 @@ class DemoAppTests(unittest.TestCase):
             code = run(["--screenshot", tmp])
             self.assertEqual(code, 0)
             files = sorted(Path(tmp).glob("*.png"))
-            self.assertEqual(len(files), 30)
+            self.assertEqual(len(files), 32)
             for path in files:
                 self.assertGreater(path.stat().st_size, 1000, path.name)
                 image = QImage(str(path))
@@ -99,6 +100,8 @@ class DemoAppTests(unittest.TestCase):
             self.assertIn("09-charts-light.png", names)
             self.assertIn("11-ai-dark.png", names)
             self.assertIn("14-misc-light.png", names)
+            self.assertIn("15-themes-light.png", names)
+            self.assertIn("15-themes-dark.png", names)
         # 截图流程会切换主题，恢复默认
         ElTheme.apply("Light")
 

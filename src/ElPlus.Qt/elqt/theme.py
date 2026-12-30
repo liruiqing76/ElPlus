@@ -347,7 +347,7 @@ def _spec_from_export(data: dict) -> ThemeSpec:
 
 
 class ElBuiltInThemes:
-    """内置主题注册表（与 ElPlus.Core ``ElBuiltInThemes`` 一致：8 套内置主题）。"""
+    """内置主题注册表（与 ElPlus.Core ``ElBuiltInThemes`` 一致：9 套内置主题）。"""
 
     _registry: list[ThemeSpec] = []
     _by_name: dict[str, ThemeSpec] = {}

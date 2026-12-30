@@ -29,7 +29,7 @@ ElPlus = Element Plus 风格的桌面组件库：.NET 侧拆成 `ElPlus.Core`（
    - `tests/ElPlus.Tests/ElXxxTests.cs`（模板装载 + 行为）
    - `ScreenshotRunner` 截图步骤（视觉类改动）
 8. **模板部件用 `PART_` 常量。** `[TemplatePart(Name = PartXxx, Type = ...)]` 列出所有部件，`OnApplyTemplate` 里 `GetTemplateChild`；模板换载时必须先退订旧部件事件再绑定新部件。仅用于样式/触发器、无 C# 访问的纯视觉层（如景深的 `PART_Shadow` / `PART_Highlight` / `PART_Inset`）可保留 `PART_` 命名，但须在 XAML 顶部注释注明为模板内部视觉层。
-9. **图标只能来自 `assets/icons`。** 通过 `tools/ElPlus.IconGen` 生成 `ElIcons.g.cs`（不要手改生成物）；新增图标就放 SVG 再重新生成。
+9. **图标只能来自 `assets/icons`。** 通过 `tools/ElPlus.IconGen` 生成 `ElIcons.g.cs`（WPF）与 `ElWinIcons.g.cs`（WinForms 原始路径数据，由 `ElIcon` 解析缓存）；不要手改生成物，新增图标就放 SVG 再重新生成。
 10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.Wpf.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。`ElPlus.Qt` 仅依赖 Python 标准库 + PySide6，`ElPlus.QtCpp` 仅依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库，均不引入第三方运行时依赖。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
 11. **UI 线程假设。** 所有控件、主题、浮层 API 只在 UI 线程调用，不做跨线程同步；后台线程先 `Dispatcher.Invoke`。
 12. **失败必须原子。** 任何主题 / 令牌 / 样式应用先完成全部校验（未知令牌、类型不符、别名环）再写入；抛异常时不得留下半应用状态。
@@ -47,7 +47,7 @@ dotnet test tests\ElPlus.DiaryDemo.Tests\ElPlus.DiaryDemo.Tests.csproj
 python -X utf8 -m unittest discover -s tests\ElPlus.Qt.Tests -t tests\ElPlus.Qt.Tests  # ElQT（PySide6）测试
 dotnet run  --project tools\ElPlus.Mcp -- --stdio       # 启动面向编码 Agent 的 MCP stdio 服务端
 dotnet run  --project tools\ElPlus.ApiGen               # 重新生成控件 API 目录（Demo 页索引）
-dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus.Wpf\Icons\ElIcons.g.cs
+dotnet run  --project tools\ElPlus.IconGen -- assets\icons src\ElPlus.Wpf\Icons\ElIcons.g.cs src\ElPlus.WinForms\Icons\ElWinIcons.g.cs
 dotnet run  --project tools\ElPlus.Scaffold -- ElTag --base ContentControl   # 生成控件三件套并注册 Foundation
 src\ElPlus.Demo\bin\Debug\net9.0-windows\ElPlus.Demo.exe --screenshot artifacts\shots
 src\ElPlus.DiaryDemo\bin\Debug\net9.0-windows\ElPlus.DiaryDemo.exe --screenshot artifacts\diary-shots
@@ -59,7 +59,7 @@ cmake -S src\ElPlus.QtCpp -B src\ElPlus.QtCpp\build -G Ninja -DCMAKE_BUILD_TYPE=
   -DELPLUS_QT_BUILD_DEMO=ON
 cmake --build src\ElPlus.QtCpp\build
 ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 3 套件（35 个测试函数；QtTest 汇总含 init/cleanup 为 41）
-src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 53 张
+src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 54 张
 python -X utf8 tools\elqt_cpp_guard.py
 python -X utf8 tools\elqt_cpp_coverage.py
 ```
@@ -96,10 +96,10 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.DiaryDemo/` | 用 ElPlus.Wpf 搭建的 eDiary 风格本地日记应用（示例实战 + 缺陷回归验证） |
 | `tests/ElPlus.DiaryDemo.Tests/` | DiaryDemo 的存储 / ViewModel / 真实窗口交互测试 |
 | `src/ElPlus.WeChatDemo/` | 用 ElPlus.Wpf 搭建的微信风格示例（客户端提效组件实战：会话列表 / 右键菜单 / 命令面板等；README / 基础测试 / `--screenshot artifacts\wechat-shots`） |
-| `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：118/118 WPF 真实控件覆盖、8 套主题、共享数据源 |
-| `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 3 套 QtTest + 53 张截图） |
+| `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：118/118 WPF 真实控件覆盖、9 套主题、15 页 Demo、共享数据源 |
+| `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 3 套 QtTest + 54 张截图） |
 | `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 118 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
-| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 额外主题 + 浮层展示，共 53 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（14 页 × 深浅 + Dialog 2 张，共 30 张） |
+| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 4 额外主题 + 浮层展示，共 54 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张） |
 | `artifacts/wechat-shots/` | 微信风格示例核对截图（`wechat-light.png`，1 张，不纳入 CI 视觉基线） |
 | `tools/elqt_export.py` | 从 .NET / XAML 源数据导出 tokens.json / locales.json / icons.json 与 SVG 资源 |
 | `tools/elqt_cpp_guard.py` | ElPlus.QtCpp 静态规范守卫（颜色字面量 / 系统对话框 / 调试残留 / 令牌键 / 颜色名） |
@@ -107,11 +107,11 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `tools/elqt_coverage.py` | 生成 ElQT（PySide6）与 WPF 覆盖对照表 `docs/COVERAGE.md` |
 | `tools/parity-audit.ps1` | 生成/校验 `WinForms ↔ WPF` 行为级差异审计数据（`docs/PARITY-AUDIT.md`） |
 | `tests/ElPlus.Tests/` | xUnit 测试 + 规范守卫（WPF / Core；含 Demo 交付守卫与 WeChatDemo 基础测试） |
-| `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → Geometry 源码 |
+| `tools/ElPlus.IconGen/` | 构建期工具：官方 SVG → WPF Geometry 源码 + WinForms 原始 path 数据 |
 | `tools/ElPlus.ApiGen/` | 生成 WPF / WinForms Demo 的控件 API 目录（`Generated/ElApiCatalog.g.cs`、`ElWinApiCatalog.g.cs`） |
 | `tools/ElPlus.Mcp/` | 面向编码 Agent 的 stdio MCP 服务端（只读暴露 API 目录 / 令牌 / 文档 / Demo 源码 / 截图，零第三方依赖） |
 | `tests/ElPlus.Mcp.Tests/` | MCP 协议、工具、资源与 stdio 集成测试 |
-| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 130 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
+| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 132 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
 | `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
 
 ## 延伸阅读

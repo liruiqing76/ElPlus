@@ -384,7 +384,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 - 不删除、不 `Skip` 失败的测试来"让它绿"；修实现或修测试的期望值并说明原因。
 - **守卫测试的源码剥离**：扫描 C# 源码的守卫必须先逐字符跳过字符串 / 字符字面量与注释（禁止用 `//.*$` 正则剥注释，字符串中的 `https://` 会截断同一行后续代码导致漏检）；每条守卫规则配套一个内联负向自检用例（`*Guard_ShouldCatchInjectedViolations`）。
 - **新测试的交互方式**：键盘 / 焦点 / 滚轮等交互测试优先通过真实消息路径（`WinFormsTestHost.SendKey` / WPF `RaiseKey`）或 internal 测试钩子，不新增基于字符串反射私有方法的测试；轮询等待统一用 `WaitFor`/`PumpUntil` + 超时，不写固定 `Thread.Sleep` 赌时序。
-- **视觉基线口径**：WPF 为页面级基线（浅色 / 深色 / 紧凑，当前 130 张），WinForms 为页面级基线（浅色 / 深色，当前 36 张），QtCpp 为 24 页 Demo 基线（当前 53 张，`artifacts/qtcpp-shots`），ElQT 为 14 页 Demo 基线（当前 30 张，`artifacts/qt-shots-demo`；微信示例另提供 1 张 `artifacts/wechat-shots` 人工核对图，不纳入视觉回归），由 `tools/visual_diff.py` 做像素差对比（阈值 WPF 2% / WinForms 7%，后者为云端 RDP 灰度抗锯齿文本差异留余量）；截图张数若有增删须同步本口径、`README.md` 与 `docs/BACKLOG.md`（可运行脚本核对目录实际 PNG 数量）；全状态矩阵（每控件 × 每状态）为持续补充项，清单见 `docs/BACKLOG.md` E-04。
+- **视觉基线口径**：WPF 为页面级基线（浅色 / 深色 / 紧凑 / Fluent / Midnight，当前 132 张），WinForms 为页面级基线（浅色 / 深色 / Midnight，当前 38 张），QtCpp 为 24 页 Demo 基线（当前 54 张，`artifacts/qtcpp-shots`），ElQT 为 15 页 Demo 基线（当前 32 张，`artifacts/qt-shots-demo`；微信示例另提供 1 张 `artifacts/wechat-shots` 人工核对图，不纳入视觉回归），由 `tools/visual_diff.py` 做像素差对比（阈值 WPF 2% / WinForms 7%，后者为云端 RDP 灰度抗锯齿文本差异留余量）；截图张数若有增删须同步本口径、`README.md` 与 `docs/BACKLOG.md`（可运行脚本核对目录实际 PNG 数量）；全状态矩阵（每控件 × 每状态）为持续补充项，清单见 `docs/BACKLOG.md` E-04。
 
 ---
 
@@ -409,7 +409,7 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
   2. 只选 MIT / Apache-2.0 / BSD 等宽松许可，且支持 `net9.0-windows`；
   3. 在下方「依赖登记表」登记用途、版本、许可证；
   4. 不得引入第二个控件库作为运行时依赖。
-- 图标：只使用 `assets/icons/*.svg`，新增图标来源必须是官方 `@element-plus/icons-svg` 同版本，保留 `LICENSE`；`tools/ElPlus.IconGen` 是唯一生成入口，生成物 `ElIcons.g.cs` 顶部保留「自动生成，勿手改」。
+- 图标：只使用 `assets/icons/*.svg`，新增图标来源必须是官方 `@element-plus/icons-svg` 同版本，保留 `LICENSE`；`tools/ElPlus.IconGen` 是唯一生成入口，WPF 生成物 `ElIcons.g.cs` 与 WinForms 原始路径数据 `ElWinIcons.g.cs` 顶部均保留「自动生成，勿手改」（后者由 `ElIcon` 解析为 `GraphicsPath` 并缓存）。
 - 参考其它开源库（HandyControl、WPF UI 等）只可阅读思路，不复制代码、不复制其模板样式；确需借鉴的算法必须重写并注明灵感来源。
 
 ### 依赖登记表
@@ -488,4 +488,5 @@ public class ElButton : Button   // 或 Control / ContentControl / ItemsControl�
 | 2026-12-30 | QtCpp（Qt 6 / C++17）：新增 `src/ElPlus.QtCpp`（静态库 `ElPlusQt` / alias `ElPlus::Qt`、13 页 Demo、31 张截图、3 套 QtTest、`tools/elqt_cpp_guard.py` / `elqt_cpp_coverage.py`、CI Qt job）；复用 `src/ElPlus.Qt/elqt/data` 导出数据 | 新增 Qt C++17 实现，仅依赖 Qt 官方模块 + C++ 标准库；**破坏性变更**：无（独立实现，不影响 .NET 公共 API） |
 | 2026-12-30 | 代码审核整改（`docs/AUDIT-2026-12-30.md` / `docs/AUDIT-FIX-SDD.md` S0–S6）：修复 QtCpp / WPF / WinForms / ElQT / 工具链的 P1 项与高价值 P2；补齐三端守卫与负向自检；WPF 新增 `ElProgressStripeOpacity` / `ElLoadingMaskOpacity` 令牌并对齐 ElQT / QtCpp；同步文档计数、生成物与截图基线（WPF 130 / WinForms 36 / WeChatDemo 1 / QtCpp 31）；测试 WPF 1074 条、WinForms 381 条（双 TFM）、DiaryDemo 38 条、MCP 13 条、ElQT 119 条、QtCpp 35 个测试函数 | 行为变更：`ElThemeSpec.WithToken/WithPadding` 未知键改为抛 `ArgumentException`（原静默忽略）；WPF `ElCommandPalette.Open()` 支持已挂可视树实例；WinForms `ElToolBar/ElStatusBar` 主题感知与 `ElWizard/ElSidePanel/ElPathPicker` 尺寸令牌化；**破坏性变更**：无公共类型 / 成员删除或重命名（`ElContextMenu` 物理文件迁至 `Overlay/`，命名空间与公共 API 不变） |
 | 2026-12-30 | 广度 / 深度 / 视觉与美观性打磨：WinForms Demo 卡片景深与响应式满宽布局、`ElCard` 景深同步；WinForms `ElTransfer` 滚轮滚动 / 滚动条、`ElCalendar` Enter / Space；QtCpp 总览页展示 118 覆盖与质量指标并加 Demo 过时计数守卫；WPF Demo 品牌与 v1.4.0 对齐；测试 WPF 1075、WinForms 385（双 TFM）、DiaryDemo 38、MCP 13、ElQT 119、QtCpp 35 个测试函数；截图基线重拍 WPF 130 / WinForms 36 / QtCpp 31 | 视觉与交互打磨（视觉默认值变化：WinForms `ElCard` 由直角填充改为圆角分层阴影 / 顶部高光，可使用 `Shadow` 切换常显或悬停）；行为新增：`ElTransfer.OnMouseWheel` 滚轮滚动、`ElCalendar` Enter / Space 确认；修复 `ElWinTheme` 逗号字体族未解析（回退成 `Microsoft Sans Serif`）与切换 `Fluent` 主题后占位符绘制崩溃；**破坏性变更**：无 |
+| 2026-12-31 | 广度 / 深度 / 视觉强化：新增第 9 套内置深色主题 `Midnight`（Core / WPF / WinForms / ElQT / QtCpp 全端数据与 Demo 同步，含 ElQT 主题与令牌页）；WinForms 新增原生矢量图标控件 `ElIcon`（IconGen 生成 293 图标原始路径 + 完整 SVG path 解析器含椭圆弧 / 三次与二次曲线 / 相对命令 + 主题与 DPI + Spin 旋转，`ElWinIcons.g.cs`）；WinForms Demo 统一状态横幅、品牌 / 侧栏矢量图标与 ElIcon 示例卡；WPF 主题页补齐 Fluent / Midnight，截图基线 WPF 132 / WinForms 38 / QtCpp 54 / ElQT 32；测试 WPF 1076、WinForms 394（双 TFM）、DiaryDemo 38、MCP 13、ElQT 120、QtCpp 35 个测试函数 | 主题数据化新增 `ElThemes.Midnight` / `ElBuiltInThemes.Midnight` 与图标尺寸标量令牌 `ElIconSizeSmall/Default/Large`、`ElIconSpinDuration`（Core 快照默认 14 / 16 / 18 / 1000ms）；WinForms 新增 `ElIcon` 公共控件与 `DrawIcon/Exists/Names`；**破坏性变更**：无（均为新增主题 / 令牌 / 控件，不修改既有 API） |
 | 2026-12-31 | 四端 Demo 一致性：WinForms Demo 外壳重构（1180×800、224 侧栏、顶栏标题 + 主题切换、分组扁平导航、底部品牌卡）；QtCpp Demo 13→24 页、ElQT Demo 7→14 页（不删除任何示例控件）；四端窗口统一 1180×800；QtCpp / ElQT 内容区滚动与总览页修复；测试 WPF 1076、WinForms 385（双 TFM）、DiaryDemo 38、MCP 13、ElQT 119、QtCpp 35 个测试函数；截图基线 WPF 130 / WinForms 36 / QtCpp 53 / ElQT 30 | 视觉与信息架构统一（WPF / WinForms / QT 菜单粒度趋同，Qt 端按领域拆分页面）；**破坏性变更**：无（仅 Demo / 截图基线变更，不影响公共 API） |

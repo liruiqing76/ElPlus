@@ -44,7 +44,7 @@ ElWinApiCatalog ElBuiltInThemes /           src/ElPlus.Demo/Pages/* 与 WinForms
 | 数据类型 | 来源 | 依赖仓库根目录 | 更新方式 |
 |---|---|---|---|
 | WPF / WinForms 控件 API 目录 | `src/ElPlus.Demo/Generated/ElApiCatalog.g.cs`、`ElWinApiCatalog.g.cs`（编译链接进 MCP） | 否（已编译进程序集） | 改公共 API 后运行 `tools/ElPlus.ApiGen` 并提交，重新构建 MCP |
-| 内置主题（8 套） | `ElPlus.Core` 的 `ElBuiltInThemes` + `ElTokenPalette` | 否 | 随 `ElPlus.Core` 构建 |
+| 内置主题（9 套） | `ElPlus.Core` 的 `ElBuiltInThemes` + `ElTokenPalette` | 否 | 随 `ElPlus.Core` 构建 |
 | 核心 / 语义颜色令牌 | `ElPlus.Core` 的 `ElTokenKeys`、`ElTokenSnapshot` | 否 | 随 `ElPlus.Core` 构建 |
 | 组件令牌默认值 | 解析 `src/ElPlus.Wpf/Theme/ElComponentTokens.cs` | 是 | 运行时读取源码 |
 | 规范 / 设计文档 | `README.md` / `AGENTS.md` / `CHANGELOG.md` / `docs/*.md` | 是 | 运行时读取 |
@@ -152,7 +152,7 @@ ElWinApiCatalog ElBuiltInThemes /           src/ElPlus.Demo/Pages/* 与 WinForms
 - [ ] 客户端 MCP 状态为已连接，工具列表出现 9 个 `search_components` / `get_component` / `get_demo_page` / `list_themes` / `list_tokens` / `search_docs` / `read_doc` / `list_screenshots` / `get_screenshot`；
 - [ ] 资源列表包含 `elplus://catalog/wpf`、`elplus://catalog/winforms`、`elplus://themes`、`elplus://tokens` 与文档资源；
 - [ ] `search_components` 搜 `Approval` 能返回 `ElApprovalCard`；
-- [ ] `list_themes` 返回 8 套主题；`list_tokens` 的 `kind=color` 返回 `ElBrush*` / `ElColor*` 键；
+- [ ] `list_themes` 返回 9 套主题；`list_tokens` 的 `kind=color` 返回 `ElBrush*` / `ElColor*` 键；
 - [ ] `get_screenshot` 传入 `129-ai-m4-light.png` 返回 `image/png` 内容；
 - [ ] 脱离仓库（不传 `--root` 且不在仓库内启动）时，目录 / 主题 / 核心令牌仍可用，文档 / 截图工具返回明确 `isError`。
 

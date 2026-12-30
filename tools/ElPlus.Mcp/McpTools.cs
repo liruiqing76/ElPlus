@@ -60,7 +60,7 @@ internal sealed class McpTools
                 "key"),
             Tool(
                 "list_themes",
-                "列出 ElPlus 内置主题（8 套）：名称、浅 / 深模式、描述、语义色与标量覆盖。",
+                "列出 ElPlus 内置主题（9 套）：名称、浅 / 深模式、描述、语义色与标量覆盖。",
                 new JsonObject()),
             Tool(
                 "list_tokens",

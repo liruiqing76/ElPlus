@@ -188,13 +188,14 @@ public class McpServerTests
     {
         var server = new McpServer(RepositoryContext.ForRoot(null));
         var payload = ToolJson(CallTool(server, "list_themes"));
-        Assert.Equal(8, payload["count"]!.GetValue<int>());
+        Assert.Equal(9, payload["count"]!.GetValue<int>());
         var themes = payload["themes"]!.AsArray();
         var names = themes.Select(t => t!["name"]!.GetValue<string>()).ToList();
         Assert.Contains("Light", names);
         Assert.Contains("Dark", names);
         Assert.Contains("Compact", names);
         Assert.Contains("HighContrast", names);
+        Assert.Contains("Midnight", names);
         var light = themes.Single(t => t!["name"]!.GetValue<string>() == "Light")!;
         Assert.Equal("Light", light["mode"]!.GetValue<string>());
         Assert.Equal("#409EFF", light["primary"]!.GetValue<string>());
@@ -367,7 +368,7 @@ public class McpServerTests
             Assert.Contains(wpfJson["controls"]!.AsArray(), c => c!["name"]!.GetValue<string>() == "ElApprovalCard");
 
             var themes = JsonNode.Parse(ReadResource(server, "elplus://themes"))!.AsObject();
-            Assert.Equal(8, themes["count"]!.GetValue<int>());
+            Assert.Equal(9, themes["count"]!.GetValue<int>());
 
             var tokens = JsonNode.Parse(ReadResource(server, "elplus://tokens"))!.AsObject();
             Assert.NotNull(tokens["core"]);

@@ -18,6 +18,8 @@ public partial class ThemePage : UserControl
         ("HighContrast", "高对比"),
         ("Ocean", "海蓝"),
         ("Violet", "紫罗兰"),
+        ("Fluent", "Fluent"),
+        ("Midnight", "子夜"),
     };
 
     private static readonly (string Hex, string Name)[] Presets =

@@ -89,4 +89,16 @@ public static class ElTokenKeys
 
     /// <summary>浮层内边距。</summary>
     public const string PopupPadding = "ElPopupPadding";
+
+    /// <summary>小号图标边长（DIP）。</summary>
+    public const string IconSizeSmall = "ElIconSizeSmall";
+
+    /// <summary>默认图标边长（DIP）。</summary>
+    public const string IconSizeDefault = "ElIconSizeDefault";
+
+    /// <summary>大号图标边长（DIP）。</summary>
+    public const string IconSizeLarge = "ElIconSizeLarge";
+
+    /// <summary>图标旋转一圈的时长（毫秒）。</summary>
+    public const string IconSpinDuration = "ElIconSpinDuration";
 }

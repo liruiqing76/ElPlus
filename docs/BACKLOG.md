@@ -1,6 +1,6 @@
 # 未交付清单（BACKLOG）
 
-> 基线：v1.4.0（2026-12-30）完成；AI 场景组件 M1–M4、客户端提效组件 v1.2.0（含 WPF 图表与工业小件）、ElPlus MCP Server、DiaryDemo、ElQT（PySide6）与 ElPlus.QtCpp、WPF 景深视觉体系已交付，代码审核整改 S0–S6 与广度 / 深度 / 视觉打磨批次已验收。当前 WPF `Controls/` 有 128 个公开 `El*` 类型（118 个控件类 + 10 个模型/静态服务类型，详见 `README.md`），WinForms 115 个控件源文件；测试 WPF 1076 条 / WinForms 385 条（双 TFM）/ DiaryDemo 38 条 / MCP 13 条 / WeChatDemo 4 条（含在 ElPlus.Tests）/ QtCpp 3 套件（35 个测试函数）/ ElQT 119 条；截图基线 WPF 130 张 / WinForms 36 张 / WeChatDemo 1 张（`artifacts/wechat-shots`）/ QtCpp 53 张 / ElQT 30 张（2026-12-31 四端 Demo 一致性批次后复测）。AI 组件路线 M1–M4 已全部交付（见 `docs/AI-UI-PLAN.md`）。
+> 基线：v1.4.0（2026-12-30）完成；AI 场景组件 M1–M4、客户端提效组件 v1.2.0（含 WPF 图表与工业小件）、ElPlus MCP Server、DiaryDemo、ElQT（PySide6）与 ElPlus.QtCpp、WPF 景深视觉体系已交付，代码审核整改 S0–S6 与广度 / 深度 / 视觉打磨批次已验收。当前 WPF `Controls/` 有 128 个公开 `El*` 类型（118 个控件类 + 10 个模型/静态服务类型，详见 `README.md`），WinForms 116 个控件源文件；测试 WPF 1076 条 / WinForms 394 条（双 TFM）/ DiaryDemo 38 条 / MCP 13 条 / WeChatDemo 4 条（含在 ElPlus.Tests）/ QtCpp 3 套件（35 个测试函数）/ ElQT 120 条；截图基线 WPF 132 张 / WinForms 38 张 / WeChatDemo 1 张（`artifacts/wechat-shots`）/ QtCpp 54 张 / ElQT 32 张（2026-12-31 Midnight 主题 + WinForms ElIcon 批次后复测）。AI 组件路线 M1–M4 已全部交付（见 `docs/AI-UI-PLAN.md`）。
 > 本清单是「还没做 / 没做全」的唯一汇总入口；与 `docs/COMPARISON.md`（已交付对照与取舍）、`docs/ROADMAP.md`（里程碑）保持同步。
 > 状态：⬜ 待排期 ｜ 🟡 部分实现 / 有取舍 ｜ ➖ 明确不做（需保留登记理由） ｜ ✅ 已完成 / 已同步。
 
@@ -89,7 +89,7 @@
 | E-01 | Demo 文档站能力 | 新增「文档 · API 与 Vue 对照」页（API 表、可复制代码块、Vue → ElPlus 映射表），并纳入 109 / 110 深色浅色截图 | ✅ |
 | E-02 | NuGet 发布 | `v1.0.1` 经 release 流水线（nuget.org Trusted Publishing / OIDC）发布成功：三库上架 nuget.org，GitHub Release 附 nupkg / snupkg，SourceLink / 符号包已生效 | ✅ |
 | E-03 | 性能基准覆盖 | 新增窗口启动、表格连续滚动帧、控件创建托管内存基准，并更新 `docs/PERFORMANCE.md`（Release 对比仍可后续补充） | ✅ |
-| E-04 | 截图基线覆盖 | 已增至 WPF 130 张 / WinForms 36 张 / WeChatDemo 1 张（含 Mention / Splitter、文档页、客户端页 wf-35/36、WPF 原生页与 AI 场景 M1 / M2 / M3 / M4 页面深浅主题）；全状态矩阵为持续补充项 | 🟡 |
+| E-04 | 截图基线覆盖 | 已增至 WPF 132 张 / WinForms 38 张 / QtCpp 54 张 / ElQT 32 张 / WeChatDemo 1 张（含 Mention / Splitter、文档页、客户端页、WPF 原生页、AI 场景 M1–M4、Fluent / Midnight 主题与 ElQT 主题页）；全状态矩阵为持续补充项 | 🟡 |
 | E-05 | API 冻结审计 | 已新增公共控件中文 XML 文档守卫测试并完成全量公共 API 命名 / 文档核对；`docs/MIGRATION.md` 同步 | ✅ |
 
 ## 6. 文档同步项

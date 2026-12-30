@@ -4,12 +4,12 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class NavigationPage : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public NavigationPage()
         : base("导航与补充 · 第六阶段", "ElMenu / ElBreadcrumb / ElStatistic / ElCalendar / ElTimeSelect / ElAutoComplete")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         BuildMenuCard();

@@ -58,7 +58,7 @@ ElTheme.ApplyTheme("brand");
 | `Violet` | 紫罗兰：品牌紫 `#722ED1`、10px 圆角、更宽按钮内边距 |
 | `Fluent` | Windows 11 风格：主色 `#0067C0`、Segoe UI Variable 字体族、4px 圆角、控件 26 / 32 / 40 |
 
-`ElThemes.BuiltIn` 为内置列表（当前 8 套）；`ElThemes.All` 包含运行时注册的自定义主题。
+`ElThemes.BuiltIn` 为内置列表（当前 9 套）；`ElThemes.All` 包含运行时注册的自定义主题。
 
 ## 4. JSON 导入导出（`ElThemeSerializer`）
 

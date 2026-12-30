@@ -27,6 +27,10 @@ public sealed class ElTokenSnapshot
         [ElTokenKeys.SpacingLg] = 16,
         [ElTokenKeys.SpacingXl] = 20,
         [ElTokenKeys.SpacingXxl] = 24,
+        [ElTokenKeys.IconSizeSmall] = 14,
+        [ElTokenKeys.IconSizeDefault] = 16,
+        [ElTokenKeys.IconSizeLarge] = 18,
+        [ElTokenKeys.IconSpinDuration] = 1000,
     };
 
     private static readonly Dictionary<string, ElThickness> DefaultThicknesses = new(StringComparer.Ordinal)

@@ -40,7 +40,7 @@
                     <StackPanel>
                         <TextBlock Text="v1.4.0 · 全端组件库" FontSize="12" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ElBrushTextPrimary}" />
-                        <TextBlock Text="118 控件 · 8 主题 · 8 语言" FontSize="11" Margin="0,3,0,0"
+                        <TextBlock Text="118 控件 · 9 主题 · 8 语言" FontSize="11" Margin="0,3,0,0"
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />
                         <TextBlock Text="293 图标" FontSize="11" Margin="0,2,0,0"
                                    Foreground="{DynamicResource ElBrushTextSecondary}" />

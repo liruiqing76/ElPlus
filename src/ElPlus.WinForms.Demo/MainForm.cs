@@ -70,9 +70,30 @@ internal sealed class MainForm : Form
     private readonly ElSegmented _themeSegment;
     private readonly FlowLayoutPanel _navStack;
     private readonly List<Label> _navGroupLabels = new();
+    private static readonly Dictionary<string, string> NavIcons = new(StringComparer.Ordinal)
+    {
+        ["overview"] = "house",
+        ["controls"] = "grid",
+        ["display"] = "view",
+        ["form"] = "edit",
+        ["overlay"] = "message",
+        ["data"] = "data-analysis",
+        ["navigation"] = "menu",
+        ["advanced"] = "clock",
+        ["phase7"] = "operation",
+        ["phase8"] = "magic-stick",
+        ["phase9"] = "document",
+        ["chart"] = "histogram",
+        ["docs"] = "notebook",
+        ["client"] = "tools",
+        ["ai"] = "magic-stick",
+        ["ai2"] = "chat-dot-round",
+        ["ai3"] = "pie-chart",
+        ["ai4"] = "monitor",
+    };
+
     private readonly Font _brandTitleFont;
     private readonly Font _brandSubtitleFont;
-    private readonly Font _brandMarkFont;
     private readonly Font _pageTitleFont;
     private readonly Font _pageSubtitleFont;
     private readonly Font _footerTitleFont;
@@ -94,7 +115,6 @@ internal sealed class MainForm : Form
 
         _brandTitleFont = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold);
         _brandSubtitleFont = new Font("Microsoft YaHei UI", 8.5f);
-        _brandMarkFont = new Font("Microsoft YaHei UI", 14f, FontStyle.Bold);
         _pageTitleFont = new Font("Microsoft YaHei UI", 12f, FontStyle.Bold);
         _pageSubtitleFont = new Font("Microsoft YaHei UI", 8.5f);
         _footerTitleFont = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold);
@@ -108,20 +128,14 @@ internal sealed class MainForm : Form
             e.Graphics.DrawLine(pen, _sidebar.Width - 1, 0, _sidebar.Width - 1, _sidebar.Height);
         };
 
-        _brandHeader = new Panel { Dock = DockStyle.Top, Height = 76 };
+        _brandHeader = new BufferedPanel { Dock = DockStyle.Top, Height = 76 };
         _brandHeader.Paint += (_, e) =>
         {
             var theme = ElWinThemeManager.ResolveFor(_brandHeader);
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             var mark = new RectangleF(18, 20, 32, 32);
             ElPainter.FillRounded(e.Graphics, mark, 9f, theme.Color("Primary"));
-            ElPainter.DrawText(
-                e.Graphics,
-                "E",
-                Rectangle.Round(mark),
-                _brandMarkFont,
-                theme.Color("White"),
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            ElIcon.DrawIcon(e.Graphics, "element-plus", new RectangleF(22, 24, 24, 24), theme.Color("White"));
         };
         _brandTitle = new Label
         {
@@ -163,7 +177,7 @@ internal sealed class MainForm : Form
             navStack.Controls.Add(groupLabel);
             foreach (var (key, text) in items)
             {
-                var item = new NavItem(key, text)
+                var item = new NavItem(key, text, NavIcons.TryGetValue(key, out var iconName) ? iconName : "document")
                 {
                     Width = 180,
                     Margin = new Padding(0, 0, 0, 2),
@@ -191,7 +205,7 @@ internal sealed class MainForm : Form
         };
         _footerDesc = new Label
         {
-            Text = "118 控件 · 8 主题 · 8 语言",
+            Text = "118 控件 · 9 主题 · 8 语言",
             AutoSize = true,
             Font = _footerSubtitleFont,
             Location = new Point(26, 36),
@@ -399,7 +413,6 @@ internal sealed class MainForm : Form
             ElWinThemeManager.ThemeChanged -= OnThemeChanged;
             _brandTitleFont.Dispose();
             _brandSubtitleFont.Dispose();
-            _brandMarkFont.Dispose();
             _pageTitleFont.Dispose();
             _pageSubtitleFont.Dispose();
             _footerTitleFont.Dispose();
@@ -412,13 +425,15 @@ internal sealed class MainForm : Form
     /// <summary>侧栏扁平导航项：选中态使用 PrimaryLight9 圆角底，悬停使用 FillLight。</summary>
     private sealed class NavItem : Control
     {
+        private readonly string _icon;
         private bool _hover;
         private bool _selected;
 
-        public NavItem(string key, string text)
+        public NavItem(string key, string text, string icon)
         {
             Key = key;
             Text = text;
+            _icon = icon;
             SetStyle(
                 ControlStyles.UserPaint |
                 ControlStyles.AllPaintingInWmPaint |
@@ -468,10 +483,12 @@ internal sealed class MainForm : Form
             }
 
             var color = _selected ? theme.Color("Primary") : theme.Color("TextRegular");
+            var iconColor = _selected ? theme.Color("Primary") : theme.Color("TextSecondary");
+            ElIcon.DrawIcon(g, _icon, new RectangleF(12f, (Height - 16f) / 2f, 16f, 16f), iconColor);
             ElPainter.DrawText(
                 g,
                 Text,
-                new Rectangle(12, 0, Math.Max(0, Width - 18), Height),
+                new Rectangle(38, 0, Math.Max(0, Width - 44), Height),
                 Font,
                 color,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
@@ -508,6 +525,16 @@ internal sealed class MainForm : Form
                 e.Handled = true;
                 Clicked?.Invoke(this, EventArgs.Empty);
             }
+        }
+    }
+
+    /// <summary>品牌区自绘面板：开启双缓冲，避免非缓冲外壳直接向窗口 DC 绘制 GDI+ 抗锯齿路径时末条指令被合成器吞掉。</summary>
+    private sealed class BufferedPanel : Panel
+    {
+        public BufferedPanel()
+        {
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
         }
     }
 }

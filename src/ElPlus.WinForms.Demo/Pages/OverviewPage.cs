@@ -4,17 +4,18 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class OverviewPage : PageBase
 {
-    private readonly Label _themeLabel;
+    private readonly DemoStatusBanner _themeLabel;
 
     public OverviewPage()
-        : base("ElPlus.WinForms · 概览", "与 WPF 版共享 ElPlus.Core 的设计令牌、调色板推导与 8 套内置主题；控件使用 GDI+ 原生自绘，支持运行时换肤与 DPI 缩放。")
+        : base("ElPlus.WinForms · 概览", "与 WPF 版共享 ElPlus.Core 的设计令牌、调色板推导与 9 套内置主题；控件使用 GDI+ 原生自绘，支持运行时换肤与 DPI 缩放。")
     {
-        _themeLabel = CreateLabel(string.Empty, strong: true);
+        _themeLabel = CreateStatusBanner("正在读取主题…");
         Body.Controls.Add(_themeLabel);
 
         var themeContent = CreateCard("主题切换", "点击按钮应用内置主题；所有控件通过 ThemeChanged 事件立即重绘。");
-        foreach (var name in new[] { "Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent" })
+        foreach (var spec in ElBuiltInThemes.BuiltIn)
         {
+            var name = spec.Name;
             var button = new ElButton { Text = name, Type = name == "Light" ? ElButtonType.Primary : ElButtonType.Default, Width = 112, Margin = new Padding(0, 0, 8, 8) };
             button.Click += (_, _) => ElWinThemeManager.Apply(name);
             themeContent.Controls.Add(button);
@@ -79,6 +80,7 @@ internal sealed class OverviewPage : PageBase
     public void RefreshThemeLabel()
     {
         var theme = ElWinThemeManager.Current;
-        _themeLabel.Text = $"当前主题：{theme.Name} · 模式：{theme.Mode} · 主色：{theme.Color("Primary").Name}";
+        var primary = theme.Color("Primary");
+        _themeLabel.Text = $"当前主题：{theme.Name} · {(theme.Mode == ElThemeMode.Light ? "浅色" : "深色")}模式 · 主色 #{primary.R:X2}{primary.G:X2}{primary.B:X2} · 9 套内置主题";
     }
 }

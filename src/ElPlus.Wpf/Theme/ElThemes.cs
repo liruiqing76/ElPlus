@@ -17,7 +17,7 @@ public static class ElThemes
     static ElThemes()
     {
         // 静态字段初始化按文本顺序执行：这里在 Light / Dark / … 初始化完成之后再装注册表
-        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent });
+        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight });
     }
 
     /// <summary>默认浅色主题（Element Plus 原版）。</summary>
@@ -158,8 +158,43 @@ public static class ElThemes
         .WithToken("ElCornerRadiusSmall", 2d)
         .WithToken("ElCornerRadiusLarge", 6d);
 
-    /// <summary>内置主题（固定顺序：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet、Fluent）。</summary>
-    public static IReadOnlyList<ElThemeDefinition> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent };
+    /// <summary>子夜主题：深蓝夜色背景 #0A0F1F、靛蓝主色 #6C8CFF、8px 圆角与柔和分层表面。</summary>
+    public static ElThemeDefinition Midnight { get; } = ElThemeDefinition
+        .Create("Midnight", ElThemeMode.Dark, ElPalette.FromHex("#6C8CFF"))
+        .WithDescription("子夜：深蓝夜色背景 #0A0F1F，靛蓝主色 #6C8CFF，8px 圆角，柔和分层表面。")
+        .WithToken("ElCornerRadiusBase", 8d)
+        .WithToken("ElCornerRadiusSmall", 4d)
+        .WithToken("ElCornerRadiusLarge", 12d)
+        .WithToken("ElControlHeightSmall", 26d)
+        .WithToken("ElControlHeightDefault", 34d)
+        .WithToken("ElControlHeightLarge", 42d)
+        .WithToken("ElButtonPaddingSmall", new Thickness(12, 0, 12, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(16, 0, 16, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(20, 0, 20, 0))
+        .WithToken("ElInputPadding", new Thickness(10, 0, 10, 0))
+        .WithToken("ElCardPadding", new Thickness(22, 20, 22, 20))
+        .WithColor("BgPage", ElPalette.FromHex("#0A0F1F"), ElThemeMode.Dark)
+        .WithColor("BgBase", ElPalette.FromHex("#111A2E"), ElThemeMode.Dark)
+        .WithColor("BgOverlay", ElPalette.FromHex("#18233B"), ElThemeMode.Dark)
+        .WithColor("Fill", ElPalette.FromHex("#263654"), ElThemeMode.Dark)
+        .WithColor("FillLight", ElPalette.FromHex("#1D2A44"), ElThemeMode.Dark)
+        .WithColor("FillLighter", ElPalette.FromHex("#172338"), ElThemeMode.Dark)
+        .WithColor("FillExtraLight", ElPalette.FromHex("#131D30"), ElThemeMode.Dark)
+        .WithColor("Border", ElPalette.FromHex("#3E5275"), ElThemeMode.Dark)
+        .WithColor("BorderLight", ElPalette.FromHex("#334668"), ElThemeMode.Dark)
+        .WithColor("BorderLighter", ElPalette.FromHex("#2B3C5B"), ElThemeMode.Dark)
+        .WithColor("BorderExtraLight", ElPalette.FromHex("#23324E"), ElThemeMode.Dark)
+        .WithColor("TextPrimary", ElPalette.FromHex("#F2F6FF"), ElThemeMode.Dark)
+        .WithColor("TextRegular", ElPalette.FromHex("#D7E1F5"), ElThemeMode.Dark)
+        .WithColor("TextSecondary", ElPalette.FromHex("#A3B4D2"), ElThemeMode.Dark)
+        .WithColor("TextPlaceholder", ElPalette.FromHex("#7A8DB0"), ElThemeMode.Dark)
+        .WithColor("TextDisabled", ElPalette.FromHex("#59698A"), ElThemeMode.Dark)
+        .WithColor("DisabledBg", ElPalette.FromHex("#172136"), ElThemeMode.Dark)
+        .WithColor("DisabledText", ElPalette.FromHex("#68799A"), ElThemeMode.Dark)
+        .WithColor("DisabledBorder", ElPalette.FromHex("#2B3A57"), ElThemeMode.Dark);
+
+    /// <summary>内置主题（固定顺序：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet、Fluent、Midnight）。</summary>
+    public static IReadOnlyList<ElThemeDefinition> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight };
 
     /// <summary>当前已注册的全部主题（内置 + 自定义）的快照。</summary>
     public static IReadOnlyList<ElThemeDefinition> All

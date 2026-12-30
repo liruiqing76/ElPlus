@@ -6,10 +6,10 @@ namespace ElPlus.WinForms.Tests;
 public class ThemeAndScopeTests
 {
     [Fact]
-    public void BuiltInThemes_ShouldExposeAllEightThemes()
+    public void BuiltInThemes_ShouldExposeAllNineThemes()
     {
         Assert.Equal(
-            new[] { "Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent" },
+            new[] { "Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent", "Midnight" },
             ElBuiltInThemes.BuiltIn.Select(t => t.Name).ToArray());
     }
 
@@ -35,6 +35,14 @@ public class ThemeAndScopeTests
                 Assert.Equal(Color.FromArgb(255, 0x00, 0x67, 0xC0), ElWinThemeManager.Current.Color("Primary"));
                 Assert.Equal(32d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
                 Assert.Equal("Segoe UI Variable Text, Segoe UI", ElWinThemeManager.Current.DefaultFontFamily);
+
+                ElWinThemeManager.Apply("Midnight");
+                Assert.Equal(ElThemeMode.Dark, ElWinThemeManager.Current.Mode);
+                Assert.Equal(Color.FromArgb(255, 0x6C, 0x8C, 0xFF), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(Color.FromArgb(255, 0x0A, 0x0F, 0x1F), ElWinThemeManager.Current.Color("BgPage"));
+                Assert.Equal(Color.FromArgb(255, 0x11, 0x1A, 0x2E), ElWinThemeManager.Current.Color("BgBase"));
+                Assert.Equal(34d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
+                Assert.Equal(12d, ElWinThemeManager.Current.Scalar(ElTokenKeys.CornerRadiusLarge));
             }
             finally
             {

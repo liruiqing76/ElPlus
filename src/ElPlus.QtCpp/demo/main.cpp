@@ -104,7 +104,7 @@ void renderOverlayShowcase(const QString& directory, const QString& theme) {
     tooltip->deleteLater();
 
     auto* notification = new ElNotification(QStringLiteral("通知 Notification"),
-                                            QStringLiteral("后台任务已完成，共生成 53 张截图。"),
+                                            QStringLiteral("后台任务已完成，共生成 54 张截图。"),
                                             ElMessageType::Success, 0);
     paste(notification, QPoint(1150, 560), QSize(420, 96), true);
     notification->deleteLater();
@@ -153,7 +153,7 @@ int captureScreenshots(const QString& directory) {
     // 额外主题验证：紫色与高对比度总览
     window.setCurrentPage(0);
     for (const QString& theme : {QStringLiteral("Violet"), QStringLiteral("HighContrast"),
-                                 QStringLiteral("Fluent")}) {
+                                 QStringLiteral("Fluent"), QStringLiteral("Midnight")}) {
         ElTheme::apply(theme);
         qApp->processEvents();
         QImage image(window.size(), QImage::Format_ARGB32_Premultiplied);

@@ -5,12 +5,13 @@ namespace ElPlus.WinForms.Demo.Pages;
 internal sealed class ControlsPage : PageBase
 {
     private readonly ElTooltip _tooltip;
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public ControlsPage()
         : base("基础控件 · 第一批", "ElButton / ElTag / ElInput / ElTooltip / ElDialog；全部由 WinForms 原生自绘或托管原生编辑器实现。")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
+        Body.Controls.Add(_resultLabel);
 
         var buttonContent = CreateCard("ElButton", "类型、尺寸、禁用、悬停 / 按下 / 焦点态与键盘触发（Space / Enter）。");
         foreach (var type in Enum.GetValues<ElButtonType>())
@@ -76,7 +77,49 @@ internal sealed class ControlsPage : PageBase
         dialogButton.Click += OnOpenDialog;
         dialogContent.Controls.Add(dialogButton);
 
-        Body.Controls.Add(_resultLabel);
+        var iconContent = CreateCard("ElIcon", "293 个官方矢量图标来自 assets/icons（经 IconGen 生成原始路径数据），支持语义类型、三档尺寸与 Spin 旋转加载态。");
+        var showcaseIcons = new[]
+        {
+            ("element-plus", ElTextType.Primary),
+            ("house", ElTextType.Default),
+            ("search", ElTextType.Info),
+            ("edit", ElTextType.Primary),
+            ("message", ElTextType.Success),
+            ("star", ElTextType.Warning),
+            ("download", ElTextType.Primary),
+            ("user", ElTextType.Default),
+            ("setting", ElTextType.Info),
+            ("warning", ElTextType.Danger),
+            ("loading", ElTextType.Primary),
+        };
+        foreach (var (name, type) in showcaseIcons)
+        {
+            var icon = new ElIcon
+            {
+                Icon = name,
+                Type = type,
+                IconSize = 22,
+                Spin = name == "loading",
+                Width = 34,
+                Height = 34,
+                Margin = new Padding(0, 2, 8, 8),
+            };
+            iconContent.Controls.Add(icon);
+        }
+
+        foreach (var size in new[] { ElSize.Small, ElSize.Default, ElSize.Large })
+        {
+            iconContent.Controls.Add(new ElIcon
+            {
+                Icon = "grid",
+                ControlSize = size,
+                Type = ElTextType.Primary,
+                Width = 34,
+                Height = 34,
+                Margin = new Padding(0, 2, 8, 8),
+            });
+        }
+
     }
 
     private void OnOpenDialog(object? sender, EventArgs e)

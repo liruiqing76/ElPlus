@@ -262,9 +262,13 @@ public class ModernFeaturesTests
             Assert.Contains(ElThemeStore.Themes, theme => theme.Name == "Fluent");
             Assert.True(ElThemeStore.TryFind("fluent", out var fluent));
             Assert.Same(ElThemes.Fluent, fluent);
-            Assert.Equal(8, ElThemes.BuiltIn.Count);
+            Assert.Equal(9, ElThemes.BuiltIn.Count);
+            Assert.Contains(ElThemeStore.Themes, theme => theme.Name == "Midnight");
             ElThemeStore.Apply("Fluent");
             Assert.Equal("Fluent", ElTheme.CurrentTheme.Name);
+            ElThemeStore.Apply("Midnight");
+            Assert.Equal("Midnight", ElTheme.CurrentTheme.Name);
+            Assert.Equal(ElThemeMode.Dark, ElTheme.CurrentTheme.Mode);
             ElThemeStore.Apply("Light");
             Assert.Equal("Light", ElTheme.CurrentTheme.Name);
         });

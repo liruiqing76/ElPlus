@@ -705,6 +705,20 @@ public static class ElWinApiCatalog
         {
             new("chart", "图表 · 曲线 / 仪表"),
         }),
+        new("ElIcon", "WinForms 原生自绘矢量图标控件，对应 Element Plus 的 el-icon。 图标几何来自 assets/icons（293 个官方图标，经 tools/ElPlus.IconGen 生成）， 支持三种尺寸档位、语义类型配色与旋转加载状态；路径数据按图标名缓存并随 DPI 等比缩放。", new ElWinApiMember[]
+        {
+            new("EffectiveIconSize", "属性", "最终生效的图标边长（DIP，只读）：显式 IconSize 优先，否则按尺寸档位取令牌。"),
+            new("Icon", "属性", "图标名（kebab-case，不区分大小写），默认 element-plus；未知名称抛出 ArgumentException。"),
+            new("IconSize", "属性", "显式图标边长（DIP）；默认 NaN 表示按 ControlSize 三档取 ElIconSize* 令牌。"),
+            new("Names", "属性", "全部可用图标名（kebab-case，按字母序）；与 WPF ElIcons.Names 一致。"),
+            new("Spin", "属性", "是否匀速旋转（加载中效果），默认 false；不可见或禁用时自动停止计时器。"),
+            new("Type", "属性", "图标语义配色类型，默认 Default（正文色令牌）；禁用时统一使用禁用文本色。"),
+            new("DrawIcon", "方法", "在指定矩形内绘制一个图标（可复用于自绘的导航项、品牌标记等场景）。"),
+            new("Exists", "方法", "判断图标名（kebab-case，不区分大小写）是否存在。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("controls", "控件 · Button / Input"),
+        }),
         new("ElImage", "WinForms 原生自绘图片，对应 Element Plus 的 el-image。 支持本地文件、填充模式（ElImageFit）、圆角与加载失败占位。", new ElWinApiMember[]
         {
             new("Alt", "属性", "替代文本（加载失败时显示，也用于无障碍名称），默认空字符串；赋 null 视作空字符串。"),

@@ -4,12 +4,12 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class AdvancedPage : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public AdvancedPage()
         : base("高级输入 · 第五阶段", "ElDatePicker / ElDateTimePicker / ElTimePicker / ElColorPicker / ElCascader / ElUpload / ElTransfer")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         BuildDateTimeCard();

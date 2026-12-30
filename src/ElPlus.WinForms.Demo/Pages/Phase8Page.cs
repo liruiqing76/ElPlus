@@ -4,7 +4,7 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class Phase8Page : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
     private readonly ElTour _tour;
     private readonly Panel _loadingHost;
 
@@ -13,7 +13,7 @@ internal sealed class Phase8Page : PageBase
             "浮层与辅助 · 第八阶段",
             "ElDrawer / ElMessageBox / ElLoading / ElTour / ElAffix")
     {
-        _resultLabel = CreateLabel("操作结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("操作结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         _tour = new ElTour

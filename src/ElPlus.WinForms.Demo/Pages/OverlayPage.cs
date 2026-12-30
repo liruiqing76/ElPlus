@@ -4,12 +4,12 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class OverlayPage : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public OverlayPage()
         : base("浮层与容器 · 第三阶段", "ElMessage / ElNotification / ElPopover / ElPopconfirm / ElDropdown / ElCollapse / ElTabs（全部浮层均经 ElWinOverlayManager 统一管理）")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         BuildToastCard();

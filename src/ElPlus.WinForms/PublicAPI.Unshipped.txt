@@ -1068,3 +1068,24 @@ override ElPlus.WinForms.ElWizard.OnDpiChangedAfterParent(System.EventArgs! e) -
 override ElPlus.WinForms.ElWizard.OnHandleCreated(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElWizard.OnLocaleChanged() -> void
 override ElPlus.WinForms.ElWizard.OnThemeChanged() -> void
+ElPlus.WinForms.ElIcon
+ElPlus.WinForms.ElIcon.ElIcon() -> void
+ElPlus.WinForms.ElIcon.EffectiveIconSize.get -> double
+ElPlus.WinForms.ElIcon.Icon.get -> string!
+ElPlus.WinForms.ElIcon.Icon.set -> void
+ElPlus.WinForms.ElIcon.IconSize.get -> double
+ElPlus.WinForms.ElIcon.IconSize.set -> void
+static ElPlus.WinForms.ElIcon.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+ElPlus.WinForms.ElIcon.Spin.get -> bool
+ElPlus.WinForms.ElIcon.Spin.set -> void
+ElPlus.WinForms.ElIcon.Type.get -> ElPlus.WinForms.ElTextType
+ElPlus.WinForms.ElIcon.Type.set -> void
+static ElPlus.WinForms.ElIcon.DrawIcon(System.Drawing.Graphics! graphics, string! icon, System.Drawing.RectangleF bounds, System.Drawing.Color color) -> void
+static ElPlus.WinForms.ElIcon.Exists(string? icon) -> bool
+override ElPlus.WinForms.ElIcon.Dispose(bool disposing) -> void
+override ElPlus.WinForms.ElIcon.OnEnabledChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElIcon.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElIcon.OnHandleDestroyed(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElIcon.OnThemeChanged() -> void
+override ElPlus.WinForms.ElIcon.OnVisibleChanged(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElIcon.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void

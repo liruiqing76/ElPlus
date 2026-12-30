@@ -138,7 +138,7 @@ ElWidget* createOverviewPage() {
         return card(title, row({stat}), 0);
     };
     page->body()->addWidget(row({makeStat(118, QStringLiteral("控件覆盖"), QStringLiteral("个")),
-                                 makeStat(8, QStringLiteral("内置主题"), QStringLiteral("套")),
+                                 makeStat(9, QStringLiteral("内置主题"), QStringLiteral("套")),
                                  makeStat(8, QStringLiteral("语言包"), QStringLiteral("种")),
                                  makeStat(293, QStringLiteral("图标"), QStringLiteral("枚"))},
                                 14, 1));
@@ -1172,6 +1172,7 @@ ElWidget* createThemesPage() {
             : theme.name() == QStringLiteral("Ocean") ? QStringLiteral("海蓝主色")
             : theme.name() == QStringLiteral("Violet") ? QStringLiteral("紫罗兰主色")
             : theme.name() == QStringLiteral("Fluent") ? QStringLiteral("Windows 11 风格")
+            : theme.name() == QStringLiteral("Midnight") ? QStringLiteral("子夜 · 深蓝夜色")
             : theme.description();
         bodyLayout->addWidget(new ElText(summary));
         bodyLayout->addWidget(row({new ElTag(theme.mode()), new ElTag(theme.primaryColor().toHex())}));

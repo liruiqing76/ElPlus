@@ -94,12 +94,20 @@ class ThemeTests(unittest.TestCase):
         themes = ElBuiltInThemes.all()
         self.assertEqual(
             {t.name for t in themes},
-            {"Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent"},
+            {"Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent", "Midnight"},
         )
         for spec in themes:
             resolved = resolve_theme(spec)
             self.assertIn("ElButtonHeightDefault", resolved.tokens)
             self.assertIsNotNone(resolved.palette["Primary"])
+
+    def test_apply_midnight_theme(self):
+        ElTheme.apply("Midnight")
+        self.assertEqual(ElTheme.mode(), ElThemeMode.DARK)
+        self.assertEqual(ElTheme.primary_color().to_hex().upper(), "#6C8CFF")
+        self.assertEqual(ElTheme.color("BgPage").to_hex().upper(), "#0A0F1F")
+        self.assertEqual(ElTheme.token("ElControlHeightDefault"), 34)
+        self.assertEqual(ElTheme.token("ElCornerRadiusLarge"), 12)
 
     def test_apply_dark_theme_changes_palette(self):
         ElTheme.apply("Light")

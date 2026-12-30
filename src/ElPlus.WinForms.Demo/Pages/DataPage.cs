@@ -4,12 +4,12 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class DataPage : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public DataPage()
         : base("数据展示 · 第四阶段", "ElTable / ElPagination / ElTree / ElSteps / ElTimeline / ElDescriptions")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         BuildTableCard();

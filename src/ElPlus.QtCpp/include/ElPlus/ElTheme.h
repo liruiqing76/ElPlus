@@ -151,7 +151,7 @@ struct ElResolvedTheme {
  */
 ElResolvedTheme resolveTheme(const ElThemeSpec& spec);
 
-/** @brief 内置主题注册表（与 ElPlus.Core ElBuiltInThemes 一致：8 套内置主题）。 */
+/** @brief 内置主题注册表（与 ElPlus.Core ElBuiltInThemes 一致：9 套内置主题）。 */
 class ElBuiltInThemes {
 public:
     static QList<ElThemeSpec> all();

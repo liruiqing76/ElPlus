@@ -113,7 +113,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 
 ### 控件面差异（非重叠部分）
 
-- WPF 独有：`ElIcon`、`ElTableV2 / ElTreeV2 / ElSelectV2`、`ElScrollbar`、`ElLayout`、`ElSegmentedItem`、`ElSkeletonItem`、`ElTableRow` / `ElTableRowsPanel`、`ElCheckboxButton` / `ElRadioButton`，以及 `Native/`（`ElWindow` / `ElWindowService` / `ElSystemMessage` / `ElSystemNotification`）。
+- WPF 独有：`ElTableV2 / ElTreeV2 / ElSelectV2`、`ElScrollbar`、`ElLayout`、`ElSegmentedItem`、`ElSkeletonItem`、`ElTableRow` / `ElTableRowsPanel`、`ElCheckboxButton` / `ElRadioButton`，以及 `Native/`（`ElWindow` / `ElWindowService` / `ElSystemMessage` / `ElSystemNotification`）。（`ElIcon` 已在 2026-12-31 补齐 WinForms 原生矢量图标实现）
 - WinForms 独有：`ElChart` / `ElPieChart` / `ElRadarChart` / `ElIndustrial`（图表与工业小件）、`ElChat` / `ElMsgList`、`ElDateTimePicker`。
 
 ## 补齐原则

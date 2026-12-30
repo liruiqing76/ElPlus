@@ -78,7 +78,7 @@ void TestCore::paletteMatchesElementPlusDerivation() {
 void TestCore::builtInThemesAndAliases() {
     ElTheme::apply(QStringLiteral("Light"));
     QVERIFY(ElTheme::isApplied());
-    QCOMPARE(ElBuiltInThemes::all().size(), 8);
+    QCOMPARE(ElBuiltInThemes::all().size(), 9);
     QCOMPARE(ElTheme::mode(), ElThemeMode::Light);
     QCOMPARE(ElTheme::number(QStringLiteral("ElButtonHeightDefault")), 32.0);
     QCOMPARE(ElTheme::number(QStringLiteral("ElButtonHeightSmall")), 24.0);
@@ -99,6 +99,12 @@ void TestCore::builtInThemesAndAliases() {
     ElThemeSpec custom = ElThemeSpec::create(QStringLiteral("Custom"), QStringLiteral("Light"))
         .withPrimary(ElColor::fromHex(QStringLiteral("#722ED1")))
         .withColor(QStringLiteral("BgBase"), ElColor::fromHex(QStringLiteral("#FAFAFA")));
+    ElTheme::apply(custom);
+    ElTheme::apply(QStringLiteral("Midnight"));
+    QCOMPARE(ElTheme::mode(), ElThemeMode::Dark);
+    QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x6C, 0x8C, 0xFF));
+    QCOMPARE(ElTheme::color(QStringLiteral("BgPage")), QColor(0x0A, 0x0F, 0x1F));
+    QCOMPARE(ElTheme::number(QStringLiteral("ElControlHeightDefault")), 34.0);
     ElTheme::apply(custom);
     QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x72, 0x2E, 0xD1));
     QCOMPARE(ElTheme::color(QStringLiteral("BgBase")), QColor(0xFA, 0xFA, 0xFA));

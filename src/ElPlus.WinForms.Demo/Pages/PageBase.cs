@@ -10,6 +10,7 @@ internal abstract class PageBase : UserControl
     private const int DefaultCardWidth = 920;
     private readonly List<Action<ElWinTheme>> _themeHandlers = new();
     private readonly List<DemoCard> _cards = new();
+    private readonly List<DemoStatusBanner> _banners = new();
 
     protected PageBase(string title, string description)
     {
@@ -67,6 +68,15 @@ internal abstract class PageBase : UserControl
         return card.Content;
     }
 
+    /// <summary>创建页面顶部统一状态横幅（圆角浅色底 + 语义图标，替代裸 Label）。</summary>
+    protected DemoStatusBanner CreateStatusBanner(string text)
+    {
+        var banner = new DemoStatusBanner(text);
+        _banners.Add(banner);
+        UpdateCardWidths();
+        return banner;
+    }
+
     /// <summary>创建普通说明文本。</summary>
     protected Label CreateLabel(string text, bool strong = false)
     {
@@ -109,6 +119,14 @@ internal abstract class PageBase : UserControl
         foreach (var card in _cards)
         {
             card.SetCardWidth(width);
+        }
+
+        foreach (var banner in _banners)
+        {
+            if (banner.Width != width)
+            {
+                banner.Width = width;
+            }
         }
     }
 

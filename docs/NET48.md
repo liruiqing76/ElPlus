@@ -11,7 +11,7 @@
 | `ElPlus.Core` | `net9.0` | `net48` | 与 UI 无关的核心；NuGet 按目标框架自动选取 `lib/net9.0` / `lib/net48` |
 | `ElPlus.WinForms` | `net9.0-windows` | `net48` | GDI+ 自绘控件；0 运行时依赖，不引入任何第三方包 |
 | `ElPlus.Wpf` | `net9.0-windows` | — | WPF 仅支持 .NET 9 |
-| `tests/ElPlus.WinForms.Tests` | `net9.0-windows` | `net48` | 同一套 385 条 STA 测试在 CI 两个分支各跑一遍 |
+| `tests/ElPlus.WinForms.Tests` | `net9.0-windows` | `net48` | 同一套 394 条 STA 测试在 CI 两个分支各跑一遍 |
 
 ## 2. 行为差异与限制
 
@@ -40,10 +40,10 @@
 # 构建 net48 测试分支（0 警告 0 错误）
 dotnet build tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj -f net48
 
-# 运行 net48 全量测试（385 条）
+# 运行 net48 全量测试（394 条）
 dotnet test tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj -f net48
 
-# 运行 net9 全量测试（385 条）
+# 运行 net9 全量测试（394 条）
 dotnet test tests\ElPlus.WinForms.Tests\ElPlus.WinForms.Tests.csproj -f net9.0-windows
 ```
 

@@ -4,14 +4,14 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class Phase7Page : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public Phase7Page()
         : base(
             "补充交互与编辑器 · 第七阶段",
             "ElRichText / ElMarkdown / ElMention / ElTreeSelect / ElCarousel / ElSplitter / ElAnchor / ElButtonGroup / ElBacktop")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         BuildEditorsCard();

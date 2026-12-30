@@ -4,12 +4,12 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class FormPage : PageBase
 {
-    private readonly Label _resultLabel;
+    private readonly DemoStatusBanner _resultLabel;
 
     public FormPage()
         : base("表单输入 · 第二阶段", "ElSwitch / ElCheckbox / ElCheckboxGroup / ElRadio / ElRadioButton / ElRadioGroup / ElSlider / ElRate / ElInputNumber / ElInputTag / ElSelect / ElForm")
     {
-        _resultLabel = CreateLabel("交互结果将显示在这里。", strong: true);
+        _resultLabel = CreateStatusBanner("交互结果将显示在这里。");
         Body.Controls.Add(_resultLabel);
 
         BuildSelectionCard();

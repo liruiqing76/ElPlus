@@ -4,11 +4,11 @@ namespace ElPlus.WinForms.Demo.Pages;
 
 internal sealed class ClientPage : PageBase
 {
-    private readonly Label _result;
+    private readonly DemoStatusBanner _result;
 
     public ClientPage() : base("客户端提效组件", "SearchBox / PathPicker / ListBox / ToolBar / StatusBar / SidePanel")
     {
-        _result = CreateLabel("结果：-", strong: true);
+        _result = CreateStatusBanner("结果：-");
         Body.Controls.Add(_result);
 
         var search = new ElSearchBox { Width = 320, Placeholder = "搜索..." };

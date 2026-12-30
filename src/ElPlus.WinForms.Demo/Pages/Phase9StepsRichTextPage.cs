@@ -5,7 +5,7 @@ namespace ElPlus.WinForms.Demo.Pages;
 /// <summary>第九阶段 · ElSteps 新增语义（方向 / 状态覆盖 / 简化 / 对齐 / 间距）与 ElRichText（只读 / 占位 / 链接 / 图片 / 选区事件）。</summary>
 internal sealed class Phase9StepsRichTextPage : PageBase
 {
-    private readonly Label _status;
+    private readonly DemoStatusBanner _status;
     private readonly ElSteps _steps;
     private readonly ElRichText _rich;
     private readonly ElButton _directionButton;
@@ -21,7 +21,7 @@ internal sealed class Phase9StepsRichTextPage : PageBase
             "步骤与富文本 · 第九阶段",
             "ElSteps：Direction / FinishStatus / ProcessStatus / Simple / AlignCenter / Space；ElRichText：IsReadOnly / Placeholder / InsertLink / InsertImage / GetXaml / SetXaml / SelectionChanged")
     {
-        _status = CreateLabel("操作结果将显示在这里。", strong: true);
+        _status = CreateStatusBanner("操作结果将显示在这里。");
         Body.Controls.Add(_status);
 
         _steps = new ElSteps

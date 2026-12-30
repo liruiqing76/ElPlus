@@ -218,7 +218,7 @@ jobs:
             exit 1
           fi
 
-      - name: Capture ElQT demo screenshots（14 页 × 深浅 + Dialog）
+      - name: Capture ElQT demo screenshots（15 页 × 深浅 + Dialog）
         working-directory: src/ElPlus.Qt
         run: python -X utf8 -m elqt.demo --screenshot ../../artifacts/qt-shots-ci
 
@@ -226,8 +226,8 @@ jobs:
         run: |
           count=$(find artifacts/qt-shots-ci -maxdepth 1 -name '*.png' | wc -l)
           echo "ElQT screenshots: $count"
-          if [ "$count" -ne 30 ]; then
-            echo "::error::ElQT 截图数量应为 30，实际 $count"
+          if [ "$count" -ne 32 ]; then
+            echo "::error::ElQT 截图数量应为 32，实际 $count"
             ls -la artifacts/qt-shots-ci || true
             exit 1
           fi
@@ -309,7 +309,7 @@ jobs:
             exit 1
           }
 
-      - name: Capture ElPlus.QtCpp demo screenshots（24 页 × 深浅 + 3 额外主题 + 2 浮层）
+      - name: Capture ElPlus.QtCpp demo screenshots（24 页 × 深浅 + 4 额外主题 + 2 浮层）
         run: |
           New-Item -ItemType Directory -Force -Path artifacts/qtcpp-shots-ci | Out-Null
           $env:PATH = "C:\Qt\6.8.3\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
@@ -321,8 +321,8 @@ jobs:
           }
           $count = (Get-ChildItem artifacts/qtcpp-shots-ci -Filter *.png -ErrorAction SilentlyContinue | Measure-Object).Count
           Write-Host "ElPlus.QtCpp screenshots: $count"
-          if ($count -ne 53) {
-            Write-Host "::error::ElPlus.QtCpp 截图数量应为 53，实际 $count"
+          if ($count -ne 54) {
+            Write-Host "::error::ElPlus.QtCpp 截图数量应为 54，实际 $count"
             Get-ChildItem artifacts/qtcpp-shots-ci -ErrorAction SilentlyContinue
             exit 1
           }

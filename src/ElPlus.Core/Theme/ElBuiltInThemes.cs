@@ -1,7 +1,7 @@
 namespace ElPlus;
 
 /// <summary>
-/// 跨 UI 框架共用的内置主题规格（顺序与 WPF 侧一致：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet、Fluent）。
+/// 跨 UI 框架共用的内置主题规格（顺序与 WPF 侧一致：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet、Fluent、Midnight）。
 /// </summary>
 public static class ElBuiltInThemes
 {
@@ -10,7 +10,7 @@ public static class ElBuiltInThemes
 
     static ElBuiltInThemes()
     {
-        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent });
+        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight });
     }
 
     /// <summary>默认浅色主题。</summary>
@@ -148,8 +148,43 @@ public static class ElBuiltInThemes
         .WithToken(ElTokenKeys.CornerRadiusSmall, 2)
         .WithToken(ElTokenKeys.CornerRadiusLarge, 6);
 
+    /// <summary>子夜主题：深蓝夜色背景 #0A0F1F、靛蓝主色 #6C8CFF、8px 圆角与柔和分层表面。</summary>
+    public static ElThemeSpec Midnight { get; } = ElThemeSpec
+        .Create("Midnight", ElThemeMode.Dark, ElColor.FromHex("#6C8CFF"))
+        .WithDescription("子夜：深蓝夜色背景 #0A0F1F，靛蓝主色 #6C8CFF，8px 圆角，柔和分层表面。")
+        .WithToken(ElTokenKeys.CornerRadiusBase, 8)
+        .WithToken(ElTokenKeys.CornerRadiusSmall, 4)
+        .WithToken(ElTokenKeys.CornerRadiusLarge, 12)
+        .WithToken(ElTokenKeys.ControlHeightSmall, 26)
+        .WithToken(ElTokenKeys.ControlHeightDefault, 34)
+        .WithToken(ElTokenKeys.ControlHeightLarge, 42)
+        .WithPadding(ElTokenKeys.ButtonPaddingSmall, new ElThickness(12, 0))
+        .WithPadding(ElTokenKeys.ButtonPaddingDefault, new ElThickness(16, 0))
+        .WithPadding(ElTokenKeys.ButtonPaddingLarge, new ElThickness(20, 0))
+        .WithPadding(ElTokenKeys.InputPaddingDefault, new ElThickness(10, 0))
+        .WithPadding(ElTokenKeys.CardPadding, new ElThickness(22, 20))
+        .WithColor("BgPage", ElColor.FromHex("#0A0F1F"), ElThemeMode.Dark)
+        .WithColor("BgBase", ElColor.FromHex("#111A2E"), ElThemeMode.Dark)
+        .WithColor("BgOverlay", ElColor.FromHex("#18233B"), ElThemeMode.Dark)
+        .WithColor("Fill", ElColor.FromHex("#263654"), ElThemeMode.Dark)
+        .WithColor("FillLight", ElColor.FromHex("#1D2A44"), ElThemeMode.Dark)
+        .WithColor("FillLighter", ElColor.FromHex("#172338"), ElThemeMode.Dark)
+        .WithColor("FillExtraLight", ElColor.FromHex("#131D30"), ElThemeMode.Dark)
+        .WithColor("Border", ElColor.FromHex("#3E5275"), ElThemeMode.Dark)
+        .WithColor("BorderLight", ElColor.FromHex("#334668"), ElThemeMode.Dark)
+        .WithColor("BorderLighter", ElColor.FromHex("#2B3C5B"), ElThemeMode.Dark)
+        .WithColor("BorderExtraLight", ElColor.FromHex("#23324E"), ElThemeMode.Dark)
+        .WithColor("TextPrimary", ElColor.FromHex("#F2F6FF"), ElThemeMode.Dark)
+        .WithColor("TextRegular", ElColor.FromHex("#D7E1F5"), ElThemeMode.Dark)
+        .WithColor("TextSecondary", ElColor.FromHex("#A3B4D2"), ElThemeMode.Dark)
+        .WithColor("TextPlaceholder", ElColor.FromHex("#7A8DB0"), ElThemeMode.Dark)
+        .WithColor("TextDisabled", ElColor.FromHex("#59698A"), ElThemeMode.Dark)
+        .WithColor("DisabledBg", ElColor.FromHex("#172136"), ElThemeMode.Dark)
+        .WithColor("DisabledText", ElColor.FromHex("#68799A"), ElThemeMode.Dark)
+        .WithColor("DisabledBorder", ElColor.FromHex("#2B3A57"), ElThemeMode.Dark);
+
     /// <summary>内置主题列表。</summary>
-    public static IReadOnlyList<ElThemeSpec> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent };
+    public static IReadOnlyList<ElThemeSpec> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight };
 
     /// <summary>按名称查找主题（不区分大小写）；找不到抛 <see cref="KeyNotFoundException"/>。</summary>
     public static ElThemeSpec Find(string name)
