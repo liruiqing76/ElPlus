@@ -1,7 +1,11 @@
+#include "DiaryChinese.h"
 #include "DiaryDialogs.h"
+#include "DiaryExtras.h"
+#include "DiaryLunar.h"
 #include "DiaryModel.h"
 #include "DiaryPages.h"
 #include "DiarySkin.h"
+#include "DiaryTools.h"
 #include "DiaryWidgets.h"
 #include "DiaryWindow.h"
 
@@ -57,6 +61,8 @@ private slots:
     void windowAdvancedFeatures();
     void windowEditorPowerFeatures();
     void editorCommercialFeatures();
+    void lunarChineseAndWidgets();
+    void windowExtrasPersistenceAndTools();
     void mcpServerReadsAndWritesEdf();
 };
 
@@ -494,7 +500,7 @@ void TestDiary::windowFormattingTemplatesAndCommands() {
     window.handleCommand(QStringLiteral("view.toolbar"));
     QVERIFY(window.editorPane()->formatBarVisible());
     QVERIFY(window.editorPane()->formatBar()->isVisible());
-    QCOMPARE(window.editorPane()->richText()->y(), 80);
+    QCOMPARE(window.editorPane()->richText()->y(), 84);
     window.handleCommand(QStringLiteral("view.toolbar"));
     QVERIFY(!window.editorPane()->formatBarVisible());
     QCOMPARE(window.editorPane()->richText()->y(), 54);
@@ -1332,6 +1338,443 @@ void TestDiary::editorCommercialFeatures() {
     moved.close();
     window.close();
     ElPlus::ElOverlayManager::instance().closeAll();
+}
+
+
+void TestDiary::lunarChineseAndWidgets() {
+    // 农历转换：已知春节、除夕、闰月与日期范围。
+    QVERIFY(!DiaryLunar::isSupported(QDate(1900, 1, 1)));
+    QVERIFY(DiaryLunar::isSupported(QDate(1900, 1, 31)));
+    QVERIFY(DiaryLunar::isSupported(QDate(2100, 12, 31)));
+    QVERIFY(!DiaryLunar::isSupported(QDate(2101, 1, 1)));
+    const DiaryLunar::Date cny2024 = DiaryLunar::fromSolar(QDate(2024, 2, 10));
+    QCOMPARE(cny2024.year, 2024);
+    QCOMPARE(cny2024.month, 1);
+    QCOMPARE(cny2024.day, 1);
+    QVERIFY(!cny2024.leap);
+    QCOMPARE(DiaryLunar::toSolar(2024, 1, 1), QDate(2024, 2, 10));
+    QCOMPARE(DiaryLunar::festival(QDate(2024, 2, 10)), QStringLiteral("春节"));
+    QCOMPARE(DiaryLunar::festival(QDate(2024, 2, 9)), QStringLiteral("除夕"));
+    QCOMPARE(DiaryLunar::shortDayText(QDate(2024, 2, 10)), QStringLiteral("春节"));
+    QCOMPARE(DiaryLunar::shortDayText(QDate(2026, 10, 1)), QStringLiteral("国庆节"));
+    QCOMPARE(DiaryLunar::ganzhiYear(2024), QStringLiteral("甲辰"));
+    QCOMPARE(DiaryLunar::zodiac(2024), QStringLiteral("龙"));
+    QCOMPARE(DiaryLunar::fullText(QDate(2024, 2, 10)), QStringLiteral("农历甲辰年正月初一"));
+    QVERIFY(DiaryLunar::fullText(QDate(2026, 12, 31)).startsWith(QStringLiteral("农历丙午年")));
+    const DiaryLunar::Date leap2023 = DiaryLunar::fromSolar(DiaryLunar::toSolar(2023, 2, 1, true));
+    QCOMPARE(leap2023.year, 2023);
+    QCOMPARE(leap2023.month, 2);
+    QCOMPARE(leap2023.day, 1);
+    QVERIFY(leap2023.leap);
+    QCOMPARE(DiaryLunar::ageMonths(QDate(2000, 1, 15), QDate(2026, 12, 31)), 323);
+    QCOMPARE(DiaryLunar::ageMonths(QDate(2000, 1, 15), QDate(2026, 12, 14)), 322);
+    QCOMPARE(DiaryLunar::ageMonths(QDate(2026, 12, 31), QDate(2026, 12, 31)), 0);
+
+    // 简繁转换：选区与整段。
+    QCOMPARE(DiaryChinese::toTraditional(QStringLiteral("汉语测试 software")),
+             QStringLiteral("漢語測試 software"));
+    QCOMPARE(DiaryChinese::toSimplified(QStringLiteral("漢語測試 software")),
+             QStringLiteral("汉语测试 software"));
+    QCOMPARE(DiaryChinese::convert(QStringLiteral("路过后"), true), QStringLiteral("路過後"));
+    QCOMPARE(DiaryChinese::convert(QStringLiteral("路過後"), false), QStringLiteral("路过后"));
+
+    // 模板宏展开（含中文别名与未知宏保留）。
+    DiaryTemplateContext context;
+    context.notebookName = QStringLiteral("测试日记本");
+    context.title = QStringLiteral("测试标题");
+    context.tags = QStringLiteral("生活 / 工作");
+    context.weather = QStringLiteral("晴");
+    context.date = QDate(2024, 2, 10);
+    context.now = QDateTime(QDate(2024, 2, 10), QTime(9, 5));
+    const QString expanded = expandTemplateMacros(
+        QStringLiteral("{{date}} {{time}} {{year}} {{month}} {{day}} {{weekday}} {{lunar}} {{lunarDate}} "
+                       "{{ganzhi}} {{zodiac}} {{notebook}} {{title}} {{tags}} {{weather}} {{quote}} "
+                       "{{日期}} {{时间}} {{星期}} {{农历}} {{日记本名称}} {{标题}} {{标签名}} {{天气}} {{每日一句}} {{unknown}}"),
+        context);
+    QVERIFY(expanded.contains(QStringLiteral("2024-02-10")));
+    QVERIFY(expanded.contains(QStringLiteral("09:05")));
+    QVERIFY(expanded.contains(QStringLiteral("2024")));
+    QVERIFY(expanded.contains(QStringLiteral("02")));
+    QVERIFY(expanded.contains(QStringLiteral("星期六")));
+    QVERIFY(expanded.contains(QStringLiteral("农历甲辰年正月初一")));
+    QVERIFY(expanded.contains(QStringLiteral("正月初一")));
+    QVERIFY(expanded.contains(QStringLiteral("甲辰")));
+    QVERIFY(expanded.contains(QStringLiteral("龙")));
+    QVERIFY(expanded.contains(QStringLiteral("测试日记本")));
+    QVERIFY(expanded.contains(QStringLiteral("测试标题")));
+    QVERIFY(expanded.contains(QStringLiteral("生活 / 工作")));
+    QVERIFY(expanded.contains(quoteForDate(context.date)));
+    QVERIFY(expanded.contains(QStringLiteral("{{unknown}}")));
+
+    // 内置数据数量。
+    QCOMPARE(defaultTemplates().size(), 10);
+    QCOMPARE(defaultPapers().size(), 6);
+    QCOMPARE(defaultStyles().size(), 7);
+    QCOMPARE(defaultToolbarCommands().size(), 21);
+    QCOMPARE(allToolbarCommands().size(), 27);
+    QCOMPARE(toolbarCommandLabel(QStringLiteral("insert.lunarDate")), QStringLiteral("农历"));
+    QCOMPARE(findPaper(defaultPapers(), QStringLiteral("横线纸"))->kind, QStringLiteral("lines"));
+    QCOMPARE(findStyle(defaultStyles(), QStringLiteral("标题 1"))->headingLevel, 1);
+    QVERIFY(findTemplate(defaultTemplates(), QStringLiteral("工作日志"))->content.contains(QStringLiteral("{{lunar}}")));
+
+    // 人生月历：323 个月、剩余与单元格坐标。
+    DiaryLifeCalendarWidget life;
+    life.resize(760, 420);
+    life.setBirthDate(QDate(2000, 1, 15));
+    life.setToday(QDate(2026, 12, 31));
+    QCOMPARE(life.monthsLived(), 323);
+    QCOMPARE(life.remainingMonths(), 877);
+    QCOMPARE(life.totalMonths(), 1200);
+    QVERIFY(life.cellRectForMonth(0).isValid());
+    QVERIFY(life.cellRectForMonth(1199).isValid());
+    QVERIFY(!life.cellRectForMonth(1200).isValid());
+    QVERIFY(life.rowY(0) >= 0);
+
+    DiaryLifeCalendarPanel lifePanel;
+    lifePanel.resize(820, 500);
+    lifePanel.setBirthDate(QDate(1990, 6, 20));
+    QCOMPARE(lifePanel.birthDate(), QDate(1990, 6, 20));
+    QCOMPARE(lifePanel.calendar()->birthDate(), QDate(1990, 6, 20));
+    QSignalSpy lifeDateSpy(&lifePanel, &DiaryLifeCalendarPanel::birthDateChanged);
+    lifePanel.birthInput()->setText(QStringLiteral("2000-01-15"));
+    lifePanel.applyInput();
+    QCOMPARE(lifePanel.birthDate(), QDate(2000, 1, 15));
+    QCOMPARE(lifeDateSpy.count(), 1);
+
+    // 日历页「人生月历」按钮请求信号。
+    DiaryCalendarPage calendarPage;
+    calendarPage.resize(800, 520);
+    calendarPage.show();
+    QSignalSpy lifeSpy(&calendarPage, &DiaryCalendarPage::lifeCalendarRequested);
+    QTest::mouseClick(&calendarPage, Qt::LeftButton, Qt::NoModifier, QPoint(800 - 412 + 52, 24 + 13));
+    QCOMPARE(lifeSpy.count(), 1);
+
+    // 管理器 / 自定义工具栏部件。
+    DiaryTemplateManager templateManager;
+    templateManager.resize(760, 460);
+    templateManager.setTemplates(defaultTemplates(), QStringLiteral("空白日记"));
+    QCOMPARE(templateManager.templateNames().size(), 10);
+    templateManager.selectTemplate(QStringLiteral("工作日志"));
+    QCOMPARE(templateManager.selectedName(), QStringLiteral("工作日志"));
+    QCOMPARE(templateManager.nameText(), QStringLiteral("工作日志"));
+    QVERIFY(templateManager.contentText().contains(QStringLiteral("今日完成")));
+
+    DiaryPaperManager paperManager;
+    paperManager.resize(760, 440);
+    paperManager.setPapers(defaultPapers(), QStringLiteral("白色"));
+    QCOMPARE(paperManager.paperNames().size(), 6);
+    paperManager.selectPaper(QStringLiteral("方格纸"));
+    QCOMPARE(paperManager.selectedName(), QStringLiteral("方格纸"));
+    QCOMPARE(paperManager.currentDef().kind, QStringLiteral("grid"));
+    QVERIFY(paperManager.preview() != nullptr);
+
+    DiaryStyleManager styleManager;
+    styleManager.resize(700, 420);
+    styleManager.setStyles(defaultStyles());
+    QCOMPARE(styleManager.styleNames().size(), 7);
+    styleManager.selectStyle(QStringLiteral("引用"));
+    QCOMPARE(styleManager.selectedName(), QStringLiteral("引用"));
+    QVERIFY(styleManager.currentDef().quote);
+    QVERIFY(styleManager.currentDef().italic);
+
+    DiaryToolbarCustomize customize;
+    customize.resize(460, 480);
+    customize.setCommands(defaultToolbarCommands());
+    QCOMPARE(customize.commands().size(), 21);
+    customize.setCommands({QStringLiteral("format.bold"), QStringLiteral("insert.date")});
+    QCOMPARE(customize.commands(), QStringList({QStringLiteral("format.bold"), QStringLiteral("insert.date")}));
+
+    // 图片编辑器：裁剪、涂鸦、撤销、旋转与保存。
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString imagePath = QDir(dir.path()).filePath(QStringLiteral("edit.png"));
+    QImage sourceImage(200, 120, QImage::Format_ARGB32);
+    sourceImage.fill(QColor(200, 60, 40));
+    QVERIFY(sourceImage.save(imagePath));
+    DiaryImageEditor imageEditor;
+    imageEditor.resize(760, 520);
+    QVERIFY(imageEditor.loadImage(imagePath));
+    QVERIFY(imageEditor.hasImage());
+    imageEditor.setTool(QStringLiteral("crop"));
+    imageEditor.setCropRect(QRect(20, 10, 100, 60));
+    QVERIFY(imageEditor.hasCropSelection());
+    QCOMPARE(imageEditor.cropRect(), QRect(20, 10, 100, 60));
+    QVERIFY(imageEditor.cropToSelection());
+    QCOMPARE(imageEditor.image().size(), QSize(100, 60));
+    QVERIFY(imageEditor.canUndo());
+    imageEditor.setTool(QStringLiteral("pen"));
+    imageEditor.setBrushColor(QColor(0, 255, 0));
+    imageEditor.setBrushWidth(6);
+    imageEditor.beginStroke(QPointF(12, 12));
+    imageEditor.addStrokePoint(QPointF(50, 30));
+    imageEditor.endStroke();
+    const QColor painted = imageEditor.image().pixelColor(50, 30);
+    QVERIFY(painted.green() > painted.red());
+    imageEditor.rotate90();
+    QCOMPARE(imageEditor.image().size(), QSize(60, 100));
+    QVERIFY(imageEditor.undo());
+    QCOMPARE(imageEditor.image().size(), QSize(100, 60));
+    QVERIFY(imageEditor.saveToFile());
+    QImage reloaded(imagePath);
+    QCOMPARE(reloaded.size(), QSize(100, 60));
+    imageEditor.setZoomPercent(150);
+    QCOMPARE(imageEditor.zoomPercent(), 150);
+    imageEditor.resetZoomToFit();
+}
+
+void TestDiary::windowExtrasPersistenceAndTools() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
+    DiaryWindow window;
+    QVERIFY(window.loadNotebook(path, true));
+    window.resize(1090, 750);
+    window.show();
+    QTest::qWait(20);
+    qApp->processEvents();
+
+    QTextEdit* editor = window.editorPane()->richText()->editor();
+    QVERIFY(editor != nullptr);
+
+    // 1. 模板：内置不可覆盖、自定义新增 / 应用 / 删除、宏展开插入。
+    QCOMPARE(window.templateNames().size(), 10);
+    QVERIFY(window.templateNames().contains(QStringLiteral("空白日记")));
+    QString error;
+    QVERIFY(!window.saveTemplate(QStringLiteral("空白日记"), QStringLiteral("x"), QStringLiteral("x"), &error));
+    QVERIFY(!error.isEmpty());
+    QVERIFY(window.saveTemplate(QStringLiteral("我的模板"), QStringLiteral("自定义说明"),
+                                QStringLiteral("<p>{{title}} · {{weather}} · {{lunar}}</p>")));
+    QVERIFY(window.templateNames().contains(QStringLiteral("我的模板")));
+    QVERIFY(window.setDefaultTemplate(QStringLiteral("我的模板")));
+    QCOMPARE(window.defaultTemplateName(), QStringLiteral("我的模板"));
+
+    const QString templateEntry = window.createEntry(QDate(2026, 1, 5), QStringLiteral("模板插入"),
+                                                     QStringLiteral("<p>前文</p>"));
+    QVERIFY(!templateEntry.isEmpty());
+    window.openEntry(templateEntry);
+    QTextCursor endCursor(editor->document());
+    endCursor.movePosition(QTextCursor::End);
+    editor->setTextCursor(endCursor);
+    QVERIFY(window.insertTemplate(QStringLiteral("我的模板")));
+    QVERIFY(editor->toPlainText().contains(QStringLiteral("模板插入")));
+    QVERIFY(editor->toPlainText().contains(QStringLiteral("晴")));
+    QVERIFY(editor->toPlainText().contains(QStringLiteral("农历")));
+    QVERIFY(!window.insertTemplate(QStringLiteral("不存在的模板")));
+    QVERIFY(!window.removeTemplate(QStringLiteral("空白日记")));
+
+    // 2. 纸张 / 纸纹：保存自定义、应用写入条目、设置默认与内置保护。
+    QCOMPARE(window.paperNames().size(), 6);
+    QVERIFY(window.paperNames().contains(QStringLiteral("横线纸")));
+    DiaryPaperDef customPaper;
+    customPaper.name = QStringLiteral("持久纸");
+    customPaper.kind = QStringLiteral("dots");
+    customPaper.baseColor = QStringLiteral("#FAFAFF");
+    customPaper.lineColor = QStringLiteral("#CCCCDD");
+    customPaper.spacing = 20;
+    QVERIFY(window.savePaper(customPaper));
+    QVERIFY(window.paperNames().contains(QStringLiteral("持久纸")));
+    DiaryPaperDef builtInPaper = *findPaper(defaultPapers(), QStringLiteral("白色"));
+    QVERIFY(!window.savePaper(builtInPaper, &error));
+    QVERIFY(window.applyPaper(QStringLiteral("我的模板")) == false);
+    QVERIFY(window.applyPaper(QStringLiteral("持久纸")));
+    QCOMPARE(window.currentPaperName(), QStringLiteral("持久纸"));
+    QCOMPARE(window.notebook().findEntry(window.currentEntryId())->paper, QStringLiteral("持久纸"));
+    QCOMPARE(window.editorPane()->richText()->paper().name, QStringLiteral("持久纸"));
+    QCOMPARE(window.editorPane()->richText()->paper().kind, QStringLiteral("dots"));
+    QVERIFY(window.applyPaper(QStringLiteral("横线纸")));
+    QCOMPARE(window.editorPane()->richText()->paper().kind, QStringLiteral("lines"));
+    QVERIFY(window.setDefaultPaper(QStringLiteral("持久纸")));
+    QCOMPARE(window.defaultPaperName(), QStringLiteral("持久纸"));
+    QVERIFY(!window.removePaper(QStringLiteral("白色")));
+    QVERIFY(window.applyPaper(QStringLiteral("横线纸")));
+
+    // 3. 样式：保存自定义、应用整段重置、Markdown 映射、删除保护。
+    QCOMPARE(window.styleNames().size(), 7);
+    DiaryStyleDef customStyle;
+    customStyle.name = QStringLiteral("持久样式");
+    customStyle.headingLevel = 2;
+    customStyle.fontScale = 1.4;
+    customStyle.bold = true;
+    customStyle.italic = true;
+    customStyle.color = QStringLiteral("#112233");
+    customStyle.lineHeight = 150;
+    QVERIFY(window.saveStyle(customStyle));
+    QVERIFY(window.styleNames().contains(QStringLiteral("持久样式")));
+    DiaryStyleDef builtInStyle = *findStyle(defaultStyles(), QStringLiteral("正文"));
+    QVERIFY(!window.saveStyle(builtInStyle, &error));
+    editor->setPlainText(QStringLiteral("第一段\n第二段"));
+    QTextCursor blockSelection(editor->document());
+    blockSelection.select(QTextCursor::Document);
+    editor->setTextCursor(blockSelection);
+    window.applyParagraphStyle(QStringLiteral("标题 1"));
+    QCOMPARE(window.currentStyleName(), QStringLiteral("标题 1"));
+    QCOMPARE(editor->document()->findBlockByNumber(0).blockFormat().headingLevel(), 1);
+    QCOMPARE(editor->document()->findBlockByNumber(1).blockFormat().headingLevel(), 1);
+    QVERIFY(editor->document()->findBlockByNumber(0).begin().fragment().charFormat().fontWeight() == QFont::Bold);
+    QVERIFY(editor->document()->findBlockByNumber(1).begin().fragment().charFormat().fontWeight() == QFont::Bold);
+    window.applyParagraphStyle(QStringLiteral("持久样式"));
+    QCOMPARE(window.currentStyleName(), QStringLiteral("标题 2"));
+    QCOMPARE(editor->document()->findBlockByNumber(0).blockFormat().headingLevel(), 2);
+    QVERIFY(editor->document()->findBlockByNumber(0).begin().fragment().charFormat().fontItalic());
+    QCOMPARE(editor->document()->findBlockByNumber(0).begin().fragment().charFormat().foreground().color(),
+             QColor(0x11, 0x22, 0x33));
+    window.applyParagraphStyle(QStringLiteral("正文"));
+    QCOMPARE(editor->document()->findBlockByNumber(0).blockFormat().headingLevel(), 0);
+    QVERIFY(!window.removeStyle(QStringLiteral("正文")));
+
+    // 4. 自定义工具栏：命令白名单过滤、持久化与空列表回退默认。
+    QCOMPARE(window.toolbarCommands().size(), 21);
+    QCOMPARE(window.availableToolbarCommands().size(), 27);
+    window.setToolbarCommands({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate"),
+                               QStringLiteral("unknown.command"), QStringLiteral("format.bold")});
+    QCOMPARE(window.toolbarCommands(),
+             QStringList({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate")}));
+    QCOMPARE(window.editorPane()->formatBar()->commands(),
+             QStringList({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate")}));
+    window.setToolbarCommands(QStringList({QStringLiteral("bad.only")}));
+    QVERIFY(window.toolbarCommands().size() >= 20);
+
+    // 5. 格式刷：单次与连续模式。
+    editor->setPlainText(QStringLiteral("红色文本 目标文本"));
+    QTextCursor sourceSelection(editor->document());
+    sourceSelection.setPosition(0);
+    sourceSelection.setPosition(4, QTextCursor::KeepAnchor);
+    QTextCharFormat sourceFormat;
+    sourceFormat.setFontWeight(QFont::Bold);
+    sourceFormat.setFontItalic(true);
+    sourceFormat.setForeground(QColor(0xCC, 0x00, 0x00));
+    sourceSelection.mergeCharFormat(sourceFormat);
+    editor->setTextCursor(sourceSelection);
+    QTextCursor sourceCaret(editor->document());
+    sourceCaret.setPosition(1);
+    editor->setTextCursor(sourceCaret);
+    QVERIFY(window.startFormatPainter(false));
+    QVERIFY(window.formatPainterActive());
+    QVERIFY(!window.formatPainterContinuous());
+    QVERIFY(window.editorPane()->formatBar()->painterActive());
+    QTextCursor targetSelection(editor->document());
+    targetSelection.setPosition(5);
+    targetSelection.setPosition(7, QTextCursor::KeepAnchor);
+    editor->setTextCursor(targetSelection);
+    QVERIFY(window.applyFormatPainterToSelection());
+    QVERIFY(!window.formatPainterActive());
+    QTextCursor probe(editor->document());
+    probe.setPosition(7);
+    const QTextCharFormat painted = probe.charFormat();
+    QVERIFY(painted.fontWeight() == QFont::Bold);
+    QVERIFY(painted.fontItalic());
+    QCOMPARE(painted.foreground().color(), QColor(0xCC, 0x00, 0x00));
+    // 连续模式保持激活，直到 Esc / cancel。
+    QVERIFY(window.startFormatPainter(true));
+    QVERIFY(window.formatPainterContinuous());
+    QTextCursor target2(editor->document());
+    target2.setPosition(7);
+    target2.setPosition(9, QTextCursor::KeepAnchor);
+    editor->setTextCursor(target2);
+    QVERIFY(window.applyFormatPainterToSelection());
+    QVERIFY(window.formatPainterActive());
+    QVERIFY(window.formatPainterContinuous());
+    window.cancelFormatPainter();
+    QVERIFY(!window.formatPainterActive());
+    QVERIFY(!window.editorPane()->formatBar()->painterActive());
+
+    // 6. 简繁转换：选区转换与还原、整篇转换、Markdown 模式。
+    editor->setPlainText(QStringLiteral("汉语测试"));
+    QTextCursor convertSelection(editor->document());
+    convertSelection.setPosition(0);
+    convertSelection.setPosition(2, QTextCursor::KeepAnchor);
+    editor->setTextCursor(convertSelection);
+    QVERIFY(window.convertEditorText(true) > 0);
+    QCOMPARE(editor->toPlainText(), QStringLiteral("漢語测试"));
+    QVERIFY(window.convertEditorText(false) > 0);
+    QCOMPARE(editor->toPlainText(), QStringLiteral("汉语测试"));
+    editor->setPlainText(QStringLiteral("汉语测试"));
+    window.convertEditorText(true);
+    QCOMPARE(editor->toPlainText(), QStringLiteral("漢語測試"));
+    window.convertEditorText(false);
+    QCOMPARE(editor->toPlainText(), QStringLiteral("汉语测试"));
+
+    // 7. 插入农历日期命令。
+    editor->setPlainText(QString());
+    window.handleCommand(QStringLiteral("insert.lunarDate"));
+    QVERIFY(editor->toPlainText().startsWith(QStringLiteral("农历")));
+
+    // 8. Word 分页视图：长文多页渲染、翻页 / 缩放 / 滚动、退出恢复编辑。
+    QString longText;
+    for (int i = 0; i < 120; ++i) {
+        longText += QStringLiteral("第 %1 段：这是用于测试分页视图的长文本内容，需要足够长才能产生多页显示效果。\n").arg(i + 1);
+    }
+    editor->setPlainText(longText);
+    window.setPageViewEnabled(true);
+    QVERIFY(window.pageViewEnabled());
+    QVERIFY(window.editorPane()->pageViewEnabled());
+    QVERIFY(window.pageCount() >= 2);
+    QVERIFY(window.editorPane()->pageView()->isVisible());
+    QVERIFY(!window.editorPane()->richText()->isVisible());
+    const QImage pageImage = window.pageView()->renderPage(0, 1.0);
+    QVERIFY(!pageImage.isNull());
+    QCOMPARE(pageImage.size(), QSize(794, 1123));
+    const QImage previewImage = window.pageView()->renderPage(1, 0.5);
+    QCOMPARE(previewImage.size(), QSize(397, 562));
+    window.pageView()->setCurrentPage(1);
+    QCOMPARE(window.pageView()->currentPage(), 1);
+    window.pageView()->setZoomPercent(80);
+    QCOMPARE(window.pageView()->zoomPercent(), 80);
+    window.pageView()->setScrollOffset(500);
+    QVERIFY(window.pageView()->scrollOffset() >= 0);
+    window.handleCommand(QStringLiteral("view.pageView"));
+    QVERIFY(!window.pageViewEnabled());
+    QVERIFY(window.editorPane()->richText()->isVisible());
+
+    // Markdown 模式简繁转换与样式映射。
+    QVERIFY(window.toggleMarkdownMode());
+    QVERIFY(window.isMarkdownMode());
+    QPlainTextEdit* markdownSource = window.editorPane()->markdownEditor()->source();
+    QVERIFY(markdownSource != nullptr);
+    markdownSource->setPlainText(QStringLiteral("汉语测试"));
+    QVERIFY(window.convertEditorText(true) > 0);
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("漢語測試"));
+    QVERIFY(window.convertEditorText(false) > 0);
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("汉语测试"));
+    markdownSource->setPlainText(QStringLiteral("正文\n第二行"));
+    QTextCursor mdCursor(markdownSource->document()->firstBlock());
+    markdownSource->setTextCursor(mdCursor);
+    window.applyParagraphStyle(QStringLiteral("标题 1"));
+    QVERIFY(markdownSource->toPlainText().startsWith(QStringLiteral("# ")));
+    window.applyParagraphStyle(QStringLiteral("正文"));
+    QVERIFY(!markdownSource->toPlainText().startsWith(QStringLiteral("# ")));
+    QVERIFY(!window.toggleMarkdownMode());
+    QVERIFY(!window.isMarkdownMode());
+
+    // 9. 配置与条目纸张持久化到磁盘，并在重新打开时恢复。
+    QVERIFY(window.saveTemplate(QStringLiteral("持久模板"), QStringLiteral("描述"),
+                                QStringLiteral("<p>{{date}}</p>")));
+    QVERIFY(window.setDefaultTemplate(QStringLiteral("持久模板")));
+    QVERIFY(window.setDefaultPaper(QStringLiteral("持久纸")));
+    QVERIFY(window.applyPaper(QStringLiteral("横线纸")));
+    window.setToolbarCommands({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate")});
+    window.setBirthDate(QDate(1992, 3, 14));
+    QVERIFY(window.saveNotebook(false));
+    window.close();
+
+    DiaryWindow reopened;
+    QVERIFY(reopened.loadNotebook(path, false));
+    QVERIFY(reopened.templateNames().contains(QStringLiteral("持久模板")));
+    QCOMPARE(reopened.defaultTemplateName(), QStringLiteral("持久模板"));
+    QVERIFY(reopened.paperNames().contains(QStringLiteral("持久纸")));
+    QCOMPARE(reopened.defaultPaperName(), QStringLiteral("持久纸"));
+    QVERIFY(reopened.styleNames().contains(QStringLiteral("持久样式")));
+    QCOMPARE(reopened.toolbarCommands(),
+             QStringList({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate")}));
+    QCOMPARE(reopened.birthDate(), QDate(1992, 3, 14));
+    QCOMPARE(reopened.notebook().findEntry(templateEntry)->paper, QStringLiteral("横线纸"));
+    reopened.openEntry(templateEntry);
+    QCOMPARE(reopened.currentPaperName(), QStringLiteral("横线纸"));
+    QCOMPARE(reopened.editorPane()->richText()->paper().kind, QStringLiteral("lines"));
+    QVERIFY(reopened.removeStyle(QStringLiteral("持久样式")));
+    QVERIFY(reopened.removePaper(QStringLiteral("持久纸")));
+    QVERIFY(reopened.removeTemplate(QStringLiteral("持久模板")));
+    reopened.close();
 }
 
 void TestDiary::mcpServerReadsAndWritesEdf() {

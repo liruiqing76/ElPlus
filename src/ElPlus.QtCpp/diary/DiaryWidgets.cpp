@@ -1,5 +1,8 @@
 #include "DiaryWidgets.h"
 #include "DiaryDialogs.h"
+#include "DiaryTools.h"
+#include "DiaryExtras.h"
+#include "DiaryLunar.h"
 
 #include <ElPlus/ElIcons.h>
 #include <ElPlus/ElPainting.h>
@@ -249,6 +252,8 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         divider(),
         item(QStringLiteral("编辑器工具栏"), QStringLiteral("view.toolbar")),
         item(QStringLiteral("大纲"), QStringLiteral("view.outline")),
+        item(QStringLiteral("Word 分页视图"), QStringLiteral("view.pageView")),
+        item(QStringLiteral("自定义工具栏..."), QStringLiteral("view.customizeToolbar")),
         item(QStringLiteral("Markdown 实时预览"), QStringLiteral("view.markdownPreview")),
         item(QStringLiteral("护眼纸张"), QStringLiteral("view.warmPaper")),
         item(QStringLiteral("切换 Markdown 模式"), QStringLiteral("view.markdown")),
@@ -273,6 +278,7 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("日期时间"), QStringLiteral("insert.datetime")),
         item(QStringLiteral("日期"), QStringLiteral("insert.date")),
         item(QStringLiteral("时间"), QStringLiteral("insert.time")),
+        item(QStringLiteral("农历日期"), QStringLiteral("insert.lunarDate")),
         item(QStringLiteral("代码块"), QStringLiteral("insert.codeBlock")),
         item(QStringLiteral("符号 / 表情..."), QStringLiteral("insert.symbol")),
         item(QStringLiteral("图片..."), QStringLiteral("insert.image")),
@@ -321,6 +327,11 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("1.5 倍行距"), QStringLiteral("format.lineHeight150")),
         item(QStringLiteral("2 倍行距"), QStringLiteral("format.lineHeight200")),
         divider(),
+        item(QStringLiteral("格式刷"), QStringLiteral("format.painter")),
+        item(QStringLiteral("连续使用格式刷"), QStringLiteral("format.painterContinuous")),
+        item(QStringLiteral("转为繁体"), QStringLiteral("format.toTraditional")),
+        item(QStringLiteral("转为简体"), QStringLiteral("format.toSimplified")),
+        divider(),
         item(QStringLiteral("清除格式"), QStringLiteral("format.clear")),
     });
     menus.append({
@@ -343,6 +354,10 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("AI 写作助手"), QStringLiteral("tools.ai")),
         item(QStringLiteral("数学表达式计算..."), QStringLiteral("tools.calculator")),
         item(QStringLiteral("模板管理"), QStringLiteral("tools.templates")),
+        item(QStringLiteral("纸张管理"), QStringLiteral("tools.papers")),
+        item(QStringLiteral("样式管理"), QStringLiteral("tools.styles")),
+        item(QStringLiteral("人生月历"), QStringLiteral("tools.lifeCalendar")),
+        item(QStringLiteral("自定义工具栏"), QStringLiteral("view.customizeToolbar")),
         item(QStringLiteral("皮肤与主题"), QStringLiteral("tools.skins")),
         item(QStringLiteral("设置"), QStringLiteral("tools.settings")),
     });
@@ -685,8 +700,14 @@ void DiaryCalendarWidget::paintContent(QPainter* painter) {
             QColor color = inMonth ? skin.calendarDayText : skin.calendarOtherText;
             if (marked) color = skin.calendarMarkedText;
             if (selected) color = skin.calendarMarkedText;
-            ElPlus::drawText(painter, cell, QString::number(date.day()), font, elColor(color),
+            ElPlus::drawText(painter, QRectF(cell.left(), cell.top() + 1, cell.width(), 11),
+                             QString::number(date.day()), font, elColor(color),
                              int(Qt::AlignCenter));
+            const QString lunarDay = DiaryLunar::shortDayText(date);
+            if (!lunarDay.isEmpty() && cell.height() >= 14) {
+                ElPlus::drawText(painter, QRectF(cell.left(), cell.top() + 10, cell.width(), 8), lunarDay,
+                                 diaryFont(7), elColor(skin.calendarOtherText), int(Qt::AlignCenter), true);
+            }
             if (m_notebook != nullptr && !m_notebook->memosForDate(date).isEmpty()) {
                 painter->setPen(Qt::NoPen);
                 painter->setBrush(skin.accent);
@@ -700,6 +721,8 @@ void DiaryCalendarWidget::mouseMoveEvent(QMouseEvent* event) {
     const QDate date = dateAt(event->position());
     if (date != m_hoverDate) {
         m_hoverDate = date;
+        setToolTip(date.isValid() ? QStringLiteral("%1 · %2").arg(date.toString(QStringLiteral("yyyy-MM-dd")),
+                                                          DiaryLunar::fullText(date)) : QString());
         update();
     }
     ElWidget::mouseMoveEvent(event);
@@ -1365,6 +1388,7 @@ DiaryRichText::DiaryRichText(QWidget* parent) : ElRichText(QString(), parent) {
         editor()->viewport()->installEventFilter(this);
         editor()->setContextMenuPolicy(Qt::NoContextMenu);
     }
+    m_paper = defaultPapers().first();
     applyPageStyle();
     connect(ElTheme::notifier(), &ElThemeNotifier::changed, this, [this]() {
         applyPageStyle();
@@ -1375,6 +1399,20 @@ DiaryRichText::DiaryRichText(QWidget* parent) : ElRichText(QString(), parent) {
 void DiaryRichText::setWarmPaper(bool warm) {
     if (m_warmPaper == warm) return;
     m_warmPaper = warm;
+    const QList<DiaryPaperDef> papers = defaultPapers();
+    for (const DiaryPaperDef& paper : papers) {
+        if (paper.name == (warm ? QStringLiteral("护眼暖纸") : QStringLiteral("白色"))) {
+            m_paper = paper;
+            break;
+        }
+    }
+    applyPageStyle();
+    update();
+}
+
+void DiaryRichText::setPaper(const DiaryPaperDef& paper) {
+    m_paper = paper;
+    m_warmPaper = paper.name == QStringLiteral("护眼暖纸");
     applyPageStyle();
     update();
 }
@@ -1395,24 +1433,30 @@ void DiaryRichText::syncImageResources() {
 void DiaryRichText::applyPageStyle() {
     if (editor() == nullptr) return;
     const DiarySkinColors skin = DiarySkin::current();
-    const QColor page = m_warmPaper ? QColor(0xFD, 0xF6, 0xE3) : skin.pageBg;
+    const QColor page = paperBaseColor(m_paper);
     editor()->setStyleSheet(QStringLiteral(
-        "QTextEdit { background-color: %1; color: %2; border: none; "
-        "selection-background-color: %3; selection-color: %4; padding: 12px 18px 12px 44px; }"
-        "QScrollBar:vertical { background: %5; width: 14px; margin: 0; }"
-        "QScrollBar::handle:vertical { background: %6; border-radius: 6px; min-height: 32px; margin: 2px; }"
+        "QTextEdit { color: %1; border: none; "
+        "selection-background-color: %2; selection-color: %3; padding: 12px 18px 12px 44px; }"
+        "QScrollBar:vertical { background: %4; width: 14px; margin: 0; }"
+        "QScrollBar::handle:vertical { background: %5; border-radius: 6px; min-height: 32px; margin: 2px; }"
         "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
-        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: %5; }")
-        .arg(page.name(), skin.editorText.name(), skin.editorSelectionBg.name(),
+        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: %4; }")
+        .arg(skin.editorText.name(), skin.editorSelectionBg.name(),
              skin.editorSelectionText.name(), skin.scrollTrack.name(), skin.scrollThumb.name()));
     QFont font = diaryFont(14);
     editor()->document()->setDefaultFont(font);
     editor()->setFont(font);
     QPalette palette = editor()->palette();
     palette.setColor(QPalette::Text, skin.editorText);
-    palette.setColor(QPalette::Base, page);
+    if (m_paper.kind == QLatin1String("plain")) {
+        palette.setColor(QPalette::Base, page);
+    } else {
+        palette.setBrush(QPalette::Base, QBrush(renderPaperTile(m_paper, qBound(12, m_paper.spacing, 64))));
+    }
     palette.setColor(QPalette::Link, skin.linkColor);
     editor()->setPalette(palette);
+    editor()->viewport()->setPalette(palette);
+    editor()->viewport()->setAutoFillBackground(true);
     editor()->document()->setDocumentMargin(0);
     editor()->document()->setBaseUrl(m_baseDirectory.isEmpty()
                                          ? QUrl()
@@ -1425,8 +1469,7 @@ void DiaryRichText::layoutEditor() {
 
 void DiaryRichText::paintContent(QPainter* painter) {
     const DiarySkinColors skin = DiarySkin::current();
-    const QColor page = m_warmPaper ? QColor(0xFD, 0xF6, 0xE3) : skin.pageBg;
-    painter->fillRect(rect(), page);
+    painter->fillRect(rect(), paperBaseColor(m_paper));
     painter->setPen(QPen(skin.pageBorder, 1.0));
     painter->drawLine(QPointF(0, height() - 0.5), QPointF(width(), height() - 0.5));
 }
@@ -1477,36 +1520,54 @@ bool DiaryRichText::eventFilter(QObject* watched, QEvent* event) {
 DiaryFormatBar::DiaryFormatBar(QWidget* parent) : ElWidget(parent) {
     setMouseTracking(true);
     setFixedHeight(barHeight());
+    m_commands = defaultToolbarCommands();
+    m_styleSelect = new ElSelect(this);
+    m_styleSelect->setOptions(styleNames(defaultStyles()));
+    m_styleSelect->setValue(QStringLiteral("正文"));
+    connect(m_styleSelect, &ElSelect::valueChanged, this, [this](const QString& value) {
+        if (!value.isEmpty()) emit styleSelected(value);
+    });
+}
+
+void DiaryFormatBar::setCommands(const QStringList& commands) {
+    m_commands = commands;
+    m_scrollOffset = 0;
+    update();
+}
+
+void DiaryFormatBar::setStyleNames(const QStringList& names) {
+    if (m_styleSelect == nullptr) return;
+    QSignalBlocker blocker(m_styleSelect);
+    m_styleSelect->setOptions(names);
+}
+
+void DiaryFormatBar::setCurrentStyle(const QString& name) {
+    if (m_styleSelect == nullptr) return;
+    QSignalBlocker blocker(m_styleSelect);
+    m_styleSelect->setValue(name);
+}
+
+QString DiaryFormatBar::currentStyle() const {
+    return m_styleSelect != nullptr ? m_styleSelect->value() : QString();
+}
+
+void DiaryFormatBar::setPainterActive(bool active) {
+    if (m_painterActive == active) return;
+    m_painterActive = active;
+    update();
 }
 
 QList<QPair<QRectF, QString>> DiaryFormatBar::buttonRects() const {
-    struct Item { QString text; QString command; };
-    const QList<Item> items = {
-        {QStringLiteral("B"), QStringLiteral("format.bold")},
-        {QStringLiteral("I"), QStringLiteral("format.italic")},
-        {QStringLiteral("U"), QStringLiteral("format.underline")},
-        {QStringLiteral("S"), QStringLiteral("format.strike")},
-        {QStringLiteral("H1"), QStringLiteral("format.h1")},
-        {QStringLiteral("H2"), QStringLiteral("format.h2")},
-        {QStringLiteral("正文"), QStringLiteral("format.body")},
-        {QStringLiteral("左"), QStringLiteral("format.alignLeft")},
-        {QStringLiteral("中"), QStringLiteral("format.alignCenter")},
-        {QStringLiteral("右"), QStringLiteral("format.alignRight")},
-        {QStringLiteral("• 列表"), QStringLiteral("format.ul")},
-        {QStringLiteral("1. 列表"), QStringLiteral("format.ol")},
-        {QStringLiteral("字体"), QStringLiteral("format.font")},
-        {QStringLiteral("颜色"), QStringLiteral("format.color")},
-        {QStringLiteral("高亮"), QStringLiteral("format.highlight")},
-        {QStringLiteral("清除"), QStringLiteral("format.clear")},
-    };
     const QFont font = diaryFont(11);
     const QFontMetricsF metrics(font);
     QList<QPair<QRectF, QString>> result;
-    double x = 8;
-    for (const Item& item : items) {
-        const double w = metrics.horizontalAdvance(item.text) + 16;
-        result.append({QRectF(x, 3, w, height() - 6), item.command});
-        x += w + 2;
+    const double styleWidth = 116.0;
+    double x = 8.0 + styleWidth - m_scrollOffset;
+    for (const QString& command : m_commands) {
+        const QString label = toolbarCommandLabel(command);
+        const double w = metrics.horizontalAdvance(label) + 16.0;
+        result.append({QRectF(x, 4, w, height() - 8), command});
+        x += w + 2.0;
     }
     return result;
 }
@@ -1517,24 +1578,30 @@ void DiaryFormatBar::paintContent(QPainter* painter) {
     painter->setPen(QPen(skin.pageBorder, 1.0));
     painter->drawLine(QPointF(0, height() - 0.5), QPointF(width(), height() - 0.5));
     const QList<QPair<QRectF, QString>> rects = buttonRects();
-    const QStringList labels = {
-        QStringLiteral("B"), QStringLiteral("I"), QStringLiteral("U"), QStringLiteral("S"),
-        QStringLiteral("H1"), QStringLiteral("H2"), QStringLiteral("正文"), QStringLiteral("左"),
-        QStringLiteral("中"), QStringLiteral("右"), QStringLiteral("• 列表"),
-        QStringLiteral("1. 列表"), QStringLiteral("字体"), QStringLiteral("颜色"),
-        QStringLiteral("高亮"), QStringLiteral("清除"),
-    };
-    for (int i = 0; i < rects.size() && i < labels.size(); ++i) {
+    for (int i = 0; i < rects.size(); ++i) {
         const QRectF r = rects.at(i).first;
-        if (i == m_hover) {
-            ElPlus::paintBox(painter, r, elColor(skin.tagSelectedBg), elColor(QColor(0, 0, 0, 0)), 0, 3.0);
+        if (r.right() < 122 || r.left() > width()) continue;
+        const QString command = rects.at(i).second;
+        const bool painterActive = command == QLatin1String("format.painter") && m_painterActive;
+        if (i == m_hover || painterActive) {
+            ElPlus::paintBox(painter, r, elColor(painterActive ? skin.accent : skin.tagSelectedBg),
+                             elColor(QColor(0, 0, 0, 0)), 0, 3.0);
         }
         QFont font = diaryFont(11);
-        if (i == 0) font.setBold(true);
-        else if (i == 1) font.setItalic(true);
-        else if (i == 2) font.setUnderline(true);
-        else if (i == 3) font.setStrikeOut(true);
-        ElPlus::drawText(painter, r, labels.at(i), font, elColor(skin.attachText), int(Qt::AlignCenter));
+        if (command == QLatin1String("format.bold")) font.setBold(true);
+        else if (command == QLatin1String("format.italic")) font.setItalic(true);
+        else if (command == QLatin1String("format.underline")) font.setUnderline(true);
+        else if (command == QLatin1String("format.strike")) font.setStrikeOut(true);
+        ElPlus::drawText(painter, r, toolbarCommandLabel(command), font,
+                         elColor(painterActive ? QColor(255, 255, 255) : skin.attachText),
+                         int(Qt::AlignCenter));
+    }
+}
+
+void DiaryFormatBar::resizeEvent(QResizeEvent* event) {
+    ElWidget::resizeEvent(event);
+    if (m_styleSelect != nullptr) {
+        m_styleSelect->setGeometry(6, 0, 112, height());
     }
 }
 
@@ -1542,7 +1609,11 @@ void DiaryFormatBar::mouseMoveEvent(QMouseEvent* event) {
     int hover = -1;
     const QList<QPair<QRectF, QString>> rects = buttonRects();
     for (int i = 0; i < rects.size(); ++i) {
-        if (rects.at(i).first.contains(event->position())) { hover = i; break; }
+        const QRectF r = rects.at(i).first;
+        if (r.right() >= 122 && r.left() <= width() && r.contains(event->position())) {
+            hover = i;
+            break;
+        }
     }
     if (hover != m_hover) {
         m_hover = hover;
@@ -1555,7 +1626,9 @@ void DiaryFormatBar::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         const QList<QPair<QRectF, QString>> rects = buttonRects();
         for (int i = 0; i < rects.size(); ++i) {
-            if (rects.at(i).first.contains(event->position())) {
+            const QRectF r = rects.at(i).first;
+            if (r.right() < 122 || r.left() > width()) continue;
+            if (r.contains(event->position())) {
                 emit commandTriggered(rects.at(i).second);
                 event->accept();
                 return;
@@ -1563,6 +1636,29 @@ void DiaryFormatBar::mouseReleaseEvent(QMouseEvent* event) {
         }
     }
     ElWidget::mouseReleaseEvent(event);
+}
+
+void DiaryFormatBar::mouseDoubleClickEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton) {
+        const QList<QPair<QRectF, QString>> rects = buttonRects();
+        for (const auto& item : rects) {
+            if (item.second == QLatin1String("format.painter") && item.first.contains(event->position())) {
+                emit commandTriggered(QStringLiteral("format.painterContinuous"));
+                event->accept();
+                return;
+            }
+        }
+    }
+    ElWidget::mouseDoubleClickEvent(event);
+}
+
+void DiaryFormatBar::wheelEvent(QWheelEvent* event) {
+    const double totalWidth = buttonRects().isEmpty()
+        ? 0.0 : buttonRects().last().first.right() - m_scrollOffset + 8.0;
+    const double maxScroll = qMax(0.0, totalWidth - width());
+    m_scrollOffset = qBound(0, m_scrollOffset + (event->angleDelta().y() >= 0 ? -30 : 30), int(maxScroll));
+    update();
+    event->accept();
 }
 
 void DiaryFormatBar::leaveEvent(QEvent* event) {
@@ -1752,6 +1848,8 @@ DiaryEditorPane::DiaryEditorPane(QWidget* parent) : ElWidget(parent) {
     m_markdownEditor->setVisible(false);
     m_outline = new DiaryOutlineWidget(this);
     m_outline->setVisible(false);
+    m_pageView = new DiaryPageView(this);
+    m_pageView->setVisible(false);
     m_attachBar = new DiaryAttachBar(this);
     connect(m_tabBar, &DiaryTabBar::editRequested, this, &DiaryEditorPane::editRequested);
     connect(m_attachBar, &DiaryAttachBar::addTagRequested, this, &DiaryEditorPane::addTagRequested);
@@ -1772,17 +1870,20 @@ void DiaryEditorPane::layoutContent() {
     m_tabBar->setGeometry(0, 0, w, DiaryTabBar::barHeight());
     m_formatBar->setVisible(m_formatBarVisible);
     if (m_formatBarVisible) m_formatBar->setGeometry(0, 30, w, DiaryFormatBar::barHeight());
-    const int rulerY = m_formatBarVisible ? 60 : 34;
+    const int rulerY = m_formatBarVisible ? 30 + DiaryFormatBar::barHeight() + 2 : 34;
     m_ruler->setGeometry(0, rulerY, w, DiaryRuler::rulerHeight());
     const int pageTop = rulerY + 20;
     const int pageBottom = h - DiaryAttachBar::barHeight();
     const int outlineW = m_outlineVisible ? 170 : 0;
     const int contentW = qMax(40, w - outlineW);
     const int contentH = qMax(10, pageBottom - pageTop);
-    m_richText->setVisible(!m_markdownMode);
-    m_markdownEditor->setVisible(m_markdownMode);
+    const bool pageView = m_pageViewEnabled;
+    m_richText->setVisible(!m_markdownMode && !pageView);
+    m_markdownEditor->setVisible(m_markdownMode && !pageView);
+    m_pageView->setVisible(pageView);
     m_richText->setGeometry(0, pageTop, contentW, contentH);
     m_markdownEditor->setGeometry(0, pageTop, contentW, contentH);
+    m_pageView->setGeometry(0, pageTop, contentW, contentH);
     m_outline->setVisible(m_outlineVisible);
     if (m_outlineVisible) m_outline->setGeometry(contentW, pageTop, outlineW, contentH);
     m_attachBar->setGeometry(0, pageBottom, w, DiaryAttachBar::barHeight());
@@ -1814,6 +1915,23 @@ void DiaryEditorPane::setOutlineVisible(bool visible) {
 void DiaryEditorPane::setWarmPaper(bool warm) {
     m_richText->setWarmPaper(warm);
     m_markdownEditor->setWarmPaper(warm);
+}
+
+void DiaryEditorPane::setPaper(const DiaryPaperDef& paper) {
+    m_richText->setPaper(paper);
+    m_markdownEditor->setWarmPaper(paper.kind != QLatin1String("plain")
+                                   || paperBaseColor(paper) != QColor(255, 255, 255));
+    if (m_pageView != nullptr) m_pageView->setPaper(paper);
+}
+
+void DiaryEditorPane::setPageViewEnabled(bool enabled) {
+    if (m_pageViewEnabled == enabled) return;
+    m_pageViewEnabled = enabled;
+    layoutContent();
+}
+
+void DiaryEditorPane::setPageContent(const QString& html, const QString& baseDirectory, const DiaryPaperDef& paper) {
+    m_pageView->setHtml(html, baseDirectory, paper);
 }
 
 void DiaryEditorPane::resizeEvent(QResizeEvent* event) {
@@ -1868,6 +1986,7 @@ void DiaryEditorPane::setEntry(const DiaryEntry* entry) {
 void DiaryEditorPane::setZoomPercent(int percent) {
     m_richText->setZoomPercent(percent);
     m_markdownEditor->setZoomPercent(percent);
+    if (m_pageView != nullptr) m_pageView->setZoomPercent(percent);
 }
 
 void DiaryEditorPane::setAttachCounts(int links, int comments, int todos, int tags) {

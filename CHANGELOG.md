@@ -4,6 +4,34 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary：非云功能补齐（农历 / 人生月历 / 纸纹模板宏 / 自定义工具栏 / 样式 / 格式刷 / 简繁转换 / 图片编辑 / 分页视图）（2027-01-01）
+
+> 按「除云账号与远程同步外全部实现」要求补齐 eDiary 4.4.4 剩余本地功能；`ElPlusQt` 公共库与依赖不变，ElDiary 文件仍为 SQLite `.db`（`entries` 表新增可选 `paper` 列，旧库加载时自动识别并按空值兼容）。
+
+### 新增
+
+- **农历**：新增 `DiaryLunar`（1900-01-31 至 2100-12-31，1900–2100 农历月大小 / 闰月表）提供公历农历互转、日名 / 月名、节日（除夕 / 春节 / 元宵 / 龙抬头 / 端午 / 七夕 / 中元 / 中秋 / 重阳 / 寒衣 / 下元 / 腊八 / 小年与元旦等公历节日）、干支纪年、生肖、完整日期文本与整月年龄计算；侧栏迷你日历与日历页单元格显示农历日 / 节日（节日高亮），日历标题与悬停提示显示完整农历，插入菜单新增「农历日期」。
+- **人生月历**：`DiaryLifeCalendarWidget` / `DiaryLifeCalendarPanel`（100 年 × 12 个月，滚轮滚动，悬停查看已过 / 剩余月份，出生日期输入与持久化）；日历页新增「人生月历」按钮，工具菜单新增「人生月历」。
+- **纸纹管理器**：6 种内置纸张（白色 / 护眼暖纸 / 横线纸 / 方格纸 / 点阵纸 / 信纸）+ 自定义纸张（名称 / 类型 / 行距 / 底色 / 线色）新建 / 编辑 / 删除 / 预览 / 应用 / 设为默认；`DiaryRichText` 改用平铺纸纹（底色、横线、方格、点阵、信纸装订线）；纸张按条目保存在 SQLite `entries.paper`，旧库自动补列，未设置时跟随默认纸张。
+- **模板宏与模板管理**：10 个内置模板统一改用 `{{date}}` / `{{weekday}}` / `{{lunar}}` / `{{weather}}` / `{{quote}}` 等宏；`expandTemplateMacros` 支持 16 个英文宏 + 9 个中文别名（未知宏保留原样）；新增 `DiaryTemplateManager`（列表 / 名称 / 说明 / 内容 / 新建 / 保存 / 删除 / 插入 / 设为默认，内置模板受保护），模板选择器支持自定义模板与滚轮滚动。
+- **自定义工具栏与样式下拉**：格式工具栏左侧新增段落样式下拉（`ElSelect`，默认高度 32），新增 `DiaryFormatBar::setCommands / setStyleNames / setCurrentStyle / setPainterActive` 与横向滚轮滚动；`DiaryToolbarCustomize` 可勾选全部 27 个命令并恢复默认；格式栏默认 21 个命令、工具栏高度 32px。
+- **样式管理**：7 个内置样式（正文 / 标题 1–4 / 引用 / 代码块）+ `DiaryStyleManager` 自定义样式；`applyParagraphStyle` 富文本整段重置应用（标题级别、字号比例、粗斜下划线删除线、颜色、行距、对齐、引用缩进、代码字体与背景），Markdown 映射标题 / 引用 / 代码块。
+- **格式刷**：`startFormatPainter(continuous)` / `applyFormatPainterToSelection` / `cancelFormatPainter` 捕获字符与段落格式并应用到选区或光标词组；格式菜单 / 右键菜单 / 工具栏均提供单次与连续格式刷，格式刷激活时按钮高亮，`Esc` 取消。
+- **简繁转换**：新增 `DiaryChinese`（OpenCC 单字一对一首选映射生成并过滤非 BMP 目标，简→繁 2601 对、繁→简 2929 对）；`convertEditorText(bool)` 支持富文本与 Markdown 选区 / 整篇转换并保留字符格式；格式菜单与右键菜单新增「转为繁体 / 转为简体」。
+- **图片编辑器**：新增 `DiaryImageEditor`（裁剪选区、涂鸦画笔 4 色 / 6 档粗细、20 步撤销、旋转 90°、缩放、保存）；双击正文图片或右键「编辑图片...」打开，保存后回写原图并刷新文档图片资源。
+- **Word 分页视图**：新增 `DiaryPageView`（A4 794×1123、正文区 666×995、自动分页、纸纹背景、页码、滚动条、`Ctrl+滚轮` 缩放、`renderPage(page, scale)` 离屏渲染）与 `view.pageView` / `Ctrl+Shift+P` 切换、双击页面或 `Esc` 返回编辑；缩放与纸张变化同步刷新。
+- **测试与文档**：`tests/test_diary.cpp` 新增 `lunarChineseAndWidgets`（农历 / 简繁 / 模板宏 / 人生月历 / 管理器 / 图片编辑器）与 `windowExtrasPersistenceAndTools`（模板、纸张、样式、工具栏、格式刷、简繁转换、农历插入、分页视图、Markdown 映射、配置与条目纸张重开恢复），共 24 个 QtTest 函数（22 个用例 + init/initTestCase），QtCpp 4 套件 60 个测试函数（QtTest 汇总 66 项）；重拍 13 张 `artifacts/ediary-shots/`；同步 `AGENTS.md`、`src/ElPlus.QtCpp/README.md`、`src/ElPlus.QtCpp/diary/README.md`、`docs/STANDARDS.md` 变更记录。
+
+### 修复
+
+- 修复 `mergeFormatOnTextFragments` / `clearTextFragments` / `imageFragmentAt` 将 `QTextFragment::position()`（已是文档绝对位置）再次加上 `block.position()` 的问题，非首段落的整段格式、图片定位与样式应用不再错位。
+- 修复 `DiaryStyleManager::currentDef()` 编辑 / 保存时丢失未在表单展示的样式字段（`color` / `strikeOut` / `quote` / `code`）的问题。
+- 修复格式工具栏增高到 32px 后编辑区顶部布局偏移（期望值由 80 更新为 84，格式栏与标尺不再重叠）。
+
+### 已知取舍
+
+- 远程账号 / WebDAV / FTP / S3 云同步、会员与在线皮肤商店仍明确不做；分页视图为只读分页预览，点击 / 双击回到富文本或 Markdown 编辑；简繁转换为单字映射，不含词组级多候选；图片编辑器不含滤镜 / 文字标注。
+
 ## [未发布] · ElDiary：商用级编辑区与可靠性增强（2026-12-31）
 
 > 针对「真实可用、编辑区对标商用工具」要求，补齐富文本 / Markdown 编辑体验并修复可用性缺陷；`ElPlusQt` 公共 API 仅 `ElMarkdown` 新增 `setBaseDirectory` / `baseDirectory`（非破坏性），ElDiary 数据库格式仍为 SQLite `.db`。

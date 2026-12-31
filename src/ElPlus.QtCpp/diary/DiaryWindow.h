@@ -5,11 +5,14 @@
 #include "DiaryWidgets.h"
 
 #include <QColor>
+#include <QDate>
 #include <QFont>
 #include <QHash>
 #include <QPoint>
 #include <QString>
 #include <QStringList>
+#include <QTextBlockFormat>
+#include <QTextCharFormat>
 #include <QWidget>
 
 class QTimer;
@@ -127,6 +130,70 @@ public:
     /** @brief 计算数学表达式（+ - * / % 括号，支持全角括号与 × ÷）；ok 指示是否有效。 */
     double evaluateExpression(const QString& expression, bool* ok = nullptr) const;
 
+    /** @brief 设置 / 获取人生月历使用的出生日期（持久化到配置）。 */
+    void setBirthDate(const QDate& date);
+    QDate birthDate() const { return m_birthDate; }
+
+    /** @brief 全部模板名称（内置 10 个 + 自定义）。 */
+    QStringList templateNames() const;
+    /** @brief 新增或更新自定义模板（内置模板不可覆盖）；返回是否成功。 */
+    bool saveTemplate(const QString& name, const QString& description, const QString& content,
+                      QString* error = nullptr);
+    /** @brief 删除自定义模板；返回是否成功。 */
+    bool removeTemplate(const QString& name);
+    /** @brief 设置默认模板；返回是否成功。 */
+    bool setDefaultTemplate(const QString& name);
+    /** @brief 按名称应用模板（展开宏；空条目时新建，否则插入当前光标）。返回是否成功。 */
+    bool insertTemplate(const QString& name);
+    QString defaultTemplateName() const { return m_defaultTemplate; }
+
+    /** @brief 全部纸张 / 纸纹名称（内置 + 自定义）。 */
+    QStringList paperNames() const;
+    /** @brief 新增或更新自定义纸纹。 */
+    bool savePaper(const DiaryPaperDef& paper, QString* error = nullptr);
+    /** @brief 删除自定义纸纹。 */
+    bool removePaper(const QString& name);
+    /** @brief 设置默认纸张。 */
+    bool setDefaultPaper(const QString& name);
+    QString defaultPaperName() const { return m_defaultPaper; }
+    /** @brief 应用纸张到当前条目（写入条目并持久化）。 */
+    bool applyPaper(const QString& name);
+    /** @brief 当前条目实际使用的纸张名称。 */
+    QString currentPaperName() const;
+
+    /** @brief 全部段落样式名称。 */
+    QStringList styleNames() const;
+    /** @brief 新增或更新自定义段落样式。 */
+    bool saveStyle(const DiaryStyleDef& style, QString* error = nullptr);
+    /** @brief 删除自定义段落样式。 */
+    bool removeStyle(const QString& name);
+    /** @brief 应用段落样式到当前选区 / 段落（富文本整段重置应用，Markdown 映射标题 / 引用）。 */
+    void applyParagraphStyle(const QString& name);
+    QString currentStyleName() const { return m_currentStyle; }
+
+    /** @brief 设置编辑器工具栏显示的按钮命令并持久化。 */
+    void setToolbarCommands(const QStringList& commands);
+    QStringList toolbarCommands() const { return m_toolbarCommands; }
+    /** @brief 全部可选的工具栏命令与标签。 */
+    QList<QPair<QString, QString>> availableToolbarCommands() const;
+
+    /** @brief 启动格式刷：捕获当前选区 / 插入点的字符与段落格式；continuous 为 true 时连续使用。 */
+    bool startFormatPainter(bool continuous = false);
+    /** @brief 把格式刷捕获的格式应用到当前选区（或光标所在词组 / 段落）。 */
+    bool applyFormatPainterToSelection();
+    void cancelFormatPainter();
+    bool formatPainterActive() const { return m_painterActive; }
+    bool formatPainterContinuous() const { return m_painterContinuous; }
+
+    /** @brief 把当前编辑器选中文本（无选区时整篇正文）转换为繁体 / 简体；返回处理的文本长度。 */
+    int convertEditorText(bool toTraditional);
+
+    /** @brief 开关 Word 风格分页视图（只读，双层渲染 A4 页面）。 */
+    void setPageViewEnabled(bool enabled);
+    bool pageViewEnabled() const;
+    DiaryPageView* pageView() const;
+    int pageCount() const;
+
     /** @brief 为当前条目添加链接附件（写入附件列表与正文链接）。 */
     QString addLinkAttachment(const QString& name, const QString& target);
     /** @brief 为当前条目添加批注。 */
@@ -195,6 +262,13 @@ private:
     void showEntryContextMenu(const QString& entryId, const QPoint& globalPos);
     void showMoreMenu(const QPoint& globalPos);
     void showTemplateDialog();
+    void showTemplateManager();
+    void showPaperManager();
+    void showStyleManager();
+    void showToolbarCustomizeDialog();
+    void showLifeCalendarDialog();
+    void showImageEditor(const QString& path);
+    void refreshPageView();
     void showSkinDialog();
     void showTimelineDialog();
     void showPastTodayDialog();
@@ -242,6 +316,9 @@ private:
     void indentMarkdown(bool outdent);
     bool handleMarkdownReturn();
     void applyPaperStyle();
+    DiaryPaperDef currentPaperDef() const;
+    void applyPaperToEntry(DiaryEntry* entry) const;
+    DiaryTemplateContext templateContext() const;
     void insertImageFromClipboard();
     void showImageSizeDialog();
     void readAloud(const QString& text);
@@ -282,6 +359,11 @@ private:
     bool m_markdownPreview = true;
     bool m_outlineVisible = false;
     bool m_syncingZoom = false;
+    bool m_painterActive = false;
+    bool m_painterContinuous = false;
+    bool m_painterHasBlock = false;
+    QTextCharFormat m_painterCharFormat;
+    QTextBlockFormat m_painterBlockFormat;
     int m_zoom = 100;
     QDateTime m_lastBackupTime;
     QString m_lastFindText;
@@ -289,6 +371,16 @@ private:
     int m_contextImagePosition = -1;
     QHash<QString, int> m_cursorMemory;
     QHash<QString, int> m_scrollMemory;
+    QList<DiaryTemplateDef> m_templates = defaultTemplates();
+    QList<DiaryPaperDef> m_papers = defaultPapers();
+    QList<DiaryStyleDef> m_styles = defaultStyles();
+    QStringList m_toolbarCommands = defaultToolbarCommands();
+    QString m_defaultTemplate = QStringLiteral("空白日记");
+    QString m_defaultPaper = QStringLiteral("白色");
+    QString m_currentPaperName;
+    QString m_currentStyle = QStringLiteral("正文");
+    QString m_weatherText = QStringLiteral("晴");
+    QDate m_birthDate;
 
     QTimer* m_saveTimer = nullptr;
     QTimer* m_forceSaveTimer = nullptr;

@@ -14,6 +14,7 @@
 #include <QString>
 
 class QPainter;
+class QWheelEvent;
 
 namespace DiaryUi {
 
@@ -88,6 +89,7 @@ public:
 signals:
     void entryActivated(const QString& entryId);
     void memoRequested(const QDate& date);
+    void lifeCalendarRequested();
 
 protected:
     void paintContent(QPainter* painter) override;
@@ -102,6 +104,7 @@ private:
     QRectF nextRect() const;
     QRectF todayRect() const;
     QRectF memoRect() const;
+    QRectF lifeCalendarRect() const;
 
     const DiaryNotebook* m_notebook = nullptr;
     int m_year = 2023;
@@ -233,6 +236,9 @@ class DiaryTemplatePicker : public ElPlus::ElWidget {
     Q_OBJECT
 public:
     explicit DiaryTemplatePicker(QWidget* parent = nullptr);
+    /** @brief 自定义模板列表（名称, 说明）；为空时使用内置 10 个模板。 */
+    void setItems(const QList<QPair<QString, QString>>& items);
+    QList<QPair<QString, QString>> items() const;
     QStringList templates() const;
     QSize sizeHint() const override { return QSize(360, 444); }
 
@@ -244,10 +250,14 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void leaveEvent(QEvent* event) override;
+    void wheelEvent(QWheelEvent* event) override;
 
 private:
     QList<QRectF> itemRects() const;
+    void clampScroll();
     int m_hover = -1;
+    int m_scroll = 0;
+    QList<QPair<QString, QString>> m_items;
 };
 
 /** @brief 皮肤选择器内容（放入 ElDialog）。 */

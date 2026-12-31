@@ -1,5 +1,6 @@
 #include "DiaryPages.h"
 #include "DiaryWidgets.h"
+#include "DiaryLunar.h"
 
 #include <ElPlus/ElEnums.h>
 #include <ElPlus/ElIcons.h>
@@ -465,6 +466,10 @@ QRectF DiaryCalendarPage::memoRect() const {
     return QRectF(width() - 286, 24, 118, 26);
 }
 
+QRectF DiaryCalendarPage::lifeCalendarRect() const {
+    return QRectF(width() - 412, 24, 104, 26);
+}
+
 QDate DiaryCalendarPage::dateAt(const QPointF& pos) const {
     const double gridLeft = 28;
     const double gridTop = 92;
@@ -484,8 +489,10 @@ void DiaryCalendarPage::paintContent(QPainter* painter) {
     painter->fillRect(rect(), skin.panelBg);
     ElPlus::drawText(painter, QRectF(28, 20, 300, 30), QStringLiteral("日历"), pageFont(20, 700),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
+    const QDate lunarDate = m_hoverDate.isValid() ? m_hoverDate : m_selectedDate;
+    const QString lunarText = lunarDate.isValid() ? QStringLiteral(" · %1").arg(DiaryLunar::fullText(lunarDate)) : QString();
     ElPlus::drawText(painter, QRectF(28, 48, width() - 240, 18),
-                     QStringLiteral("%1年 %2月").arg(m_year).arg(m_month), pageFont(12, 600),
+                     QStringLiteral("%1年 %2月%3").arg(m_year).arg(m_month).arg(lunarText), pageFont(12, 600),
                      elColor(skin.accent), int(Qt::AlignLeft | Qt::AlignVCenter));
 
     auto drawNav = [&](const QRectF& r, const QString& text) {
@@ -498,6 +505,10 @@ void DiaryCalendarPage::paintContent(QPainter* painter) {
     const QRectF memoButton = memoRect();
     ElPlus::paintBox(painter, memoButton, elColor(skin.cardBg), elColor(skin.cardBorder), 1.0, 4.0);
     ElPlus::drawText(painter, memoButton, QStringLiteral("＋ 添加备忘"), pageFont(11), elColor(skin.panelText),
+                     int(Qt::AlignCenter));
+    const QRectF lifeButton = lifeCalendarRect();
+    ElPlus::paintBox(painter, lifeButton, elColor(skin.cardBg), elColor(skin.cardBorder), 1.0, 4.0);
+    ElPlus::drawText(painter, lifeButton, QStringLiteral("人生月历"), pageFont(11), elColor(skin.panelText),
                      int(Qt::AlignCenter));
 
     const double gridLeft = 28;
@@ -532,6 +543,15 @@ void DiaryCalendarPage::paintContent(QPainter* painter) {
                              QString::number(date.day()), pageFont(11, inMonth ? 600 : 400),
                              elColor(inMonth ? skin.panelText : skin.panelMuted),
                              int(Qt::AlignLeft | Qt::AlignVCenter));
+            const QString lunarDay = DiaryLunar::shortDayText(date);
+            if (!lunarDay.isEmpty()) {
+                const bool isFestival = !DiaryLunar::festival(date).isEmpty();
+                ElPlus::drawText(painter, QRectF(cell.right() - 58, cell.top() + 4, 52, 16), lunarDay,
+                                 pageFont(9, isFestival ? 600 : 400),
+                                 elColor(isFestival ? skin.accent
+                                                    : (inMonth ? skin.panelMuted : skin.rulerMark)),
+                                 int(Qt::AlignRight | Qt::AlignVCenter), true);
+            }
             if (m_notebook != nullptr && inMonth) {
                 const QList<const DiaryEntry*> entries = m_notebook->entriesForDate(date);
                 int linesUsed = 0;
@@ -560,6 +580,9 @@ void DiaryCalendarPage::mouseMoveEvent(QMouseEvent* event) {
     const QDate date = dateAt(event->position());
     if (date != m_hoverDate) {
         m_hoverDate = date;
+        setToolTip(date.isValid() ? QStringLiteral("%1 %2 · %3").arg(date.toString(QStringLiteral("yyyy-MM-dd")),
+                                                           DiaryLunar::shortDayText(date), DiaryLunar::fullText(date))
+                                  : QString());
         update();
     }
     ElWidget::mouseMoveEvent(event);
@@ -589,6 +612,11 @@ void DiaryCalendarPage::mouseReleaseEvent(QMouseEvent* event) {
         }
         if (memoRect().contains(event->position())) {
             emit memoRequested(m_selectedDate.isValid() ? m_selectedDate : QDate::currentDate());
+            event->accept();
+            return;
+        }
+        if (lifeCalendarRect().contains(event->position())) {
+            emit lifeCalendarRequested();
             event->accept();
             return;
         }
@@ -994,16 +1022,36 @@ DiaryTemplatePicker::DiaryTemplatePicker(QWidget* parent) : ElWidget(parent) {
     setMinimumSize(340, 436);
 }
 
+void DiaryTemplatePicker::setItems(const QList<QPair<QString, QString>>& items) {
+    m_items = items;
+    clampScroll();
+    update();
+}
+
+void DiaryTemplatePicker::clampScroll() {
+    const int contentHeight = items().size() * 42 + 16;
+    m_scroll = qBound(0, m_scroll, qMax(0, contentHeight - height()));
+}
+
+QList<QPair<QString, QString>> DiaryTemplatePicker::items() const {
+    if (!m_items.isEmpty()) return m_items;
+    QList<QPair<QString, QString>> defaults;
+    for (int i = 0; i < templateCount(); ++i) defaults.append({templateListName(i), templateListDesc(i)});
+    return defaults;
+}
+
 QStringList DiaryTemplatePicker::templates() const {
     QStringList names;
-    for (int i = 0; i < templateCount(); ++i) names.append(templateListName(i));
+    for (const auto& item : items()) names.append(item.first);
     return names;
 }
 
 QList<QRectF> DiaryTemplatePicker::itemRects() const {
     QList<QRectF> rects;
-    for (int i = 0; i < templateCount(); ++i) {
-        rects.append(QRectF(8, 8 + i * 42, width() - 16, 38));
+    const QList<QPair<QString, QString>> list = items();
+    rects.reserve(list.size());
+    for (int i = 0; i < list.size(); ++i) {
+        rects.append(QRectF(8, 8 - m_scroll + i * 42, width() - 16, 38));
     }
     return rects;
 }
@@ -1011,20 +1059,25 @@ QList<QRectF> DiaryTemplatePicker::itemRects() const {
 void DiaryTemplatePicker::paintContent(QPainter* painter) {
     const DiarySkinColors skin = DiarySkin::current();
     painter->fillRect(rect(), skin.dialogBg);
+    const QList<QPair<QString, QString>> list = items();
     const QList<QRectF> rects = itemRects();
-    for (int i = 0; i < rects.size(); ++i) {
+    painter->save();
+    painter->setClipRect(rect());
+    for (int i = 0; i < rects.size() && i < list.size(); ++i) {
         const QRectF r = rects.at(i);
+        if (r.bottom() < 0 || r.top() > height()) continue;
         const bool hover = i == m_hover;
         ElPlus::paintBox(painter, r, elColor(hover ? skin.tagSelectedBg : skin.cardBg),
                          elColor(skin.cardBorder), 1.0, 4.0);
         pageIcon(painter, QRectF(r.left() + 10, r.top() + 11, 16, 16), QStringLiteral("document"), skin.accent);
         ElPlus::drawText(painter, QRectF(r.left() + 34, r.top() + 3, r.width() - 44, 18),
-                         templateListName(i), pageFont(12, 600), elColor(skin.panelText),
+                         list.at(i).first, pageFont(12, 600), elColor(skin.panelText),
                          int(Qt::AlignLeft | Qt::AlignVCenter));
         ElPlus::drawText(painter, QRectF(r.left() + 34, r.top() + 19, r.width() - 44, 16),
-                         templateListDesc(i), pageFont(10), elColor(skin.panelMuted),
+                         list.at(i).second, pageFont(10), elColor(skin.panelMuted),
                          int(Qt::AlignLeft | Qt::AlignVCenter), true);
     }
+    painter->restore();
 }
 
 void DiaryTemplatePicker::mouseMoveEvent(QMouseEvent* event) {
@@ -1060,6 +1113,14 @@ void DiaryTemplatePicker::leaveEvent(QEvent* event) {
         update();
     }
     ElWidget::leaveEvent(event);
+}
+
+void DiaryTemplatePicker::wheelEvent(QWheelEvent* event) {
+    const int step = event->angleDelta().y() > 0 ? -42 * 2 : 42 * 2;
+    m_scroll += step;
+    clampScroll();
+    update();
+    event->accept();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

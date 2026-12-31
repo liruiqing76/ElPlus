@@ -10,7 +10,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**库本身只依赖 Qt 6 官方模块（Co
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
 - 24 页 Demo + 58 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
-- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图；Word 风格富文本 + Markdown 双模式 / 字体颜色行距缩进 / 打印预览 / 导出图片 PDF / 大纲 / 附件 / 日历备忘 / SQLite 本地存储（`.db`，字段级加密）/ 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` MCP 服务端，详见 [diary/README.md](diary/README.md)）
+- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图；Word 风格富文本 + Markdown 双模式 / 样式下拉 / 自定义工具栏 / 格式刷 / 简繁转换 / 图片编辑器 / Word 分页视图 / 农历与人生月历 / 纸纹与模板宏管理 / 字体颜色行距缩进 / 打印预览 / 导出图片 PDF / 大纲 / 附件 / 日历备忘 / SQLite 本地存储（`.db`，字段级加密）/ 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` MCP 服务端，详见 [diary/README.md](diary/README.md)）
 
 ## 目录结构
 
@@ -44,7 +44,7 @@ src/ElPlus.QtCpp/
     test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
     test_widgets.cpp             # 131 个工厂（121 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
     test_behavior.cpp            # 25 个测试函数（汇总 27 项）
-    test_diary.cpp               # ElDiary 22 个测试函数（20 个用例 + init/cleanup）
+    test_diary.cpp               # ElDiary 24 个测试函数（22 个用例 + init/initTestCase）
     diary/DiaryMcp.cpp           # ElDiaryMcp：stdio MCP 服务端（11 工具读写 SQLite .db）
 ```
 
@@ -144,7 +144,7 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
   内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
-- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（22 函数：20 个 ElDiary 用例 + init/cleanup）共 58 个测试函数（QtTest 汇总 64 项）全部通过。
+- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（24 函数：22 个 ElDiary 用例 + init/initTestCase）共 60 个测试函数（QtTest 汇总 66 项）全部通过。
 
 ## 已知取舍
 

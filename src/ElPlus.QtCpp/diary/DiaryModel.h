@@ -59,6 +59,7 @@ struct DiaryEntry {
     bool deleted = false;
     bool starred = false;
     bool document = false;
+    QString paper;          ///< 条目的纸张 / 纸纹名称（空字符串表示跟随默认纸张）
 
     /** @brief 条目所属日期（按创建时间）。 */
     QDate date() const { return created.date(); }

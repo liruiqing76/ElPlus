@@ -1,5 +1,9 @@
 #include "DiaryWindow.h"
 #include "DiaryDialogs.h"
+#include "DiaryChinese.h"
+#include "DiaryExtras.h"
+#include "DiaryLunar.h"
+#include "DiaryTools.h"
 
 #include <ElPlus/ElFeedback.h>
 #include <ElPlus/ElOverlay.h>
@@ -37,6 +41,8 @@
 #include <QResizeEvent>
 #include <QSaveFile>
 #include <QScrollBar>
+#include <QSet>
+#include <QSet>
 #include <QSignalBlocker>
 #include <QTextBlock>
 #include <QTextBlockFormat>
@@ -351,7 +357,7 @@ void mergeFormatOnTextFragments(const QTextBlock& block, const QTextCharFormat& 
     for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
         const QTextFragment fragment = it.fragment();
         if (!fragment.isValid() || fragment.charFormat().isImageFormat()) continue;
-        const int start = block.position() + fragment.position();
+        const int start = fragment.position();
         QTextCursor cursor(document);
         cursor.setPosition(start);
         cursor.setPosition(start + fragment.length(), QTextCursor::KeepAnchor);
@@ -366,7 +372,7 @@ void clearTextFragments(const QTextBlock& block) {
     for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
         const QTextFragment fragment = it.fragment();
         if (!fragment.isValid() || fragment.charFormat().isImageFormat()) continue;
-        const int start = block.position() + fragment.position();
+        const int start = fragment.position();
         QTextCursor cursor(document);
         cursor.setPosition(start);
         cursor.setPosition(start + fragment.length(), QTextCursor::KeepAnchor);
@@ -580,7 +586,7 @@ QTextFragment imageFragmentAt(QTextDocument* document, int position, int* fragme
     for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
         const QTextFragment fragment = it.fragment();
         if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
-        const int start = block.position() + fragment.position();
+        const int start = fragment.position();
         const int end = start + fragment.length();
         if (position >= start && position <= end) {
             if (fragmentStart != nullptr) *fragmentStart = start;
@@ -799,6 +805,8 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
             if (!m_contextImagePath.isEmpty()) showImageViewer(m_contextImagePath);
         } else if (command == QLatin1String("editor.imageSize")) {
             showImageSizeDialog();
+        } else if (command == QLatin1String("editor.imageEdit")) {
+            if (!m_contextImagePath.isEmpty()) showImageEditor(m_contextImagePath);
         } else if (command == QLatin1String("editor.openLink")) {
             if (!m_contextLinkUrl.isEmpty()) QDesktopServices::openUrl(QUrl(m_contextLinkUrl));
         } else if (command == QLatin1String("editor.copyLink")) {
@@ -865,19 +873,20 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
 
     connect(m_editorPane, &DiaryEditorPane::editRequested, this, &DiaryWindow::focusEditor);
     connect(m_editorPane, &DiaryEditorPane::addTagRequested, this, &DiaryWindow::addTagDialog);
-    connect(m_editorPane, &DiaryEditorPane::paperRequested, this, [this]() {
-        m_warmPaper = !m_warmPaper;
-        applyPaperStyle();
-        m_settingsPage->setWarmPaper(m_warmPaper);
-        saveConfig();
-        ElMessage::info(m_warmPaper ? QStringLiteral("已切换为护眼纸张") : QStringLiteral("已切换为白色纸张"),
-                        1200, this);
-    });
+    connect(m_editorPane, &DiaryEditorPane::paperRequested, this, &DiaryWindow::showPaperManager);
     connect(m_editorPane, &DiaryEditorPane::templateRequested, this, &DiaryWindow::showTemplateDialog);
     connect(m_editorPane, &DiaryEditorPane::linkRequested, this, &DiaryWindow::insertLinkDialog);
     connect(m_editorPane, &DiaryEditorPane::commentRequested, this, &DiaryWindow::addCommentDialog);
     connect(m_editorPane, &DiaryEditorPane::todoRequested, this, &DiaryWindow::insertTodo);
     connect(m_editorPane->formatBar(), &DiaryFormatBar::commandTriggered, this, &DiaryWindow::handleCommand);
+    connect(m_editorPane->formatBar(), &DiaryFormatBar::styleSelected, this, &DiaryWindow::applyParagraphStyle);
+    m_editorPane->formatBar()->setCommands(m_toolbarCommands);
+    m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
+    m_editorPane->formatBar()->setCurrentStyle(m_currentStyle);
+    connect(m_editorPane->pageView(), &DiaryPageView::editRequested, this, [this]() {
+        setPageViewEnabled(false);
+        focusEditor();
+    });
     connect(m_editorPane->outline(), &DiaryOutlineWidget::headingActivated, this, &DiaryWindow::onOutlineHeadingActivated);
 
     DiaryRichText* rich = m_editorPane->richText();
@@ -902,6 +911,7 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
     connect(m_docsPage, &DiaryDocsPage::entryActivated, this, [this](const QString& id) { openEntry(id, true); });
     connect(m_calendarPage, &DiaryCalendarPage::entryActivated, this, [this](const QString& id) { openEntry(id, true); });
     connect(m_calendarPage, &DiaryCalendarPage::memoRequested, this, &DiaryWindow::onMemoRequested);
+    connect(m_calendarPage, &DiaryCalendarPage::lifeCalendarRequested, this, &DiaryWindow::showLifeCalendarDialog);
     connect(m_syncPage, &DiarySyncPage::syncRequested, this, [this]() {
         const int merged = syncToFolder();
         if (merged >= 0) {
@@ -931,8 +941,9 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
         saveConfig();
     });
     connect(m_settingsPage, &DiarySettingsPage::warmPaperToggled, this, [this](bool on) {
+        applyPaper(on ? QStringLiteral("护眼暖纸") : QStringLiteral("白色"));
         m_warmPaper = on;
-        applyPaperStyle();
+        m_settingsPage->setWarmPaper(on);
         saveConfig();
     });
     connect(m_settingsPage, &DiarySettingsPage::passwordRequested, this, &DiaryWindow::passwordDialog);
@@ -945,6 +956,7 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
     m_settingsPage->setCurrentSkin(DiarySkin::currentName());
     m_settingsPage->setAutoSave(m_autoSave);
     m_settingsPage->setEditorToolbar(m_editorToolbar);
+    m_editorPane->setPaper(currentPaperDef());
     setPage(QStringLiteral("diary"));
     layoutChildren();
 }
@@ -963,7 +975,11 @@ QString DiaryWindow::attachmentsRoot() const {
 
 void DiaryWindow::loadConfig() {
     const QString path = configPath();
-    if (path.isEmpty() || !QFile::exists(path)) return;
+    if (path.isEmpty() || !QFile::exists(path)) {
+        m_editorPane->formatBar()->setCommands(m_toolbarCommands);
+        m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
+        return;
+    }
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return;
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
@@ -986,13 +1002,103 @@ void DiaryWindow::loadConfig() {
     m_zoom = qBound(50, root.value(QStringLiteral("zoom")).toInt(100), 200);
     m_syncFolder = root.value(QStringLiteral("syncFolder")).toString();
     m_lastSync = root.value(QStringLiteral("lastSync")).toString(QStringLiteral("尚未同步"));
+    m_weatherText = root.value(QStringLiteral("weatherText")).toString(QStringLiteral("晴"));
+    if (m_weatherText.trimmed().isEmpty()) m_weatherText = QStringLiteral("晴");
     const QByteArray geometry = QByteArray::fromBase64(root.value(QStringLiteral("geometry")).toString().toLatin1());
     if (!geometry.isEmpty()) restoreGeometry(geometry);
+
+    // 自定义模板
+    m_templates = defaultTemplates();
+    for (const QJsonValue& value : root.value(QStringLiteral("templates")).toArray()) {
+        const QJsonObject item = value.toObject();
+        DiaryTemplateDef def;
+        def.name = item.value(QStringLiteral("name")).toString().trimmed();
+        def.description = item.value(QStringLiteral("description")).toString();
+        def.content = item.value(QStringLiteral("content")).toString();
+        def.builtIn = false;
+        if (def.name.isEmpty()) continue;
+        bool updated = false;
+        for (DiaryTemplateDef& existing : m_templates) {
+            if (existing.name == def.name && !existing.builtIn) { existing = def; updated = true; break; }
+        }
+        if (!updated && findTemplate(m_templates, def.name) == nullptr) m_templates.append(def);
+    }
+    m_defaultTemplate = root.value(QStringLiteral("defaultTemplate")).toString(QStringLiteral("空白日记"));
+    if (findTemplate(m_templates, m_defaultTemplate) == nullptr && !m_templates.isEmpty()) {
+        m_defaultTemplate = m_templates.first().name;
+    }
+
+    // 自定义纸张
+    m_papers = defaultPapers();
+    for (const QJsonValue& value : root.value(QStringLiteral("papers")).toArray()) {
+        const QJsonObject item = value.toObject();
+        DiaryPaperDef paper;
+        paper.name = item.value(QStringLiteral("name")).toString().trimmed();
+        paper.kind = item.value(QStringLiteral("kind")).toString(QStringLiteral("plain"));
+        paper.baseColor = item.value(QStringLiteral("baseColor")).toString(QStringLiteral("#FFFFFF"));
+        paper.lineColor = item.value(QStringLiteral("lineColor")).toString(QStringLiteral("#D9E2EC"));
+        paper.spacing = qBound(8, item.value(QStringLiteral("spacing")).toInt(28), 64);
+        paper.builtIn = false;
+        if (paper.name.isEmpty()) continue;
+        bool updated = false;
+        for (DiaryPaperDef& existing : m_papers) {
+            if (existing.name == paper.name && !existing.builtIn) { existing = paper; updated = true; break; }
+        }
+        if (!updated && findPaper(m_papers, paper.name) == nullptr) m_papers.append(paper);
+    }
+    m_defaultPaper = root.value(QStringLiteral("defaultPaper")).toString(
+        m_warmPaper ? QStringLiteral("护眼暖纸") : QStringLiteral("白色"));
+    if (findPaper(m_papers, m_defaultPaper) == nullptr && !m_papers.isEmpty()) m_defaultPaper = m_papers.first().name;
+
+    // 自定义段落样式
+    m_styles = defaultStyles();
+    for (const QJsonValue& value : root.value(QStringLiteral("styles")).toArray()) {
+        const QJsonObject item = value.toObject();
+        DiaryStyleDef style;
+        style.name = item.value(QStringLiteral("name")).toString().trimmed();
+        style.headingLevel = qBound(0, item.value(QStringLiteral("headingLevel")).toInt(0), 4);
+        style.fontScale = qBound(0.6, item.value(QStringLiteral("fontScale")).toDouble(1.0), 3.0);
+        style.bold = item.value(QStringLiteral("bold")).toBool(false);
+        style.italic = item.value(QStringLiteral("italic")).toBool(false);
+        style.underline = item.value(QStringLiteral("underline")).toBool(false);
+        style.strikeOut = item.value(QStringLiteral("strikeOut")).toBool(false);
+        style.alignment = qBound(0, item.value(QStringLiteral("alignment")).toInt(0), 2);
+        style.color = item.value(QStringLiteral("color")).toString();
+        style.lineHeight = qBound(80.0, item.value(QStringLiteral("lineHeight")).toDouble(135.0), 300.0);
+        style.quote = item.value(QStringLiteral("quote")).toBool(false);
+        style.code = item.value(QStringLiteral("code")).toBool(false);
+        style.builtIn = false;
+        if (style.name.isEmpty()) continue;
+        bool updated = false;
+        for (DiaryStyleDef& existing : m_styles) {
+            if (existing.name == style.name && !existing.builtIn) { existing = style; updated = true; break; }
+        }
+        if (!updated && findStyle(m_styles, style.name) == nullptr) m_styles.append(style);
+    }
+
+    // 自定义工具栏
+    m_toolbarCommands = defaultToolbarCommands();
+    const QJsonArray commandArray = root.value(QStringLiteral("toolbarCommands")).toArray();
+    if (!commandArray.isEmpty()) {
+        QSet<QString> known;
+        for (const auto& item : allToolbarCommands()) known.insert(item.first);
+        QStringList loaded;
+        for (const QJsonValue& value : commandArray) {
+            const QString command = value.toString();
+            if (known.contains(command) && !loaded.contains(command)) loaded.append(command);
+        }
+        if (!loaded.isEmpty()) m_toolbarCommands = loaded;
+    }
+    m_birthDate = QDate::fromString(root.value(QStringLiteral("birthDate")).toString(), QStringLiteral("yyyy-MM-dd"));
+
     m_sidebar->setSectionsVisible(m_showCalendar, m_showTags, m_showTree);
     m_editorPane->setFormatBarVisible(m_editorToolbar);
     m_editorPane->setOutlineVisible(m_outlineVisible);
-    m_editorPane->setWarmPaper(m_warmPaper);
     m_editorPane->markdownEditor()->setPreviewVisible(m_markdownPreview);
+    m_editorPane->formatBar()->setCommands(m_toolbarCommands);
+    m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
+    m_editorPane->formatBar()->setCurrentStyle(m_currentStyle);
+    m_settingsPage->setWarmPaper(m_warmPaper);
 }
 
 void DiaryWindow::saveConfig() const {
@@ -1015,6 +1121,54 @@ void DiaryWindow::saveConfig() const {
     root.insert(QStringLiteral("zoom"), m_zoom);
     root.insert(QStringLiteral("syncFolder"), m_syncFolder);
     root.insert(QStringLiteral("lastSync"), m_lastSync);
+    root.insert(QStringLiteral("weatherText"), m_weatherText);
+    root.insert(QStringLiteral("defaultTemplate"), m_defaultTemplate);
+    root.insert(QStringLiteral("defaultPaper"), m_defaultPaper);
+    if (m_birthDate.isValid()) root.insert(QStringLiteral("birthDate"), m_birthDate.toString(QStringLiteral("yyyy-MM-dd")));
+    QJsonArray templateArray;
+    for (const DiaryTemplateDef& def : m_templates) {
+        if (def.builtIn) continue;
+        QJsonObject item;
+        item.insert(QStringLiteral("name"), def.name);
+        item.insert(QStringLiteral("description"), def.description);
+        item.insert(QStringLiteral("content"), def.content);
+        templateArray.append(item);
+    }
+    root.insert(QStringLiteral("templates"), templateArray);
+    QJsonArray paperArray;
+    for (const DiaryPaperDef& paper : m_papers) {
+        if (paper.builtIn) continue;
+        QJsonObject item;
+        item.insert(QStringLiteral("name"), paper.name);
+        item.insert(QStringLiteral("kind"), paper.kind);
+        item.insert(QStringLiteral("baseColor"), paper.baseColor);
+        item.insert(QStringLiteral("lineColor"), paper.lineColor);
+        item.insert(QStringLiteral("spacing"), paper.spacing);
+        paperArray.append(item);
+    }
+    root.insert(QStringLiteral("papers"), paperArray);
+    QJsonArray styleArray;
+    for (const DiaryStyleDef& style : m_styles) {
+        if (style.builtIn) continue;
+        QJsonObject item;
+        item.insert(QStringLiteral("name"), style.name);
+        item.insert(QStringLiteral("headingLevel"), style.headingLevel);
+        item.insert(QStringLiteral("fontScale"), style.fontScale);
+        item.insert(QStringLiteral("bold"), style.bold);
+        item.insert(QStringLiteral("italic"), style.italic);
+        item.insert(QStringLiteral("underline"), style.underline);
+        item.insert(QStringLiteral("strikeOut"), style.strikeOut);
+        item.insert(QStringLiteral("alignment"), style.alignment);
+        item.insert(QStringLiteral("color"), style.color);
+        item.insert(QStringLiteral("lineHeight"), style.lineHeight);
+        item.insert(QStringLiteral("quote"), style.quote);
+        item.insert(QStringLiteral("code"), style.code);
+        styleArray.append(item);
+    }
+    root.insert(QStringLiteral("styles"), styleArray);
+    QJsonArray commandArray;
+    for (const QString& command : m_toolbarCommands) commandArray.append(command);
+    root.insert(QStringLiteral("toolbarCommands"), commandArray);
     root.insert(QStringLiteral("geometry"), QString::fromLatin1(saveGeometry().toBase64()));
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) return;
@@ -1393,6 +1547,16 @@ void DiaryWindow::updateCursorStatus() {
         } else if (isQuoteBlock(block)) style = QStringLiteral("引用");
         else if (isCodeBlock(block)) style = QStringLiteral("代码块");
         m_statusBar->setStyleText(style);
+        QString styleName = QStringLiteral("正文");
+        if (heading >= 1 && heading <= 4) styleName = QStringLiteral("标题 %1").arg(heading);
+        else if (block.textList() != nullptr) styleName = QStringLiteral("正文");
+        else if (isQuoteBlock(block)) styleName = QStringLiteral("引用");
+        else if (isCodeBlock(block)) styleName = QStringLiteral("代码块");
+        if (findStyle(m_styles, styleName) != nullptr) {
+            m_currentStyle = styleName;
+            m_statusBar->setStyleText(styleName);
+            m_editorPane->formatBar()->setCurrentStyle(styleName);
+        }
     }
     m_statusBar->update();
 }
@@ -1453,6 +1617,16 @@ void DiaryWindow::openEntry(const QString& id, bool ensureVisible) {
     m_currentId = id;
     m_loading = true;
     m_editorPane->setEntry(entry);
+    if (!entry->paper.isEmpty() && findPaper(m_papers, entry->paper) != nullptr) {
+        m_currentPaperName = entry->paper;
+    } else {
+        m_currentPaperName = findPaper(m_papers, m_defaultPaper) != nullptr
+            ? m_defaultPaper
+            : (m_papers.isEmpty() ? QStringLiteral("白色") : m_papers.first().name);
+    }
+    applyPaperStyle();
+    m_currentStyle = QStringLiteral("正文");
+    m_editorPane->formatBar()->setCurrentStyle(m_currentStyle);
     if (m_editorPane->richText()->editor() != nullptr) {
         m_editorPane->richText()->editor()->setReadOnly(entry->deleted);
     }
@@ -1478,6 +1652,7 @@ void DiaryWindow::openEntry(const QString& id, bool ensureVisible) {
     updateStatus();
     updateWindowTitle();
     restoreEntryViewState(id);
+    if (m_editorPane->pageViewEnabled()) refreshPageView();
 }
 
 QString DiaryWindow::createEntry(const QDate& date, const QString& title, const QString& html) {
@@ -1519,7 +1694,7 @@ void DiaryWindow::setPage(const QString& page) {
 void DiaryWindow::applySkin(const QString& name) {
     DiarySkin::apply(name);
     m_settingsPage->setCurrentSkin(DiarySkin::currentName());
-    m_editorPane->setWarmPaper(m_warmPaper);
+    applyPaperStyle();
     refreshAll();
     updateWindowTitle();
     saveConfig();
@@ -1623,6 +1798,7 @@ bool DiaryWindow::toggleMarkdownMode() {
     if (m_currentId.isEmpty()) return false;
     DiaryEntry* entry = m_notebook.findEntry(m_currentId);
     if (entry == nullptr || entry->deleted) return false;
+    if (m_editorPane->pageViewEnabled()) setPageViewEnabled(false);
     const bool wasMarkdown = entry->markdown;
     if (wasMarkdown) {
         const QString markdown = m_editorPane->markdownEditor()->markdown();
@@ -2542,12 +2718,14 @@ void DiaryWindow::showTemplateDialog() {
     auto* dialog = new ElDialog(QStringLiteral("选择模板"), this);
     dialog->setDialogWidth(400);
     auto* picker = new DiaryTemplatePicker();
+    QList<QPair<QString, QString>> items;
+    for (const DiaryTemplateDef& def : m_templates) items.append({def.name, def.description});
+    picker->setItems(items);
     dialog->setContentWidget(picker);
     connect(picker, &DiaryTemplatePicker::templateChosen, this, [this, dialog](int index) {
         dialog->closeOverlay();
-        const QString html = templateHtml(index);
-        if (m_currentId.isEmpty()) createEntry(QDate::currentDate(), templateName(index), html);
-        else insertHtmlAtCursor(html);
+        if (index < 0 || index >= m_templates.size()) return;
+        insertTemplate(m_templates.at(index).name);
     });
     connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
     dialog->open(this);
@@ -3298,7 +3476,11 @@ void DiaryWindow::showEditorContextMenu(const QPoint& globalPos) {
     items.append(ElDropdownItem(QStringLiteral("加粗"), QStringLiteral("format.bold")));
     items.append(ElDropdownItem(QStringLiteral("斜体"), QStringLiteral("format.italic")));
     items.append(ElDropdownItem(QStringLiteral("下划线"), QStringLiteral("format.underline")));
+    items.append(ElDropdownItem(QStringLiteral("格式刷"), QStringLiteral("format.painter")));
     items.append(ElDropdownItem(QStringLiteral("清除格式"), QStringLiteral("format.clear")));
+    items.append(divider);
+    items.append(ElDropdownItem(QStringLiteral("转为繁体"), QStringLiteral("format.toTraditional")));
+    items.append(ElDropdownItem(QStringLiteral("转为简体"), QStringLiteral("format.toSimplified")));
     items.append(divider);
     items.append(ElDropdownItem(QStringLiteral("查找与替换..."), QStringLiteral("edit.find")));
     items.append(ElDropdownItem(QStringLiteral("插入链接..."), QStringLiteral("insert.link")));
@@ -3310,6 +3492,7 @@ void DiaryWindow::showEditorContextMenu(const QPoint& globalPos) {
         items.append(ElDropdownItem(QStringLiteral("复制链接地址"), QStringLiteral("editor.copyLink")));
     }
     if (!m_contextImagePath.isEmpty()) {
+        items.append(ElDropdownItem(QStringLiteral("编辑图片..."), QStringLiteral("editor.imageEdit")));
         items.append(ElDropdownItem(QStringLiteral("图片大小..."), QStringLiteral("editor.imageSize")));
         items.append(ElDropdownItem(QStringLiteral("浏览图片..."), QStringLiteral("editor.image")));
     }
@@ -3766,7 +3949,12 @@ void DiaryWindow::printEntry(bool preview) {
 }
 
 void DiaryWindow::applyPaperStyle() {
-    m_editorPane->setWarmPaper(m_warmPaper);
+    const DiaryPaperDef paper = currentPaperDef();
+    m_currentPaperName = paper.name;
+    m_warmPaper = paper.name == QStringLiteral("护眼暖纸");
+    m_editorPane->setPaper(paper);
+    if (m_settingsPage != nullptr) m_settingsPage->setWarmPaper(m_warmPaper);
+    refreshPageView();
 }
 
 void DiaryWindow::toggleMarkdownPreview() {
@@ -4081,9 +4269,7 @@ void DiaryWindow::handleCommand(const QString& command) {
     } else if (command == QLatin1String("view.markdownPreview")) {
         toggleMarkdownPreview();
     } else if (command == QLatin1String("view.warmPaper")) {
-        m_warmPaper = !m_warmPaper;
-        applyPaperStyle();
-        m_settingsPage->setWarmPaper(m_warmPaper);
+        applyPaper(m_warmPaper ? QStringLiteral("白色") : QStringLiteral("护眼暖纸"));
         saveConfig();
     } else if (command == QLatin1String("view.fullscreen")) {
         toggleFullScreen();
@@ -4093,6 +4279,10 @@ void DiaryWindow::handleCommand(const QString& command) {
         applySkin(DiarySkin::currentName() == QLatin1String("Dark") ? QStringLiteral("Default") : QStringLiteral("Dark"));
     } else if (command == QLatin1String("view.markdown")) {
         toggleMarkdownMode();
+    } else if (command == QLatin1String("view.pageView")) {
+        setPageViewEnabled(!pageViewEnabled());
+    } else if (command == QLatin1String("view.customizeToolbar")) {
+        showToolbarCustomizeDialog();
     } else if (command == QLatin1String("diary.new")) {
         createEntry(QDate::currentDate(), QStringLiteral("无标题"), QStringLiteral("<p> </p>"));
         focusEditor();
@@ -4120,6 +4310,8 @@ void DiaryWindow::handleCommand(const QString& command) {
         insertPlainTextAtCursor(QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd")));
     } else if (command == QLatin1String("insert.time")) {
         insertPlainTextAtCursor(QTime::currentTime().toString(QStringLiteral("HH:mm")));
+    } else if (command == QLatin1String("insert.lunarDate")) {
+        insertPlainTextAtCursor(DiaryLunar::fullText(QDate::currentDate()));
     } else if (command == QLatin1String("insert.codeBlock")) {
         insertCodeBlock();
     } else if (command == QLatin1String("insert.symbol")) {
@@ -4149,6 +4341,16 @@ void DiaryWindow::handleCommand(const QString& command) {
         showColorDialog(false);
     } else if (command == QLatin1String("format.highlight")) {
         showColorDialog(true);
+    } else if (command == QLatin1String("format.painter")) {
+        if (m_painterActive) cancelFormatPainter();
+        else startFormatPainter(false);
+    } else if (command == QLatin1String("format.painterContinuous")) {
+        if (m_painterActive) cancelFormatPainter();
+        else startFormatPainter(true);
+    } else if (command == QLatin1String("format.toTraditional")) {
+        convertEditorText(true);
+    } else if (command == QLatin1String("format.toSimplified")) {
+        convertEditorText(false);
     } else if (command.startsWith(QLatin1String("format."))) {
         applyFormat(command);
     } else if (command.startsWith(QLatin1String("table."))) {
@@ -4170,7 +4372,13 @@ void DiaryWindow::handleCommand(const QString& command) {
     } else if (command == QLatin1String("tools.calculator")) {
         showCalculatorDialog();
     } else if (command == QLatin1String("tools.templates")) {
-        showTemplateDialog();
+        showTemplateManager();
+    } else if (command == QLatin1String("tools.papers")) {
+        showPaperManager();
+    } else if (command == QLatin1String("tools.styles")) {
+        showStyleManager();
+    } else if (command == QLatin1String("tools.lifeCalendar")) {
+        showLifeCalendarDialog();
     } else if (command == QLatin1String("tools.skins")) {
         showSkinDialog();
     } else if (command == QLatin1String("tools.settings")) {
@@ -4186,8 +4394,741 @@ void DiaryWindow::handleCommand(const QString& command) {
     }
 }
 
+
+namespace {
+
+int convertTextInRange(QTextDocument* document, int start, int end, bool toTraditional) {
+    if (document == nullptr || end <= start) return 0;
+    struct Segment {
+        int pos;
+        int len;
+        QString replacement;
+        QTextCharFormat format;
+    };
+    QList<Segment> segments;
+    const int docEnd = qMax(0, document->characterCount() - 1);
+    start = qBound(0, start, docEnd);
+    end = qBound(0, end, docEnd);
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        if (block.position() >= end) break;
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid() || fragment.charFormat().isImageFormat()) continue;
+            const int fragStart = fragment.position();
+            const int fragEnd = fragStart + fragment.length();
+            if (fragEnd <= start || fragStart >= end) continue;
+            const int from = qMax(fragStart, start);
+            const int to = qMin(fragEnd, end);
+            const int offset = from - fragStart;
+            const QString original = fragment.text().mid(offset, to - from);
+            const QString converted = DiaryChinese::convert(original, toTraditional);
+            if (converted != original) {
+                segments.append({from, to - from, converted, fragment.charFormat()});
+            }
+        }
+    }
+    if (segments.isEmpty()) return end - start;
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    for (int i = segments.size() - 1; i >= 0; --i) {
+        const Segment& segment = segments.at(i);
+        cursor.setPosition(segment.pos);
+        cursor.setPosition(segment.pos + segment.len, QTextCursor::KeepAnchor);
+        cursor.insertText(segment.replacement, segment.format);
+    }
+    cursor.endEditBlock();
+    return end - start;
+}
+
+} // namespace
+
+DiaryTemplateContext DiaryWindow::templateContext() const {
+    DiaryTemplateContext context;
+    context.notebookName = m_notebook.name;
+    if (const DiaryEntry* entry = m_notebook.findEntry(m_currentId)) {
+        context.title = entry->title;
+        context.tags = entry->tags.join(QStringLiteral(" / "));
+    }
+    context.weather = m_weatherText;
+    context.date = QDate::currentDate();
+    context.now = QDateTime::currentDateTime();
+    return context;
+}
+
+QStringList DiaryWindow::templateNames() const {
+    QStringList names;
+    for (const DiaryTemplateDef& def : m_templates) names.append(def.name);
+    return names;
+}
+
+bool DiaryWindow::saveTemplate(const QString& name, const QString& description, const QString& content,
+                               QString* error) {
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) {
+        if (error != nullptr) *error = QStringLiteral("模板名称不能为空");
+        return false;
+    }
+    for (DiaryTemplateDef& def : m_templates) {
+        if (def.name != trimmed) continue;
+        if (def.builtIn) {
+            if (error != nullptr) *error = QStringLiteral("内置模板不可覆盖，请另起名称");
+            return false;
+        }
+        def.description = description.trimmed();
+        def.content = content;
+        saveConfig();
+        return true;
+    }
+    DiaryTemplateDef def;
+    def.name = trimmed;
+    def.description = description.trimmed();
+    def.content = content;
+    def.builtIn = false;
+    m_templates.append(def);
+    saveConfig();
+    return true;
+}
+
+bool DiaryWindow::removeTemplate(const QString& name) {
+    for (int i = 0; i < m_templates.size(); ++i) {
+        if (m_templates.at(i).name != name) continue;
+        if (m_templates.at(i).builtIn) return false;
+        m_templates.removeAt(i);
+        if (m_defaultTemplate == name) {
+            m_defaultTemplate = m_templates.isEmpty() ? QString() : m_templates.first().name;
+        }
+        saveConfig();
+        return true;
+    }
+    return false;
+}
+
+bool DiaryWindow::setDefaultTemplate(const QString& name) {
+    if (findTemplate(m_templates, name) == nullptr) return false;
+    m_defaultTemplate = name;
+    saveConfig();
+    return true;
+}
+
+bool DiaryWindow::insertTemplate(const QString& name) {
+    const DiaryTemplateDef* def = findTemplate(m_templates, name);
+    if (def == nullptr) return false;
+    const QString html = expandTemplateMacros(def->content, templateContext());
+    if (m_currentId.isEmpty()) {
+        createEntry(QDate::currentDate(), def->name, html);
+        focusEditor();
+    } else {
+        if (m_editorPane->pageViewEnabled()) setPageViewEnabled(false);
+        insertHtmlAtCursor(html);
+        onEditorTextChanged();
+    }
+    return true;
+}
+
+QStringList DiaryWindow::paperNames() const {
+    QStringList names;
+    for (const DiaryPaperDef& paper : m_papers) names.append(paper.name);
+    return names;
+}
+
+bool DiaryWindow::savePaper(const DiaryPaperDef& paper, QString* error) {
+    DiaryPaperDef def = paper;
+    def.name = paper.name.trimmed();
+    if (def.name.isEmpty()) {
+        if (error != nullptr) *error = QStringLiteral("纸张名称不能为空");
+        return false;
+    }
+    if (def.kind.isEmpty()) def.kind = QStringLiteral("plain");
+    if (!QColor(def.baseColor).isValid()) def.baseColor = QStringLiteral("#FFFFFF");
+    if (!QColor(def.lineColor).isValid()) def.lineColor = QStringLiteral("#D9E2EC");
+    def.spacing = qBound(8, def.spacing, 64);
+    def.builtIn = false;
+    for (DiaryPaperDef& existing : m_papers) {
+        if (existing.name != def.name) continue;
+        if (existing.builtIn) {
+            if (error != nullptr) *error = QStringLiteral("内置纸张不可覆盖，请另起名称");
+            return false;
+        }
+        existing = def;
+        saveConfig();
+        if (m_currentPaperName == def.name) applyPaperStyle();
+        return true;
+    }
+    m_papers.append(def);
+    saveConfig();
+    return true;
+}
+
+bool DiaryWindow::removePaper(const QString& name) {
+    for (int i = 0; i < m_papers.size(); ++i) {
+        if (m_papers.at(i).name != name) continue;
+        if (m_papers.at(i).builtIn) return false;
+        const bool wasCurrent = m_currentPaperName == name;
+        m_papers.removeAt(i);
+        if (m_defaultPaper == name) {
+            m_defaultPaper = findPaper(m_papers, QStringLiteral("白色")) != nullptr
+                ? QStringLiteral("白色")
+                : (m_papers.isEmpty() ? QString() : m_papers.first().name);
+        }
+        if (wasCurrent) m_currentPaperName = m_defaultPaper;
+        saveConfig();
+        if (wasCurrent) applyPaperStyle();
+        return true;
+    }
+    return false;
+}
+
+bool DiaryWindow::setDefaultPaper(const QString& name) {
+    if (findPaper(m_papers, name) == nullptr) return false;
+    m_defaultPaper = name;
+    DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+    if (entry == nullptr || entry->paper.isEmpty()) {
+        m_currentPaperName = name;
+        applyPaperStyle();
+    }
+    saveConfig();
+    return true;
+}
+
+bool DiaryWindow::applyPaper(const QString& name) {
+    if (findPaper(m_papers, name) == nullptr) return false;
+    m_currentPaperName = name;
+    applyPaperStyle();
+    if (DiaryEntry* entry = m_notebook.findEntry(m_currentId)) {
+        entry->paper = name;
+        m_dirty = true;
+        m_titleBar->setDirty(true);
+        saveNotebook(false);
+    }
+    saveConfig();
+    return true;
+}
+
+QString DiaryWindow::currentPaperName() const {
+    return currentPaperDef().name;
+}
+
+DiaryPaperDef DiaryWindow::currentPaperDef() const {
+    if (!m_currentPaperName.isEmpty()) {
+        if (const DiaryPaperDef* paper = findPaper(m_papers, m_currentPaperName)) return *paper;
+    }
+    if (const DiaryPaperDef* paper = findPaper(m_papers, m_defaultPaper)) return *paper;
+    if (m_warmPaper) {
+        if (const DiaryPaperDef* paper = findPaper(m_papers, QStringLiteral("护眼暖纸"))) return *paper;
+    }
+    return m_papers.isEmpty() ? defaultPapers().first() : m_papers.first();
+}
+
+void DiaryWindow::applyPaperToEntry(DiaryEntry* entry) const {
+    if (entry != nullptr && entry->paper.isEmpty()) entry->paper = m_defaultPaper;
+}
+
+QStringList DiaryWindow::styleNames() const {
+    QStringList names;
+    for (const DiaryStyleDef& style : m_styles) names.append(style.name);
+    return names;
+}
+
+bool DiaryWindow::saveStyle(const DiaryStyleDef& style, QString* error) {
+    DiaryStyleDef def = style;
+    def.name = style.name.trimmed();
+    if (def.name.isEmpty()) {
+        if (error != nullptr) *error = QStringLiteral("样式名称不能为空");
+        return false;
+    }
+    def.headingLevel = qBound(0, def.headingLevel, 4);
+    def.fontScale = qBound(0.6, def.fontScale, 3.0);
+    def.alignment = qBound(0, def.alignment, 2);
+    def.lineHeight = qBound(80.0, def.lineHeight, 300.0);
+    def.builtIn = false;
+    for (DiaryStyleDef& existing : m_styles) {
+        if (existing.name != def.name) continue;
+        if (existing.builtIn) {
+            if (error != nullptr) *error = QStringLiteral("内置样式不可覆盖，请另起名称");
+            return false;
+        }
+        existing = def;
+        m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
+        saveConfig();
+        return true;
+    }
+    m_styles.append(def);
+    m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
+    saveConfig();
+    return true;
+}
+
+bool DiaryWindow::removeStyle(const QString& name) {
+    for (int i = 0; i < m_styles.size(); ++i) {
+        if (m_styles.at(i).name != name) continue;
+        if (m_styles.at(i).builtIn) return false;
+        m_styles.removeAt(i);
+        if (m_currentStyle == name) m_currentStyle = QStringLiteral("正文");
+        m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
+        m_editorPane->formatBar()->setCurrentStyle(m_currentStyle);
+        saveConfig();
+        return true;
+    }
+    return false;
+}
+
+void DiaryWindow::applyParagraphStyle(const QString& name) {
+    const DiaryStyleDef* style = findStyle(m_styles, name);
+    if (style == nullptr) style = findStyle(m_styles, QStringLiteral("正文"));
+    if (style == nullptr) return;
+    m_currentStyle = style->name;
+    m_editorPane->formatBar()->setCurrentStyle(style->name);
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return;
+        const QTextCursor cursor = source->textCursor();
+        const QTextBlock firstBlock = source->document()->findBlock(cursor.selectionStart());
+        const QString firstName = firstBlock.text();
+        const bool isHeading = style->headingLevel > 0;
+        if (isHeading) {
+            const QString prefix = QString(style->headingLevel, QLatin1Char('#')) + QStringLiteral(" ");
+            if (!firstName.startsWith(prefix)) {
+                applyFormat(QStringLiteral("format.h%1").arg(style->headingLevel));
+            }
+        } else if (style->quote) {
+            if (!firstName.startsWith(QStringLiteral("> "))) applyFormat(QStringLiteral("format.quote"));
+        } else if (style->code) {
+            if (!firstName.trimmed().startsWith(QStringLiteral("```"))) applyFormat(QStringLiteral("format.code"));
+        } else {
+            if (firstName.startsWith(QLatin1Char('#'))) applyFormat(QStringLiteral("format.body"));
+            else if (firstName.startsWith(QStringLiteral("> "))) applyFormat(QStringLiteral("format.quote"));
+            else if (firstName.trimmed().startsWith(QStringLiteral("```"))) applyFormat(QStringLiteral("format.code"));
+        }
+        updateStatus();
+        return;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        if (QTextList* list = block.textList()) list->remove(block);
+        clearTextFragments(block);
+        QTextCursor cursor(block);
+        QTextBlockFormat blockFormat;
+        blockFormat.setHeadingLevel(style->headingLevel);
+        blockFormat.setLineHeight(style->lineHeight, QTextBlockFormat::ProportionalHeight);
+        if (style->headingLevel > 0) {
+            blockFormat.setTopMargin(8.0);
+            blockFormat.setBottomMargin(4.0);
+        }
+        if (style->alignment == 1) blockFormat.setAlignment(Qt::AlignHCenter);
+        else if (style->alignment == 2) blockFormat.setAlignment(Qt::AlignRight);
+        else blockFormat.setAlignment(Qt::AlignLeft);
+        if (style->quote) blockFormat.setLeftMargin(24.0);
+        else if (style->code) blockFormat.setLeftMargin(12.0);
+        cursor.setBlockFormat(blockFormat);
+        QTextCharFormat charFormat;
+        charFormat.setFontPointSize(14.0 * style->fontScale * 0.75);
+        charFormat.setFontWeight(style->bold ? QFont::Bold : QFont::Normal);
+        charFormat.setFontItalic(style->italic);
+        charFormat.setFontUnderline(style->underline);
+        charFormat.setFontStrikeOut(style->strikeOut);
+        if (style->code) {
+            charFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+            charFormat.setBackground(QColor(0, 0, 0, 16));
+        }
+        if (!style->color.isEmpty() && QColor(style->color).isValid()) {
+            charFormat.setForeground(QColor(style->color));
+        }
+        if (!block.begin().atEnd()) mergeFormatOnTextFragments(block, charFormat);
+        else cursor.mergeCharFormat(charFormat);
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+    editor->setFocus();
+    onEditorTextChanged();
+    updateCursorStatus();
+}
+
+void DiaryWindow::setToolbarCommands(const QStringList& commands) {
+    QSet<QString> known;
+    for (const auto& item : allToolbarCommands()) known.insert(item.first);
+    QStringList valid;
+    for (const QString& command : commands) {
+        if (known.contains(command) && !valid.contains(command)) valid.append(command);
+    }
+    if (valid.isEmpty()) valid = defaultToolbarCommands();
+    m_toolbarCommands = valid;
+    m_editorPane->formatBar()->setCommands(valid);
+    saveConfig();
+}
+
+QList<QPair<QString, QString>> DiaryWindow::availableToolbarCommands() const {
+    return allToolbarCommands();
+}
+
+bool DiaryWindow::startFormatPainter(bool continuous) {
+    if (m_editorPane->pageViewEnabled()) setPageViewEnabled(false);
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return false;
+        m_painterCharFormat = source->textCursor().charFormat();
+        m_painterBlockFormat = source->textCursor().blockFormat();
+        m_painterHasBlock = true;
+    } else {
+        QTextEdit* editor = m_editorPane->richText()->editor();
+        if (editor == nullptr) return false;
+        const QTextCursor cursor = editor->textCursor();
+        m_painterCharFormat = cursor.charFormat();
+        m_painterBlockFormat = cursor.blockFormat();
+        m_painterHasBlock = true;
+    }
+    m_painterActive = true;
+    m_painterContinuous = continuous;
+    m_editorPane->formatBar()->setPainterActive(true);
+    m_statusBar->setLeftText(continuous ? QStringLiteral("格式刷已开启（连续使用 · Esc 取消）")
+                                        : QStringLiteral("格式刷已开启（选择目标后自动关闭）"));
+    m_statusBar->update();
+    return true;
+}
+
+bool DiaryWindow::applyFormatPainterToSelection() {
+    if (!m_painterActive) return false;
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return false;
+        QTextCursor cursor = source->textCursor();
+        if (!cursor.hasSelection()) cursor.setPosition(cursor.position(), QTextCursor::KeepAnchor);
+        cursor.mergeCharFormat(m_painterCharFormat);
+        if (m_painterHasBlock) cursor.mergeBlockFormat(m_painterBlockFormat);
+        source->setTextCursor(cursor);
+        source->setFocus();
+    } else {
+        QTextEdit* editor = m_editorPane->richText()->editor();
+        if (editor == nullptr) return false;
+        QTextCursor cursor = editor->textCursor();
+        if (!cursor.hasSelection()) {
+            cursor.select(QTextCursor::WordUnderCursor);
+            if (!cursor.hasSelection()) {
+                cursor.mergeCharFormat(m_painterCharFormat);
+                if (m_painterHasBlock) cursor.mergeBlockFormat(m_painterBlockFormat);
+                editor->setTextCursor(cursor);
+                editor->setFocus();
+                onEditorTextChanged();
+                if (!m_painterContinuous) cancelFormatPainter();
+                return true;
+            }
+        }
+        cursor.mergeCharFormat(m_painterCharFormat);
+        if (m_painterHasBlock) {
+            QTextDocument* document = editor->document();
+            const QList<QTextBlock> blocks = selectedBlocks(document, cursor);
+            QTextCursor edit(document);
+            edit.beginEditBlock();
+            for (const QTextBlock& block : blocks) {
+                if (!block.isValid()) continue;
+                QTextCursor blockCursor(block);
+                blockCursor.mergeBlockFormat(m_painterBlockFormat);
+            }
+            edit.endEditBlock();
+        }
+        editor->setTextCursor(cursor);
+        editor->setFocus();
+        onEditorTextChanged();
+    }
+    if (!m_painterContinuous) cancelFormatPainter();
+    return true;
+}
+
+void DiaryWindow::cancelFormatPainter() {
+    m_painterActive = false;
+    m_painterContinuous = false;
+    m_painterHasBlock = false;
+    if (m_editorPane != nullptr) m_editorPane->formatBar()->setPainterActive(false);
+    if (m_statusBar != nullptr) {
+        const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+        m_statusBar->setLeftText(entry != nullptr && entry->deleted ? QStringLiteral("已删除（回收站）")
+                                : (m_editorPane != nullptr && m_editorPane->markdownMode()
+                                       ? QStringLiteral("Markdown 编辑模式") : QStringLiteral("富文本编辑模式")));
+        m_statusBar->update();
+    }
+}
+
+int DiaryWindow::convertEditorText(bool toTraditional) {
+    if (pageViewEnabled()) setPageViewEnabled(false);
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return 0;
+        QTextDocument* document = source->document();
+        QTextCursor cursor = source->textCursor();
+        const bool hadSelection = cursor.hasSelection();
+        const int start = hadSelection ? cursor.selectionStart() : 0;
+        const int end = hadSelection ? cursor.selectionEnd() : document->characterCount() - 1;
+        const int processed = convertTextInRange(document, start, end, toTraditional);
+        cursor.setPosition(start);
+        if (hadSelection) cursor.setPosition(end, QTextCursor::KeepAnchor);
+        source->setTextCursor(cursor);
+        source->setFocus();
+        onEditorTextChanged();
+        return processed;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return 0;
+    QTextDocument* document = editor->document();
+    QTextCursor cursor = editor->textCursor();
+    const bool hadSelection = cursor.hasSelection();
+    const int start = hadSelection ? cursor.selectionStart() : 0;
+    const int end = hadSelection ? cursor.selectionEnd() : document->characterCount() - 1;
+    const int processed = convertTextInRange(document, start, end, toTraditional);
+    cursor.setPosition(start);
+    if (hadSelection) cursor.setPosition(end, QTextCursor::KeepAnchor);
+    editor->setTextCursor(cursor);
+    editor->setFocus();
+    onEditorTextChanged();
+    return processed;
+}
+
+bool DiaryWindow::pageViewEnabled() const {
+    return m_editorPane != nullptr && m_editorPane->pageViewEnabled();
+}
+
+DiaryPageView* DiaryWindow::pageView() const {
+    return m_editorPane != nullptr ? m_editorPane->pageView() : nullptr;
+}
+
+int DiaryWindow::pageCount() const {
+    return pageView() != nullptr ? pageView()->pageCount() : 0;
+}
+
+void DiaryWindow::refreshPageView() {
+    if (m_editorPane == nullptr || !m_editorPane->pageViewEnabled()) return;
+    if (m_currentId.isEmpty()) return;
+    QString html;
+    if (m_editorPane->markdownMode()) {
+        html = DiaryNotebook::markdownToHtml(m_editorPane->markdownEditor()->markdown());
+    } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+        html = editor->toHtml();
+    } else {
+        html = currentEditorContent();
+    }
+    m_editorPane->setPageContent(html, QFileInfo(m_dataPath).absolutePath(), currentPaperDef());
+}
+
+void DiaryWindow::setPageViewEnabled(bool enabled) {
+    if (enabled == pageViewEnabled()) return;
+    if (enabled) {
+        if (m_currentId.isEmpty()) return;
+        if (m_editorIdleTimer != nullptr && m_editorIdleTimer->isActive()) flushEditorUpdates();
+        QString html;
+        if (m_editorPane->markdownMode()) {
+            html = DiaryNotebook::markdownToHtml(m_editorPane->markdownEditor()->markdown());
+        } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+            html = editor->toHtml();
+        } else {
+            html = currentEditorContent();
+        }
+        m_editorPane->setPageContent(html, QFileInfo(m_dataPath).absolutePath(), currentPaperDef());
+        if (m_editorPane->pageView() != nullptr) m_editorPane->pageView()->setZoomPercent(m_zoom);
+        m_editorPane->setPageViewEnabled(true);
+        m_statusBar->setLeftText(QStringLiteral("分页视图（只读 · 双击页面返回编辑）"));
+    } else {
+        m_editorPane->setPageViewEnabled(false);
+        const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+        m_statusBar->setLeftText(entry != nullptr && entry->deleted ? QStringLiteral("已删除（回收站）")
+                                : (m_editorPane->markdownMode() ? QStringLiteral("Markdown 编辑模式")
+                                                                 : QStringLiteral("富文本编辑模式")));
+        focusEditor();
+    }
+    m_statusBar->update();
+}
+
+void DiaryWindow::setBirthDate(const QDate& date) {
+    m_birthDate = date;
+    saveConfig();
+}
+
+void DiaryWindow::showLifeCalendarDialog() {
+    auto* dialog = new ElDialog(QStringLiteral("人生月历"), this);
+    dialog->setDialogWidth(840);
+    auto* panel = new DiaryLifeCalendarPanel();
+    panel->setBirthDate(m_birthDate.isValid() ? m_birthDate : QDate(1990, 1, 1));
+    dialog->setContentWidget(panel);
+    connect(panel, &DiaryLifeCalendarPanel::birthDateChanged, this, [this](const QDate& date) {
+        setBirthDate(date);
+    });
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::showImageEditor(const QString& path) {
+    if (path.isEmpty() || !QFileInfo::exists(path)) {
+        showError(QStringLiteral("图片文件不存在或已被移动"));
+        return;
+    }
+    auto* dialog = new ElDialog(QStringLiteral("图片编辑器"), this);
+    dialog->setDialogWidth(820);
+    auto* editor = new DiaryImageEditor();
+    if (!editor->loadImage(path)) {
+        delete editor;
+        dialog->deleteLater();
+        showError(QStringLiteral("无法打开图片文件"));
+        return;
+    }
+    dialog->setContentWidget(editor);
+    connect(editor, &DiaryImageEditor::saved, this, [this, dialog](const QString& savedPath) {
+        QTextEdit* richEditor = m_editorPane->richText()->editor();
+        if (richEditor != nullptr) {
+            const QImage updated(savedPath);
+            if (!updated.isNull()) {
+                QTextDocument* document = richEditor->document();
+                for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+                    for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+                        const QTextFragment fragment = it.fragment();
+                        if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
+                        const QString name = fragment.charFormat().toImageFormat().name();
+                        const QUrl url(name);
+                        QString resolved;
+                        if (url.isLocalFile()) resolved = url.toLocalFile();
+                        else if (QDir::isAbsolutePath(name)) resolved = name;
+                        else resolved = QDir(m_editorPane->richText()->baseDirectory()).filePath(name);
+                        if (resolved == savedPath || name == savedPath) {
+                            document->addResource(QTextDocument::ImageResource, QUrl(name), updated);
+                        }
+                    }
+                }
+            }
+            m_editorPane->richText()->syncImageResources();
+            richEditor->viewport()->update();
+            onEditorTextChanged();
+        }
+        dialog->closeOverlay();
+    });
+    connect(editor, &DiaryImageEditor::cancelled, dialog, &ElOverlay::closeOverlay);
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::showTemplateManager() {
+    auto* dialog = new ElDialog(QStringLiteral("模板管理"), this);
+    dialog->setDialogWidth(780);
+    auto* manager = new DiaryTemplateManager();
+    auto refresh = [this, manager]() { manager->setTemplates(m_templates, m_defaultTemplate); };
+    refresh();
+    dialog->setContentWidget(manager);
+    connect(manager, &DiaryTemplateManager::saveRequested, this,
+            [this, refresh](const QString& name, const QString& description, const QString& content) {
+                QString error;
+                if (!saveTemplate(name, description, content, &error)) {
+                    showError(error);
+                    return;
+                }
+                refresh();
+            });
+    connect(manager, &DiaryTemplateManager::deleteRequested, this, [this, refresh](const QString& name) {
+        if (const DiaryTemplateDef* def = findTemplate(m_templates, name); def != nullptr && def->builtIn) {
+            showError(QStringLiteral("内置模板不可删除"));
+            return;
+        }
+        removeTemplate(name);
+        refresh();
+    });
+    connect(manager, &DiaryTemplateManager::applyRequested, this, [this, dialog](const QString& name) {
+        insertTemplate(name);
+        dialog->closeOverlay();
+    });
+    connect(manager, &DiaryTemplateManager::defaultRequested, this, [this, refresh](const QString& name) {
+        setDefaultTemplate(name);
+        refresh();
+    });
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::showPaperManager() {
+    auto* dialog = new ElDialog(QStringLiteral("纸张管理"), this);
+    dialog->setDialogWidth(780);
+    auto* manager = new DiaryPaperManager();
+    auto refresh = [this, manager]() { manager->setPapers(m_papers, m_defaultPaper); };
+    refresh();
+    dialog->setContentWidget(manager);
+    connect(manager, &DiaryPaperManager::saveRequested, this, [this, refresh](const DiaryPaperDef& paper) {
+        QString error;
+        if (!savePaper(paper, &error)) {
+            showError(error);
+            return;
+        }
+        refresh();
+    });
+    connect(manager, &DiaryPaperManager::deleteRequested, this, [this, refresh](const QString& name) {
+        if (const DiaryPaperDef* def = findPaper(m_papers, name); def != nullptr && def->builtIn) {
+            showError(QStringLiteral("内置纸张不可删除"));
+            return;
+        }
+        removePaper(name);
+        refresh();
+    });
+    connect(manager, &DiaryPaperManager::applyRequested, this, [this, dialog](const QString& name) {
+        if (applyPaper(name)) {
+            ElMessage::info(QStringLiteral("已应用纸张「%1」").arg(name), 1200, this);
+            dialog->closeOverlay();
+        }
+    });
+    connect(manager, &DiaryPaperManager::defaultRequested, this, [this, refresh](const QString& name) {
+        setDefaultPaper(name);
+        refresh();
+    });
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::showStyleManager() {
+    auto* dialog = new ElDialog(QStringLiteral("样式管理"), this);
+    dialog->setDialogWidth(720);
+    auto* manager = new DiaryStyleManager();
+    auto refresh = [this, manager]() { manager->setStyles(m_styles); };
+    refresh();
+    dialog->setContentWidget(manager);
+    connect(manager, &DiaryStyleManager::saveRequested, this, [this, refresh](const DiaryStyleDef& style) {
+        QString error;
+        if (!saveStyle(style, &error)) {
+            showError(error);
+            return;
+        }
+        refresh();
+    });
+    connect(manager, &DiaryStyleManager::deleteRequested, this, [this, refresh](const QString& name) {
+        if (const DiaryStyleDef* def = findStyle(m_styles, name); def != nullptr && def->builtIn) {
+            showError(QStringLiteral("内置样式不可删除"));
+            return;
+        }
+        removeStyle(name);
+        refresh();
+    });
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::showToolbarCustomizeDialog() {
+    auto* dialog = new ElDialog(QStringLiteral("自定义工具栏"), this);
+    dialog->setDialogWidth(480);
+    auto* content = new DiaryToolbarCustomize();
+    content->setCommands(m_toolbarCommands);
+    dialog->setContentWidget(content);
+    connect(content, &DiaryToolbarCustomize::applied, this, [this, dialog](const QStringList& commands) {
+        setToolbarCommands(commands);
+        dialog->closeOverlay();
+    });
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
 void DiaryWindow::keyPressEvent(QKeyEvent* event) {
     const Qt::KeyboardModifiers mods = event->modifiers();
+    if (event->key() == Qt::Key_Escape && m_painterActive) {
+        cancelFormatPainter();
+        event->accept();
+        return;
+    }
     if (event->key() == Qt::Key_F11) {
         toggleFullScreen();
         event->accept();
@@ -4226,6 +5167,11 @@ void DiaryWindow::keyPressEvent(QKeyEvent* event) {
         }
         if (event->key() == Qt::Key_Minus) { setEditorZoom(m_zoom - 10); event->accept(); return; }
         if (event->key() == Qt::Key_0) { setEditorZoom(100); event->accept(); return; }
+        if (event->key() == Qt::Key_P && (mods & Qt::ShiftModifier)) {
+            setPageViewEnabled(!pageViewEnabled());
+            event->accept();
+            return;
+        }
     }
     QWidget::keyPressEvent(event);
 }
@@ -4284,7 +5230,12 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
             }
             if (format.isImageFormat()) {
                 m_contextImagePosition = cursor.position();
-                showImageSizeDialog();
+                const QString name = format.toImageFormat().name();
+                const QUrl url(name);
+                if (url.isLocalFile()) m_contextImagePath = url.toLocalFile();
+                else if (QDir::isAbsolutePath(name)) m_contextImagePath = name;
+                else m_contextImagePath = QDir(rich->baseDirectory()).filePath(name);
+                showImageEditor(m_contextImagePath);
                 return true;
             }
             const QString anchor = richEditor->anchorAt(mouse->position().toPoint());
@@ -4296,6 +5247,10 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
     }
     if (event->type() == QEvent::MouseButtonRelease && richTarget && watched == richEditor->viewport()) {
         auto* mouse = static_cast<QMouseEvent*>(event);
+        if (mouse->button() == Qt::LeftButton && m_painterActive) {
+            applyFormatPainterToSelection();
+            return true;
+        }
         if (mouse->button() == Qt::LeftButton && (mouse->modifiers() & Qt::ControlModifier)) {
             const QString anchor = richEditor->anchorAt(mouse->position().toPoint());
             if (!anchor.isEmpty()) {
@@ -4349,6 +5304,10 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
     }
     if (event->type() == QEvent::KeyPress) {
         auto* key = static_cast<QKeyEvent*>(event);
+        if (key->key() == Qt::Key_Escape && m_painterActive) {
+            cancelFormatPainter();
+            return true;
+        }
         if (markdownTarget && watched == markdownSource
             && !(key->modifiers() & (Qt::ControlModifier | Qt::AltModifier))) {
             if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {

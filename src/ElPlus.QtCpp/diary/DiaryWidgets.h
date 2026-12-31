@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DiaryExtras.h"
 #include "DiaryModel.h"
 #include "DiarySkin.h"
 
@@ -23,6 +24,7 @@ namespace DiaryUi {
 
 class DiaryMarkdownEditor;
 class DiaryOutlineWidget;
+class DiaryPageView;
 
 inline ElPlus::ElColor elColor(const QColor& c) {
     return ElPlus::ElColor(c.alpha(), c.red(), c.green(), c.blue());
@@ -331,6 +333,9 @@ public:
     int zoomPercent() const { return m_zoomPercent; }
     void setWarmPaper(bool warm);
     bool warmPaper() const { return m_warmPaper; }
+    /** @brief 设置纸张 / 纸纹（纯色或平铺纹理）。 */
+    void setPaper(const DiaryPaperDef& paper);
+    DiaryPaperDef paper() const { return m_paper; }
     /** @brief 设置正文图片相对路径解析目录（日记本所在目录）。 */
     void setBaseDirectory(const QString& directory);
     /** @brief 当前图片相对路径解析目录。 */
@@ -353,6 +358,7 @@ private:
 
     int m_zoomPercent = 100;
     bool m_warmPaper = false;
+    DiaryPaperDef m_paper;
     QString m_baseDirectory;
 };
 
@@ -361,20 +367,38 @@ class DiaryFormatBar : public ElPlus::ElWidget {
     Q_OBJECT
 public:
     explicit DiaryFormatBar(QWidget* parent = nullptr);
-    static int barHeight() { return 26; }
+    static int barHeight() { return 32; }
     QList<QPair<QRectF, QString>> buttonRects() const;
+    /** @brief 设置工具栏按顺序显示的按钮命令（来自配置或自定义工具栏对话框）。 */
+    void setCommands(const QStringList& commands);
+    QStringList commands() const { return m_commands; }
+    /** @brief 设置段落样式下拉框选项。 */
+    void setStyleNames(const QStringList& names);
+    void setCurrentStyle(const QString& name);
+    QString currentStyle() const;
+    /** @brief 标记格式刷是否处于激活状态（高亮格式刷按钮）。 */
+    void setPainterActive(bool active);
+    bool painterActive() const { return m_painterActive; }
 
 signals:
     void commandTriggered(const QString& command);
+    void styleSelected(const QString& styleName);
 
 protected:
     void paintContent(QPainter* painter) override;
+    void resizeEvent(QResizeEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
+    void mouseDoubleClickEvent(QMouseEvent* event) override;
+    void wheelEvent(QWheelEvent* event) override;
     void leaveEvent(QEvent* event) override;
 
 private:
     int m_hover = -1;
+    int m_scrollOffset = 0;
+    bool m_painterActive = false;
+    QStringList m_commands;
+    ElPlus::ElSelect* m_styleSelect = nullptr;
 };
 
 /** @brief 编辑器底部附件 / 标签 / 纸张 / 模板栏。 */
@@ -456,13 +480,18 @@ public:
     DiaryTabBar* tabBar() const { return m_tabBar; }
     DiaryAttachBar* attachBar() const { return m_attachBar; }
     DiaryFormatBar* formatBar() const { return m_formatBar; }
+    DiaryPageView* pageView() const { return m_pageView; }
     bool formatBarVisible() const { return m_formatBarVisible; }
     bool markdownMode() const { return m_markdownMode; }
     bool outlineVisible() const { return m_outlineVisible; }
+    bool pageViewEnabled() const { return m_pageViewEnabled; }
     void setFormatBarVisible(bool visible);
     void setMarkdownMode(bool markdown, const QString& markdownText = QString());
     void setOutlineVisible(bool visible);
     void setWarmPaper(bool warm);
+    void setPaper(const DiaryPaperDef& paper);
+    void setPageViewEnabled(bool enabled);
+    void setPageContent(const QString& html, const QString& baseDirectory, const DiaryPaperDef& paper);
     void setEntry(const DiaryEntry* entry);
     void setZoomPercent(int percent);
     void setAttachCounts(int links, int comments, int todos, int tags);
@@ -492,9 +521,11 @@ private:
     DiaryMarkdownEditor* m_markdownEditor = nullptr;
     DiaryOutlineWidget* m_outline = nullptr;
     DiaryAttachBar* m_attachBar = nullptr;
+    DiaryPageView* m_pageView = nullptr;
     bool m_formatBarVisible = false;
     bool m_markdownMode = false;
     bool m_outlineVisible = false;
+    bool m_pageViewEnabled = false;
 };
 
 /** @brief 左侧栏容器：搜索框 + 迷你日历 + 标签 + 快捷条 + 目录树 + 底部滚动条。 */

@@ -5,6 +5,10 @@ add_library(ElDiaryCore STATIC
     DiaryModel.h
     DiarySkin.cpp
     DiarySkin.h
+    DiaryLunar.cpp
+    DiaryLunar.h
+    DiaryChinese.cpp
+    DiaryChinese.h
 )
 target_include_directories(ElDiaryCore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ElDiaryCore PUBLIC ElPlusQt Qt6::Sql)
@@ -16,6 +20,10 @@ add_library(ElDiaryUi STATIC
     DiaryPages.h
     DiaryDialogs.cpp
     DiaryDialogs.h
+    DiaryExtras.cpp
+    DiaryExtras.h
+    DiaryTools.cpp
+    DiaryTools.h
     DiaryWindow.cpp
     DiaryWindow.h
 )

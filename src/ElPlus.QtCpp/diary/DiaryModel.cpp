@@ -343,7 +343,7 @@ bool saveSqliteFile(const QString& path, const DiaryNotebook& notebook, const QS
                     QStringLiteral("DROP TABLE IF EXISTS tags"),
                     QStringLiteral("DROP TABLE IF EXISTS meta"),
                     QStringLiteral("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"),
-                    QStringLiteral("CREATE TABLE entries (id TEXT PRIMARY KEY, ord INTEGER, title TEXT, created TEXT, updated TEXT, html TEXT, markdown INTEGER, tags TEXT, deleted INTEGER, starred INTEGER, document INTEGER)"),
+                    QStringLiteral("CREATE TABLE entries (id TEXT PRIMARY KEY, ord INTEGER, title TEXT, created TEXT, updated TEXT, html TEXT, markdown INTEGER, tags TEXT, deleted INTEGER, starred INTEGER, document INTEGER, paper TEXT)"),
                     QStringLiteral("CREATE TABLE attachments (id TEXT PRIMARY KEY, entry_id TEXT NOT NULL, ord INTEGER, kind TEXT, name TEXT, target TEXT, created TEXT, size INTEGER)"),
                     QStringLiteral("CREATE TABLE memos (id TEXT PRIMARY KEY, ord INTEGER, title TEXT, content TEXT, when_text TEXT, repeat INTEGER, remind_minutes INTEGER, enabled INTEGER, done INTEGER)"),
                     QStringLiteral("CREATE TABLE tags (name TEXT PRIMARY KEY, ord INTEGER)"),
@@ -402,8 +402,8 @@ bool saveSqliteFile(const QString& path, const DiaryNotebook& notebook, const QS
                     QSqlQuery entryInsert(db);
                     QSqlQuery attachmentInsert(db);
                     entryInsert.prepare(QStringLiteral(
-                        "INSERT INTO entries(id,ord,title,created,updated,html,markdown,tags,deleted,starred,document) "
-                        "VALUES(?,?,?,?,?,?,?,?,?,?,?)"));
+                        "INSERT INTO entries(id,ord,title,created,updated,html,markdown,tags,deleted,starred,document,paper) "
+                        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)"));
                     attachmentInsert.prepare(QStringLiteral(
                         "INSERT INTO attachments(id,entry_id,ord,kind,name,target,created,size) VALUES(?,?,?,?,?,?,?,?)"));
                     for (int i = 0; i < notebook.entries.size() && ok; ++i) {
@@ -419,6 +419,7 @@ bool saveSqliteFile(const QString& path, const DiaryNotebook& notebook, const QS
                         entryInsert.addBindValue(entry.deleted ? 1 : 0);
                         entryInsert.addBindValue(entry.starred ? 1 : 0);
                         entryInsert.addBindValue(entry.document ? 1 : 0);
+                        entryInsert.addBindValue(QString::fromUtf8(encodeSqliteText(entry.paper, key)));
                         if (!entryInsert.exec()) {
                             ok = false;
                             message = QStringLiteral("写入日记条目失败：%1").arg(entryInsert.lastError().text());
@@ -530,9 +531,16 @@ bool loadSqliteFile(const QString& path, DiaryNotebook* out, QString* error, con
                     }
                 }
                 QHash<QString, int> indexById;
-                if (query.exec(QStringLiteral(
-                        "SELECT id,title,created,updated,html,markdown,tags,deleted,starred,document "
-                        "FROM entries ORDER BY ord"))) {
+                bool hasPaperColumn = false;
+                if (query.exec(QStringLiteral("PRAGMA table_info(entries)"))) {
+                    while (query.next()) {
+                        if (query.value(1).toString() == QLatin1String("paper")) hasPaperColumn = true;
+                    }
+                }
+                const QString entriesSql = hasPaperColumn
+                    ? QStringLiteral("SELECT id,title,created,updated,html,markdown,tags,deleted,starred,document,paper FROM entries ORDER BY ord")
+                    : QStringLiteral("SELECT id,title,created,updated,html,markdown,tags,deleted,starred,document,'' FROM entries ORDER BY ord");
+                if (query.exec(entriesSql)) {
                     while (query.next()) {
                         DiaryEntry entry;
                         entry.id = query.value(0).toString();
@@ -551,6 +559,7 @@ bool loadSqliteFile(const QString& path, DiaryNotebook* out, QString* error, con
                         entry.deleted = query.value(7).toInt() != 0;
                         entry.starred = query.value(8).toInt() != 0;
                         entry.document = query.value(9).toInt() != 0;
+                        entry.paper = decodeSqliteText(query.value(10).toByteArray(), key);
                         indexById.insert(entry.id, notebook.entries.size());
                         notebook.entries.append(entry);
                     }
@@ -850,6 +859,7 @@ QString DiaryNotebook::serialize(const DiaryNotebook& notebook, const QString& p
         item.insert(QStringLiteral("deleted"), entry.deleted);
         item.insert(QStringLiteral("starred"), entry.starred);
         item.insert(QStringLiteral("document"), entry.document);
+        item.insert(QStringLiteral("paper"), entry.paper);
         QJsonArray attachments;
         for (const DiaryAttachment& attachment : entry.attachments) {
             QJsonObject a;
@@ -957,6 +967,7 @@ bool DiaryNotebook::deserialize(const QString& text, DiaryNotebook* out, QString
         entry.deleted = item.value(QStringLiteral("deleted")).toBool(false);
         entry.starred = item.value(QStringLiteral("starred")).toBool(false);
         entry.document = item.value(QStringLiteral("document")).toBool(false);
+        entry.paper = item.value(QStringLiteral("paper")).toString();
         for (const QJsonValue& aValue : item.value(QStringLiteral("attachments")).toArray()) {
             const QJsonObject a = aValue.toObject();
             DiaryAttachment attachment;
