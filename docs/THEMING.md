@@ -57,8 +57,13 @@ ElTheme.ApplyTheme("brand");
 | `Ocean` | 海蓝：青蓝主色 `#0E7C86`、6px 圆角、控件 26 / 34 / 42 |
 | `Violet` | 紫罗兰：品牌紫 `#722ED1`、10px 圆角、更宽按钮内边距 |
 | `Fluent` | Windows 11 风格：主色 `#0067C0`、Segoe UI Variable 字体族、4px 圆角、控件 26 / 32 / 40 |
+| `Midnight` | 子夜：深蓝夜色 `#0A0F1F`、靛蓝主色 `#6C8CFF`、8px 圆角、控件 26 / 34 / 42 |
+| `Material` | Material 3：紫调主色 `#6750A4`、12px 圆角、控件 28 / 40 / 48、Roboto 字体族 |
+| `Carbon` | IBM Carbon：权威蓝 `#0F62FE`、2px 锐角、IBM Plex Sans 字体族 |
+| `Nord` | 北欧极地：灰蓝夜色 `#2E3440`、深蓝主色 `#5E81AC`、6px 圆角 |
+| `Catppuccin` | 卡布奇诺：粉彩暗色 `#1E1E2E`、薰衣草蓝 `#7287FD`、10px 圆角 |
 
-`ElThemes.BuiltIn` 为内置列表（当前 9 套）；`ElThemes.All` 包含运行时注册的自定义主题。
+`ElThemes.BuiltIn` 为内置列表（当前 13 套）；`ElThemes.All` 包含运行时注册的自定义主题。
 
 ## 4. JSON 导入导出（`ElThemeSerializer`）
 

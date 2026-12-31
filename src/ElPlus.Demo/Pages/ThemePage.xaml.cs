@@ -20,6 +20,10 @@ public partial class ThemePage : UserControl
         ("Violet", "紫罗兰"),
         ("Fluent", "Fluent"),
         ("Midnight", "子夜"),
+        ("Material", "Material"),
+        ("Carbon", "Carbon"),
+        ("Nord", "Nord"),
+        ("Catppuccin", "Catppuccin"),
     };
 
     private static readonly (string Hex, string Name)[] Presets =

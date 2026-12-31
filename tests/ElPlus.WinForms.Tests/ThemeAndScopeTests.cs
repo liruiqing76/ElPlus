@@ -6,10 +6,10 @@ namespace ElPlus.WinForms.Tests;
 public class ThemeAndScopeTests
 {
     [Fact]
-    public void BuiltInThemes_ShouldExposeAllNineThemes()
+    public void BuiltInThemes_ShouldExposeAllThirteenThemes()
     {
         Assert.Equal(
-            new[] { "Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent", "Midnight" },
+            new[] { "Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent", "Midnight", "Material", "Carbon", "Nord", "Catppuccin" },
             ElBuiltInThemes.BuiltIn.Select(t => t.Name).ToArray());
     }
 
@@ -43,6 +43,42 @@ public class ThemeAndScopeTests
                 Assert.Equal(Color.FromArgb(255, 0x11, 0x1A, 0x2E), ElWinThemeManager.Current.Color("BgBase"));
                 Assert.Equal(34d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
                 Assert.Equal(12d, ElWinThemeManager.Current.Scalar(ElTokenKeys.CornerRadiusLarge));
+
+                ElWinThemeManager.Apply("Material");
+                Assert.Equal(ElThemeMode.Light, ElWinThemeManager.Current.Mode);
+                Assert.Equal(Color.FromArgb(255, 0x67, 0x50, 0xA4), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(Color.FromArgb(255, 0x14, 0x6C, 0x2E), ElWinThemeManager.Current.Color("Success"));
+                Assert.Equal(Color.FromArgb(255, 0xF3, 0xED, 0xF7), ElWinThemeManager.Current.Color("BgPage"));
+                Assert.Equal(40d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
+                Assert.Equal(16d, ElWinThemeManager.Current.Scalar(ElTokenKeys.CornerRadiusLarge));
+                Assert.Equal("Roboto, Segoe UI", ElWinThemeManager.Current.DefaultFontFamily);
+
+                ElWinThemeManager.Apply("Carbon");
+                Assert.Equal(ElThemeMode.Light, ElWinThemeManager.Current.Mode);
+                Assert.Equal(Color.FromArgb(255, 0x0F, 0x62, 0xFE), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(Color.FromArgb(255, 0x19, 0x80, 0x38), ElWinThemeManager.Current.Color("Success"));
+                Assert.Equal(Color.FromArgb(255, 0xF4, 0xF4, 0xF4), ElWinThemeManager.Current.Color("BgPage"));
+                Assert.Equal(Color.FromArgb(255, 0x16, 0x16, 0x16), ElWinThemeManager.Current.Color("TextPrimary"));
+                Assert.Equal(2d, ElWinThemeManager.Current.Scalar(ElTokenKeys.CornerRadiusBase));
+                Assert.Equal("IBM Plex Sans, Segoe UI", ElWinThemeManager.Current.DefaultFontFamily);
+
+                ElWinThemeManager.Apply("Nord");
+                Assert.Equal(ElThemeMode.Dark, ElWinThemeManager.Current.Mode);
+                Assert.Equal(Color.FromArgb(255, 0x5E, 0x81, 0xAC), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(Color.FromArgb(255, 0xA3, 0xBE, 0x8C), ElWinThemeManager.Current.Color("Success"));
+                Assert.Equal(Color.FromArgb(255, 0x2E, 0x34, 0x40), ElWinThemeManager.Current.Color("BgPage"));
+                Assert.Equal(Color.FromArgb(255, 0x3B, 0x42, 0x52), ElWinThemeManager.Current.Color("BgBase"));
+                Assert.Equal(34d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
+                Assert.Equal(6d, ElWinThemeManager.Current.Scalar(ElTokenKeys.CornerRadiusBase));
+
+                ElWinThemeManager.Apply("Catppuccin");
+                Assert.Equal(ElThemeMode.Dark, ElWinThemeManager.Current.Mode);
+                Assert.Equal(Color.FromArgb(255, 0x72, 0x87, 0xFD), ElWinThemeManager.Current.Color("Primary"));
+                Assert.Equal(Color.FromArgb(255, 0x40, 0xA0, 0x2B), ElWinThemeManager.Current.Color("Success"));
+                Assert.Equal(Color.FromArgb(255, 0x18, 0x18, 0x25), ElWinThemeManager.Current.Color("BgPage"));
+                Assert.Equal(Color.FromArgb(255, 0x1E, 0x1E, 0x2E), ElWinThemeManager.Current.Color("BgBase"));
+                Assert.Equal(36d, ElWinThemeManager.Current.ControlHeight(ElSize.Default));
+                Assert.Equal(14d, ElWinThemeManager.Current.Scalar(ElTokenKeys.CornerRadiusLarge));
             }
             finally
             {

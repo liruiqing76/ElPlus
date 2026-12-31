@@ -25,16 +25,16 @@ Element Plus 风格的桌面组件库（.NET + Qt），零第三方运行时依�
 | `ElPlus.Wpf` | WPF 组件库（现有完整实现） | `dotnet add package ElPlus.Wpf` |
 | `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–9 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
-| `ElPlus.Qt` | Qt（PySide6）原生自绘组件库 ElQT（118/118 真实控件覆盖、9 套主题） | `pip install` / 直接 `import elqt` |
+| `ElPlus.Qt` | Qt（PySide6）原生自绘组件库 ElQT（118/118 真实控件覆盖、13 套主题） | `pip install` / 直接 `import elqt` |
 | `ElPlus.QtCpp` | Qt 6 C++17 原生自绘静态库 `ElPlusQt`（118/118 真实控件覆盖、24 页 Demo） | CMake `add_subdirectory` 后链接 `ElPlus::Qt` |
 
 **目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
 - WPF 侧：128 个公开 `El*` 类型（118 个控件类 + 10 个模型 / 静态服务类型；`src/ElPlus.Wpf/Controls/` 共 123 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / 图表 / AI 场景 / 客户端提效组件 / 工业小件）
-- WinForms 侧：116 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 120 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 9 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–9 并补齐矢量图标控件 `ElIcon`
-- Qt 侧：`ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17，静态库 `ElPlusQt`）均实现 118/118 WPF 真实控件对照（另 10 个模型 / 静态服务类型单列），复用同一套令牌 / 语言 / 图标数据；`ElPlus.QtCpp` 含 9 套主题、`ElOverlayManager` 浮层系统、24 页 Demo、3 套 QtTest（35 个测试函数）与 54 张离屏截图；`ElPlus.Qt` 含 15 页 Demo 与 32 张离屏截图，详见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) 与 [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md)
+- WinForms 侧：116 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 120 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 13 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–9 并补齐矢量图标控件 `ElIcon`
+- Qt 侧：`ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17，静态库 `ElPlusQt`）均实现 118/118 WPF 真实控件对照（另 10 个模型 / 静态服务类型单列），复用同一套令牌 / 语言 / 图标数据；`ElPlus.QtCpp` 含 13 套主题、`ElOverlayManager` 浮层系统、24 页 Demo、3 套 QtTest（35 个测试函数）与 58 张离屏截图；`ElPlus.Qt` 含 15 页 Demo 与 32 张离屏截图，详见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) 与 [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md)
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
-- 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight，支持 JSON 导入导出）
+- 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight / Material / Carbon / Nord / Catppuccin，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
 - i18n（`ElLocale`：8 套内置语言包 `zh-CN` / `en-US` / `zh-TW` / `ja-JP` / `ko-KR` / `fr-FR` / `de-DE` / `es-ES`，可自定义）与 `ElConfigScope` 局部配置作用域
 - UI 自动化（AutomationPeer）覆盖输入、选择、日期、菜单、对话框、表格、标签页、树、分页等主要控件
@@ -88,7 +88,7 @@ public partial class MainForm : Form
     {
         Text = "我的应用";
         Size = new Size(800, 600);
-        ElWinThemeManager.Apply("Midnight");   // 内置 9 套主题，运行时随时切换
+        ElWinThemeManager.Apply("Material");   // 内置 13 套主题，运行时随时切换
 
         var input = new ElInput { Placeholder = "请输入名称", Left = 24, Top = 24, Width = 220 };
         var button = new ElButton { Text = "保存", Left = 258, Top = 22 };
@@ -109,7 +109,7 @@ cmake -S src/ElPlus.QtCpp -B src/ElPlus.QtCpp/build -G Ninja -DCMAKE_BUILD_TYPE=
   -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe \
   -DELPLUS_QT_BUILD_DEMO=ON
 cmake --build src/ElPlus.QtCpp/build
-# 运行 Demo 或离屏截图（54 张）
+# 运行 Demo 或离屏截图（58 张）
 src/ElPlus.QtCpp/build/demo/ElPlusQtDemo.exe --screenshot artifacts/qtcpp-shots
 ```
 

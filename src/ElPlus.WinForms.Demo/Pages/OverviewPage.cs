@@ -7,19 +7,31 @@ internal sealed class OverviewPage : PageBase
     private readonly DemoStatusBanner _themeLabel;
 
     public OverviewPage()
-        : base("ElPlus.WinForms · 概览", "与 WPF 版共享 ElPlus.Core 的设计令牌、调色板推导与 9 套内置主题；控件使用 GDI+ 原生自绘，支持运行时换肤与 DPI 缩放。")
+        : base("ElPlus.WinForms · 概览", "与 WPF 版共享 ElPlus.Core 的设计令牌、调色板推导与 13 套内置主题；控件使用 GDI+ 原生自绘，支持运行时换肤与 DPI 缩放。")
     {
         _themeLabel = CreateStatusBanner("正在读取主题…");
         Body.Controls.Add(_themeLabel);
 
         var themeContent = CreateCard("主题切换", "点击按钮应用内置主题；所有控件通过 ThemeChanged 事件立即重绘。");
+        var themeButtons = new Dictionary<string, ElButton>(StringComparer.OrdinalIgnoreCase);
         foreach (var spec in ElBuiltInThemes.BuiltIn)
         {
             var name = spec.Name;
-            var button = new ElButton { Text = name, Type = name == "Light" ? ElButtonType.Primary : ElButtonType.Default, Width = 112, Margin = new Padding(0, 0, 8, 8) };
+            var button = new ElButton { Text = name, Width = 112, Margin = new Padding(0, 0, 8, 8) };
             button.Click += (_, _) => ElWinThemeManager.Apply(name);
+            themeButtons[name] = button;
             themeContent.Controls.Add(button);
         }
+
+        OnTheme(theme =>
+        {
+            foreach (var (key, button) in themeButtons)
+            {
+                button.Type = string.Equals(key, theme.Name, StringComparison.OrdinalIgnoreCase)
+                    ? ElButtonType.Primary
+                    : ElButtonType.Default;
+            }
+        });
 
         var sizeContent = CreateCard("尺寸档位", "通过 ElWinSizeScope 设置局部尺寸作用域，子控件沿父链继承。");
         foreach (var size in new[] { ElSize.Small, ElSize.Default, ElSize.Large })
@@ -81,6 +93,6 @@ internal sealed class OverviewPage : PageBase
     {
         var theme = ElWinThemeManager.Current;
         var primary = theme.Color("Primary");
-        _themeLabel.Text = $"当前主题：{theme.Name} · {(theme.Mode == ElThemeMode.Light ? "浅色" : "深色")}模式 · 主色 #{primary.R:X2}{primary.G:X2}{primary.B:X2} · 9 套内置主题";
+        _themeLabel.Text = $"当前主题：{theme.Name} · {(theme.Mode == ElThemeMode.Light ? "浅色" : "深色")}模式 · 主色 #{primary.R:X2}{primary.G:X2}{primary.B:X2} · {ElBuiltInThemes.BuiltIn.Count} 套内置主题";
     }
 }

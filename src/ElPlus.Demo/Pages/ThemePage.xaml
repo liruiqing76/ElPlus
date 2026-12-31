@@ -11,7 +11,74 @@
                     <TextBlock Style="{StaticResource SectionTitleStyle}" Text="主题包 · 多主题" />
                     <TextBlock Style="{StaticResource SectionDescStyle}" Margin="0,4,0,16"
                                Text="主题是数据：ElThemeDefinition = 模式 + 种子色 + 颜色覆盖 + 标量/组件令牌覆盖 + 样式字典。点选即整体切换，所有 DynamicResource 即时刷新。" />
-                    <StackPanel x:Name="ThemePackRow" Orientation="Horizontal" />
+                    <WrapPanel x:Name="ThemePackRow" Orientation="Horizontal" />
+                    <TextBlock Text="当前主题色板" Margin="0,18,0,8" FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                               Foreground="{DynamicResource ElBrushTextSecondary}" />
+                    <UniformGrid Columns="9" Height="46">
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushPrimary}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="主色" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushSuccess}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="成功" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushWarning}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="警告" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushDanger}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="危险" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushInfo}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="信息" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushBgPage}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="页面" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushBgBase}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="表面" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushTextPrimary}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="文字" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,8,0">
+                            <Border Height="26" CornerRadius="6" Background="{DynamicResource ElBrushBorder}"
+                                    BorderBrush="{DynamicResource ElBrushBorderLight}" BorderThickness="1" />
+                            <TextBlock Text="边框" HorizontalAlignment="Center" Margin="0,5,0,0"
+                                       FontSize="{DynamicResource ElFontSizeExtraSmall}"
+                                       Foreground="{DynamicResource ElBrushTextSecondary}" />
+                        </StackPanel>
+                    </UniformGrid>
                     <TextBlock x:Name="ThemePackDesc" Margin="0,14,0,0" FontSize="{DynamicResource ElFontSizeSmall}"
                                TextWrapping="Wrap" Foreground="{DynamicResource ElBrushTextSecondary}" />
                 </StackPanel>
@@ -190,7 +257,7 @@
                                 <Run Text="ElTheme." Foreground="{DynamicResource ElBrushTextPrimary}" /><Run Text="Apply" Foreground="{DynamicResource ElBrushPrimary}" /><Run Text="(this);   // 启动：装载 Foundation + 令牌引擎，默认浅色 + #409EFF" Foreground="{DynamicResource ElBrushTextSecondary}" />
                             </TextBlock>
                             <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap">
-                                <Run Text="ElTheme." Foreground="{DynamicResource ElBrushTextPrimary}" /><Run Text="ApplyTheme" Foreground="{DynamicResource ElBrushPrimary}" /><Run Text="(&quot;Compact&quot;);   // 整套切换：Light / Dark / Compact / Rounded / HighContrast 或自定义注册的主题" Foreground="{DynamicResource ElBrushTextSecondary}" />
+                                <Run Text="ElTheme." Foreground="{DynamicResource ElBrushTextPrimary}" /><Run Text="ApplyTheme" Foreground="{DynamicResource ElBrushPrimary}" /><Run Text="(&quot;Material&quot;);   // 整套切换：13 套内置主题（Light … Midnight / Material / Carbon / Nord / Catppuccin）或自定义注册的主题" Foreground="{DynamicResource ElBrushTextSecondary}" />
                             </TextBlock>
                             <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap">
                                 <Run Text="ElTheme." Foreground="{DynamicResource ElBrushTextPrimary}" /><Run Text="SetToken" Foreground="{DynamicResource ElBrushPrimary}" /><Run Text="(&quot;ElCornerRadiusBase&quot;, 10d);   // 运行时只覆盖一个令牌，别名链自动跟随" Foreground="{DynamicResource ElBrushTextSecondary}" />
@@ -216,7 +283,7 @@
                                Text="ElTheme.Apply(this);" />
                     <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
                                Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
-                               Text="ElTheme.ApplyTheme(&quot;Dark&quot;); // Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet" />
+                               Text="ElTheme.ApplyTheme(&quot;Material&quot;); // 13 套内置主题：Light … Midnight / Material / Carbon / Nord / Catppuccin" />
                     <TextBlock FontFamily="{DynamicResource ElFontFamilyMono}" FontSize="{DynamicResource ElFontSizeSmall}"
                                Foreground="{DynamicResource ElBrushTextRegular}" Margin="0,4,0,0"
                                Text="ElTheme.SetPrimaryColor(ElPalette.FromHex(&quot;#409EFF&quot;));" />

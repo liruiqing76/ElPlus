@@ -20,7 +20,7 @@ python -m elqt.demo
 
 # 离屏截图（15 个页面浅色 / 深色各一张 + 反馈页 Dialog 2 张 = 32 张）
 python -m elqt.demo --screenshot artifacts/qt-shots
-python -m elqt.demo --screenshot artifacts/qt-shots-all --all-themes   # 9 套主题全量
+python -m elqt.demo --screenshot artifacts/qt-shots-all --all-themes   # 13 套主题全量
 
 # 自动化测试（unittest，自动使用 offscreen 平台）
 cd ../..
@@ -70,7 +70,7 @@ Demo 窗口统一为 1180×800（与 WPF / WinForms / QtCpp 一致），左侧 1
 | 12 | AI · 卡片 | ReasoningTrace、ToolCallCard、DiffView、CitationList、AgentPlan、ArtifactCard、ApprovalCard、AgentTree、ContextMeter、ModelPicker、SuggestionChips、InlineAiToolbar、TerminalView |
 | 13 | 布局导航 | ToolBar、StatusBar、Wizard、Splitter、SearchBox、PathPicker、SidePanel |
 | 14 | 杂项辅助 | ListBox、NotificationCenter、Watermark、ImageCropper、Scrollbar |
-| 15 | 主题与令牌 | 9 套内置主题色板卡（一键切换）+ 调色板 / 控件 / Alert 预览 |
+| 15 | 主题与令牌 | 13 套内置主题色板卡（一键切换）+ 调色板 / 控件 / Alert 预览 |
 
 ## 与 ElPlus 共享数据（禁止手工漂移）
 
@@ -97,7 +97,7 @@ python tools/elqt_export.py
    → 组件令牌（`ElButtonHeightDefault`、`ElInputPaddingSmall`、`ElDialogHeaderPadding`… 1402 个组件令牌键，支持 `TokenRef` 别名）。
 3. **尺寸三档**：`widget.el_size = "Small"`（或 `ElSizeScope.set_size(container, ElSize.LARGE)`、全局 `ElConfig.default_size`），
    解析顺序为 自身 → 祖先作用域 → 全局；令牌按 `{Small,Default,Large}` 成组取。
-4. **主题是数据**：9 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight），
+4. **主题是数据**：13 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight / Material / Carbon / Nord / Catppuccin），
    用不可变 `ThemeSpec.with_*` 派生并 `ElBuiltInThemes.register`；应用是原子的——先解析校验全部覆盖
    （未知令牌 / 类型不符 / 别名环），失败抛 `ElThemeError`，不留下半应用状态。
 5. **图标**来自 `assets/icons`：`ElIcons.paint(painter, rect, "search", color)`；`ElIcons.Search == "search"`。
@@ -119,7 +119,7 @@ src/ElPlus.Qt/
     color.py              # ElColor（ARGB，Hex 解析与 Sass mix）
     palette.py            # 语义调色板推导（与 .NET / Sass 规则一致）
     tokens.py             # 令牌加载 / 校验 / 别名解析
-    theme.py              # ThemeSpec、9 套内置主题、ElTheme 静态入口
+    theme.py              # ThemeSpec、13 套内置主题、ElTheme 静态入口
     config.py             # ElConfig / ElSize / ElSizeScope / ElConfigScope
     locale.py             # ElLocale（8 语言）
     icons.py              # ElIcons（293 个 SVG 按 currentColor 着色）

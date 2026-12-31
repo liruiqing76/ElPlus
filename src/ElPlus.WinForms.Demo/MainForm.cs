@@ -205,7 +205,7 @@ internal sealed class MainForm : Form
         };
         _footerDesc = new Label
         {
-            Text = "118 控件 · 9 主题 · 8 语言",
+            Text = "118 控件 · 13 主题 · 8 语言",
             AutoSize = true,
             Font = _footerSubtitleFont,
             Location = new Point(26, 36),

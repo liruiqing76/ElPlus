@@ -6,10 +6,10 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 运行期不依赖源码目录，也不引入任何第三方库。
 
 - 与 WPF / WinForms / ElQT 对齐的 **118 / 118 真实控件覆盖**（另 10 个模型 / 静态服务类型单列；逐项对照见 `docs/COVERAGE-QTCPP.md`，行为覆盖单列）
-- 9 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight），主题是数据（`ElThemeSpec`），可原子切换
+- 13 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight / Material / Carbon / Nord / Catppuccin），主题是数据（`ElThemeSpec`），可原子切换
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
-- 24 页 Demo + 54 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
+- 24 页 Demo + 58 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
 
 ## 目录结构
 
@@ -20,7 +20,7 @@ src/ElPlus.QtCpp/
     ElWidget.h                   # 控件基类：令牌 / 颜色 / 字体 / 主题联动 / 尺寸档位
     ElColor.h                    # ElColor（ARGB + Hex 解析）
     ElTokens.h / ElPalette.h     # 令牌加载、别名解析、语义调色板推导
-    ElTheme.h                    # ElThemeSpec / 9 套内置主题 / ElTheme 静态入口
+    ElTheme.h                    # ElThemeSpec / 13 套内置主题 / ElTheme 静态入口
     ElConfig.h / ElLocale.h / ElIcons.h
     ElOverlay.h                  # ElOverlayManager / ElOverlay / Tooltip / Popover / Dropdown / Popconfirm
     ElBasic.h / ElSelection.h / ElInputs.h / ElDateTime.h
@@ -60,7 +60,7 @@ ctest --test-dir build --output-on-failure
 # 交互式运行 Demo（Windows 构建后自动 windeployqt 部署运行时，可直接双击 exe 或本目录 run-demo.bat）
 build/demo/ElPlusQtDemo.exe
 
-# 离屏截图（54 张：24 页 × 深浅 + 4 张额外主题总览 + 2 张浮层展示）
+# 离屏截图（58 张：24 页 × 深浅 + 8 张额外主题总览 + 2 张浮层展示）
 build/demo/ElPlusQtDemo.exe --screenshot ../../artifacts/qtcpp-shots
 ```
 
@@ -110,7 +110,7 @@ python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.m
 | 19 | AI · 推理与工具 | ReasoningTrace、ToolCallCard、SuggestionChips、ContextMeter、InlineAiToolbar |
 | 20 | AI · 卡片 | ApprovalCard、DiffView |
 | 21 | AI · 协作 | ArtifactCard、CitationList、AgentPlan、AgentTree |
-| 22 | 主题与令牌 | 9 套内置主题切换卡 + 调色板 / 输入框 / 开关 / Alert 预览 |
+| 22 | 主题与令牌 | 13 套内置主题切换卡 + 调色板 / 输入框 / 开关 / Alert 预览 |
 | 23 | 更多组件 | Icon、Link、Paragraph、Space、ButtonGroup、CheckboxButton、RadioButton、SearchBox、SelectV2、TimeSelect、FormItem、SegmentedItem、SkeletonItem |
 | 24 | 更多数据组件 | Calendar、TableV2、TreeV2、Wizard |
 

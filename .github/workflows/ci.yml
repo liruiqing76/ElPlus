@@ -309,7 +309,7 @@ jobs:
             exit 1
           }
 
-      - name: Capture ElPlus.QtCpp demo screenshots（24 页 × 深浅 + 4 额外主题 + 2 浮层）
+      - name: Capture ElPlus.QtCpp demo screenshots（24 页 × 深浅 + 8 额外主题 + 2 浮层）
         run: |
           New-Item -ItemType Directory -Force -Path artifacts/qtcpp-shots-ci | Out-Null
           $env:PATH = "C:\Qt\6.8.3\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
@@ -321,8 +321,8 @@ jobs:
           }
           $count = (Get-ChildItem artifacts/qtcpp-shots-ci -Filter *.png -ErrorAction SilentlyContinue | Measure-Object).Count
           Write-Host "ElPlus.QtCpp screenshots: $count"
-          if ($count -ne 54) {
-            Write-Host "::error::ElPlus.QtCpp 截图数量应为 54，实际 $count"
+          if ($count -ne 58) {
+            Write-Host "::error::ElPlus.QtCpp 截图数量应为 58，实际 $count"
             Get-ChildItem artifacts/qtcpp-shots-ci -ErrorAction SilentlyContinue
             exit 1
           }

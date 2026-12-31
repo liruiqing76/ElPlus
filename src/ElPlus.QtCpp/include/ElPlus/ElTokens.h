@@ -145,7 +145,7 @@ public:
     /** @brief 取阴影令牌规格；未知时抛 ElTokenError。 */
     ElShadow shadow(const QString& name) const;
 
-    /** @brief 内置主题原始 JSON 列表（9 套）。 */
+    /** @brief 内置主题原始 JSON 列表（13 套）。 */
     QJsonArray builtinThemesJson() const;
 
     /** @brief 把任意 JSON 值按令牌类型归一化；未知令牌或类型不符抛 ElTokenError。 */

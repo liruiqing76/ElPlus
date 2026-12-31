@@ -78,7 +78,7 @@ void TestCore::paletteMatchesElementPlusDerivation() {
 void TestCore::builtInThemesAndAliases() {
     ElTheme::apply(QStringLiteral("Light"));
     QVERIFY(ElTheme::isApplied());
-    QCOMPARE(ElBuiltInThemes::all().size(), 9);
+    QCOMPARE(ElBuiltInThemes::all().size(), 13);
     QCOMPARE(ElTheme::mode(), ElThemeMode::Light);
     QCOMPARE(ElTheme::number(QStringLiteral("ElButtonHeightDefault")), 32.0);
     QCOMPARE(ElTheme::number(QStringLiteral("ElButtonHeightSmall")), 24.0);
@@ -105,6 +105,35 @@ void TestCore::builtInThemesAndAliases() {
     QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x6C, 0x8C, 0xFF));
     QCOMPARE(ElTheme::color(QStringLiteral("BgPage")), QColor(0x0A, 0x0F, 0x1F));
     QCOMPARE(ElTheme::number(QStringLiteral("ElControlHeightDefault")), 34.0);
+
+    ElTheme::apply(QStringLiteral("Material"));
+    QCOMPARE(ElTheme::mode(), ElThemeMode::Light);
+    QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x67, 0x50, 0xA4));
+    QCOMPARE(ElTheme::color(QStringLiteral("Success")), QColor(0x14, 0x6C, 0x2E));
+    QCOMPARE(ElTheme::color(QStringLiteral("BgPage")), QColor(0xF3, 0xED, 0xF7));
+    QCOMPARE(ElTheme::number(QStringLiteral("ElControlHeightDefault")), 40.0);
+    QVERIFY(ElTheme::font(QStringLiteral("ElFontFamily")).contains(QStringLiteral("Roboto")));
+
+    ElTheme::apply(QStringLiteral("Carbon"));
+    QCOMPARE(ElTheme::mode(), ElThemeMode::Light);
+    QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x0F, 0x62, 0xFE));
+    QCOMPARE(ElTheme::color(QStringLiteral("BgPage")), QColor(0xF4, 0xF4, 0xF4));
+    QCOMPARE(ElTheme::number(QStringLiteral("ElCornerRadiusBase")), 2.0);
+    QVERIFY(ElTheme::font(QStringLiteral("ElFontFamily")).contains(QStringLiteral("IBM Plex Sans")));
+
+    ElTheme::apply(QStringLiteral("Nord"));
+    QCOMPARE(ElTheme::mode(), ElThemeMode::Dark);
+    QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x5E, 0x81, 0xAC));
+    QCOMPARE(ElTheme::color(QStringLiteral("BgBase")), QColor(0x3B, 0x42, 0x52));
+    QCOMPARE(ElTheme::number(QStringLiteral("ElControlHeightDefault")), 34.0);
+
+    ElTheme::apply(QStringLiteral("Catppuccin"));
+    QCOMPARE(ElTheme::mode(), ElThemeMode::Dark);
+    QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x72, 0x87, 0xFD));
+    QCOMPARE(ElTheme::color(QStringLiteral("Success")), QColor(0x40, 0xA0, 0x2B));
+    QCOMPARE(ElTheme::color(QStringLiteral("BgPage")), QColor(0x18, 0x18, 0x25));
+    QCOMPARE(ElTheme::number(QStringLiteral("ElControlHeightDefault")), 36.0);
+    QCOMPARE(ElTheme::number(QStringLiteral("ElCornerRadiusLarge")), 14.0);
     ElTheme::apply(custom);
     QCOMPARE(ElTheme::color(QStringLiteral("Primary")), QColor(0x72, 0x2E, 0xD1));
     QCOMPARE(ElTheme::color(QStringLiteral("BgBase")), QColor(0xFA, 0xFA, 0xFA));

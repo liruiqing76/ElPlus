@@ -223,7 +223,7 @@ internal sealed class McpServer
         {
             Resource("elplus://catalog/wpf", "ElPlus WPF 控件 API 目录", "application/json", "ApiGen 生成的 WPF 控件目录：类摘要、公共成员与 Demo 页索引。"),
             Resource("elplus://catalog/winforms", "ElPlus WinForms 控件 API 目录", "application/json", "ApiGen 生成的 WinForms 控件目录：类摘要、公共成员与 Demo 页索引。"),
-            Resource("elplus://themes", "ElPlus 内置主题", "application/json", "9 套内置主题及其语义色、描述与标量覆盖。"),
+            Resource("elplus://themes", "ElPlus 内置主题", "application/json", "13 套内置主题及其语义色、描述与标量覆盖。"),
             Resource("elplus://tokens", "ElPlus 设计令牌", "application/json", "核心令牌键、语义颜色令牌与组件令牌默认值。"),
         };
         if (_context.HasRoot)

@@ -5,7 +5,7 @@
 ElQT（PySide6 版 ElPlus）与 .NET 实现共享同一套设计资产：
 - `src/ElPlus.Wpf/Themes/Primitives.xaml` 的第一级令牌（字号 / 圆角 / 间距 / 高度 / 动效 / 阴影）
 - `src/ElPlus.Wpf/Theme/ElComponentTokens.cs` 的第三级组件令牌默认值（含别名）
-- `src/ElPlus.Core/Theme/ElBuiltInThemes.cs` 的 9 套内置主题
+- `src/ElPlus.Core/Theme/ElBuiltInThemes.cs` 的 13 套内置主题
 - `src/ElPlus.Core/Theme/ElLocaleData.cs` 的 8 套内置语言包
 - `assets/icons/*.svg` 的 Element Plus 官方图标
 
@@ -166,6 +166,13 @@ def parse_themes(keys: dict[str, str]) -> list[dict]:
         primary = re.search(r'\.WithPrimary\(ElColor\.FromHex\("([^"]+)"\)\)', chain)
         if primary:
             theme["primary"] = primary.group(1)
+        semantic = re.search(
+            r'\.WithSemanticColors\(\s*ElColor\.FromHex\("([^"]+)"\),\s*ElColor\.FromHex\("([^"]+)"\),\s*'
+            r'ElColor\.FromHex\("([^"]+)"\),\s*ElColor\.FromHex\("([^"]+)"\)\s*\)',
+            chain,
+        )
+        if semantic:
+            theme["success"], theme["warning"], theme["danger"], theme["info"] = semantic.groups()
         for tm in re.finditer(r'\.WithToken\(ElTokenKeys\.(\w+),\s*([-\d.]+)\)', chain):
             key = keys.get(tm.group(1), "El" + tm.group(1))
             theme["tokens"][key] = float(tm.group(2))
@@ -183,8 +190,8 @@ def parse_themes(keys: dict[str, str]) -> list[dict]:
             else:
                 theme["colors"][token] = color
         themes.append(theme)
-    if len(themes) != 9:
-        raise RuntimeError(f"内置主题数量异常: {len(themes)} (期望 9)")
+    if len(themes) != 13:
+        raise RuntimeError(f"内置主题数量异常: {len(themes)} (期望 13)")
     return themes
 
 

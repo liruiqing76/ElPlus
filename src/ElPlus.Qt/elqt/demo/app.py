@@ -1,6 +1,6 @@
 """ElQT 演示应用主窗口。
 
-左/顶部导航切换页面，右上角可切换 9 套内置主题、尺寸档位与语言。
+左/顶部导航切换页面，右上角可切换 13 套内置主题、尺寸档位与语言。
 ``python -m elqt.demo --screenshot artifacts/qt-shots`` 会把各页面在浅色 / 深色主题下
 分别渲染为 PNG，便于离屏验收。
 """
@@ -107,7 +107,7 @@ def build_overview_page() -> Page:
     row = ElRow(gutter=12)
     for value, title, suffix in [
         (118, "控件覆盖", " 个"),
-        (9, "内置主题", " 套"),
+        (13, "内置主题", " 套"),
         (8, "语言包", " 种"),
         (293, "图标", " 枚"),
     ]:
@@ -941,7 +941,7 @@ def build_themes_page() -> Page:
     page.add(ElTitle("主题与令牌", level=2))
     page.add(
         ElParagraph(
-            "9 套内置主题全部由共享 tokens.json 数据驱动：主题是数据而不是代码，"
+            "13 套内置主题全部由共享 tokens.json 数据驱动：主题是数据而不是代码，"
             "每张卡片直接展示该主题解析后的主色 / 语义色 / 表面色，点击即可整站切换。"
         )
     )
@@ -1280,7 +1280,7 @@ def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="ElQT 演示程序")
     parser.add_argument("--screenshot", metavar="DIR", help="离屏截图输出目录")
     parser.add_argument("--theme", default="Light", help="截图/启动主题（默认 Light）")
-    parser.add_argument("--all-themes", action="store_true", help="截图为全部 9 套内置主题各生成一份")
+    parser.add_argument("--all-themes", action="store_true", help="截图为全部 13 套内置主题各生成一份")
     args = parser.parse_args(argv if argv is not None else sys.argv[1:])
 
     app = QApplication.instance() or QApplication(sys.argv[:1])

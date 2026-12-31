@@ -94,7 +94,7 @@ class ThemeTests(unittest.TestCase):
         themes = ElBuiltInThemes.all()
         self.assertEqual(
             {t.name for t in themes},
-            {"Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent", "Midnight"},
+            {"Light", "Dark", "Compact", "Rounded", "HighContrast", "Ocean", "Violet", "Fluent", "Midnight", "Material", "Carbon", "Nord", "Catppuccin"},
         )
         for spec in themes:
             resolved = resolve_theme(spec)
@@ -108,6 +108,34 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(ElTheme.color("BgPage").to_hex().upper(), "#0A0F1F")
         self.assertEqual(ElTheme.token("ElControlHeightDefault"), 34)
         self.assertEqual(ElTheme.token("ElCornerRadiusLarge"), 12)
+
+        ElTheme.apply("Material")
+        self.assertEqual(ElTheme.mode(), ElThemeMode.LIGHT)
+        self.assertEqual(ElTheme.primary_color().to_hex().upper(), "#6750A4")
+        self.assertEqual(ElTheme.color("Success").to_hex().upper(), "#146C2E")
+        self.assertEqual(ElTheme.color("BgPage").to_hex().upper(), "#F3EDF7")
+        self.assertEqual(ElTheme.token("ElControlHeightDefault"), 40)
+        self.assertEqual(ElTheme.token("ElCornerRadiusLarge"), 16)
+
+        ElTheme.apply("Carbon")
+        self.assertEqual(ElTheme.mode(), ElThemeMode.LIGHT)
+        self.assertEqual(ElTheme.primary_color().to_hex().upper(), "#0F62FE")
+        self.assertEqual(ElTheme.color("BgPage").to_hex().upper(), "#F4F4F4")
+        self.assertEqual(ElTheme.token("ElCornerRadiusBase"), 2)
+
+        ElTheme.apply("Nord")
+        self.assertEqual(ElTheme.mode(), ElThemeMode.DARK)
+        self.assertEqual(ElTheme.primary_color().to_hex().upper(), "#5E81AC")
+        self.assertEqual(ElTheme.color("BgBase").to_hex().upper(), "#3B4252")
+        self.assertEqual(ElTheme.token("ElControlHeightDefault"), 34)
+
+        ElTheme.apply("Catppuccin")
+        self.assertEqual(ElTheme.mode(), ElThemeMode.DARK)
+        self.assertEqual(ElTheme.primary_color().to_hex().upper(), "#7287FD")
+        self.assertEqual(ElTheme.color("Success").to_hex().upper(), "#40A02B")
+        self.assertEqual(ElTheme.color("BgPage").to_hex().upper(), "#181825")
+        self.assertEqual(ElTheme.token("ElControlHeightDefault"), 36)
+        self.assertEqual(ElTheme.token("ElCornerRadiusLarge"), 14)
 
     def test_apply_dark_theme_changes_palette(self):
         ElTheme.apply("Light")

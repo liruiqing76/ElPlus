@@ -959,3 +959,7 @@ ElPlus.ElPathPicker.DialogService.set -> void
 ElPlus.ElPathPicker.PathPicking -> System.EventHandler<ElPlus.ElPathPickingEventArgs!>?
 ElPlus.ElPromptComposer.RemoveAttachmentToolTip.get -> string!
 static ElPlus.ElThemes.Midnight.get -> ElPlus.ElThemeDefinition!
+static ElPlus.ElThemes.Material.get -> ElPlus.ElThemeDefinition!
+static ElPlus.ElThemes.Carbon.get -> ElPlus.ElThemeDefinition!
+static ElPlus.ElThemes.Nord.get -> ElPlus.ElThemeDefinition!
+static ElPlus.ElThemes.Catppuccin.get -> ElPlus.ElThemeDefinition!

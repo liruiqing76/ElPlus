@@ -35,7 +35,7 @@ protected override void OnStartup(StartupEventArgs e)
 | — | `ElThemeSerializer.Serialize / Deserialize / Save / Load` | 1.0 新增 JSON 导入导出 |
 | — | `ElConfigScope.Theme` | 1.0 新增局部主题作用域 |
 
-新增内置主题：`Ocean`、`Violet`（后续收尾又补齐 `Fluent`，`ElThemes.BuiltIn` 现为 9 套（新增深色主题 `Midnight`））。
+新增内置主题：`Ocean`、`Violet`（后续收尾又补齐 `Fluent`、`Midnight`、`Material`、`Carbon`、`Nord`、`Catppuccin`，`ElThemes.BuiltIn` 现为 13 套）。
 
 ## 3. 配置、语言与尺寸
 

@@ -4,6 +4,32 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 四套风格主题与主题页细节强化（2026-12-31）
+
+> 参考其他主流组件库与设计系统的风格差异，补充第 10–13 套内置主题，并强化主题页的视觉预览与当前态反馈；无破坏性变更。
+
+### 新增
+
+- **四套内置风格主题**（Core `ElBuiltInThemes` 与 WPF `ElThemes` 同步定义，导出 `tokens.json` 后 WinForms / ElQT / QtCpp 自动复用）：
+  - `Material`：参考 Material Design 3 / MaterialDesignInXamlToolkit，紫调主色 `#6750A4`、12px 圆角、控件高度 28 / 40 / 48、Roboto 字体族与 Material 分层表面色，语义色种子 `#146C2E / #A15C00 / #B3261E / #0061A4`。
+  - `Carbon`：参考 IBM Carbon，白底 + 权威蓝 `#0F62FE`、2px 锐角、IBM Plex Sans 字体族、Gray 10 / Gray 100 中性灰层次，语义色种子 `#198038 / #8E6A00 / #DA1E28 / #0043CE`。
+  - `Nord`：参考 Nord 极地冷色调，灰蓝夜色 `#2E3440`、深蓝主色 `#5E81AC`、6px 圆角、低饱和冰蓝语义色。
+  - `Catppuccin`：参考 Catppuccin Mocha，粉彩暗色底 `#1E1E2E` / `#181825`、薰衣草蓝 `#7287FD` 主色、10px 圆角、分层表面色。
+- **语义色导出**：`tools/elqt_export.py` 解析 `ElThemeSpec.WithSemanticColors`，将语义色种子同步到 `tokens.json`，ElQT / QtCpp 与 .NET 端语义色保持一致。
+
+### 变更与修复
+
+- **WPF 主题页**：主题包按钮容器改为 `WrapPanel` 支持 13 套主题自动换行；新增「当前主题色板」9 色实时预览条（主色 / 成功 / 警告 / 危险 / 信息 / 页面 / 表面 / 文字 / 边框，全部 DynamicResource 随主题刷新）；补齐 Material / Carbon / Nord / Catppuccin 切换项；Demo 品牌区改为 `13 主题`。
+- **WinForms 概览页**：修复主题切换按钮固定高亮 `Light` 的问题，改为随 `ThemeChanged` 高亮当前主题；主题横幅与品牌区文案同步 13 套主题。
+- **ElQT / QtCpp**：主题与令牌页自动展示全部 13 套主题卡并更新文案与总览统计（13 套）；QtCpp 额外主题总览截图由 4 张扩展为 8 张（新增 Material / Carbon / Nord / Catppuccin），截图总数 54 → 58。
+- **截图基线**：WPF 新增 `133-theme-material.png` / `134-theme-carbon.png` / `135-theme-nord.png` / `136-theme-catppuccin.png`（共 136 张）；WinForms 新增 `wf-39-overview-material.png` / `wf-40-overview-carbon.png` / `wf-41-overview-nord.png` / `wf-42-overview-catppuccin.png`（共 42 张）；ElQT 重拍 15 页主题与令牌页（仍 32 张）。
+
+### 测试与验证
+
+- 扩展现有主题测试（不增加测试条数）：WPF `ModernFeaturesTests`（13 套与四套新主题应用）、WinForms `ThemeAndScopeTests`（13 套名称、主色 / 语义色 / 背景色 / 控件高度 / 圆角 / 字体族）、MCP `McpServerTests`（13 套与 Material / Catppuccin 字段）、ElQT `test_core.py`（四套新主题解析与应用）、QtCpp `test_core.cpp`（四套新主题颜色 / 尺寸 / 字体断言）。
+- 测试：WPF 1076、WinForms 394 × 2（`net9.0-windows` / `net48`）、DiaryDemo 38、MCP 13、ElQT 120、QtCpp ctest 3/3（35 个测试函数）。
+- 截图基线：WPF 136 / WinForms 42 / QtCpp 58 / ElQT 32 / WeChatDemo 1。
+
 ## [未发布] · Midnight 主题与 WinForms ElIcon 矢量图标（2026-12-31）
 
 > 围绕广度 / 深度 / 视觉效果再打磨一轮：全端新增第 9 套深色主题 `Midnight`，WinForms 补齐原生矢量图标控件 `ElIcon` 与 SVG path 解析管线，并升级 WinForms Demo 的状态横幅、品牌与导航图标；无破坏性变更。

@@ -54,6 +54,10 @@ internal static class ScreenshotRunner
             ("wf-36-client-dark.png", "client", "Dark"),
             ("wf-37-overview-midnight.png", "overview", "Midnight"),
             ("wf-38-form-midnight.png", "form", "Midnight"),
+            ("wf-39-overview-material.png", "overview", "Material"),
+            ("wf-40-overview-carbon.png", "overview", "Carbon"),
+            ("wf-41-overview-nord.png", "overview", "Nord"),
+            ("wf-42-overview-catppuccin.png", "overview", "Catppuccin"),
         };
 
         foreach (var (fileName, pageKey, themeName) in steps)

@@ -17,7 +17,7 @@ public static class ElThemes
     static ElThemes()
     {
         // 静态字段初始化按文本顺序执行：这里在 Light / Dark / … 初始化完成之后再装注册表
-        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight });
+        Registry.AddRange(new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight, Material, Carbon, Nord, Catppuccin });
     }
 
     /// <summary>默认浅色主题（Element Plus 原版）。</summary>
@@ -193,8 +193,161 @@ public static class ElThemes
         .WithColor("DisabledText", ElPalette.FromHex("#68799A"), ElThemeMode.Dark)
         .WithColor("DisabledBorder", ElPalette.FromHex("#2B3A57"), ElThemeMode.Dark);
 
-    /// <summary>内置主题（固定顺序：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet、Fluent、Midnight）。</summary>
-    public static IReadOnlyList<ElThemeDefinition> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight };
+    /// <summary>Material 主题：Material：Material 3 紫调主色 #6750A4，12px 圆角，控件高度 28 / 40 / 48，柔和分层表面。</summary>
+    public static ElThemeDefinition Material { get; } = ElThemeDefinition
+        .Create("Material", ElThemeMode.Light, ElPalette.FromHex("#6750A4"))
+        .WithDescription("Material：Material 3 紫调主色 #6750A4，12px 圆角，控件高度 28 / 40 / 48，柔和分层表面。")
+        .WithSemanticColors(ElPalette.FromHex("#146C2E"), ElPalette.FromHex("#A15C00"), ElPalette.FromHex("#B3261E"), ElPalette.FromHex("#0061A4"))
+        .WithToken("ElFontFamily", new System.Windows.Media.FontFamily("Roboto, Segoe UI"))
+        .WithToken("ElCornerRadiusBase", 12d)
+        .WithToken("ElCornerRadiusSmall", 6d)
+        .WithToken("ElCornerRadiusLarge", 16d)
+        .WithToken("ElControlHeightSmall", 28d)
+        .WithToken("ElControlHeightDefault", 40d)
+        .WithToken("ElControlHeightLarge", 48d)
+        .WithToken("ElButtonPaddingSmall", new Thickness(14, 0, 0, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(20, 0, 0, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(26, 0, 0, 0))
+        .WithToken("ElInputPadding", new Thickness(14, 0, 0, 0))
+        .WithToken("ElCardPadding", new Thickness(24, 0, 22, 0))
+        .WithToken("ElPopupPadding", new Thickness(12))
+        .WithToken("ElShadowLight", Shadow(18, 3, 0.10))
+        .WithToken("ElShadowBase", Shadow(26, 6, 0.12))
+        .WithToken("ElShadowDark", Shadow(40, 10, 0.18))
+        .WithColor("BgPage", ElPalette.FromHex("#F3EDF7"), ElThemeMode.Light)
+        .WithColor("BgBase", ElPalette.FromHex("#FFFFFF"), ElThemeMode.Light)
+        .WithColor("BgOverlay", ElPalette.FromHex("#FEF7FF"), ElThemeMode.Light)
+        .WithColor("Fill", ElPalette.FromHex("#E6E0E9"), ElThemeMode.Light)
+        .WithColor("FillLight", ElPalette.FromHex("#ECE6F0"), ElThemeMode.Light)
+        .WithColor("FillLighter", ElPalette.FromHex("#F7F2FA"), ElThemeMode.Light)
+        .WithColor("FillExtraLight", ElPalette.FromHex("#FCF8FE"), ElThemeMode.Light)
+        .WithColor("Border", ElPalette.FromHex("#CAC4D0"), ElThemeMode.Light)
+        .WithColor("BorderLight", ElPalette.FromHex("#D7D0DC"), ElThemeMode.Light)
+        .WithColor("BorderLighter", ElPalette.FromHex("#E3DCE7"), ElThemeMode.Light)
+        .WithColor("BorderExtraLight", ElPalette.FromHex("#EEE8F1"), ElThemeMode.Light)
+        .WithColor("TextPrimary", ElPalette.FromHex("#1D1B20"), ElThemeMode.Light)
+        .WithColor("TextRegular", ElPalette.FromHex("#49454F"), ElThemeMode.Light)
+        .WithColor("TextSecondary", ElPalette.FromHex("#625B71"), ElThemeMode.Light)
+        .WithColor("TextPlaceholder", ElPalette.FromHex("#79747E"), ElThemeMode.Light)
+        .WithColor("TextDisabled", ElPalette.FromHex("#9A949E"), ElThemeMode.Light)
+        .WithColor("DisabledBg", ElPalette.FromHex("#E7E0EC"), ElThemeMode.Light)
+        .WithColor("DisabledText", ElPalette.FromHex("#938F99"), ElThemeMode.Light)
+        .WithColor("DisabledBorder", ElPalette.FromHex("#CAC4D0"), ElThemeMode.Light);
+
+    /// <summary>Carbon 主题：Carbon：IBM Carbon 风格白底 + 权威蓝 #0F62FE，2px 锐角，IBM Plex Sans 字体，克制中性灰层次。</summary>
+    public static ElThemeDefinition Carbon { get; } = ElThemeDefinition
+        .Create("Carbon", ElThemeMode.Light, ElPalette.FromHex("#0F62FE"))
+        .WithDescription("Carbon：IBM Carbon 风格白底 + 权威蓝 #0F62FE，2px 锐角，IBM Plex Sans 字体，克制中性灰层次。")
+        .WithSemanticColors(ElPalette.FromHex("#198038"), ElPalette.FromHex("#8E6A00"), ElPalette.FromHex("#DA1E28"), ElPalette.FromHex("#0043CE"))
+        .WithToken("ElFontFamily", new System.Windows.Media.FontFamily("IBM Plex Sans, Segoe UI"))
+        .WithToken("ElCornerRadiusBase", 2d)
+        .WithToken("ElCornerRadiusSmall", 0d)
+        .WithToken("ElCornerRadiusLarge", 4d)
+        .WithToken("ElButtonPaddingSmall", new Thickness(10, 0, 0, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(12, 0, 0, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(16, 0, 0, 0))
+        .WithToken("ElInputPadding", new Thickness(12, 0, 0, 0))
+        .WithToken("ElCardPadding", new Thickness(20, 0, 18, 0))
+        .WithToken("ElPopupPadding", new Thickness(8))
+        .WithToken("ElShadowLight", Shadow(10, 2, 0.08))
+        .WithToken("ElShadowBase", Shadow(18, 3, 0.10))
+        .WithToken("ElShadowDark", Shadow(30, 6, 0.16))
+        .WithColor("BgPage", ElPalette.FromHex("#F4F4F4"), ElThemeMode.Light)
+        .WithColor("BgBase", ElPalette.FromHex("#FFFFFF"), ElThemeMode.Light)
+        .WithColor("BgOverlay", ElPalette.FromHex("#FFFFFF"), ElThemeMode.Light)
+        .WithColor("Fill", ElPalette.FromHex("#E0E0E0"), ElThemeMode.Light)
+        .WithColor("FillLight", ElPalette.FromHex("#E8E8E8"), ElThemeMode.Light)
+        .WithColor("FillLighter", ElPalette.FromHex("#F4F4F4"), ElThemeMode.Light)
+        .WithColor("FillExtraLight", ElPalette.FromHex("#FAFAFA"), ElThemeMode.Light)
+        .WithColor("Border", ElPalette.FromHex("#C6C6C6"), ElThemeMode.Light)
+        .WithColor("BorderLight", ElPalette.FromHex("#D1D1D1"), ElThemeMode.Light)
+        .WithColor("BorderLighter", ElPalette.FromHex("#E0E0E0"), ElThemeMode.Light)
+        .WithColor("BorderExtraLight", ElPalette.FromHex("#F0F0F0"), ElThemeMode.Light)
+        .WithColor("TextPrimary", ElPalette.FromHex("#161616"), ElThemeMode.Light)
+        .WithColor("TextRegular", ElPalette.FromHex("#262626"), ElThemeMode.Light)
+        .WithColor("TextSecondary", ElPalette.FromHex("#525252"), ElThemeMode.Light)
+        .WithColor("TextPlaceholder", ElPalette.FromHex("#6F6F6F"), ElThemeMode.Light)
+        .WithColor("TextDisabled", ElPalette.FromHex("#A8A8A8"), ElThemeMode.Light)
+        .WithColor("DisabledBg", ElPalette.FromHex("#F4F4F4"), ElThemeMode.Light)
+        .WithColor("DisabledText", ElPalette.FromHex("#A8A8A8"), ElThemeMode.Light)
+        .WithColor("DisabledBorder", ElPalette.FromHex("#E0E0E0"), ElThemeMode.Light);
+
+    /// <summary>Nord 主题：北欧极地：Nord 灰蓝夜色 #2E3440，深蓝主色 #5E81AC，6px 圆角，低饱和冷色层次。</summary>
+    public static ElThemeDefinition Nord { get; } = ElThemeDefinition
+        .Create("Nord", ElThemeMode.Dark, ElPalette.FromHex("#5E81AC"))
+        .WithDescription("北欧极地：Nord 灰蓝夜色 #2E3440，深蓝主色 #5E81AC，6px 圆角，低饱和冷色层次。")
+        .WithSemanticColors(ElPalette.FromHex("#A3BE8C"), ElPalette.FromHex("#EBCB8B"), ElPalette.FromHex("#BF616A"), ElPalette.FromHex("#81A1C1"))
+        .WithToken("ElCornerRadiusBase", 6d)
+        .WithToken("ElCornerRadiusSmall", 3d)
+        .WithToken("ElCornerRadiusLarge", 10d)
+        .WithToken("ElControlHeightSmall", 26d)
+        .WithToken("ElControlHeightDefault", 34d)
+        .WithToken("ElControlHeightLarge", 42d)
+        .WithToken("ElButtonPaddingSmall", new Thickness(12, 0, 0, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(15, 0, 0, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(19, 0, 0, 0))
+        .WithToken("ElInputPadding", new Thickness(10, 0, 0, 0))
+        .WithToken("ElCardPadding", new Thickness(22, 0, 20, 0))
+        .WithToken("ElPopupPadding", new Thickness(10))
+        .WithColor("BgPage", ElPalette.FromHex("#2E3440"), ElThemeMode.Dark)
+        .WithColor("BgBase", ElPalette.FromHex("#3B4252"), ElThemeMode.Dark)
+        .WithColor("BgOverlay", ElPalette.FromHex("#434C5E"), ElThemeMode.Dark)
+        .WithColor("Fill", ElPalette.FromHex("#434C5E"), ElThemeMode.Dark)
+        .WithColor("FillLight", ElPalette.FromHex("#3B4252"), ElThemeMode.Dark)
+        .WithColor("FillLighter", ElPalette.FromHex("#363D4B"), ElThemeMode.Dark)
+        .WithColor("FillExtraLight", ElPalette.FromHex("#303744"), ElThemeMode.Dark)
+        .WithColor("Border", ElPalette.FromHex("#4C566A"), ElThemeMode.Dark)
+        .WithColor("BorderLight", ElPalette.FromHex("#434C5E"), ElThemeMode.Dark)
+        .WithColor("BorderLighter", ElPalette.FromHex("#3B4252"), ElThemeMode.Dark)
+        .WithColor("BorderExtraLight", ElPalette.FromHex("#343B48"), ElThemeMode.Dark)
+        .WithColor("TextPrimary", ElPalette.FromHex("#ECEFF4"), ElThemeMode.Dark)
+        .WithColor("TextRegular", ElPalette.FromHex("#E5E9F0"), ElThemeMode.Dark)
+        .WithColor("TextSecondary", ElPalette.FromHex("#D8DEE9"), ElThemeMode.Dark)
+        .WithColor("TextPlaceholder", ElPalette.FromHex("#9AA5B8"), ElThemeMode.Dark)
+        .WithColor("TextDisabled", ElPalette.FromHex("#6D7A90"), ElThemeMode.Dark)
+        .WithColor("DisabledBg", ElPalette.FromHex("#3B4252"), ElThemeMode.Dark)
+        .WithColor("DisabledText", ElPalette.FromHex("#6D7A90"), ElThemeMode.Dark)
+        .WithColor("DisabledBorder", ElPalette.FromHex("#434C5E"), ElThemeMode.Dark);
+
+    /// <summary>Catppuccin 主题：卡布奇诺：柔和粉彩暗色底 #1E1E2E，薰衣草蓝 #7287FD 主色，10px 圆角与分层表面。</summary>
+    public static ElThemeDefinition Catppuccin { get; } = ElThemeDefinition
+        .Create("Catppuccin", ElThemeMode.Dark, ElPalette.FromHex("#7287FD"))
+        .WithDescription("卡布奇诺：柔和粉彩暗色底 #1E1E2E，薰衣草蓝 #7287FD 主色，10px 圆角与分层表面。")
+        .WithSemanticColors(ElPalette.FromHex("#40A02B"), ElPalette.FromHex("#DF8E1D"), ElPalette.FromHex("#D20F39"), ElPalette.FromHex("#209FB5"))
+        .WithToken("ElCornerRadiusBase", 10d)
+        .WithToken("ElCornerRadiusSmall", 5d)
+        .WithToken("ElCornerRadiusLarge", 14d)
+        .WithToken("ElControlHeightSmall", 28d)
+        .WithToken("ElControlHeightDefault", 36d)
+        .WithToken("ElControlHeightLarge", 44d)
+        .WithToken("ElButtonPaddingSmall", new Thickness(13, 0, 0, 0))
+        .WithToken("ElButtonPaddingDefault", new Thickness(18, 0, 0, 0))
+        .WithToken("ElButtonPaddingLarge", new Thickness(24, 0, 0, 0))
+        .WithToken("ElInputPadding", new Thickness(12, 0, 0, 0))
+        .WithToken("ElCardPadding", new Thickness(24, 0, 22, 0))
+        .WithToken("ElPopupPadding", new Thickness(12))
+        .WithColor("BgPage", ElPalette.FromHex("#181825"), ElThemeMode.Dark)
+        .WithColor("BgBase", ElPalette.FromHex("#1E1E2E"), ElThemeMode.Dark)
+        .WithColor("BgOverlay", ElPalette.FromHex("#313244"), ElThemeMode.Dark)
+        .WithColor("Fill", ElPalette.FromHex("#45475A"), ElThemeMode.Dark)
+        .WithColor("FillLight", ElPalette.FromHex("#313244"), ElThemeMode.Dark)
+        .WithColor("FillLighter", ElPalette.FromHex("#292A3A"), ElThemeMode.Dark)
+        .WithColor("FillExtraLight", ElPalette.FromHex("#242536"), ElThemeMode.Dark)
+        .WithColor("Border", ElPalette.FromHex("#585B70"), ElThemeMode.Dark)
+        .WithColor("BorderLight", ElPalette.FromHex("#45475A"), ElThemeMode.Dark)
+        .WithColor("BorderLighter", ElPalette.FromHex("#313244"), ElThemeMode.Dark)
+        .WithColor("BorderExtraLight", ElPalette.FromHex("#292A3A"), ElThemeMode.Dark)
+        .WithColor("TextPrimary", ElPalette.FromHex("#CDD6F4"), ElThemeMode.Dark)
+        .WithColor("TextRegular", ElPalette.FromHex("#BAC2DE"), ElThemeMode.Dark)
+        .WithColor("TextSecondary", ElPalette.FromHex("#A6ADC8"), ElThemeMode.Dark)
+        .WithColor("TextPlaceholder", ElPalette.FromHex("#7F849C"), ElThemeMode.Dark)
+        .WithColor("TextDisabled", ElPalette.FromHex("#6C7086"), ElThemeMode.Dark)
+        .WithColor("DisabledBg", ElPalette.FromHex("#2A2B3C"), ElThemeMode.Dark)
+        .WithColor("DisabledText", ElPalette.FromHex("#6C7086"), ElThemeMode.Dark)
+        .WithColor("DisabledBorder", ElPalette.FromHex("#45475A"), ElThemeMode.Dark);
+
+    /// <summary>内置主题（固定顺序：Light、Dark、Compact、Rounded、HighContrast、Ocean、Violet、Fluent、Midnight、Material、Carbon、Nord、Catppuccin）。</summary>
+    public static IReadOnlyList<ElThemeDefinition> BuiltIn { get; } = new[] { Light, Dark, Compact, Rounded, HighContrast, Ocean, Violet, Fluent, Midnight, Material, Carbon, Nord, Catppuccin };
 
     /// <summary>当前已注册的全部主题（内置 + 自定义）的快照。</summary>
     public static IReadOnlyList<ElThemeDefinition> All

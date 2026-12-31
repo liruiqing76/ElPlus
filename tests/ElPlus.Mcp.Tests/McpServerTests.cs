@@ -188,7 +188,7 @@ public class McpServerTests
     {
         var server = new McpServer(RepositoryContext.ForRoot(null));
         var payload = ToolJson(CallTool(server, "list_themes"));
-        Assert.Equal(9, payload["count"]!.GetValue<int>());
+        Assert.Equal(13, payload["count"]!.GetValue<int>());
         var themes = payload["themes"]!.AsArray();
         var names = themes.Select(t => t!["name"]!.GetValue<string>()).ToList();
         Assert.Contains("Light", names);
@@ -196,12 +196,22 @@ public class McpServerTests
         Assert.Contains("Compact", names);
         Assert.Contains("HighContrast", names);
         Assert.Contains("Midnight", names);
+        Assert.Contains("Material", names);
+        Assert.Contains("Carbon", names);
+        Assert.Contains("Nord", names);
+        Assert.Contains("Catppuccin", names);
         var light = themes.Single(t => t!["name"]!.GetValue<string>() == "Light")!;
         Assert.Equal("Light", light["mode"]!.GetValue<string>());
         Assert.Equal("#409EFF", light["primary"]!.GetValue<string>());
         Assert.False(string.IsNullOrWhiteSpace(light["description"]!.GetValue<string>()));
         var dark = themes.Single(t => t!["name"]!.GetValue<string>() == "Dark")!;
         Assert.Equal("Dark", dark["mode"]!.GetValue<string>());
+        var material = themes.Single(t => t!["name"]!.GetValue<string>() == "Material")!;
+        Assert.Equal("Light", material["mode"]!.GetValue<string>());
+        Assert.Equal("#6750A4", material["primary"]!.GetValue<string>());
+        var catppuccin = themes.Single(t => t!["name"]!.GetValue<string>() == "Catppuccin")!;
+        Assert.Equal("Dark", catppuccin["mode"]!.GetValue<string>());
+        Assert.Equal("#7287FD", catppuccin["primary"]!.GetValue<string>());
     }
 
     [Fact]
@@ -368,7 +378,7 @@ public class McpServerTests
             Assert.Contains(wpfJson["controls"]!.AsArray(), c => c!["name"]!.GetValue<string>() == "ElApprovalCard");
 
             var themes = JsonNode.Parse(ReadResource(server, "elplus://themes"))!.AsObject();
-            Assert.Equal(9, themes["count"]!.GetValue<int>());
+            Assert.Equal(13, themes["count"]!.GetValue<int>());
 
             var tokens = JsonNode.Parse(ReadResource(server, "elplus://tokens"))!.AsObject();
             Assert.NotNull(tokens["core"]);

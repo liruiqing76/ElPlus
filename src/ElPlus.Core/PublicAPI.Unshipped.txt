@@ -16,3 +16,7 @@ const ElPlus.ElTokenKeys.IconSizeDefault = "ElIconSizeDefault" -> string!
 const ElPlus.ElTokenKeys.IconSizeLarge = "ElIconSizeLarge" -> string!
 const ElPlus.ElTokenKeys.IconSpinDuration = "ElIconSpinDuration" -> string!
 static ElPlus.ElBuiltInThemes.Midnight.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Material.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Carbon.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Nord.get -> ElPlus.ElThemeSpec!
+static ElPlus.ElBuiltInThemes.Catppuccin.get -> ElPlus.ElThemeSpec!
