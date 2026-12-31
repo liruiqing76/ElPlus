@@ -109,6 +109,21 @@ public:
     void applyTextColor(const QColor& color);
     /** @brief 对当前富文本编辑器选区 / 插入点应用文字背景色。 */
     void applyBackgroundColor(const QColor& color);
+    /** @brief 把本地图片复制到当前条目附件目录并插入到正文插入点（返回是否成功；图片保存为相对路径便于迁移）。 */
+    bool insertImageFile(const QString& path);
+    /** @brief 当前富文本编辑器正文中包含的图片数量。 */
+    int imageCountInEditor() const;
+    /** @brief 设置光标所在图片的显示宽度（像素，40–2000；传 0 恢复原始尺寸）。 */
+    bool resizeImageAtCursor(int width);
+    /** @brief 在当前编辑器中查找文本（支持区分大小写与向前 / 向后）；wrapped 指示是否发生循环回绕。 */
+    bool findNextInEditor(const QString& text, bool caseSensitive = false, bool backwards = false,
+                          bool* wrapped = nullptr);
+    /** @brief 在当前编辑器中全部替换文本；返回替换次数。 */
+    int replaceAllInEditor(const QString& find, const QString& replace, bool caseSensitive = false);
+    /** @brief 设置编辑器缩放百分比（50–200），同步富文本与 Markdown 两种模式。 */
+    void setEditorZoom(int percent);
+    /** @brief 当前编辑器缩放百分比。 */
+    int editorZoom() const { return m_zoom; }
     /** @brief 计算数学表达式（+ - * / % 括号，支持全角括号与 × ÷）；ok 指示是否有效。 */
     double evaluateExpression(const QString& expression, bool* ok = nullptr) const;
 
@@ -151,6 +166,10 @@ private:
     void refreshPages();
     void updateWindowTitle();
     void updateAttachBar();
+    void updateCursorStatus();
+    void flushEditorUpdates();
+    void saveEntryViewState(const QString& id);
+    void restoreEntryViewState(const QString& id);
     void syncCurrentEntryFromEditor();
     QString currentEditorContent() const;
     void setEditorContent(const QString& content);
@@ -224,7 +243,7 @@ private:
     bool handleMarkdownReturn();
     void applyPaperStyle();
     void insertImageFromClipboard();
-    void insertImageFile(const QString& path);
+    void showImageSizeDialog();
     void readAloud(const QString& text);
     void toggleMarkdownPreview();
     void checkDueMemos();
@@ -262,11 +281,20 @@ private:
     bool m_rememberListStyle = true;
     bool m_markdownPreview = true;
     bool m_outlineVisible = false;
+    bool m_syncingZoom = false;
     int m_zoom = 100;
+    QDateTime m_lastBackupTime;
+    QString m_lastFindText;
+    bool m_lastFindCase = false;
+    int m_contextImagePosition = -1;
+    QHash<QString, int> m_cursorMemory;
+    QHash<QString, int> m_scrollMemory;
 
     QTimer* m_saveTimer = nullptr;
-    QTimer* m_memoTimer = nullptr;
+    QTimer* m_forceSaveTimer = nullptr;
     QTimer* m_syncTimer = nullptr;
+    QTimer* m_editorIdleTimer = nullptr;
+    QTimer* m_memoTimer = nullptr;
     QList<QString> m_notifiedMemos;
 
     DiaryTitleBar* m_titleBar = nullptr;
@@ -289,6 +317,7 @@ private:
     ElPlus::ElDropdown* m_imageMenu = nullptr;
     QString m_contextEntryId;
     QString m_contextImagePath;
+    QString m_contextLinkUrl;
 };
 
 } // namespace DiaryUi

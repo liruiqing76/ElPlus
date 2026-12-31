@@ -7,6 +7,8 @@
 #include <QString>
 #include <QStringList>
 
+class QTextDocument;
+
 /**
  * @brief 条目附件（链接 / 文件 / 图片 / 批注）。
  *
@@ -217,8 +219,14 @@ public:
     static QString entryPlainText(const DiaryEntry& entry);
     /** @brief 字数统计：中文按字、英文按词，忽略空白与标点。 */
     static int wordCount(const QString& html);
+    /** @brief 纯文本字数统计：中文按字、英文按词，忽略空白与标点。 */
+    static int plainWordCount(const QString& text);
     /** @brief 条目字数（自动区分 HTML / Markdown）。 */
     static int entryWordCount(const DiaryEntry& entry);
+    /** @brief 把文档中引用的本地图片（相对路径按 baseDirectory 解析）载入为文档资源，供打印 / PDF / 图片导出使用。 */
+    static void prepareDocumentImages(QTextDocument& document, const QString& baseDirectory);
+    /** @brief 将 HTML 中可读取到的本地图片（相对路径按 baseDirectory 解析）内嵌为 data URI，得到不依赖外部文件的独立 HTML。 */
+    static QString embedHtmlImages(const QString& html, const QString& baseDirectory);
 
     /** @brief HTML 转 Markdown（用于富文本切到 Markdown 模式）。 */
     static QString htmlToMarkdown(const QString& html);

@@ -13,6 +13,7 @@
 #include <QContextMenuEvent>
 #include <QDesktopServices>
 #include <QDir>
+#include <QDirIterator>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QFile>
@@ -26,6 +27,7 @@
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QMimeData>
+#include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPrintDialog>
 #include <QPrintPreviewDialog>
@@ -44,6 +46,7 @@
 #include <QTextEdit>
 #include <QTextFrameFormat>
 #include <QTextImageFormat>
+#include <QTextList>
 #include <QTextListFormat>
 #include <QTextTable>
 #include <QTextTableFormat>
@@ -207,74 +210,427 @@ void applyMarkdownFormat(QPlainTextEdit* source, const QString& command) {
         const QString right = command == QLatin1String("format.underline") ? QStringLiteral("</u>") : left;
         if (selected.isEmpty()) {
             cursor.insertText(left + right);
-            cursor.movePosition(QTextCursor::Left, QTextCursor::KeepAnchor, right.size());
+            cursor.movePosition(QTextCursor::Left, QTextCursor::MoveAnchor, right.size());
+            source->setTextCursor(cursor);
+            return;
+        }
+        if (selected.size() > left.size() + right.size() && selected.startsWith(left) && selected.endsWith(right)) {
+            cursor.insertText(selected.mid(left.size(), selected.size() - left.size() - right.size()));
         } else {
             cursor.insertText(left + selected + right);
         }
         source->setTextCursor(cursor);
         return;
     }
-    if (command == QLatin1String("format.h1") || command == QLatin1String("format.h2")
-        || command == QLatin1String("format.h3") || command == QLatin1String("format.h4")
-        || command == QLatin1String("format.body") || command == QLatin1String("format.quote")
-        || command == QLatin1String("format.code") || command == QLatin1String("format.ul")
-        || command == QLatin1String("format.ol")) {
-        const int level = command == QLatin1String("format.h1") ? 1
-            : (command == QLatin1String("format.h2") ? 2
-               : (command == QLatin1String("format.h3") ? 3
-                  : (command == QLatin1String("format.h4") ? 4 : 0)));
-        const int startBlockNumber = source->textCursor().selectionStart() >= 0
-            ? source->document()->findBlock(source->textCursor().selectionStart()).blockNumber() : 0;
-        const int endBlockNumber = source->textCursor().selectionEnd() >= 0
-            ? source->document()->findBlock(source->textCursor().selectionEnd()).blockNumber() : startBlockNumber;
-        QTextBlock first = source->document()->findBlockByNumber(startBlockNumber);
-        QTextBlock last = source->document()->findBlockByNumber(endBlockNumber);
-        if (!first.isValid()) return;
-        QTextCursor edit(first);
-        edit.beginEditBlock();
-        int index = 0;
-        for (QTextBlock block = first; block.isValid(); block = block.next(), ++index) {
+
+    const QTextBlock first = source->document()->findBlock(cursor.selectionStart());
+    const QTextBlock last = source->document()->findBlock(cursor.selectionEnd());
+    if (!first.isValid()) return;
+    QList<QTextBlock> blocks;
+    for (QTextBlock block = first; block.isValid(); block = block.next()) {
+        blocks.append(block);
+        if (block == last) break;
+    }
+    if (blocks.isEmpty()) return;
+
+    static const QRegularExpression headingRe(QStringLiteral("^#{1,6}\\s+"));
+    static const QRegularExpression quoteRe(QStringLiteral("^>\\s?"));
+    static const QRegularExpression listRe(QStringLiteral("^\\s*(?:[-*+]\\s+\\[[ xX]\\]\\s+|[-*+]\\s+|\\d+[.)]\\s+)"));
+    static const QRegularExpression ulRe(QStringLiteral("^\\s*[-*+]\\s+"));
+    static const QRegularExpression olRe(QStringLiteral("^\\s*\\d+[.)]\\s+"));
+    static const QRegularExpression exactHeadingRe(QStringLiteral("^(#{1,6})\\s+"));
+
+    auto stripPrefixes = [&](QString line, bool stripList) {
+        line.remove(headingRe);
+        line.remove(quoteRe);
+        if (stripList) line.remove(listRe);
+        return line;
+    };
+
+    if (command == QLatin1String("format.code")) {
+        const QString content = selected.isEmpty() ? blocks.first().text() : selected;
+        const QString trimmed = content.trimmed();
+        const bool already = trimmed.startsWith(QStringLiteral("```")) && trimmed.endsWith(QStringLiteral("```"))
+            && trimmed.size() > 6;
+        const QString replacement = already
+            ? trimmed.mid(3, trimmed.size() - 6).trimmed()
+            : QStringLiteral("```\n") + content + QStringLiteral("\n```");
+        QTextCursor edit(source->document());
+        const int startPos = first.position();
+        const int endPos = last.position() + qMax(0, last.length() - 1);
+        edit.setPosition(startPos);
+        edit.setPosition(endPos, QTextCursor::KeepAnchor);
+        edit.insertText(replacement);
+        source->setTextCursor(edit);
+        return;
+    }
+
+    int headingLevel = 0;
+    if (command == QLatin1String("format.h1")) headingLevel = 1;
+    else if (command == QLatin1String("format.h2")) headingLevel = 2;
+    else if (command == QLatin1String("format.h3")) headingLevel = 3;
+    else if (command == QLatin1String("format.h4")) headingLevel = 4;
+
+    bool allQuote = true;
+    bool allUl = true;
+    bool allOl = true;
+    bool allHeading = headingLevel > 0;
+    for (const QTextBlock& block : blocks) {
+        const QString text = block.text();
+        const QString trimmed = text.trimmed();
+        if (!trimmed.startsWith(QStringLiteral(">"))) allQuote = false;
+        if (!ulRe.match(text).hasMatch()) allUl = false;
+        if (!olRe.match(text).hasMatch()) allOl = false;
+        if (headingLevel > 0) {
+            const QRegularExpressionMatch m = exactHeadingRe.match(trimmed);
+            if (!m.hasMatch() || m.captured(1).size() != headingLevel) allHeading = false;
+        }
+    }
+    bool toggleOff = false;
+    if (command == QLatin1String("format.quote")) toggleOff = allQuote;
+    else if (command == QLatin1String("format.ul")) toggleOff = allUl;
+    else if (command == QLatin1String("format.ol")) toggleOff = allOl;
+    else if (headingLevel > 0) toggleOff = allHeading;
+
+    QTextCursor edit(source->document());
+    edit.beginEditBlock();
+    for (int i = blocks.size() - 1; i >= 0; --i) {
+        const QTextBlock& block = blocks.at(i);
+        QString line = block.text();
+        if (command == QLatin1String("format.clear")) {
+            line = stripPrefixes(line, true);
+            line.remove(QStringLiteral("**"));
+            line.remove(QStringLiteral("~~"));
+            line.remove(QStringLiteral("<u>"));
+            line.remove(QStringLiteral("</u>"));
+            line.remove(QLatin1Char('*'));
+            line.remove(QLatin1Char('`'));
+        } else if (command == QLatin1String("format.body")) {
+            line = stripPrefixes(line, false);
+        } else if (headingLevel > 0) {
+            line = stripPrefixes(line, false);
+            if (!toggleOff) line = QString(headingLevel, QLatin1Char('#')) + QLatin1Char(' ') + line.trimmed();
+        } else if (command == QLatin1String("format.quote")) {
+            line = stripPrefixes(line, false);
+            if (!toggleOff) line = QStringLiteral("> ") + line.trimmed();
+        } else if (command == QLatin1String("format.ul")) {
+            line = stripPrefixes(line, true);
+            if (!toggleOff) line = QStringLiteral("- ") + line.trimmed();
+        } else if (command == QLatin1String("format.ol")) {
+            line = stripPrefixes(line, true);
+            if (!toggleOff) line = QStringLiteral("%1. ").arg(i + 1) + line.trimmed();
+        }
+        if (line != block.text()) {
             QTextCursor blockCursor(block);
             blockCursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
-            QString text = block.text();
-            if (text.startsWith(QStringLiteral("> "))) text = text.mid(2);
-            static const QRegularExpression headingRe(QStringLiteral("^#{1,6}\\s+"));
-            text.remove(headingRe);
-            static const QRegularExpression listRe(QStringLiteral("^\\s*(?:[-*+]|\\d+[.)])\\s+"));
-            if (command == QLatin1String("format.ul") || command == QLatin1String("format.ol")) {
-                text.remove(listRe);
-                if (command == QLatin1String("format.ul")) text = QStringLiteral("- ") + text;
-                else text = QStringLiteral("%1. ").arg(index + 1) + text;
-            } else if (level > 0) {
-                text = QString(level, QLatin1Char('#')) + QLatin1Char(' ') + text;
-            } else if (command == QLatin1String("format.quote")) {
-                text = QStringLiteral("> ") + text;
-            } else if (command == QLatin1String("format.code")) {
-                text = QStringLiteral("```\n") + text + QStringLiteral("\n```");
-            }
-            if (text != block.text()) {
-                blockCursor.select(QTextCursor::BlockUnderCursor);
-                blockCursor.insertText(text);
-            }
-            if (block == last) break;
+            blockCursor.insertText(line);
         }
-        edit.endEditBlock();
-        return;
     }
-    if (command == QLatin1String("format.clear")) {
-        QTextBlock block = source->textCursor().block();
-        QTextCursor blockCursor(block);
-        blockCursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
-        QString text = block.text();
-        text.remove(QRegularExpression(QStringLiteral("^#{1,6}\\s+|^>\\s|^\\s*(?:[-*+]|\\d+[.)])\\s+")));
-        text.remove(QStringLiteral("**"));
-        text.remove(QStringLiteral("~~"));
-        text.remove(QStringLiteral("__"));
-        blockCursor.select(QTextCursor::BlockUnderCursor);
-        blockCursor.insertText(text);
-        return;
+    edit.endEditBlock();
+    source->setTextCursor(cursor);
+    source->ensureCursorVisible();
+}
+
+QList<QTextBlock> selectedBlocks(QTextDocument* document, const QTextCursor& cursor) {
+    QList<QTextBlock> blocks;
+    if (document == nullptr) return blocks;
+    QTextBlock first = document->findBlock(cursor.selectionStart());
+    const QTextBlock last = document->findBlock(cursor.selectionEnd());
+    if (!first.isValid()) return blocks;
+    for (QTextBlock block = first; block.isValid(); block = block.next()) {
+        blocks.append(block);
+        if (block == last) break;
     }
-    Q_UNUSED(cursor);
+    return blocks;
+}
+
+void mergeFormatOnTextFragments(const QTextBlock& block, const QTextCharFormat& format) {
+    if (!block.isValid()) return;
+    QTextDocument* document = const_cast<QTextDocument*>(block.document());
+    if (document == nullptr) return;
+    for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+        const QTextFragment fragment = it.fragment();
+        if (!fragment.isValid() || fragment.charFormat().isImageFormat()) continue;
+        const int start = block.position() + fragment.position();
+        QTextCursor cursor(document);
+        cursor.setPosition(start);
+        cursor.setPosition(start + fragment.length(), QTextCursor::KeepAnchor);
+        cursor.mergeCharFormat(format);
+    }
+}
+
+void clearTextFragments(const QTextBlock& block) {
+    if (!block.isValid()) return;
+    QTextDocument* document = const_cast<QTextDocument*>(block.document());
+    if (document == nullptr) return;
+    for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+        const QTextFragment fragment = it.fragment();
+        if (!fragment.isValid() || fragment.charFormat().isImageFormat()) continue;
+        const int start = block.position() + fragment.position();
+        QTextCursor cursor(document);
+        cursor.setPosition(start);
+        cursor.setPosition(start + fragment.length(), QTextCursor::KeepAnchor);
+        cursor.setCharFormat(QTextCharFormat());
+    }
+}
+
+bool isCodeBlock(const QTextBlock& block) {
+    if (!block.isValid()) return false;
+    const QTextBlock::iterator first = block.begin();
+    if (first.atEnd()) return false;
+    const QTextCharFormat format = first.fragment().charFormat();
+    const QStringList families = format.fontFamilies().toStringList();
+    return families.contains(QStringLiteral("Consolas")) || families.contains(QStringLiteral("Courier New"));
+}
+
+bool isQuoteBlock(const QTextBlock& block) {
+    if (!block.isValid()) return false;
+    if (block.blockFormat().leftMargin() < 20.0) return false;
+    const QTextBlock::iterator first = block.begin();
+    if (first.atEnd()) return block.blockFormat().leftMargin() >= 20.0;
+    return first.fragment().charFormat().fontItalic();
+}
+
+void applyHeadingToBlocks(QTextEdit* editor, int level) {
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    bool allSame = level > 0;
+    if (allSame) {
+        for (const QTextBlock& block : blocks) {
+            if (block.blockFormat().headingLevel() != level) {
+                allSame = false;
+                break;
+            }
+        }
+    }
+    const int target = allSame ? 0 : level;
+    const double points = target == 1 ? 15.0 : (target == 2 ? 12.75 : (target == 3 ? 11.25 : (target == 4 ? 10.5 : 9.75)));
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        QTextCursor cursor(block);
+        QTextBlockFormat blockFormat = block.blockFormat();
+        blockFormat.setHeadingLevel(target);
+        blockFormat.setTopMargin(target > 0 ? 8.0 : 0.0);
+        blockFormat.setBottomMargin(target > 0 ? 4.0 : 0.0);
+        cursor.mergeBlockFormat(blockFormat);
+        QTextCharFormat charFormat;
+        charFormat.setFontPointSize(points);
+        charFormat.setFontWeight(target > 0 ? QFont::Bold : QFont::Normal);
+        mergeFormatOnTextFragments(block, charFormat);
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+}
+
+void toggleQuoteOnBlocks(QTextEdit* editor) {
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    bool allQuote = true;
+    for (const QTextBlock& block : blocks) {
+        if (!isQuoteBlock(block)) { allQuote = false; break; }
+    }
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        QTextCursor cursor(block);
+        QTextBlockFormat blockFormat = block.blockFormat();
+        blockFormat.setLeftMargin(allQuote ? 0.0 : 24.0);
+        blockFormat.setHeadingLevel(0);
+        cursor.mergeBlockFormat(blockFormat);
+        QTextCharFormat charFormat;
+        charFormat.setFontItalic(!allQuote);
+        mergeFormatOnTextFragments(block, charFormat);
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+}
+
+void toggleCodeOnBlocks(QTextEdit* editor) {
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    bool allCode = true;
+    for (const QTextBlock& block : blocks) {
+        if (block.begin().atEnd() || !isCodeBlock(block)) { allCode = false; break; }
+    }
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        QTextCursor cursor(block);
+        QTextBlockFormat blockFormat = block.blockFormat();
+        blockFormat.setLeftMargin(allCode ? 0.0 : 12.0);
+        blockFormat.setHeadingLevel(0);
+        cursor.mergeBlockFormat(blockFormat);
+        if (!block.begin().atEnd()) {
+            QTextCharFormat charFormat;
+            if (allCode) {
+                charFormat.clearProperty(QTextFormat::BackgroundBrush);
+                charFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+            } else {
+                charFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+                charFormat.setBackground(QColor(0, 0, 0, 16));
+            }
+            mergeFormatOnTextFragments(block, charFormat);
+        }
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+    QTextCharFormat typing;
+    if (allCode) typing.setFontFamilies({});
+    else {
+        typing.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+        typing.setBackground(QColor(0, 0, 0, 16));
+    }
+    editor->mergeCurrentCharFormat(typing);
+}
+
+void toggleListOnBlocks(QTextEdit* editor, bool ordered) {
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    const QTextListFormat::Style style = ordered ? QTextListFormat::ListDecimal : QTextListFormat::ListDisc;
+    bool allInList = true;
+    for (const QTextBlock& block : blocks) {
+        const QTextList* list = block.textList();
+        if (list == nullptr || list->format().style() != style) { allInList = false; break; }
+    }
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        QTextCursor cursor(block);
+        if (allInList) {
+            if (QTextList* list = block.textList()) list->remove(block);
+            QTextBlockFormat blockFormat = block.blockFormat();
+            blockFormat.setIndent(0);
+            cursor.setBlockFormat(blockFormat);
+        } else {
+            QTextListFormat listFormat;
+            listFormat.setStyle(style);
+            listFormat.setIndent(1);
+            cursor.createList(listFormat);
+        }
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+}
+
+void applyAlignmentToBlocks(QTextEdit* editor, Qt::Alignment alignment) {
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        QTextCursor cursor(block);
+        QTextBlockFormat blockFormat = block.blockFormat();
+        blockFormat.setAlignment(alignment);
+        cursor.mergeBlockFormat(blockFormat);
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+}
+
+void clearFormattingOnBlocks(QTextEdit* editor) {
+    if (editor == nullptr) return;
+    QTextDocument* document = editor->document();
+    const QTextCursor saved = editor->textCursor();
+    const QList<QTextBlock> blocks = selectedBlocks(document, saved);
+    if (blocks.isEmpty()) return;
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    for (const QTextBlock& block : blocks) {
+        if (QTextList* list = block.textList()) list->remove(block);
+        clearTextFragments(block);
+        QTextCursor cursor(block);
+        QTextBlockFormat blockFormat;
+        blockFormat.setHeadingLevel(0);
+        blockFormat.setLeftMargin(0.0);
+        blockFormat.setRightMargin(0.0);
+        blockFormat.setTopMargin(0.0);
+        blockFormat.setBottomMargin(0.0);
+        blockFormat.setTextIndent(0.0);
+        blockFormat.setIndent(0);
+        blockFormat.setLineHeight(100.0, QTextBlockFormat::ProportionalHeight);
+        blockFormat.setAlignment(Qt::AlignLeft);
+        cursor.setBlockFormat(blockFormat);
+    }
+    edit.endEditBlock();
+    editor->setTextCursor(saved);
+    editor->setCurrentCharFormat(QTextCharFormat());
+    editor->mergeCurrentCharFormat(QTextCharFormat());
+}
+
+QTextFragment imageFragmentAt(QTextDocument* document, int position, int* fragmentStart = nullptr) {
+    if (document == nullptr) return QTextFragment();
+    const QTextBlock block = document->findBlock(position);
+    if (!block.isValid()) return QTextFragment();
+    for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+        const QTextFragment fragment = it.fragment();
+        if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
+        const int start = block.position() + fragment.position();
+        const int end = start + fragment.length();
+        if (position >= start && position <= end) {
+            if (fragmentStart != nullptr) *fragmentStart = start;
+            return fragment;
+        }
+    }
+    return QTextFragment();
+}
+
+QString uniqueFilePath(const QString& directory, const QString& baseName, const QString& suffix) {
+    QString name = baseName + QLatin1Char('.') + suffix;
+    int counter = 1;
+    while (QFile::exists(QDir(directory).filePath(name))) {
+        name = QStringLiteral("%1-%2.%3").arg(baseName).arg(counter++).arg(suffix);
+    }
+    return QDir(directory).filePath(name);
+}
+
+void copyDirectoryContents(const QString& sourceDir, const QString& targetDir) {
+    if (sourceDir.isEmpty() || targetDir.isEmpty() || sourceDir == targetDir) return;
+    if (!QDir(sourceDir).exists()) return;
+    QDirIterator it(sourceDir, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString sourcePath = it.next();
+        const QString relative = QDir(sourceDir).relativeFilePath(sourcePath);
+        const QString targetPath = QDir(targetDir).filePath(relative);
+        if (QFile::exists(targetPath)) continue;
+        QDir().mkpath(QFileInfo(targetPath).absolutePath());
+        QFile::copy(sourcePath, targetPath);
+    }
+}
+
+void mergeAttachmentDirectories(const QString& leftRoot, const QString& rightRoot) {
+    if (leftRoot.isEmpty() || rightRoot.isEmpty() || leftRoot == rightRoot) return;
+    copyDirectoryContents(leftRoot, rightRoot);
+    copyDirectoryContents(rightRoot, leftRoot);
+}
+
+void rewriteAttachmentPrefix(DiaryNotebook& notebook, const QString& oldPrefix, const QString& newPrefix) {
+    if (oldPrefix.isEmpty() || newPrefix.isEmpty() || oldPrefix == newPrefix) return;
+    const QString oldToken = oldPrefix + QLatin1Char('/');
+    const QString newToken = newPrefix + QLatin1Char('/');
+    for (DiaryEntry& entry : notebook.entries) {
+        if (entry.html.contains(oldToken)) entry.html.replace(oldToken, newToken);
+        for (DiaryAttachment& attachment : entry.attachments) {
+            if (attachment.target.startsWith(oldToken)) {
+                attachment.target = newToken + attachment.target.mid(oldToken.size());
+            }
+        }
+    }
 }
 
 QString aiResponse(const QString& action, const DiaryNotebook& notebook, const DiaryEntry* entry) {
@@ -441,6 +797,12 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
             if (!m_currentId.isEmpty()) exportEntryPdfDialog(m_currentId);
         } else if (command == QLatin1String("editor.image")) {
             if (!m_contextImagePath.isEmpty()) showImageViewer(m_contextImagePath);
+        } else if (command == QLatin1String("editor.imageSize")) {
+            showImageSizeDialog();
+        } else if (command == QLatin1String("editor.openLink")) {
+            if (!m_contextLinkUrl.isEmpty()) QDesktopServices::openUrl(QUrl(m_contextLinkUrl));
+        } else if (command == QLatin1String("editor.copyLink")) {
+            if (!m_contextLinkUrl.isEmpty()) QApplication::clipboard()->setText(m_contextLinkUrl);
         } else if (command == QLatin1String("editor.png")) {
             handleCommand(QStringLiteral("file.exportPng"));
         } else {
@@ -450,8 +812,18 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
 
     m_saveTimer = new QTimer(this);
     m_saveTimer->setSingleShot(true);
-    m_saveTimer->setInterval(1000);
+    m_saveTimer->setInterval(1200);
     connect(m_saveTimer, &QTimer::timeout, this, &DiaryWindow::onAutoSaveTimeout);
+
+    m_forceSaveTimer = new QTimer(this);
+    m_forceSaveTimer->setSingleShot(true);
+    m_forceSaveTimer->setInterval(15000);
+    connect(m_forceSaveTimer, &QTimer::timeout, this, &DiaryWindow::onAutoSaveTimeout);
+
+    m_editorIdleTimer = new QTimer(this);
+    m_editorIdleTimer->setSingleShot(true);
+    m_editorIdleTimer->setInterval(160);
+    connect(m_editorIdleTimer, &QTimer::timeout, this, &DiaryWindow::flushEditorUpdates);
 
     m_memoTimer = new QTimer(this);
     m_memoTimer->setInterval(30000);
@@ -653,22 +1025,23 @@ void DiaryWindow::saveConfig() const {
 bool DiaryWindow::loadNotebook(const QString& path, bool createIfMissing, const QString& password) {
     const QFileInfo info(path);
     if (!info.absolutePath().isEmpty()) QDir().mkpath(info.absolutePath());
-    m_dataPath = path;
+    DiaryNotebook loadedNotebook;
+    QString loadedPassword;
     QString error;
-    m_password.clear();
     if (info.exists()) {
         const bool encrypted = DiaryNotebook::isEncryptedFile(path);
-        if (encrypted && password.isEmpty()) { ElPlus::ElMessage::error(QStringLiteral("日记本已加密，请输入密码"), 2400, this);
+        if (encrypted && password.isEmpty()) {
+            ElPlus::ElMessage::error(QStringLiteral("日记本已加密，请输入密码"), 2400, this);
             return false;
         }
-        if (!DiaryNotebook::loadFromFile(path, &m_notebook, &error, password)) {
+        if (!DiaryNotebook::loadFromFile(path, &loadedNotebook, &error, password)) {
             showError(error);
             return false;
         }
-        if (encrypted) m_password = password;
+        if (encrypted) loadedPassword = password;
     } else if (createIfMissing) {
-        m_notebook = DiaryNotebook::createSample();
-        if (!m_notebook.saveToFile(path, &error, m_password)) {
+        loadedNotebook = DiaryNotebook::createSample();
+        if (!loadedNotebook.saveToFile(path, &error, QString())) {
             showError(error);
             return false;
         }
@@ -676,6 +1049,10 @@ bool DiaryWindow::loadNotebook(const QString& path, bool createIfMissing, const 
         showError(QStringLiteral("未找到日记本文件：%1").arg(path));
         return false;
     }
+    // 读取成功后再替换当前状态，失败时不会破坏用户正在编辑的日记本。
+    m_dataPath = path;
+    m_password = loadedPassword;
+    m_notebook = loadedNotebook;
     m_notebook.filePath = path;
     if (m_notebook.entries.isEmpty()) {
         m_notebook.addEntry(QDate::currentDate(), QStringLiteral("欢迎使用 eDiary！"),
@@ -684,6 +1061,16 @@ bool DiaryWindow::loadNotebook(const QString& path, bool createIfMissing, const 
     m_dirty = false;
     m_currentId.clear();
     m_zoom = 100;
+    m_lastBackupTime = QDateTime();
+    m_lastFindText.clear();
+    m_cursorMemory.clear();
+    m_scrollMemory.clear();
+    m_saveTimer->stop();
+    m_forceSaveTimer->stop();
+    m_editorIdleTimer->stop();
+    const QString baseDir = QFileInfo(path).absolutePath();
+    m_editorPane->richText()->setBaseDirectory(baseDir);
+    m_editorPane->markdownEditor()->setBaseDirectory(baseDir);
     m_editorPane->richText()->setZoomPercent(100);
     m_editorPane->markdownEditor()->setZoomPercent(100);
     m_sidebar->setFilterText(QString());
@@ -720,6 +1107,7 @@ bool DiaryWindow::loadNotebook(const QString& path, bool createIfMissing, const 
 
 void DiaryWindow::createNewNotebook() {
     if (m_dataPath.isEmpty()) return;
+    if (QFile::exists(m_dataPath)) DiaryNotebook::createBackup(m_dataPath);
     m_notebook = DiaryNotebook();
     const QString id = m_notebook.addEntry(
         QDate::currentDate(), QStringLiteral("欢迎使用 eDiary！"),
@@ -732,6 +1120,9 @@ void DiaryWindow::createNewNotebook() {
     }
     m_currentId.clear();
     m_dirty = false;
+    m_lastBackupTime = QDateTime();
+    m_cursorMemory.clear();
+    m_scrollMemory.clear();
     refreshAll();
     openEntry(id, true);
     m_statusBar->setSaveState(QStringLiteral("已保存"));
@@ -741,29 +1132,43 @@ void DiaryWindow::createNewNotebook() {
 bool DiaryWindow::saveNotebook(bool showMessage) {
     if (m_dataPath.isEmpty()) return false;
     syncCurrentEntryFromEditor();
-    if (QFile::exists(m_dataPath)) DiaryNotebook::createBackup(m_dataPath);
+    const bool hadFile = QFile::exists(m_dataPath);
+    const QDateTime now = QDateTime::currentDateTime();
+    // 自动保存不轮转备份；首次保存、手动保存（Ctrl+S）或距上次备份超过 5 分钟时保留一份历史快照。
+    const bool shouldBackup = hadFile && (showMessage || !m_lastBackupTime.isValid()
+                                          || m_lastBackupTime.secsTo(now) >= 300);
+    if (shouldBackup) {
+        if (!DiaryNotebook::createBackup(m_dataPath).isEmpty()) m_lastBackupTime = now;
+    }
     QString error;
     if (!m_notebook.saveToFile(m_dataPath, &error, m_password)) {
         showError(error);
         return false;
     }
+    m_notebook.filePath = m_dataPath;
     m_dirty = false;
+    m_saveTimer->stop();
+    m_forceSaveTimer->stop();
     m_titleBar->setDirty(false);
     m_statusBar->setSaveState(QStringLiteral("已保存"));
     m_statusBar->setLeftText(m_password.isEmpty() ? QStringLiteral("本地模式。(离线存储)")
                                                   : QStringLiteral("已加密。(本地存储)"));
     updateWindowTitle();
-    refreshPages();
     updateAttachBar();
-    saveConfig();
-    if (showMessage) ElMessage::success(QStringLiteral("已保存"), 1400, this);
+    if (showMessage) {
+        refreshPages();
+        saveConfig();
+        ElMessage::success(QStringLiteral("已保存"), 1400, this);
+    }
     return true;
 }
 
 bool DiaryWindow::setNotebookPassword(const QString& newPassword, QString* error) {
     if (m_dataPath.isEmpty()) return false;
     syncCurrentEntryFromEditor();
-    if (QFile::exists(m_dataPath)) DiaryNotebook::createBackup(m_dataPath);
+    if (QFile::exists(m_dataPath)) {
+        if (!DiaryNotebook::createBackup(m_dataPath).isEmpty()) m_lastBackupTime = QDateTime::currentDateTime();
+    }
     QString saveError;
     if (!m_notebook.saveToFile(m_dataPath, &saveError, newPassword)) {
         if (error) *error = saveError;
@@ -821,7 +1226,10 @@ void DiaryWindow::resizeEvent(QResizeEvent* event) {
 }
 
 void DiaryWindow::closeEvent(QCloseEvent* event) {
-    if (m_dirty) saveNotebook(false);
+    if (m_dirty && !saveNotebook(false)) {
+        event->ignore();
+        return;
+    }
     saveConfig();
     event->accept();
 }
@@ -893,6 +1301,7 @@ void DiaryWindow::setEditorContent(const QString& content) {
     } else if (m_editorPane->richText()->editor() != nullptr) {
         QSignalBlocker blocker(m_editorPane->richText());
         m_editorPane->richText()->setHtml(content);
+        m_editorPane->richText()->syncImageResources();
     }
 }
 
@@ -901,6 +1310,7 @@ void DiaryWindow::syncCurrentEntryFromEditor() {
     DiaryEntry* entry = m_notebook.findEntry(m_currentId);
     if (entry == nullptr || entry->deleted) return;
     const QString content = currentEditorContent();
+    if (entry->html == content) return;
     entry->html = content;
     entry->updated = QDateTime::currentDateTime();
     if (m_autoTitle) {
@@ -913,6 +1323,78 @@ void DiaryWindow::syncCurrentEntryFromEditor() {
             m_editorPane->tabBar()->setEntry(entry);
         }
     }
+}
+
+void DiaryWindow::saveEntryViewState(const QString& id) {
+    if (id.isEmpty()) return;
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return;
+        m_cursorMemory.insert(id, source->textCursor().position());
+        m_scrollMemory.insert(id, source->verticalScrollBar()->value());
+    } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+        m_cursorMemory.insert(id, editor->textCursor().position());
+        m_scrollMemory.insert(id, editor->verticalScrollBar()->value());
+    }
+}
+
+void DiaryWindow::restoreEntryViewState(const QString& id) {
+    if (id.isEmpty() || !m_cursorMemory.contains(id)) return;
+    const int position = m_cursorMemory.value(id);
+    const int scroll = m_scrollMemory.value(id, 0);
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return;
+        QTextCursor cursor = source->textCursor();
+        cursor.setPosition(qBound(0, position, qMax(0, source->document()->characterCount() - 1)));
+        source->setTextCursor(cursor);
+        QTimer::singleShot(0, source, [source, scroll]() {
+            source->verticalScrollBar()->setValue(scroll);
+        });
+    } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+        QTextCursor cursor = editor->textCursor();
+        cursor.setPosition(qBound(0, position, qMax(0, editor->document()->characterCount() - 1)));
+        editor->setTextCursor(cursor);
+        QTimer::singleShot(0, editor, [editor, scroll]() {
+            editor->verticalScrollBar()->setValue(scroll);
+        });
+    }
+}
+
+void DiaryWindow::flushEditorUpdates() {
+    if (m_loading || m_currentId.isEmpty()) return;
+    const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+    if (entry == nullptr || entry->deleted) return;
+    syncCurrentEntryFromEditor();
+    updateStatus();
+    updateAttachBar();
+    if (DiaryEntry* current = m_notebook.findEntry(m_currentId)) {
+        m_editorPane->outline()->setContent(current);
+    }
+}
+
+void DiaryWindow::updateCursorStatus() {
+    if (m_editorPane == nullptr) return;
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return;
+        const QTextCursor cursor = source->textCursor();
+        m_statusBar->setLineColumn(cursor.blockNumber() + 1, cursor.positionInBlock() + 1);
+    } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+        const QTextCursor cursor = editor->textCursor();
+        m_statusBar->setLineColumn(cursor.blockNumber() + 1, cursor.positionInBlock() + 1);
+        const QTextBlock block = cursor.block();
+        const int heading = block.blockFormat().headingLevel();
+        QString style = QStringLiteral("普通");
+        if (heading > 0) style = QStringLiteral("标题 %1").arg(heading);
+        else if (block.textList() != nullptr) {
+            style = block.textList()->format().style() == QTextListFormat::ListDecimal
+                ? QStringLiteral("有序列表") : QStringLiteral("无序列表");
+        } else if (isQuoteBlock(block)) style = QStringLiteral("引用");
+        else if (isCodeBlock(block)) style = QStringLiteral("代码块");
+        m_statusBar->setStyleText(style);
+    }
+    m_statusBar->update();
 }
 
 void DiaryWindow::updateAttachBar() {
@@ -945,20 +1427,14 @@ void DiaryWindow::updateStatus() {
     if (m_editorPane->markdownMode()) {
         QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
         if (source == nullptr) return;
-        DiaryEntry temp;
-        temp.markdown = true;
-        temp.html = source->toPlainText();
-        m_statusBar->setWordCount(DiaryNotebook::entryWordCount(temp));
-        const QTextCursor cursor = source->textCursor();
-        m_statusBar->setLineColumn(cursor.blockNumber() + 1, cursor.positionInBlock() + 1);
+        const QString plain = DiaryNotebook::markdownPlainText(source->toPlainText());
+        m_statusBar->setWordCount(DiaryNotebook::plainWordCount(plain));
     } else {
         QTextEdit* editor = m_editorPane->richText()->editor();
         if (editor == nullptr) return;
-        const int words = DiaryNotebook::wordCount(editor->toHtml());
-        m_statusBar->setWordCount(words);
-        const QTextCursor cursor = editor->textCursor();
-        m_statusBar->setLineColumn(cursor.blockNumber() + 1, cursor.positionInBlock() + 1);
+        m_statusBar->setWordCount(DiaryNotebook::plainWordCount(editor->toPlainText()));
     }
+    updateCursorStatus();
     m_statusBar->setZoomPercent(m_zoom);
     m_statusBar->update();
 }
@@ -966,8 +1442,14 @@ void DiaryWindow::updateStatus() {
 void DiaryWindow::openEntry(const QString& id, bool ensureVisible) {
     const DiaryEntry* entry = m_notebook.findEntry(id);
     if (entry == nullptr) return;
-    if (!m_currentId.isEmpty() && m_currentId != id && m_dirty) saveNotebook(false);
+    if (!m_currentId.isEmpty() && m_currentId != id) {
+        saveEntryViewState(m_currentId);
+        if (m_dirty) saveNotebook(false);
+    }
     if (m_page != QLatin1String("diary")) setPage(QStringLiteral("diary"));
+    m_editorIdleTimer->stop();
+    m_saveTimer->stop();
+    m_forceSaveTimer->stop();
     m_currentId = id;
     m_loading = true;
     m_editorPane->setEntry(entry);
@@ -989,9 +1471,13 @@ void DiaryWindow::openEntry(const QString& id, bool ensureVisible) {
     m_dirty = false;
     m_titleBar->setDirty(false);
     m_statusBar->setSaveState(entry->deleted ? QStringLiteral("已删除") : QStringLiteral("已保存"));
+    m_statusBar->setLeftText(entry->deleted ? QStringLiteral("已删除（回收站）")
+                             : (entry->markdown ? QStringLiteral("Markdown 编辑模式")
+                                                : QStringLiteral("富文本编辑模式")));
     updateAttachBar();
     updateStatus();
     updateWindowTitle();
+    restoreEntryViewState(id);
 }
 
 QString DiaryWindow::createEntry(const QDate& date, const QString& title, const QString& html) {
@@ -1146,6 +1632,7 @@ bool DiaryWindow::toggleMarkdownMode() {
         if (m_editorPane->richText()->editor() != nullptr) {
             QSignalBlocker blocker(m_editorPane->richText());
             m_editorPane->richText()->setHtml(entry->html);
+            m_editorPane->richText()->syncImageResources();
             m_editorPane->richText()->editor()->setReadOnly(false);
         }
     } else {
@@ -1161,6 +1648,7 @@ bool DiaryWindow::toggleMarkdownMode() {
     m_editorPane->outline()->setContent(entry);
     m_dirty = true;
     m_titleBar->setDirty(true);
+    m_editorIdleTimer->stop();
     updateStatus();
     updateAttachBar();
     m_statusBar->setLeftText(entry->markdown ? QStringLiteral("Markdown 编辑模式") : QStringLiteral("富文本编辑模式"));
@@ -1330,7 +1818,12 @@ int DiaryWindow::mergeNotebookFile(const QString& path, const QString& password)
         showError(error);
         return -1;
     }
+    const QFileInfo otherInfo(path);
+    const QString otherRoot = QDir(otherInfo.absolutePath())
+                                  .filePath(otherInfo.completeBaseName() + QStringLiteral(".attachments"));
+    mergeAttachmentDirectories(attachmentsRoot(), otherRoot);
     syncCurrentEntryFromEditor();
+    if (QFile::exists(m_dataPath)) DiaryNotebook::createBackup(m_dataPath);
     const int merged = m_notebook.mergeFrom(other);
     refreshAll();
     saveNotebook(false);
@@ -1401,6 +1894,9 @@ int DiaryWindow::syncToFolder() {
     syncCurrentEntryFromEditor();
     const QString fileName = QFileInfo(m_dataPath).fileName();
     const QString remotePath = QDir(m_syncFolder).filePath(fileName);
+    const QString localAttachments = attachmentsRoot();
+    const QString remoteAttachments = QDir(m_syncFolder).filePath(QFileInfo(localAttachments).fileName());
+    mergeAttachmentDirectories(localAttachments, remoteAttachments);
     int merged = 0;
     if (QFile::exists(remotePath)) {
         DiaryNotebook remote;
@@ -1409,13 +1905,26 @@ int DiaryWindow::syncToFolder() {
             showError(QStringLiteral("同步失败：%1").arg(error));
             return -1;
         }
+        if (QFile::exists(m_dataPath)) DiaryNotebook::createBackup(m_dataPath);
         merged = m_notebook.mergeFrom(remote);
         refreshAll();
     }
     if (!saveNotebook(false)) return -1;
-    if (QFile::exists(remotePath)) QFile::remove(remotePath);
-    if (!QFile::copy(m_dataPath, remotePath)) {
+    QSaveFile remoteFile(remotePath);
+    if (!remoteFile.open(QIODevice::WriteOnly)) {
         showError(QStringLiteral("同步失败：无法写入同步文件夹"));
+        return -1;
+    }
+    QFile localFile(m_dataPath);
+    if (!localFile.open(QIODevice::ReadOnly)) {
+        showError(QStringLiteral("同步失败：无法读取当前日记本"));
+        remoteFile.cancelWriting();
+        return -1;
+    }
+    const QByteArray bytes = localFile.readAll();
+    localFile.close();
+    if (remoteFile.write(bytes) != bytes.size() || !remoteFile.commit()) {
+        showError(QStringLiteral("同步失败：写入同步文件夹不完整"));
         return -1;
     }
     m_lastSync = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
@@ -1512,26 +2021,38 @@ void DiaryWindow::onEditorTextChanged() {
     if (m_loading) return;
     const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
     if (entry != nullptr && entry->deleted) return;
-    syncCurrentEntryFromEditor();
     m_dirty = true;
     m_titleBar->setDirty(true);
     m_statusBar->setSaveState(QStringLiteral("正在编辑..."));
-    updateStatus();
-    updateAttachBar();
-    if (DiaryEntry* current = m_notebook.findEntry(m_currentId)) {
-        m_editorPane->outline()->setContent(current);
+    updateCursorStatus();
+    if (m_editorIdleTimer != nullptr) m_editorIdleTimer->start();
+    if (m_autoSave) {
+        m_saveTimer->start();
+        if (!m_forceSaveTimer->isActive()) m_forceSaveTimer->start();
     }
-    if (m_autoSave) m_saveTimer->start();
 }
 
 void DiaryWindow::onCursorPositionChanged() {
-    updateStatus();
+    updateCursorStatus();
 }
 
 void DiaryWindow::onZoomChanged(int percent) {
-    m_zoom = percent;
-    m_statusBar->setZoomPercent(percent);
-    updateStatus();
+    const int clamped = qBound(50, percent, 200);
+    if (m_syncingZoom) return;
+    m_syncingZoom = true;
+    m_zoom = clamped;
+    m_statusBar->setZoomPercent(clamped);
+    m_editorPane->setZoomPercent(clamped);
+    m_statusBar->update();
+    m_syncingZoom = false;
+}
+
+void DiaryWindow::setEditorZoom(int percent) {
+    const int clamped = qBound(50, percent, 200);
+    m_zoom = clamped;
+    m_editorPane->setZoomPercent(clamped);
+    m_statusBar->setZoomPercent(clamped);
+    m_statusBar->update();
 }
 
 void DiaryWindow::onAutoSaveTimeout() {
@@ -1711,34 +2232,59 @@ void DiaryWindow::addTagDialog() {
 }
 
 void DiaryWindow::insertLinkDialog() {
-    auto* box = new ElMessageBox(QStringLiteral("插入超链接"), QStringLiteral("输入链接地址："),
-                                 ElMessageType::Info, this);
-    box->setShowInput(true);
-    box->setInputPlaceholder(QStringLiteral("https://"));
-    box->setShowCancelButton(true);
-    box->setConfirmText(QStringLiteral("插入"));
-    box->setCancelText(QStringLiteral("取消"));
-    connect(box, &ElMessageBox::confirmed, this, [this](const QString& value) {
-        const QString url = value.trimmed();
-        if (url.isEmpty() || m_currentId.isEmpty()) return;
-        QString text;
-        if (m_editorPane->markdownMode()) {
-            QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
-            if (source != nullptr) text = source->textCursor().selectedText();
-        } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
-            text = editor->textCursor().selectedText();
+    if (m_currentId.isEmpty()) return;
+    QString selected;
+    if (m_editorPane->markdownMode()) {
+        if (QPlainTextEdit* source = m_editorPane->markdownEditor()->source()) {
+            selected = source->textCursor().selectedText();
+            selected.replace(QChar::ParagraphSeparator, QLatin1Char(' '));
         }
-        if (text.isEmpty()) text = url;
-        m_notebook.addAttachment(m_currentId, QStringLiteral("link"), text, url);
+    } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+        selected = editor->textCursor().selectedText();
+        selected.replace(QChar::ParagraphSeparator, QLatin1Char(' '));
+    }
+    auto* content = new DiaryLinkContent();
+    content->setText(selected.trimmed());
+    content->setUrl(QString());
+    auto* dialog = new ElDialog(QStringLiteral("插入超链接"), this);
+    dialog->setDialogWidth(460);
+    dialog->setContentWidget(content);
+    connect(content, &DiaryLinkContent::accepted, this, [this, dialog](const QString& displayText, const QString& rawUrl) {
+        const QString trimmedUrl = rawUrl.trimmed();
+        if (trimmedUrl.isEmpty()) {
+            showError(QStringLiteral("请输入链接地址"));
+            return;
+        }
+        QString url = trimmedUrl;
+        if (!url.contains(QStringLiteral("://")) && !url.startsWith(QStringLiteral("mailto:"), Qt::CaseInsensitive)
+            && !url.startsWith(QStringLiteral("file:"), Qt::CaseInsensitive)
+            && !url.startsWith(QLatin1Char('/')) && !QDir::isAbsolutePath(url)) {
+            url.prepend(QStringLiteral("https://"));
+        }
+        dialog->closeOverlay();
+        const QString text = displayText.trimmed().isEmpty() ? trimmedUrl : displayText.trimmed();
+        const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+        bool exists = false;
+        if (entry != nullptr) {
+            for (const DiaryAttachment& attachment : entry->attachments) {
+                if (attachment.kind == QLatin1String("link") && attachment.target == url) {
+                    exists = true;
+                    break;
+                }
+            }
+        }
+        if (!exists) m_notebook.addAttachment(m_currentId, QStringLiteral("link"), text, url);
         if (m_editorPane->markdownMode()) {
             insertPlainTextAtCursor(QStringLiteral("[%1](%2)").arg(text, url));
         } else {
-            insertHtmlAtCursor(QStringLiteral("<a href=\"%1\">%2</a>").arg(escapeHtml(url), escapeHtml(text)));
+            insertHtmlAtCursor(QStringLiteral("<a href=\"%1\" style=\"color:%2; text-decoration:underline;\">%3</a>")
+                                   .arg(escapeHtml(url), DiarySkin::current().linkColor.name(), escapeHtml(text)));
         }
         updateAttachBar();
     });
-    connect(box, &ElOverlay::closed, box, &QObject::deleteLater);
-    box->open(this);
+    connect(content, &DiaryLinkContent::cancelled, dialog, &ElOverlay::closeOverlay);
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
 }
 
 void DiaryWindow::insertImageDialog() {
@@ -1756,9 +2302,11 @@ void DiaryWindow::insertImageFromClipboard() {
     if (image.isNull() || m_currentId.isEmpty()) return;
     const QString dir = QDir(attachmentsRoot()).filePath(m_currentId);
     QDir().mkpath(dir);
-    const QString fileName = QStringLiteral("paste-%1.png")
-                                 .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
-    const QString abs = QDir(dir).filePath(fileName);
+    const QString baseName = QStringLiteral("paste-%1-%2")
+                                 .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz")))
+                                 .arg(image.width());
+    const QString abs = uniqueFilePath(dir, baseName, QStringLiteral("png"));
+    const QString fileName = QFileInfo(abs).fileName();
     if (!image.save(abs)) {
         showError(QStringLiteral("无法保存剪贴板图片"));
         return;
@@ -1771,78 +2319,174 @@ void DiaryWindow::insertImageFromClipboard() {
     } else {
         QTextEdit* editor = m_editorPane->richText()->editor();
         if (editor != nullptr) {
-            const QUrl url = QUrl::fromLocalFile(abs);
-            editor->document()->addResource(QTextDocument::ImageResource, url, image);
+            editor->document()->addResource(QTextDocument::ImageResource, QUrl(relative), image);
             QTextImageFormat format;
-            format.setName(url.toString());
+            format.setName(relative);
             if (image.width() > 480) format.setWidth(480);
             QTextCursor cursor = editor->textCursor();
             cursor.insertImage(format);
             editor->setTextCursor(cursor);
+            editor->setFocus();
         }
     }
     updateAttachBar();
 }
 
-void DiaryWindow::insertImageFile(const QString& path) {
-    if (m_currentId.isEmpty() || path.isEmpty()) return;
+bool DiaryWindow::insertImageFile(const QString& path) {
+    if (m_currentId.isEmpty() || path.isEmpty()) return false;
     DiaryEntry* entry = m_notebook.findEntry(m_currentId);
-    if (entry == nullptr || entry->deleted) return;
+    if (entry == nullptr || entry->deleted) return false;
     const QImage image(path);
     if (image.isNull()) {
         showError(QStringLiteral("无法读取图片文件"));
-        return;
+        return false;
     }
     const QFileInfo source(path);
     const QString dir = QDir(attachmentsRoot()).filePath(m_currentId);
     QDir().mkpath(dir);
-    QString targetName = source.fileName();
-    QString targetAbs = QDir(dir).filePath(targetName);
-    int suffix = 1;
-    while (QFile::exists(targetAbs)) {
-        targetName = QStringLiteral("%1-%2.%3").arg(source.completeBaseName()).arg(suffix++).arg(source.suffix());
-        targetAbs = QDir(dir).filePath(targetName);
-    }
-    if (!QFile::copy(path, targetAbs)) {
+    const QString targetAbs = uniqueFilePath(dir, source.completeBaseName(), source.suffix().isEmpty() ? QStringLiteral("png") : source.suffix());
+    const QString targetName = QFileInfo(targetAbs).fileName();
+    if (!QFile::copy(source.absoluteFilePath(), targetAbs)) {
         showError(QStringLiteral("无法复制图片到附件目录"));
-        return;
+        return false;
     }
     const QString relative = QStringLiteral("%1/%2/%3")
                                  .arg(QFileInfo(attachmentsRoot()).fileName(), m_currentId, targetName);
-    m_notebook.addAttachment(m_currentId, QStringLiteral("image"), source.fileName(), relative, source.size());
+    m_notebook.addAttachment(m_currentId, QStringLiteral("image"), source.fileName(), relative, QFileInfo(targetAbs).size());
     if (m_editorPane->markdownMode()) {
         insertPlainTextAtCursor(QStringLiteral("![%1](%2)").arg(source.completeBaseName(), relative));
     } else {
         QTextEdit* editor = m_editorPane->richText()->editor();
         if (editor != nullptr) {
-            const QUrl url = QUrl::fromLocalFile(targetAbs);
-            editor->document()->addResource(QTextDocument::ImageResource, url, image);
+            editor->document()->addResource(QTextDocument::ImageResource, QUrl(relative), image);
             QTextImageFormat format;
-            format.setName(url.toString());
+            format.setName(relative);
             if (image.width() > 480) format.setWidth(480);
             QTextCursor cursor = editor->textCursor();
             cursor.insertImage(format);
             editor->setTextCursor(cursor);
+            editor->setFocus();
         }
     }
     updateAttachBar();
+    return true;
+}
+
+int DiaryWindow::imageCountInEditor() const {
+    if (m_editorPane->markdownMode()) {
+        const QString markdown = m_editorPane->markdownEditor()->markdown();
+        static const QRegularExpression imageRe(QStringLiteral("!\\[[^\\]]*\\]\\([^\\)]+\\)"));
+        int count = 0;
+        QRegularExpressionMatchIterator it = imageRe.globalMatch(markdown);
+        while (it.hasNext()) {
+            it.next();
+            ++count;
+        }
+        return count;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return 0;
+    int count = 0;
+    QTextDocument* document = editor->document();
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            if (it.fragment().isValid() && it.fragment().charFormat().isImageFormat()) ++count;
+        }
+    }
+    return count;
+}
+
+bool DiaryWindow::resizeImageAtCursor(int width) {
+    if (m_editorPane->markdownMode()) return false;
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return false;
+    const QTextCursor saved = editor->textCursor();
+    const int position = m_contextImagePosition >= 0 ? m_contextImagePosition : saved.position();
+    int fragmentStart = -1;
+    const QTextFragment fragment = imageFragmentAt(editor->document(), position, &fragmentStart);
+    if (!fragment.isValid() || fragmentStart < 0) return false;
+    QTextImageFormat format = fragment.charFormat().toImageFormat();
+    if (width <= 0) {
+        format.clearProperty(QTextFormat::ImageWidth);
+        format.clearProperty(QTextFormat::ImageHeight);
+    } else {
+        format.setWidth(qBound(40, width, 2000));
+        format.clearProperty(QTextFormat::ImageHeight);
+    }
+    QTextCursor edit(editor->document());
+    edit.setPosition(fragmentStart);
+    edit.setPosition(fragmentStart + fragment.length(), QTextCursor::KeepAnchor);
+    edit.setCharFormat(format);
+    editor->setTextCursor(saved);
+    m_contextImagePosition = -1;
+    onEditorTextChanged();
+    return true;
+}
+
+void DiaryWindow::showImageSizeDialog() {
+    if (m_editorPane->markdownMode()) return;
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    const int position = m_contextImagePosition >= 0 ? m_contextImagePosition : editor->textCursor().position();
+    const QTextFragment fragment = imageFragmentAt(editor->document(), position);
+    if (!fragment.isValid()) {
+        ElMessage::info(QStringLiteral("请先把光标移到正文图片上，再调整图片大小"), 1800, this);
+        return;
+    }
+    const QTextImageFormat format = fragment.charFormat().toImageFormat();
+    int currentWidth = format.width() > 0 ? int(format.width()) : 0;
+    if (currentWidth <= 0) {
+        QString path = format.name();
+        const QUrl url(path);
+        if (url.isLocalFile()) path = url.toLocalFile();
+        else if (!QDir::isAbsolutePath(path)) {
+            const QString base = m_editorPane->richText()->baseDirectory();
+            path = QDir(base).filePath(path);
+        }
+        const QImage image(path);
+        if (!image.isNull()) currentWidth = image.width();
+    }
+    auto* content = new DiaryInputContent(
+        QStringLiteral("图片显示宽度（像素，40–2000；留空或 0 恢复原始宽度）"),
+        currentWidth > 0 ? QString::number(currentWidth) : QString(), false);
+    content->setPlaceholder(QStringLiteral("例如：480"));
+    auto* dialog = new ElDialog(QStringLiteral("图片大小"), this);
+    dialog->setDialogWidth(440);
+    dialog->setContentWidget(content);
+    connect(content, &DiaryInputContent::accepted, this, [this, dialog](const QString& value) {
+        dialog->closeOverlay();
+        const QString trimmed = value.trimmed();
+        int width = 0;
+        if (!trimmed.isEmpty()) {
+            bool ok = false;
+            width = trimmed.toInt(&ok);
+            if (!ok || width < 0) {
+                showError(QStringLiteral("请输入有效的图片宽度（像素）"));
+                return;
+            }
+        }
+        if (!resizeImageAtCursor(width)) showError(QStringLiteral("当前光标位置没有图片"));
+    });
+    connect(content, &DiaryInputContent::cancelled, dialog, &ElOverlay::closeOverlay);
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
 }
 
 void DiaryWindow::attachFileDialog() {
     const QString dir = QFileInfo(m_dataPath).absolutePath();
     const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("插入附件"), dir);
     if (path.isEmpty() || m_currentId.isEmpty()) return;
+    if (isImagePath(path)) {
+        // 图片附件只需复制一次并登记一次，随后插入正文。
+        insertImageFile(path);
+        return;
+    }
     const QString relative = attachFileToEntry(path);
     if (relative.isEmpty()) {
         showError(QStringLiteral("添加附件失败"));
         return;
     }
     const QFileInfo info(path);
-    if (isImagePath(path)) {
-        // 图片附件同时插入到正文
-        insertImageFile(path);
-        return;
-    }
     if (m_editorPane->markdownMode()) {
         insertPlainTextAtCursor(QStringLiteral("[附件：%1](%2)").arg(info.fileName(), relative));
     } else {
@@ -2068,6 +2712,7 @@ void DiaryWindow::showTodoSummaryDialog() {
                 if (entry->markdown) m_editorPane->markdownEditor()->setMarkdown(entry->html);
                 else if (m_editorPane->richText()->editor() != nullptr) {
                     m_editorPane->richText()->setHtml(entry->html);
+                    m_editorPane->richText()->syncImageResources();
                     m_editorPane->richText()->editor()->setReadOnly(false);
                 }
                 m_editorPane->outline()->setContent(entry);
@@ -2385,90 +3030,172 @@ void DiaryWindow::showSplitMergeDialog() {
     dialog->open(this);
 }
 
+bool DiaryWindow::findNextInEditor(const QString& text, bool caseSensitive, bool backwards, bool* wrapped) {
+    if (wrapped != nullptr) *wrapped = false;
+    if (text.isEmpty()) return false;
+    m_lastFindText = text;
+    m_lastFindCase = caseSensitive;
+    QTextDocument* document = nullptr;
+    QPlainTextEdit* source = nullptr;
+    QTextEdit* editor = nullptr;
+    if (m_editorPane->markdownMode()) {
+        source = m_editorPane->markdownEditor()->source();
+        if (source != nullptr) document = source->document();
+    } else {
+        editor = m_editorPane->richText()->editor();
+        if (editor != nullptr) document = editor->document();
+    }
+    if (document == nullptr) return false;
+    const QTextCursor current = source != nullptr ? source->textCursor() : editor->textCursor();
+    QTextDocument::FindFlags flags;
+    if (caseSensitive) flags |= QTextDocument::FindCaseSensitively;
+    if (backwards) flags |= QTextDocument::FindBackward;
+    const int start = current.hasSelection()
+        ? (backwards ? current.selectionStart() : current.selectionEnd()) : current.position();
+    QTextCursor searchCursor(document);
+    searchCursor.setPosition(qBound(0, start, qMax(0, document->characterCount() - 1)));
+    QTextCursor found = document->find(text, searchCursor, flags);
+    bool didWrap = false;
+    if (found.isNull()) {
+        QTextCursor wrapCursor(document);
+        wrapCursor.movePosition(backwards ? QTextCursor::End : QTextCursor::Start);
+        found = document->find(text, wrapCursor, flags);
+        didWrap = !found.isNull();
+    }
+    if (wrapped != nullptr) *wrapped = didWrap;
+    if (found.isNull()) return false;
+    if (source != nullptr) {
+        source->setTextCursor(found);
+        source->ensureCursorVisible();
+        source->setFocus();
+    } else {
+        editor->setTextCursor(found);
+        editor->ensureCursorVisible();
+        editor->setFocus();
+    }
+    return true;
+}
+
+int DiaryWindow::replaceAllInEditor(const QString& find, const QString& replace, bool caseSensitive) {
+    if (find.isEmpty()) return 0;
+    m_lastFindText = find;
+    m_lastFindCase = caseSensitive;
+    QTextDocument* document = nullptr;
+    QPlainTextEdit* source = nullptr;
+    QTextEdit* editor = nullptr;
+    if (m_editorPane->markdownMode()) {
+        source = m_editorPane->markdownEditor()->source();
+        if (source != nullptr) document = source->document();
+    } else {
+        editor = m_editorPane->richText()->editor();
+        if (editor != nullptr) document = editor->document();
+    }
+    if (document == nullptr) return 0;
+    const QTextCursor saved = source != nullptr ? source->textCursor() : editor->textCursor();
+    const int savedAnchor = saved.anchor();
+    const int savedPosition = saved.position();
+    QTextDocument::FindFlags flags;
+    if (caseSensitive) flags |= QTextDocument::FindCaseSensitively;
+    QTextCursor edit(document);
+    edit.beginEditBlock();
+    QTextCursor search(document);
+    int count = 0;
+    while (true) {
+        const QTextCursor found = document->find(find, search, flags);
+        if (found.isNull()) break;
+        QTextCursor replaceCursor(document);
+        replaceCursor.setPosition(found.selectionStart());
+        replaceCursor.setPosition(found.selectionEnd(), QTextCursor::KeepAnchor);
+        replaceCursor.insertText(replace);
+        ++count;
+        search.setPosition(replaceCursor.position());
+    }
+    edit.endEditBlock();
+    if (count > 0) {
+        const int maxPos = qMax(0, document->characterCount() - 1);
+        const int anchor = qBound(0, savedAnchor, maxPos);
+        const int position = qBound(0, savedPosition, maxPos);
+        QTextCursor restored(document);
+        restored.setPosition(anchor);
+        restored.setPosition(position, QTextCursor::KeepAnchor);
+        if (source != nullptr) {
+            source->setTextCursor(restored);
+            source->ensureCursorVisible();
+        } else {
+            editor->setTextCursor(restored);
+            editor->ensureCursorVisible();
+        }
+        if (!m_dirty) onEditorTextChanged();
+    }
+    return count;
+}
+
 void DiaryWindow::showFindDialog() {
     auto* content = new DiaryFindContent();
-    if (m_editorPane->markdownMode()) {
-        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
-        if (source != nullptr) content->setFindText(source->textCursor().selectedText());
-    } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
-        content->setFindText(editor->textCursor().selectedText());
-    }
-    auto* dialog = new ElDialog(QStringLiteral("查找与替换"), this);
-    dialog->setDialogWidth(480);
-    dialog->setContentWidget(content);
-    auto findNext = [this, content](const QString& text, bool caseSensitive) {
-        if (text.isEmpty()) return;
+    QString initial = m_lastFindText;
+    if (initial.isEmpty()) {
         if (m_editorPane->markdownMode()) {
             QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
-            if (source == nullptr) return;
-            const bool found = source->find(text, caseSensitive ? QTextDocument::FindCaseSensitively : QTextDocument::FindFlags());
-            if (!found) {
-                QTextCursor cursor(source->document());
-                cursor.movePosition(QTextCursor::Start);
-                source->setTextCursor(cursor);
-                content->setStatus(source->find(text) ? QStringLiteral("已回到开头继续查找") : QStringLiteral("未找到：%1").arg(text));
-            } else {
-                content->setStatus(QStringLiteral("已找到：%1").arg(text));
-            }
+            if (source != nullptr) initial = source->textCursor().selectedText();
         } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
-            const bool found = editor->find(text, caseSensitive ? QTextDocument::FindCaseSensitively : QTextDocument::FindFlags());
-            if (!found) {
-                QTextCursor cursor(editor->document());
-                cursor.movePosition(QTextCursor::Start);
-                editor->setTextCursor(cursor);
-                content->setStatus(editor->find(text) ? QStringLiteral("已回到开头继续查找") : QStringLiteral("未找到：%1").arg(text));
-            } else {
-                content->setStatus(QStringLiteral("已找到：%1").arg(text));
-            }
+            initial = editor->textCursor().selectedText();
+        }
+    }
+    if (!initial.isEmpty()) content->setFindText(initial);
+    auto* dialog = new ElDialog(QStringLiteral("查找与替换"), this);
+    dialog->setDialogWidth(500);
+    dialog->setContentWidget(content);
+    auto findForward = [this, content](const QString& text, bool caseSensitive) {
+        if (text.isEmpty()) return;
+        bool wrapped = false;
+        if (findNextInEditor(text, caseSensitive, false, &wrapped)) {
+            content->setStatus(wrapped ? QStringLiteral("已回到开头继续查找：%1").arg(text)
+                                       : QStringLiteral("已找到：%1").arg(text));
+        } else {
+            content->setStatus(QStringLiteral("未找到：%1").arg(text));
         }
     };
-    auto replaceOne = [this, content, &findNext](const QString& find, const QString& replace, bool caseSensitive) {
-        if (find.isEmpty()) return;
-        if (m_editorPane->markdownMode()) {
-            QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
-            if (source == nullptr) return;
-            QTextCursor cursor = source->textCursor();
-            if (cursor.hasSelection() && QString::compare(cursor.selectedText(), find, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive) == 0) {
-                cursor.insertText(replace);
-                source->setTextCursor(cursor);
-            }
-            findNext(find, caseSensitive);
-        } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
-            QTextCursor cursor = editor->textCursor();
-            if (cursor.hasSelection() && QString::compare(cursor.selectedText(), find, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive) == 0) {
-                cursor.insertText(replace);
-                editor->setTextCursor(cursor);
-            }
-            findNext(find, caseSensitive);
+    auto findBackward = [this, content](const QString& text, bool caseSensitive) {
+        if (text.isEmpty()) return;
+        bool wrapped = false;
+        if (findNextInEditor(text, caseSensitive, true, &wrapped)) {
+            content->setStatus(wrapped ? QStringLiteral("已回到末尾继续查找：%1").arg(text)
+                                       : QStringLiteral("已找到：%1").arg(text));
+        } else {
+            content->setStatus(QStringLiteral("未找到：%1").arg(text));
         }
+    };
+    auto replaceOne = [this, content, findForward](const QString& find, const QString& replace, bool caseSensitive) {
+        if (find.isEmpty()) return;
+        QTextDocument* document = nullptr;
+        QPlainTextEdit* source = nullptr;
+        QTextEdit* editor = nullptr;
+        if (m_editorPane->markdownMode()) {
+            source = m_editorPane->markdownEditor()->source();
+            if (source != nullptr) document = source->document();
+        } else {
+            editor = m_editorPane->richText()->editor();
+            if (editor != nullptr) document = editor->document();
+        }
+        if (document == nullptr) return;
+        QTextCursor cursor = source != nullptr ? source->textCursor() : editor->textCursor();
+        if (cursor.hasSelection()
+            && QString::compare(cursor.selectedText(), find, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive) == 0) {
+            cursor.insertText(replace);
+            if (source != nullptr) source->setTextCursor(cursor);
+            else editor->setTextCursor(cursor);
+            if (!m_dirty) onEditorTextChanged();
+            content->setStatus(QStringLiteral("已替换 1 处"));
+        }
+        findForward(find, caseSensitive);
     };
     auto replaceAll = [this, content](const QString& find, const QString& replace, bool caseSensitive) {
         if (find.isEmpty()) return;
-        if (m_editorPane->markdownMode()) {
-            QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
-            if (source == nullptr) return;
-            QString text = source->toPlainText();
-            const int count = text.count(find, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
-            text.replace(find, replace, caseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive);
-            source->setPlainText(text);
-            content->setStatus(QStringLiteral("已替换 %1 处").arg(count));
-        } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
-            int count = 0;
-            QTextCursor cursor(editor->document());
-            cursor.beginEditBlock();
-            while (true) {
-                QTextDocument::FindFlags flags;
-                if (caseSensitive) flags |= QTextDocument::FindCaseSensitively;
-                cursor = editor->document()->find(find, cursor, flags);
-                if (cursor.isNull()) break;
-                cursor.insertText(replace);
-                ++count;
-            }
-            cursor.endEditBlock();
-            content->setStatus(QStringLiteral("已替换 %1 处").arg(count));
-        }
+        const int count = replaceAllInEditor(find, replace, caseSensitive);
+        content->setStatus(QStringLiteral("已替换 %1 处").arg(count));
     };
-    connect(content, &DiaryFindContent::findNextRequested, this, findNext);
+    connect(content, &DiaryFindContent::findPreviousRequested, this, findBackward);
+    connect(content, &DiaryFindContent::findNextRequested, this, findForward);
     connect(content, &DiaryFindContent::replaceRequested, this, replaceOne);
     connect(content, &DiaryFindContent::replaceAllRequested, this, replaceAll);
     connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
@@ -2483,15 +3210,15 @@ void DiaryWindow::showHelpDialog() {
         "• 日历显示有日记的日期（粗体）与备忘（圆点），双击日期或点击“添加备忘”可新建备忘。\n"
         "• 搜索框支持空格分隔的多关键词（AND）与“|”或匹配（OR），也可通过“编辑 -> 全局搜索”查看上下文片段。\n\n"
         "【编辑】\n"
-        "• 富文本支持加粗 / 斜体 / 下划线 / 删除线 / 标题 1-4 / 正文 / 引用 / 代码块 / 对齐 / 列表 / 表格。\n"
-        "• “格式 -> 切换 Markdown 模式”可在富文本与 Markdown 之间双向转换；Markdown 模式左侧编辑、右侧实时预览。\n"
-        "• 支持插入图片（可拖放 / 粘贴剪贴板图片）、超链接、待办、分割线、表格与附件。\n"
-        "• 编辑器右键菜单提供剪切 / 复制 / 粘贴、朗读文章、独立窗口阅读、导出 PDF。\n"
-        "• Ctrl+鼠标滚轮缩放 50%-200%；Ctrl+S 保存；Ctrl+N 新建；Ctrl+F 查找；Ctrl+B/I/U 格式化；Alt+1~4 设置标题。\n\n"
+        "• 富文本支持加粗 / 斜体 / 下划线 / 删除线 / 上标下标 / 标题 1-4 / 正文 / 引用 / 代码块 / 对齐 / 列表 / 表格 / 字体 / 颜色 / 背景色 / 行距 / 缩进。\n"
+        "• “格式 -> 切换 Markdown 模式”可在富文本与 Markdown 之间双向转换；Markdown 模式左侧源码带行号与语法高亮、右侧实时预览。\n"
+        "• 支持插入图片（可拖放 / 粘贴剪贴板图片，双击图片可调整显示宽度）、超链接（Ctrl+点击打开）、待办、分割线、表格（Tab 切换单元格）与附件。\n"
+        "• 编辑器右键菜单提供撤销重做、剪切 / 复制 / 粘贴 / 粘贴为纯文本、加粗 / 斜体 / 下划线、查找替换、插入链接 / 图片、朗读、独立窗口阅读、导出 PDF / 图片。\n"
+        "• 快捷键：Ctrl+S 保存、Ctrl+Shift+S 另存为、Ctrl+N 新建、Ctrl+O 打开、Ctrl+F 查找与替换、Ctrl+H 替换、Ctrl+Shift+F 全局搜索、F3 / Shift+F3 查找下一个 / 上一个、Ctrl+B/I/U 加粗斜体下划线、Ctrl+K 插入链接、Ctrl+E/L/R 居中 / 左对齐 / 右对齐、Ctrl+= / Ctrl+- / Ctrl+0 缩放（也可 Ctrl+滚轮 50%-200%）、Alt+1~4 标题。\n\n"
         "【数据与安全】\n"
-        "• 每个日记本对应一个 SQLite 数据库文件（默认 data/我的日记本.db），保存时自动保留 3 份 .bak 备份。\n"
+        "• 每个日记本对应一个 SQLite 数据库文件（默认 data/我的日记本.db），首次保存、手动保存或距上次超过 5 分钟时自动保留 3 份 .bak 备份。\n"
         "• 设置页可启用访问密码：启用后标题、正文、标签、附件与备忘以字段级加密写入 SQLite，打开加密日记本时需输入密码。\n"
-        "• 同步页可配置同步文件夹（网盘映射目录 / 共享目录），按条目 id 合并并保留较新版本。\n"
+        "• 同步页可配置同步文件夹（网盘映射目录 / 共享目录），按条目 id 合并并保留较新版本，同时合并附件目录。\n"
         "• 文件菜单支持导入 txt / md / html、从 DayOne 导入、导出 HTML / TXT / Markdown / PDF、拆分与合并、备份与恢复。\n\n"
         "【工具】\n"
         "• 日记时光轴 / 往年今日 / 查看收藏 / 待办汇总 / 字数统计与图表 / 本地写作助手（离线摘要、关键词、周月年总结）。");
@@ -2524,6 +3251,7 @@ void DiaryWindow::showReaderWindow(const QString& entryId) {
     if (entry == nullptr) return;
     auto* reader = new DiaryReaderWindow(this);
     reader->setAttribute(Qt::WA_DeleteOnClose, true);
+    reader->setBaseDirectory(QFileInfo(m_dataPath).absolutePath());
     reader->setEntry(*entry);
     reader->setZoomPercent(m_zoom);
     connect(reader, &DiaryReaderWindow::exportPdfRequested, this, [this](const QString& id) {
@@ -2567,19 +3295,29 @@ void DiaryWindow::showEditorContextMenu(const QPoint& globalPos) {
     items.append(ElDropdownItem(QStringLiteral("粘贴为纯文本"), QStringLiteral("edit.pastePlain")));
     items.append(ElDropdownItem(QStringLiteral("全选"), QStringLiteral("edit.selectAll")));
     items.append(divider);
+    items.append(ElDropdownItem(QStringLiteral("加粗"), QStringLiteral("format.bold")));
+    items.append(ElDropdownItem(QStringLiteral("斜体"), QStringLiteral("format.italic")));
+    items.append(ElDropdownItem(QStringLiteral("下划线"), QStringLiteral("format.underline")));
+    items.append(ElDropdownItem(QStringLiteral("清除格式"), QStringLiteral("format.clear")));
+    items.append(divider);
     items.append(ElDropdownItem(QStringLiteral("查找与替换..."), QStringLiteral("edit.find")));
+    items.append(ElDropdownItem(QStringLiteral("插入链接..."), QStringLiteral("insert.link")));
+    items.append(ElDropdownItem(QStringLiteral("插入图片..."), QStringLiteral("insert.image")));
     items.append(ElDropdownItem(QStringLiteral("插入待办"), QStringLiteral("insert.todo")));
     items.append(ElDropdownItem(QStringLiteral("插入日期时间"), QStringLiteral("insert.datetime")));
+    if (!m_contextLinkUrl.isEmpty()) {
+        items.append(ElDropdownItem(QStringLiteral("打开链接"), QStringLiteral("editor.openLink")));
+        items.append(ElDropdownItem(QStringLiteral("复制链接地址"), QStringLiteral("editor.copyLink")));
+    }
+    if (!m_contextImagePath.isEmpty()) {
+        items.append(ElDropdownItem(QStringLiteral("图片大小..."), QStringLiteral("editor.imageSize")));
+        items.append(ElDropdownItem(QStringLiteral("浏览图片..."), QStringLiteral("editor.image")));
+    }
     items.append(divider);
     items.append(ElDropdownItem(QStringLiteral("朗读文章"), QStringLiteral("editor.read")));
     items.append(ElDropdownItem(QStringLiteral("在独立窗口中阅读"), QStringLiteral("editor.reader")));
     items.append(ElDropdownItem(QStringLiteral("导出为 PDF..."), QStringLiteral("editor.pdf")));
     items.append(ElDropdownItem(QStringLiteral("导出为图片..."), QStringLiteral("editor.png")));
-    if (!m_contextImagePath.isEmpty()) {
-        items.append(ElDropdownItem(QStringLiteral("浏览图片..."), QStringLiteral("editor.image")));
-    }
-    items.append(divider);
-    items.append(ElDropdownItem(QStringLiteral("清除格式"), QStringLiteral("format.clear")));
     Q_UNUSED(hasSelection); Q_UNUSED(canUndo);
     ElOverlayManager::instance().closeAll();
     m_editorMenu->setItemList(items);
@@ -2643,12 +3381,23 @@ void DiaryWindow::insertTable(int rows, int columns) {
     QTextCursor cursor = editor->textCursor();
     QTextTableFormat format;
     format.setBorder(0.5);
+    format.setBorderBrush(QColor(0, 0, 0, 70));
     format.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
-    format.setCellPadding(4);
+    format.setCellPadding(6);
     format.setCellSpacing(0);
     format.setWidth(QTextLength(QTextLength::PercentageLength, 100));
-    cursor.insertTable(rows, columns, format);
+    QTextTable* table = cursor.insertTable(rows, columns, format);
     editor->setTextCursor(cursor);
+    if (table != nullptr && rows > 0) {
+        for (int col = 0; col < columns; ++col) {
+            const QTextTableCell cell = table->cellAt(0, col);
+            if (!cell.isValid()) continue;
+            QTextCursor cellCursor = cell.firstCursorPosition();
+            QTextCharFormat headerFormat;
+            headerFormat.setFontWeight(QFont::Bold);
+            cellCursor.mergeCharFormat(headerFormat);
+        }
+    }
     editor->setFocus();
 }
 
@@ -2667,6 +3416,7 @@ void DiaryWindow::applyFormat(const QString& command) {
             return;
         }
         applyMarkdownFormat(m_editorPane->markdownEditor()->source(), command);
+        updateCursorStatus();
         return;
     }
     QTextEdit* editor = m_editorPane->richText()->editor();
@@ -2692,56 +3442,23 @@ void DiaryWindow::applyFormat(const QString& command) {
     } else if (command == QLatin1String("format.h1") || command == QLatin1String("format.h2")
                || command == QLatin1String("format.h3") || command == QLatin1String("format.h4")
                || command == QLatin1String("format.body")) {
-        const int size = command == QLatin1String("format.h1") ? 20
-            : (command == QLatin1String("format.h2") ? 17
-               : (command == QLatin1String("format.h3") ? 15
-                  : (command == QLatin1String("format.h4") ? 14 : 13)));
-        const int weight = command == QLatin1String("format.body") ? QFont::Normal : QFont::Bold;
-        QTextCursor cursor = editor->textCursor();
-        cursor.select(QTextCursor::BlockUnderCursor);
-        QTextCharFormat charFormat;
-        charFormat.setFontPointSize(size * 0.75);
-        charFormat.setFontWeight(weight);
-        cursor.mergeCharFormat(charFormat);
-        QTextBlockFormat blockFormat;
-        blockFormat.setHeadingLevel(command == QLatin1String("format.h1") ? 1
-                                        : (command == QLatin1String("format.h2") ? 2
-                                           : (command == QLatin1String("format.h3") ? 3
-                                              : (command == QLatin1String("format.h4") ? 4 : 0))));
-        blockFormat.setTopMargin(command == QLatin1String("format.body") ? 0 : 8);
-        blockFormat.setBottomMargin(command == QLatin1String("format.body") ? 0 : 4);
-        cursor.mergeBlockFormat(blockFormat);
-        editor->setTextCursor(cursor);
+        const int level = command == QLatin1String("format.h1") ? 1
+            : (command == QLatin1String("format.h2") ? 2
+               : (command == QLatin1String("format.h3") ? 3
+                  : (command == QLatin1String("format.h4") ? 4 : 0)));
+        applyHeadingToBlocks(editor, level);
     } else if (command == QLatin1String("format.quote")) {
-        QTextCursor cursor = editor->textCursor();
-        cursor.select(QTextCursor::BlockUnderCursor);
-        QTextBlockFormat blockFormat;
-        blockFormat.setLeftMargin(24);
-        blockFormat.setHeadingLevel(0);
-        cursor.mergeBlockFormat(blockFormat);
-        QTextCharFormat charFormat;
-        charFormat.setFontItalic(true);
-        cursor.mergeCharFormat(charFormat);
-        editor->setTextCursor(cursor);
+        toggleQuoteOnBlocks(editor);
     } else if (command == QLatin1String("format.code")) {
-        QTextCursor cursor = editor->textCursor();
-        cursor.select(QTextCursor::BlockUnderCursor);
-        QTextCharFormat charFormat;
-        charFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
-        charFormat.setBackground(QColor(0xF3, 0xF4, 0xF6));
-        cursor.mergeCharFormat(charFormat);
-        editor->setTextCursor(cursor);
+        toggleCodeOnBlocks(editor);
     } else if (command == QLatin1String("format.alignLeft")) {
-        editor->setAlignment(Qt::AlignLeft);
+        applyAlignmentToBlocks(editor, Qt::AlignLeft);
     } else if (command == QLatin1String("format.alignCenter")) {
-        editor->setAlignment(Qt::AlignHCenter);
+        applyAlignmentToBlocks(editor, Qt::AlignHCenter);
     } else if (command == QLatin1String("format.alignRight")) {
-        editor->setAlignment(Qt::AlignRight);
+        applyAlignmentToBlocks(editor, Qt::AlignRight);
     } else if (command == QLatin1String("format.ul") || command == QLatin1String("format.ol")) {
-        QTextCursor cursor = editor->textCursor();
-        QTextListFormat list;
-        list.setStyle(command == QLatin1String("format.ul") ? QTextListFormat::ListDisc : QTextListFormat::ListDecimal);
-        cursor.createList(list);
+        toggleListOnBlocks(editor, command == QLatin1String("format.ol"));
     } else if (command == QLatin1String("format.superscript") || command == QLatin1String("format.subscript")) {
         QTextCharFormat format = editor->currentCharFormat();
         const QTextCharFormat::VerticalAlignment target = command == QLatin1String("format.superscript")
@@ -2787,20 +3504,10 @@ void DiaryWindow::applyFormat(const QString& command) {
         }
         edit.endEditBlock();
     } else if (command == QLatin1String("format.clear")) {
-        QTextCursor cursor = editor->textCursor();
-        if (cursor.hasSelection()) cursor.setCharFormat(QTextCharFormat());
-        else editor->setCurrentCharFormat(QTextCharFormat());
-        QTextBlockFormat blockFormat;
-        blockFormat.setHeadingLevel(0);
-        blockFormat.setLeftMargin(0);
-        blockFormat.setTopMargin(0);
-        blockFormat.setBottomMargin(0);
-        blockFormat.setTextIndent(0);
-        blockFormat.setLineHeight(100, QTextBlockFormat::ProportionalHeight);
-        cursor.mergeBlockFormat(blockFormat);
-        editor->setTextCursor(cursor);
+        clearFormattingOnBlocks(editor);
     }
     editor->setFocus();
+    updateCursorStatus();
 }
 
 void DiaryWindow::applyTableCommand(const QString& command) {
@@ -2837,8 +3544,9 @@ void DiaryWindow::showFontDialog() {
     QTextEdit* editor = m_editorPane->richText()->editor();
     if (editor == nullptr) return;
     bool ok = false;
-    const QFont font = QFontDialog::getFont(&ok, editor->currentCharFormat().font(), this,
-                                            QStringLiteral("选择字体"));
+    QFont initial = editor->currentCharFormat().font();
+    if (!editor->currentCharFormat().hasProperty(QTextFormat::FontFamily)) initial = editor->font();
+    const QFont font = QFontDialog::getFont(&ok, initial, this, QStringLiteral("选择字体"));
     if (ok) applyFont(font);
 }
 
@@ -3038,7 +3746,11 @@ void DiaryWindow::printEntry(bool preview) {
         .arg(entry->title.toHtmlEscaped(),
              entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), body);
     QTextDocument document;
+    const QString baseDir = QFileInfo(m_dataPath).absolutePath();
+    DiaryNotebook::prepareDocumentImages(document, baseDir);
+    document.setDocumentMargin(48);
     document.setHtml(html);
+    DiaryNotebook::prepareDocumentImages(document, baseDir);
     QPrinter printer(QPrinter::HighResolution);
     printer.setDocName(entry->title);
     if (preview) {
@@ -3213,16 +3925,36 @@ void DiaryWindow::handleCommand(const QString& command) {
     } else if (command == QLatin1String("file.saveAs")) {
         const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("另存为"), m_dataPath,
                                                           QStringLiteral("ElDiary 日记本 (*.db)"));
-        if (!path.isEmpty()) {
+        if (!path.isEmpty() && path != m_dataPath) {
+            syncCurrentEntryFromEditor();
             const QString old = m_dataPath;
+            const QString oldRoot = attachmentsRoot();
+            const QString oldPrefix = QFileInfo(oldRoot).fileName();
             m_dataPath = path;
-            if (saveNotebook(true)) updateWindowTitle();
-            else m_dataPath = old;
+            const QString newRoot = attachmentsRoot();
+            const QString newPrefix = QFileInfo(newRoot).fileName();
+            copyDirectoryContents(oldRoot, newRoot);
+            rewriteAttachmentPrefix(m_notebook, oldPrefix, newPrefix);
+            m_notebook.filePath = path;
+            m_editorPane->richText()->setBaseDirectory(QFileInfo(path).absolutePath());
+            m_editorPane->markdownEditor()->setBaseDirectory(QFileInfo(path).absolutePath());
+            m_lastBackupTime = QDateTime();
+            if (saveNotebook(true)) {
+                updateWindowTitle();
+                saveConfig();
+            } else {
+                rewriteAttachmentPrefix(m_notebook, newPrefix, oldPrefix);
+                m_dataPath = old;
+                m_notebook.filePath = old;
+                m_editorPane->richText()->setBaseDirectory(QFileInfo(old).absolutePath());
+                m_editorPane->markdownEditor()->setBaseDirectory(QFileInfo(old).absolutePath());
+            }
         }
     } else if (command == QLatin1String("file.open")) {
         const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("打开日记本"), dir,
                                                           QStringLiteral("ElDiary 日记本 (*.db)"));
         if (path.isEmpty()) return;
+        if (m_dirty) saveNotebook(false);
         if (DiaryNotebook::needsPassword(path)) {
             auto* content = new DiaryInputContent(QStringLiteral("请输入日记本密码"), QString(), true);
             auto* dialog = new ElDialog(QStringLiteral("打开加密日记本"), this);
@@ -3455,6 +4187,7 @@ void DiaryWindow::handleCommand(const QString& command) {
 }
 
 void DiaryWindow::keyPressEvent(QKeyEvent* event) {
+    const Qt::KeyboardModifiers mods = event->modifiers();
     if (event->key() == Qt::Key_F11) {
         toggleFullScreen();
         event->accept();
@@ -3464,6 +4197,35 @@ void DiaryWindow::keyPressEvent(QKeyEvent* event) {
         toggleFullScreen();
         event->accept();
         return;
+    }
+    if (event->key() == Qt::Key_F3 && !(mods & (Qt::ControlModifier | Qt::AltModifier))) {
+        if (m_lastFindText.isEmpty()) showFindDialog();
+        else findNextInEditor(m_lastFindText, m_lastFindCase, mods & Qt::ShiftModifier);
+        event->accept();
+        return;
+    }
+    if (mods & Qt::ControlModifier) {
+        if (event->key() == Qt::Key_S) {
+            handleCommand(mods & Qt::ShiftModifier ? QStringLiteral("file.saveAs") : QStringLiteral("file.save"));
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_N) { handleCommand(QStringLiteral("diary.new")); event->accept(); return; }
+        if (event->key() == Qt::Key_O) { handleCommand(QStringLiteral("file.open")); event->accept(); return; }
+        if (event->key() == Qt::Key_F) {
+            if (mods & Qt::ShiftModifier) showSearchDialog();
+            else showFindDialog();
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_H) { showFindDialog(); event->accept(); return; }
+        if (event->key() == Qt::Key_Equal || event->key() == Qt::Key_Plus) {
+            setEditorZoom(m_zoom + 10);
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Minus) { setEditorZoom(m_zoom - 10); event->accept(); return; }
+        if (event->key() == Qt::Key_0) { setEditorZoom(100); event->accept(); return; }
     }
     QWidget::keyPressEvent(event);
 }
@@ -3480,12 +4242,24 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
     if (event->type() == QEvent::ContextMenu && richTarget && watched == richEditor->viewport()) {
         auto* context = static_cast<QContextMenuEvent*>(event);
         m_contextImagePath.clear();
+        m_contextLinkUrl.clear();
+        m_contextImagePosition = -1;
         QTextCursor cursor = richEditor->cursorForPosition(context->pos());
-        const QTextCharFormat format = cursor.charFormat();
+        QTextCharFormat format = cursor.charFormat();
+        if (!format.isImageFormat() && cursor.position() > 0) {
+            QTextCursor probe(richEditor->document());
+            probe.setPosition(cursor.position() - 1);
+            if (probe.charFormat().isImageFormat()) format = probe.charFormat();
+        }
         if (format.isImageFormat()) {
+            m_contextImagePosition = cursor.position();
             const QString name = format.toImageFormat().name();
             const QUrl url(name);
-            m_contextImagePath = url.isLocalFile() ? url.toLocalFile() : name;
+            if (url.isLocalFile()) m_contextImagePath = url.toLocalFile();
+            else if (QDir::isAbsolutePath(name)) m_contextImagePath = name;
+            else m_contextImagePath = QDir(rich->baseDirectory()).filePath(name);
+        } else if (format.isAnchor()) {
+            m_contextLinkUrl = format.anchorHref();
         }
         showEditorContextMenu(context->globalPos());
         return true;
@@ -3493,14 +4267,48 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
     if (event->type() == QEvent::ContextMenu && markdownTarget) {
         auto* context = static_cast<QContextMenuEvent*>(event);
         m_contextImagePath.clear();
+        m_contextLinkUrl.clear();
+        m_contextImagePosition = -1;
         showEditorContextMenu(context->globalPos());
         return true;
+    }
+    if (event->type() == QEvent::MouseButtonDblClick && richTarget && watched == richEditor->viewport()) {
+        auto* mouse = static_cast<QMouseEvent*>(event);
+        if (mouse->button() == Qt::LeftButton) {
+            QTextCursor cursor = richEditor->cursorForPosition(mouse->position().toPoint());
+            QTextCharFormat format = cursor.charFormat();
+            if (!format.isImageFormat() && cursor.position() > 0) {
+                QTextCursor probe(richEditor->document());
+                probe.setPosition(cursor.position() - 1);
+                if (probe.charFormat().isImageFormat()) format = probe.charFormat();
+            }
+            if (format.isImageFormat()) {
+                m_contextImagePosition = cursor.position();
+                showImageSizeDialog();
+                return true;
+            }
+            const QString anchor = richEditor->anchorAt(mouse->position().toPoint());
+            if (!anchor.isEmpty()) {
+                QDesktopServices::openUrl(QUrl(anchor));
+                return true;
+            }
+        }
+    }
+    if (event->type() == QEvent::MouseButtonRelease && richTarget && watched == richEditor->viewport()) {
+        auto* mouse = static_cast<QMouseEvent*>(event);
+        if (mouse->button() == Qt::LeftButton && (mouse->modifiers() & Qt::ControlModifier)) {
+            const QString anchor = richEditor->anchorAt(mouse->position().toPoint());
+            if (!anchor.isEmpty()) {
+                QDesktopServices::openUrl(QUrl(anchor));
+                return true;
+            }
+        }
     }
     if (event->type() == QEvent::DragEnter && editorTarget) {
         auto* drag = static_cast<QDragEnterEvent*>(event);
         if (drag->mimeData() != nullptr && drag->mimeData()->hasUrls()) {
             for (const QUrl& url : drag->mimeData()->urls()) {
-                if (url.isLocalFile() && isImagePath(url.toLocalFile())) {
+                if (url.isLocalFile() && QFileInfo(url.toLocalFile()).exists()) {
                     drag->acceptProposedAction();
                     return true;
                 }
@@ -3510,12 +4318,32 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
     if (event->type() == QEvent::Drop && editorTarget) {
         auto* drop = static_cast<QDropEvent*>(event);
         if (drop->mimeData() != nullptr && drop->mimeData()->hasUrls()) {
+            bool handled = false;
             for (const QUrl& url : drop->mimeData()->urls()) {
-                if (url.isLocalFile() && isImagePath(url.toLocalFile())) {
-                    insertImageFile(url.toLocalFile());
-                    drop->acceptProposedAction();
-                    return true;
+                if (!url.isLocalFile()) continue;
+                const QString path = url.toLocalFile();
+                if (!QFileInfo(path).exists()) continue;
+                if (isImagePath(path)) {
+                    handled = insertImageFile(path) || handled;
+                } else {
+                    const QString relative = attachFileToEntry(path);
+                    if (!relative.isEmpty()) {
+                        const QFileInfo info(path);
+                        if (m_editorPane->markdownMode()) {
+                            insertPlainTextAtCursor(QStringLiteral("[附件：%1](%2)").arg(info.fileName(), relative));
+                        } else {
+                            const QString abs = QDir(QFileInfo(m_dataPath).absolutePath()).filePath(relative);
+                            insertHtmlAtCursor(QStringLiteral("<a href=\"%1\">附件：%2</a>")
+                                                   .arg(escapeHtml(QUrl::fromLocalFile(abs).toString()),
+                                                        escapeHtml(info.fileName())));
+                        }
+                        handled = true;
+                    }
                 }
+            }
+            if (handled) {
+                drop->acceptProposedAction();
+                return true;
             }
         }
     }
@@ -3533,18 +4361,50 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
                 return true;
             }
         }
+        if (richTarget && watched == richEditor && !(key->modifiers() & (Qt::ControlModifier | Qt::AltModifier))) {
+            if (key->key() == Qt::Key_Tab || key->key() == Qt::Key_Backtab) {
+                QTextTable* table = richEditor->textCursor().currentTable();
+                if (table != nullptr) {
+                    const bool backwards = key->key() == Qt::Key_Backtab
+                        || (key->modifiers() & Qt::ShiftModifier);
+                    QTextCursor cursor = richEditor->textCursor();
+                    if (backwards) {
+                        cursor.movePosition(QTextCursor::PreviousCell);
+                    } else if (!cursor.movePosition(QTextCursor::NextCell)) {
+                        table->insertRows(table->rows(), 1);
+                        const QTextTableCell newCell = table->cellAt(table->rows() - 1, 0);
+                        if (newCell.isValid()) cursor = newCell.firstCursorPosition();
+                    }
+                    richEditor->setTextCursor(cursor);
+                    return true;
+                }
+            }
+        }
+        if (key->key() == Qt::Key_F3 && !(key->modifiers() & (Qt::ControlModifier | Qt::AltModifier))) {
+            if (m_lastFindText.isEmpty()) showFindDialog();
+            else findNextInEditor(m_lastFindText, m_lastFindCase, key->modifiers() & Qt::ShiftModifier);
+            return true;
+        }
         if (key->modifiers() & Qt::ControlModifier) {
-            if (key->key() == Qt::Key_S) { handleCommand(QStringLiteral("file.save")); return true; }
+            if (key->key() == Qt::Key_S) {
+                handleCommand(key->modifiers() & Qt::ShiftModifier ? QStringLiteral("file.saveAs")
+                                                                   : QStringLiteral("file.save"));
+                return true;
+            }
             if (key->key() == Qt::Key_N) { handleCommand(QStringLiteral("diary.new")); return true; }
+            if (key->key() == Qt::Key_O) { handleCommand(QStringLiteral("file.open")); return true; }
             if (key->key() == Qt::Key_F) {
-                if (key->modifiers() & Qt::ShiftModifier) showFindDialog();
-                else m_sidebar->searchBox()->setFocus();
+                if (key->modifiers() & Qt::ShiftModifier) showSearchDialog();
+                else showFindDialog();
                 return true;
             }
-            if (key->key() == Qt::Key_Alt && key->key() == Qt::Key_F) {
-                m_sidebar->searchBox()->setFocus();
+            if (key->key() == Qt::Key_H) { showFindDialog(); return true; }
+            if (key->key() == Qt::Key_Equal || key->key() == Qt::Key_Plus) {
+                setEditorZoom(m_zoom + 10);
                 return true;
             }
+            if (key->key() == Qt::Key_Minus) { setEditorZoom(m_zoom - 10); return true; }
+            if (key->key() == Qt::Key_0) { setEditorZoom(100); return true; }
             if (key->key() == Qt::Key_V && (key->modifiers() & Qt::ShiftModifier)) {
                 handleCommand(QStringLiteral("edit.pastePlain"));
                 return true;
@@ -3553,6 +4413,12 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
                 if (key->key() == Qt::Key_B) { applyFormat(QStringLiteral("format.bold")); return true; }
                 if (key->key() == Qt::Key_I) { applyFormat(QStringLiteral("format.italic")); return true; }
                 if (key->key() == Qt::Key_U) { applyFormat(QStringLiteral("format.underline")); return true; }
+                if (key->key() == Qt::Key_K) { insertLinkDialog(); return true; }
+                if (!markdownTarget) {
+                    if (key->key() == Qt::Key_E) { applyFormat(QStringLiteral("format.alignCenter")); return true; }
+                    if (key->key() == Qt::Key_L) { applyFormat(QStringLiteral("format.alignLeft")); return true; }
+                    if (key->key() == Qt::Key_R) { applyFormat(QStringLiteral("format.alignRight")); return true; }
+                }
                 if (key->key() == Qt::Key_V) {
                     const QClipboard* clipboard = QApplication::clipboard();
                     if (clipboard != nullptr && clipboard->mimeData() != nullptr

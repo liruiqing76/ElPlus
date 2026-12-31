@@ -10,17 +10,22 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
+#include <QPaintEvent>
 #include <QPen>
 #include <QPlainTextEdit>
 #include <QRegularExpression>
 #include <QResizeEvent>
 #include <QScrollBar>
+#include <QSyntaxHighlighter>
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
 #include <QTextCursor>
 #include <QSignalBlocker>
 #include <QTextBlock>
 #include <QTextDocument>
+#include <QTextEdit>
+#include <QTextFormat>
 #include <QTransform>
 #include <QWheelEvent>
 
@@ -340,6 +345,47 @@ void DiaryInputContent::keyPressEvent(QKeyEvent* event) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// DiaryLinkContent
+// ═══════════════════════════════════════════════════════════════════════════
+
+DiaryLinkContent::DiaryLinkContent(QWidget* parent) : ElWidget(parent) {
+    m_text = new ElInput(QString(), this);
+    m_text->setPlaceholder(QStringLiteral("显示文字（留空则显示链接地址）"));
+    m_url = new ElInput(QString(), this);
+    m_url->setPlaceholder(QStringLiteral("https://example.com"));
+    m_ok = new ElButton(QStringLiteral("插入"), this);
+    m_ok->setButtonType(ElButtonType::Primary);
+    m_cancel = new ElButton(QStringLiteral("取消"), this);
+    connect(m_ok, &ElButton::clicked, this, [this]() { emit accepted(text(), url()); });
+    connect(m_cancel, &ElButton::clicked, this, &DiaryLinkContent::cancelled);
+    connect(m_text, &ElInput::confirmed, this, [this]() { m_url->setFocus(); });
+    connect(m_url, &ElInput::confirmed, this, [this]() { emit accepted(text(), url()); });
+    setMinimumSize(380, 150);
+}
+
+void DiaryLinkContent::setText(const QString& text) { m_text->setText(text); }
+void DiaryLinkContent::setUrl(const QString& url) { m_url->setText(url); }
+QString DiaryLinkContent::text() const { return m_text->text().trimmed(); }
+QString DiaryLinkContent::url() const { return m_url->text().trimmed(); }
+
+void DiaryLinkContent::paintContent(QPainter* painter) {
+    const DiarySkinColors skin = DiarySkin::current();
+    painter->fillRect(rect(), skin.dialogBg);
+    drawLabel(painter, QRectF(0, 9, 76, 20), QStringLiteral("显示文字"), dialogFont(12), skin.panelText);
+    drawLabel(painter, QRectF(0, 47, 76, 20), QStringLiteral("链接地址"), dialogFont(12), skin.panelText);
+}
+
+void DiaryLinkContent::resizeEvent(QResizeEvent* event) {
+    ElWidget::resizeEvent(event);
+    const double labelW = 72;
+    m_text->setGeometry(int(labelW), 4, width() - int(labelW), 30);
+    m_url->setGeometry(int(labelW), 42, width() - int(labelW), 30);
+    const double buttonY = height() - 36;
+    m_ok->setGeometry(width() - 150, int(buttonY), 72, 28);
+    m_cancel->setGeometry(width() - 72, int(buttonY), 72, 28);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // DiaryFindContent
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -349,10 +395,14 @@ DiaryFindContent::DiaryFindContent(QWidget* parent) : ElWidget(parent) {
     m_replace = new ElInput(QString(), this);
     m_replace->setPlaceholder(QStringLiteral("替换为"));
     m_case = new ElSwitch(false, this);
+    m_prevButton = new ElButton(QStringLiteral("查找上一个"), this);
     m_findButton = new ElButton(QStringLiteral("查找下一个"), this);
     m_findButton->setButtonType(ElButtonType::Primary);
     m_replaceButton = new ElButton(QStringLiteral("替换"), this);
     m_replaceAllButton = new ElButton(QStringLiteral("全部替换"), this);
+    connect(m_prevButton, &ElButton::clicked, this, [this]() {
+        emit findPreviousRequested(findText(), caseSensitive());
+    });
     connect(m_findButton, &ElButton::clicked, this, [this]() {
         emit findNextRequested(findText(), caseSensitive());
     });
@@ -363,7 +413,7 @@ DiaryFindContent::DiaryFindContent(QWidget* parent) : ElWidget(parent) {
         emit replaceAllRequested(findText(), replaceText(), caseSensitive());
     });
     connect(m_find, &ElInput::confirmed, m_findButton, &ElButton::clicked);
-    setMinimumSize(420, 172);
+    setMinimumSize(440, 172);
 }
 
 QString DiaryFindContent::findText() const { return m_find->text(); }
@@ -377,7 +427,7 @@ void DiaryFindContent::setStatus(const QString& text) {
     update();
 }
 
-QSize DiaryFindContent::sizeHint() const { return QSize(440, 178); }
+QSize DiaryFindContent::sizeHint() const { return QSize(460, 178); }
 
 void DiaryFindContent::paintContent(QPainter* painter) {
     const DiarySkinColors skin = DiarySkin::current();
@@ -396,9 +446,10 @@ void DiaryFindContent::resizeEvent(QResizeEvent* event) {
     m_find->setGeometry(int(labelW), 4, width() - int(labelW), 30);
     m_replace->setGeometry(int(labelW), 42, width() - int(labelW), 30);
     m_case->setGeometry(int(labelW), 84, 44, 22);
-    m_findButton->setGeometry(0, height() - 38, 96, 30);
-    m_replaceButton->setGeometry(104, height() - 38, 80, 30);
-    m_replaceAllButton->setGeometry(192, height() - 38, 90, 30);
+    m_prevButton->setGeometry(0, height() - 38, 86, 30);
+    m_findButton->setGeometry(92, height() - 38, 94, 30);
+    m_replaceButton->setGeometry(192, height() - 38, 72, 30);
+    m_replaceAllButton->setGeometry(270, height() - 38, 86, 30);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -755,17 +806,175 @@ void DiaryOutlineWidget::wheelEvent(QWheelEvent* event) {
 // DiaryMarkdownEditor
 // ═══════════════════════════════════════════════════════════════════════════
 
+namespace {
+
+class DiaryLineNumberArea : public QWidget {
+public:
+    explicit DiaryLineNumberArea(DiaryMarkdownSource* editor) : QWidget(editor), m_editor(editor) {}
+    QSize sizeHint() const override { return QSize(m_editor->lineNumberAreaWidth(), 0); }
+
+protected:
+    void paintEvent(QPaintEvent* event) override { m_editor->paintLineNumbers(event); }
+
+private:
+    DiaryMarkdownSource* m_editor = nullptr;
+};
+
+class DiaryMarkdownHighlighter : public QSyntaxHighlighter {
+public:
+    explicit DiaryMarkdownHighlighter(QTextDocument* document) : QSyntaxHighlighter(document) {}
+
+protected:
+    void highlightBlock(const QString& text) override {
+        const DiarySkinColors skin = DiarySkin::current();
+        const bool fenceLine = text.trimmed().startsWith(QStringLiteral("```"));
+        const bool inFence = previousBlockState() == 1;
+        QTextCharFormat codeBlockFormat;
+        codeBlockFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+        codeBlockFormat.setForeground(skin.panelText);
+        codeBlockFormat.setBackground(QColor(0, 0, 0, 16));
+        if (fenceLine) {
+            setFormat(0, text.size(), codeBlockFormat);
+            setCurrentBlockState(inFence ? 0 : 1);
+            return;
+        }
+        if (inFence) {
+            setFormat(0, text.size(), codeBlockFormat);
+            setCurrentBlockState(1);
+            return;
+        }
+        setCurrentBlockState(0);
+
+        auto apply = [this, &text](const QString& pattern, const QTextCharFormat& format) {
+            const QRegularExpression re(pattern);
+            QRegularExpressionMatchIterator it = re.globalMatch(text);
+            while (it.hasNext()) {
+                const QRegularExpressionMatch match = it.next();
+                setFormat(match.capturedStart(), match.capturedLength(), format);
+            }
+        };
+
+        QTextCharFormat headingFmt;
+        headingFmt.setFontWeight(QFont::Bold);
+        headingFmt.setForeground(skin.accent);
+        QTextCharFormat quoteFmt;
+        quoteFmt.setFontItalic(true);
+        quoteFmt.setForeground(skin.panelMuted);
+        QTextCharFormat dimFmt;
+        dimFmt.setForeground(skin.rulerText);
+        QTextCharFormat listFmt;
+        listFmt.setForeground(skin.accent);
+        listFmt.setFontWeight(QFont::Bold);
+        QTextCharFormat linkFmt;
+        linkFmt.setForeground(skin.accent);
+        linkFmt.setFontUnderline(true);
+        QTextCharFormat codeInline;
+        codeInline.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+        codeInline.setForeground(skin.accent);
+        codeInline.setBackground(QColor(0, 0, 0, 14));
+        QTextCharFormat boldFmt;
+        boldFmt.setFontWeight(QFont::Bold);
+        QTextCharFormat italicFmt;
+        italicFmt.setFontItalic(true);
+        QTextCharFormat strikeFmt;
+        strikeFmt.setFontStrikeOut(true);
+
+        apply(QStringLiteral("^#{1,6}\\s+.*$"), headingFmt);
+        apply(QStringLiteral("^\\s*>.*$"), quoteFmt);
+        apply(QStringLiteral("^\\s*(?:---+|\\*\\*\\*+|___+)\\s*$"), dimFmt);
+        apply(QStringLiteral("^\\s*(?:[-*+]\\s+\\[[ xX]\\]|[-*+]|\\d+[.)])\\s"), listFmt);
+        apply(QStringLiteral("`[^`\\n]+`"), codeInline);
+        apply(QStringLiteral("!\\[[^\\]]*\\]\\([^\\)]+\\)"), linkFmt);
+        apply(QStringLiteral("\\[[^\\]]+\\]\\([^\\)]+\\)"), linkFmt);
+        apply(QStringLiteral("\\*\\*[^*\\n]+\\*\\*"), boldFmt);
+        apply(QStringLiteral("~~[^~\\n]+~~"), strikeFmt);
+        apply(QStringLiteral("(?<!\\*)\\*(?!\\*)[^*\\n]+\\*(?!\\*)"), italicFmt);
+    }
+};
+
+} // namespace
+
+DiaryMarkdownSource::DiaryMarkdownSource(QWidget* parent) : QPlainTextEdit(parent) {
+    setFrameShape(QFrame::NoFrame);
+    setLineWrapMode(QPlainTextEdit::WidgetWidth);
+    m_lineArea = new DiaryLineNumberArea(this);
+    connect(this, &QPlainTextEdit::blockCountChanged, this, [this]() {
+        updateLineNumberAreaGeometry();
+    });
+    connect(this, &QPlainTextEdit::updateRequest, this, [this](const QRect& rect, int dy) {
+        if (dy != 0) m_lineArea->scroll(0, dy);
+        else m_lineArea->update(0, rect.y(), m_lineArea->width(), rect.height());
+        if (rect.contains(viewport()->rect())) updateLineNumberAreaGeometry();
+    });
+    connect(this, &QPlainTextEdit::cursorPositionChanged, this, [this]() { m_lineArea->update(); });
+    updateLineNumberAreaGeometry();
+}
+
+int DiaryMarkdownSource::lineNumberAreaWidth() const {
+    int digits = 2;
+    int maxNumber = qMax(1, blockCount());
+    while (maxNumber >= 100) {
+        maxNumber /= 10;
+        ++digits;
+    }
+    return 12 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * qMax(digits, 2);
+}
+
+void DiaryMarkdownSource::updateLineNumberAreaGeometry() {
+    const int width = lineNumberAreaWidth();
+    setViewportMargins(width, 0, 0, 0);
+    const QRect cr = contentsRect();
+    m_lineArea->setGeometry(QRect(cr.left(), cr.top(), width, cr.height()));
+}
+
+void DiaryMarkdownSource::paintLineNumbers(QPaintEvent* event) {
+    QPainter painter(m_lineArea);
+    const DiarySkinColors skin = DiarySkin::current();
+    painter.fillRect(event->rect(), skin.attachBg);
+    painter.setPen(QPen(skin.pageBorder, 1.0));
+    painter.drawLine(m_lineArea->width() - 1, event->rect().top(),
+                     m_lineArea->width() - 1, event->rect().bottom());
+    QFont numberFont = font();
+    numberFont.setPointSizeF(qMax(7.0, numberFont.pointSizeF() - 1.5));
+    painter.setFont(numberFont);
+    const QFontMetrics metrics(numberFont);
+    QTextBlock block = firstVisibleBlock();
+    int blockNumber = block.blockNumber();
+    int top = qRound(blockBoundingGeometry(block).translated(contentOffset()).top());
+    int bottom = top + qRound(blockBoundingRect(block).height());
+    const QTextBlock currentBlock = textCursor().block();
+    while (block.isValid() && top <= event->rect().bottom()) {
+        if (block.isVisible() && bottom >= event->rect().top()) {
+            painter.setPen(block == currentBlock ? skin.accent : skin.treeMuted);
+            painter.drawText(0, top, m_lineArea->width() - 6, metrics.height(), Qt::AlignRight,
+                             QString::number(blockNumber + 1));
+        }
+        block = block.next();
+        top = bottom;
+        bottom = top + qRound(blockBoundingRect(block).height());
+        ++blockNumber;
+    }
+}
+
+void DiaryMarkdownSource::resizeEvent(QResizeEvent* event) {
+    QPlainTextEdit::resizeEvent(event);
+    updateLineNumberAreaGeometry();
+}
+
 DiaryMarkdownEditor::DiaryMarkdownEditor(QWidget* parent) : ElWidget(parent) {
-    m_source = new QPlainTextEdit(this);
-    m_source->setFrameShape(QFrame::NoFrame);
-    m_source->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+    m_source = new DiaryMarkdownSource(this);
     m_source->setTabStopDistance(QFontMetricsF(dialogFont(13)).averageCharWidth() * 4);
+    m_source->setPlaceholderText(QStringLiteral("在这里用 Markdown 书写今天..."));
     m_preview = new ElMarkdown(QString(), this);
     m_preview->setShowToolbar(false);
     m_preview->setMarkdownFontSize(14);
+    m_highlighter = new DiaryMarkdownHighlighter(m_source->document());
     connect(m_source, &QPlainTextEdit::textChanged, this, [this]() {
         updatePreview();
         emit textChanged();
+    });
+    connect(m_source, &QPlainTextEdit::cursorPositionChanged, this, [this]() {
+        updateCurrentLineHighlight();
     });
     connect(ElTheme::notifier(), &ElThemeNotifier::changed, this, [this]() {
         applyStyle();
@@ -777,11 +986,13 @@ DiaryMarkdownEditor::DiaryMarkdownEditor(QWidget* parent) : ElWidget(parent) {
 void DiaryMarkdownEditor::setMarkdown(const QString& text) {
     if (m_source->toPlainText() == text) {
         updatePreview();
+        updateCurrentLineHighlight();
         return;
     }
     QSignalBlocker blocker(m_source);
     m_source->setPlainText(text);
     updatePreview();
+    updateCurrentLineHighlight();
 }
 
 QString DiaryMarkdownEditor::markdown() const {
@@ -808,6 +1019,13 @@ void DiaryMarkdownEditor::setWarmPaper(bool warm) {
     update();
 }
 
+void DiaryMarkdownEditor::setBaseDirectory(const QString& directory) {
+    if (m_baseDirectory == directory) return;
+    m_baseDirectory = directory;
+    m_preview->setBaseDirectory(directory);
+    updatePreview();
+}
+
 void DiaryMarkdownEditor::insertText(const QString& text) {
     m_source->insertPlainText(text);
     m_source->setFocus();
@@ -821,18 +1039,36 @@ void DiaryMarkdownEditor::applyStyle() {
     font.setFamily(QStringLiteral("Consolas"));
     m_source->setFont(font);
     m_source->setStyleSheet(QStringLiteral(
-        "QPlainTextEdit { background-color: %1; color: %2; border: none; padding: 12px 14px; "
+        "QPlainTextEdit { background-color: %1; color: %2; border: none; padding: 12px 10px; "
         "selection-background-color: %3; selection-color: %4; }"
         "QScrollBar:vertical { background: %5; width: 14px; margin: 0; }"
         "QScrollBar::handle:vertical { background: %6; border-radius: 6px; min-height: 32px; margin: 2px; }"
         "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }")
         .arg(page.name(), skin.editorText.name(), skin.editorSelectionBg.name(),
              skin.editorSelectionText.name(), skin.scrollTrack.name(), skin.scrollThumb.name()));
+    m_source->updateLineNumberAreaGeometry();
+    m_preview->setBaseDirectory(m_baseDirectory);
     m_preview->setMarkdownFontSize(qBound(10.0, 14.0 * m_zoom / 100.0, 30.0));
+    if (m_highlighter != nullptr) m_highlighter->rehighlight();
+    updateCurrentLineHighlight();
 }
 
 void DiaryMarkdownEditor::updatePreview() {
+    m_preview->setBaseDirectory(m_baseDirectory);
     m_preview->setMarkdown(m_source->toPlainText());
+}
+
+void DiaryMarkdownEditor::updateCurrentLineHighlight() {
+    const DiarySkinColors skin = DiarySkin::current();
+    QTextEdit::ExtraSelection selection;
+    selection.format.setBackground(skin.pageBg.lightness() < 128 ? QColor(255, 255, 255, 18)
+                                                                   : QColor(0, 0, 0, 12));
+    selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+    selection.cursor = m_source->textCursor();
+    selection.cursor.clearSelection();
+    QList<QTextEdit::ExtraSelection> selections;
+    selections.append(selection);
+    m_source->setExtraSelections(selections);
 }
 
 void DiaryMarkdownEditor::layoutChildren() {
@@ -1018,7 +1254,9 @@ void DiaryReaderWindow::setEntry(const DiaryEntry& entry) {
     m_entryId = entry.id;
     setWindowTitle(QStringLiteral("独立阅读 - %1").arg(entry.title));
     const QString html = entry.markdown ? DiaryNotebook::markdownToHtml(entry.html) : entry.html;
+    m_richText->setBaseDirectory(m_baseDirectory);
     m_richText->setHtml(html);
+    m_richText->syncImageResources();
     if (m_richText->editor() != nullptr) {
         m_richText->editor()->setReadOnly(true);
         QTextCursor cursor = m_richText->editor()->textCursor();
@@ -1027,6 +1265,11 @@ void DiaryReaderWindow::setEntry(const DiaryEntry& entry) {
         m_richText->editor()->verticalScrollBar()->setValue(0);
     }
     m_richText->applyPageStyle();
+}
+
+void DiaryReaderWindow::setBaseDirectory(const QString& directory) {
+    m_baseDirectory = directory;
+    m_richText->setBaseDirectory(directory);
 }
 
 void DiaryReaderWindow::setZoomPercent(int percent) {

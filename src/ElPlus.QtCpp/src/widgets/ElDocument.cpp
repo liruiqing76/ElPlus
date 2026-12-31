@@ -5,9 +5,12 @@
 
 #include <QClipboard>
 #include <QCursor>
+#include <QDir>
 #include <QEvent>
+#include <QFileInfo>
 #include <QFontMetricsF>
 #include <QGuiApplication>
+#include <QImage>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
@@ -22,8 +25,10 @@
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextEdit>
+#include <QTextFragment>
 #include <QTextList>
 #include <QTextListFormat>
+#include <QUrl>
 #include <QWheelEvent>
 #include <cmath>
 
@@ -100,6 +105,30 @@ QString inlineMarkdown(const QString& text, const QString& codeBg, const QString
                 out += QStringLiteral("<i>%1</i>").arg(escapeHtml(text.mid(i + 1, end - i - 1)));
                 i = end + 1;
                 continue;
+            }
+        }
+        if (ch == QLatin1Char('~') && i + 1 < n && text.at(i + 1) == QLatin1Char('~')) {
+            const int end = text.indexOf(QStringLiteral("~~"), i + 2);
+            if (end > i + 2) {
+                out += QStringLiteral("<s>%1</s>").arg(escapeHtml(text.mid(i + 2, end - i - 2)));
+                i = end + 2;
+                continue;
+            }
+        }
+        if (ch == QLatin1Char('!') && i + 1 < n && text.at(i + 1) == QLatin1Char('[')) {
+            const int closeBracket = text.indexOf(QLatin1Char(']'), i + 2);
+            if (closeBracket > i + 1 && closeBracket + 1 < n && text.at(closeBracket + 1) == QLatin1Char('(')) {
+                const int closeParen = text.indexOf(QLatin1Char(')'), closeBracket + 2);
+                if (closeParen > closeBracket + 1) {
+                    const QString alt = text.mid(i + 2, closeBracket - i - 2);
+                    const QString url = text.mid(closeBracket + 2, closeParen - closeBracket - 2).trimmed();
+                    if (!url.isEmpty()) {
+                        out += QStringLiteral("<img src=\"%1\" alt=\"%2\" />")
+                                   .arg(escapeHtml(url), escapeHtml(alt));
+                    }
+                    i = closeParen + 1;
+                    continue;
+                }
             }
         }
         if (ch == QLatin1Char('[')) {
@@ -181,6 +210,13 @@ void ElMarkdown::setMarkdownFontSize(double size) {
     m_fontSize = size;
     rebuildDocument();
     updateGeometry();
+    update();
+}
+
+void ElMarkdown::setBaseDirectory(const QString& directory) {
+    if (m_baseDirectory == directory) return;
+    m_baseDirectory = directory;
+    rebuildDocument();
     update();
 }
 
@@ -354,7 +390,28 @@ void ElMarkdown::rebuildDocument() {
     const double basePx = m_fontSize > 0 ? m_fontSize : tokenNumber(QStringLiteral("ElMarkdownFontSize"));
     m_document->setDefaultFont(makePixelFont(basePx));
     m_document->setDocumentMargin(0);
+    m_document->setBaseUrl(m_baseDirectory.isEmpty()
+                               ? QUrl()
+                               : QUrl::fromLocalFile(QDir(m_baseDirectory).absolutePath() + QLatin1Char('/')));
     m_document->setHtml(toHtmlFragment());
+    if (!m_baseDirectory.isEmpty()) {
+        for (QTextBlock block = m_document->begin(); block.isValid(); block = block.next()) {
+            for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+                const QTextFragment fragment = it.fragment();
+                if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
+                const QString name = fragment.charFormat().toImageFormat().name();
+                const QUrl url(name);
+                if (url.isLocalFile() || name.isEmpty()) continue;
+                const QString path = QDir::isAbsolutePath(name)
+                    ? name : QDir(m_baseDirectory).filePath(name);
+                const QImage image(path);
+                if (!image.isNull()) {
+                    m_document->addResource(QTextDocument::ImageResource, QUrl(name), image);
+                }
+            }
+        }
+        m_document->markContentsDirty(0, m_document->characterCount());
+    }
     const ElThickness pad = tokenThickness(QStringLiteral("ElMarkdownPadding"));
     const double bodyW = qMax(80.0, width() - pad.left - pad.right);
     m_document->setTextWidth(bodyW);

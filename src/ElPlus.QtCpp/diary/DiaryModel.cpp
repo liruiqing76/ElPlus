@@ -275,6 +275,48 @@ QDateTime parseStoredDateTime(const QString& text) {
     return value;
 }
 
+QString localImagePathForName(const QString& name, const QString& baseDirectory) {
+    if (name.trimmed().isEmpty()) return QString();
+    if (name.startsWith(QStringLiteral("data:"), Qt::CaseInsensitive)) return QString();
+    const QUrl url(name);
+    if (url.isLocalFile()) return QDir::cleanPath(url.toLocalFile());
+    if (name.startsWith(QStringLiteral("http:"), Qt::CaseInsensitive)
+        || name.startsWith(QStringLiteral("https:"), Qt::CaseInsensitive)) {
+        return QString();
+    }
+    const QString normalized = QDir::fromNativeSeparators(name);
+    if (QDir::isAbsolutePath(normalized)) return QDir::cleanPath(normalized);
+    if (baseDirectory.isEmpty()) return QString();
+    return QDir(baseDirectory).filePath(normalized);
+}
+
+QString imageMimeType(const QString& path) {
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    if (suffix == QLatin1String("jpg") || suffix == QLatin1String("jpeg")) return QStringLiteral("image/jpeg");
+    if (suffix == QLatin1String("gif")) return QStringLiteral("image/gif");
+    if (suffix == QLatin1String("bmp")) return QStringLiteral("image/bmp");
+    if (suffix == QLatin1String("webp")) return QStringLiteral("image/webp");
+    return QStringLiteral("image/png");
+}
+
+void loadDocumentImageResources(QTextDocument& document, const QString& baseDirectory) {
+    for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid()) continue;
+            const QTextCharFormat format = fragment.charFormat();
+            if (!format.isImageFormat()) continue;
+            const QString name = format.toImageFormat().name();
+            const QString path = localImagePathForName(name, baseDirectory);
+            if (path.isEmpty() || !QFileInfo::exists(path)) continue;
+            const QImage image(path);
+            if (!image.isNull()) {
+                document.addResource(QTextDocument::ImageResource, QUrl(name), image);
+            }
+        }
+    }
+}
+
 bool saveSqliteFile(const QString& path, const DiaryNotebook& notebook, const QString& password,
                     QString* error) {
     const QString connectionName = sqliteConnectionName();
@@ -749,7 +791,41 @@ bool DiaryNotebook::saveToFile(const QString& path, QString* error, const QStrin
         if (error) *error = QStringLiteral("无法创建目录：%1").arg(info.absolutePath());
         return false;
     }
-    return saveSqliteFile(path, *this, password, error);
+    // 先写入同目录临时数据库，再用 QSaveFile 原子替换目标文件，避免写入中途损坏日记本。
+    const QString tempPath = path + QStringLiteral(".saving-")
+        + QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral(".tmp");
+    QString sqlError;
+    if (!saveSqliteFile(tempPath, *this, password, &sqlError)) {
+        QFile::remove(tempPath);
+        if (error) *error = sqlError;
+        return false;
+    }
+    QFile source(tempPath);
+    if (!source.open(QIODevice::ReadOnly)) {
+        const QString reason = source.errorString();
+        source.close();
+        QFile::remove(tempPath);
+        if (error) *error = QStringLiteral("无法读取临时数据库：%1").arg(reason);
+        return false;
+    }
+    const QByteArray bytes = source.readAll();
+    source.close();
+    QFile::remove(tempPath);
+    QSaveFile target(path);
+    if (!target.open(QIODevice::WriteOnly)) {
+        if (error) *error = QStringLiteral("无法写入文件：%1").arg(target.errorString());
+        return false;
+    }
+    if (target.write(bytes) != bytes.size()) {
+        if (error) *error = QStringLiteral("写入文件失败：%1").arg(target.errorString());
+        target.cancelWriting();
+        return false;
+    }
+    if (!target.commit()) {
+        if (error) *error = QStringLiteral("提交文件失败：%1").arg(target.errorString());
+        return false;
+    }
+    return true;
 }
 
 QString DiaryNotebook::serialize(const DiaryNotebook& notebook, const QString& password) {
@@ -1492,8 +1568,47 @@ int DiaryNotebook::wordCount(const QString& html) {
     return countWords(plainText(html));
 }
 
+int DiaryNotebook::plainWordCount(const QString& text) {
+    return countWords(text);
+}
+
 int DiaryNotebook::entryWordCount(const DiaryEntry& entry) {
     return countWords(entryPlainText(entry));
+}
+
+void DiaryNotebook::prepareDocumentImages(QTextDocument& document, const QString& baseDirectory) {
+    if (!baseDirectory.isEmpty()) {
+        document.setBaseUrl(QUrl::fromLocalFile(QDir(baseDirectory).absolutePath() + QLatin1Char('/')));
+    }
+    loadDocumentImageResources(document, baseDirectory);
+}
+
+QString DiaryNotebook::embedHtmlImages(const QString& html, const QString& baseDirectory) {
+    static const QRegularExpression imgRe(QStringLiteral("(<img\\b[^>]*?\\bsrc=\")([^\"]+)(\")"),
+                                          QRegularExpression::CaseInsensitiveOption);
+    QString result;
+    int last = 0;
+    QRegularExpressionMatchIterator it = imgRe.globalMatch(html);
+    while (it.hasNext()) {
+        const QRegularExpressionMatch match = it.next();
+        result += html.mid(last, match.capturedStart() - last);
+        QString source = match.captured(2);
+        source.replace(QStringLiteral("&amp;"), QStringLiteral("&"));
+        const QString path = localImagePathForName(source, baseDirectory);
+        QString embedded = match.captured(2);
+        if (!path.isEmpty() && QFileInfo::exists(path) && QFileInfo(path).size() <= 24 * 1024 * 1024) {
+            QFile file(path);
+            if (file.open(QIODevice::ReadOnly)) {
+                const QByteArray bytes = file.readAll();
+                embedded = QStringLiteral("data:%1;base64,%2")
+                               .arg(imageMimeType(path), QString::fromLatin1(bytes.toBase64()));
+            }
+        }
+        result += match.captured(1) + embedded + match.captured(3);
+        last = match.capturedEnd();
+    }
+    result += html.mid(last);
+    return result;
 }
 
 QString DiaryNotebook::htmlToMarkdown(const QString& html) {
@@ -1780,6 +1895,7 @@ int DiaryNotebook::currentStreak(const QDate& today) const {
 }
 
 QString DiaryNotebook::exportHtml() const {
+    const QString baseDir = filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath();
     QString html = QStringLiteral("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>%1</title></head><body>")
                        .arg(name.toHtmlEscaped());
     const QList<const DiaryEntry*> list = sortedDiaryEntries();
@@ -1787,7 +1903,8 @@ QString DiaryNotebook::exportHtml() const {
         html += QStringLiteral("<h2>%1</h2><p>%2</p>")
                     .arg(entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")),
                          entry->title.toHtmlEscaped());
-        html += entry->markdown ? markdownToHtml(entry->html) : entry->html;
+        const QString body = entry->markdown ? markdownToHtml(entry->html) : entry->html;
+        html += embedHtmlImages(body, baseDir);
         html += QStringLiteral("<hr/>");
     }
     html += QStringLiteral("</body></html>");
@@ -1830,7 +1947,9 @@ bool DiaryNotebook::exportEntryHtml(const QString& id, const QString& path, QStr
         if (error) *error = QStringLiteral("无法写入文件：%1").arg(file.errorString());
         return false;
     }
-    const QString body = entry->markdown ? markdownToHtml(entry->html) : entry->html;
+    const QString baseDir = filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath();
+    const QString rawBody = entry->markdown ? markdownToHtml(entry->html) : entry->html;
+    const QString body = embedHtmlImages(rawBody, baseDir);
     const QString html = QStringLiteral("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>%1</title></head><body><h1>%1</h1><p>%2</p>%3</body></html>")
                              .arg(entry->title.toHtmlEscaped(),
                                   entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")),
@@ -1859,7 +1978,9 @@ bool DiaryNotebook::exportEntryImage(const QString& id, const QString& path, QSt
     QTextDocument document;
     document.setDocumentMargin(32);
     document.setTextWidth(720);
+    prepareDocumentImages(document, filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     document.setHtml(html);
+    loadDocumentImageResources(document, filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     const int width = 800;
     const int height = qMax(120, int(document.size().height()) + 64);
     QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
@@ -1914,7 +2035,10 @@ bool DiaryNotebook::exportPdf(const QString& path, const QString& entryId, QStri
     writer.setCreator(QStringLiteral("ElDiary"));
     QTextDocument document;
     document.setDocumentMargin(48);
+    const QString baseDir = filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath();
+    prepareDocumentImages(document, baseDir);
     document.setHtml(html);
+    loadDocumentImageResources(document, baseDir);
     const double pageWidth = writer.width();
     const double pageHeight = writer.height();
     document.setTextWidth(pageWidth - 96);

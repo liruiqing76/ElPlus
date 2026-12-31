@@ -331,6 +331,12 @@ public:
     int zoomPercent() const { return m_zoomPercent; }
     void setWarmPaper(bool warm);
     bool warmPaper() const { return m_warmPaper; }
+    /** @brief 设置正文图片相对路径解析目录（日记本所在目录）。 */
+    void setBaseDirectory(const QString& directory);
+    /** @brief 当前图片相对路径解析目录。 */
+    QString baseDirectory() const { return m_baseDirectory; }
+    /** @brief 重新解析并载入文档中的本地 / 相对图片资源（切换条目或设置基准目录后调用）。 */
+    void syncImageResources();
 
 signals:
     void zoomChanged(int percent);
@@ -347,6 +353,7 @@ private:
 
     int m_zoomPercent = 100;
     bool m_warmPaper = false;
+    QString m_baseDirectory;
 };
 
 /** @brief 编辑器格式工具栏：加粗 / 斜体 / 下划线 / 删除线 / 标题 / 对齐 / 列表 / 清除格式。 */

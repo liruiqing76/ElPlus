@@ -7,6 +7,7 @@
 
 #include <QApplication>
 #include <QContextMenuEvent>
+#include <QDir>
 #include <QFontMetricsF>
 #include <QLinearGradient>
 #include <QLocale>
@@ -24,6 +25,7 @@
 #include <QTextDocument>
 #include <QTextEdit>
 #include <QTextList>
+#include <QUrl>
 #include <QWheelEvent>
 
 using namespace ElPlus;
@@ -1377,6 +1379,19 @@ void DiaryRichText::setWarmPaper(bool warm) {
     update();
 }
 
+void DiaryRichText::setBaseDirectory(const QString& directory) {
+    m_baseDirectory = directory;
+    applyPageStyle();
+    syncImageResources();
+}
+
+void DiaryRichText::syncImageResources() {
+    if (editor() == nullptr || editor()->document() == nullptr) return;
+    DiaryNotebook::prepareDocumentImages(*editor()->document(), m_baseDirectory);
+    editor()->document()->markContentsDirty(0, editor()->document()->characterCount());
+    editor()->viewport()->update();
+}
+
 void DiaryRichText::applyPageStyle() {
     if (editor() == nullptr) return;
     const DiarySkinColors skin = DiarySkin::current();
@@ -1399,6 +1414,9 @@ void DiaryRichText::applyPageStyle() {
     palette.setColor(QPalette::Link, skin.linkColor);
     editor()->setPalette(palette);
     editor()->document()->setDocumentMargin(0);
+    editor()->document()->setBaseUrl(m_baseDirectory.isEmpty()
+                                         ? QUrl()
+                                         : QUrl::fromLocalFile(QDir(m_baseDirectory).absolutePath() + QLatin1Char('/')));
 }
 
 void DiaryRichText::layoutEditor() {
@@ -1807,22 +1825,36 @@ void DiaryEditorPane::setEntry(const DiaryEntry* entry) {
     m_tabBar->setEntry(entry);
     m_markdownMode = entry != nullptr && entry->markdown;
     if (m_markdownMode) {
-        m_markdownEditor->setMarkdown(entry->html);
+        m_markdownEditor->setMarkdown(entry != nullptr ? entry->html : QString());
     } else {
         QSignalBlocker blocker(m_richText);
         m_richText->setHtml(entry != nullptr ? entry->html : QString());
         if (m_richText->editor() != nullptr) {
             QTextDocument* document = m_richText->editor()->document();
+            // 只为从未设置过行距的旧内容补默认段落间距；用户保存过的行距 / 缩进必须原样保留。
+            bool hasExplicitSpacing = false;
             for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
-                QTextCursor cursor(block);
-                QTextBlockFormat format = block.blockFormat();
-                const bool heading = block.begin().atEnd() ? false : block.begin().fragment().charFormat().fontPointSize() >= 13.0;
-                const double factor = block.text().trimmed().isEmpty() ? 105.0 : (heading ? 105.0 : 135.0);
-                format.setLineHeight(factor, QTextBlockFormat::ProportionalHeight);
-                format.setTopMargin(0);
-                format.setBottomMargin(heading ? 6 : 0);
-                cursor.setBlockFormat(format);
+                if (block.blockFormat().lineHeight() > 0) {
+                    hasExplicitSpacing = true;
+                    break;
+                }
             }
+            if (!hasExplicitSpacing) {
+                QTextCursor edit(document);
+                edit.beginEditBlock();
+                for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+                    QTextCursor cursor(block);
+                    QTextBlockFormat format = block.blockFormat();
+                    const bool heading = block.begin().atEnd()
+                        ? false : block.begin().fragment().charFormat().fontPointSize() >= 13.0;
+                    format.setLineHeight(heading ? 105.0 : 135.0, QTextBlockFormat::ProportionalHeight);
+                    format.setTopMargin(0);
+                    format.setBottomMargin(heading ? 6 : 0);
+                    cursor.setBlockFormat(format);
+                }
+                edit.endEditBlock();
+            }
+            m_richText->syncImageResources();
             QTextCursor cursor(document);
             cursor.movePosition(QTextCursor::Start);
             m_richText->editor()->setTextCursor(cursor);

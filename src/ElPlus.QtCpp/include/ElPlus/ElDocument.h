@@ -43,6 +43,10 @@ public:
     void setShowToolbar(bool show);
     double markdownFontSize() const { return m_fontSize; }
     void setMarkdownFontSize(double size);
+    /** @brief Markdown 中相对图片路径的基准目录（通常为日记本所在目录）；空字符串表示不解析相对路径。 */
+    QString baseDirectory() const { return m_baseDirectory; }
+    /** @brief 设置相对图片路径基准目录并重新构建预览文档。 */
+    void setBaseDirectory(const QString& directory);
     QString exportHtml() const;
     void copyMarkdown();
     QSize sizeHint() const override;
@@ -69,6 +73,7 @@ private:
     bool m_streaming = false;
     bool m_showToolbar = true;
     double m_fontSize = 0;
+    QString m_baseDirectory;
     double m_scroll = 0;
     int m_hoverButton = -1;
     QTextDocument* m_document = nullptr;

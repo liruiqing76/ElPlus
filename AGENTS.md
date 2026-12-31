@@ -58,7 +58,7 @@ cmake -S src\ElPlus.QtCpp -B src\ElPlus.QtCpp\build -G Ninja -DCMAKE_BUILD_TYPE=
   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe `
   -DELPLUS_QT_BUILD_DEMO=ON
 cmake --build src\ElPlus.QtCpp\build
-ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 4 套件（57 个测试函数；QtTest 汇总含 init/cleanup 为 63）
+ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 4 套件（58 个测试函数；QtTest 汇总含 init/cleanup 为 64）
 src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 58 张
 src\ElPlus.QtCpp\build\diary\ElDiary.exe --screenshot artifacts\ediary-shots      # 13 张（eDiary 1:1 复刻）
 src\ElPlus.QtCpp\build\diary\ElDiaryMcp.exe                                          # ElDiary MCP stdio 服务端（读写 .edf）

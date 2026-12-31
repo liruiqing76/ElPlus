@@ -4,6 +4,20 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary：商用级编辑区与可靠性增强（2026-12-31）
+
+> 针对「真实可用、编辑区对标商用工具」要求，补齐富文本 / Markdown 编辑体验并修复可用性缺陷；`ElPlusQt` 公共 API 仅 `ElMarkdown` 新增 `setBaseDirectory` / `baseDirectory`（非破坏性），ElDiary 数据库格式仍为 SQLite `.db`。
+
+### 新增与增强
+
+- **富文本编辑**：标题 / 正文 / 引用 / 代码块 / 对齐 / 无序与有序列表 / 清除格式支持整段选区并再次执行切换；行距与首行缩进在切换条目后保留（不再被打开逻辑覆盖）；表格内 `Tab` / `Shift+Tab` 切换单元格，末格 `Tab` 自动追加一行；图片可双击或右键调整显示宽度（恢复原始尺寸）；插入链接改用独立表单（显示文字 + 地址，自动补 `https://`，支持 Markdown 语法）；`Ctrl+点击` / 双击链接打开；新增 `Ctrl+F` 查找替换、`F3` / `Shift+F3` 下一个 / 上一个、`Ctrl+H`、`Ctrl+K`、`Ctrl+E/L/R` 对齐、`Ctrl+=/+/−/0` 缩放、`Ctrl+Shift+V` 纯文本粘贴、`Alt+1..4` 标题、`Ctrl+V` 粘贴图片；扩展右键菜单（加粗 / 斜体 / 下划线 / 清除格式 / 插入链接与图片 / 打开或复制链接 / 图片大小）。
+- **查找替换**：支持区分大小写、向前 / 向后、回绕提示、全部替换可撤销（`undo()` 恢复），Markdown 与富文本共用；`DiaryFindContent` 新增「查找上一个」。
+- **Markdown 模式**：源码新增行号区、当前行高亮、Markdown 语法高亮（标题 / 引用 / 列表 / 链接 / 图片 / 粗斜删除线 / 行内代码 / 代码围栏）；空选区加粗 / 斜体 / 删除线 / 下划线自动把光标放在标记中间，再次执行可去包裹；多行标题 / 引用 / 列表 / 代码围栏可整段切换；`ElMarkdown` 新增 `baseDirectory` 并加载相对路径图片资源，预览与导出图片可用。
+- **图片与附件**：编辑器内图片改用相对路径（`<日记本>.attachments/<条目 id>/...`），附件只登记一次；粘贴图片使用唯一文件名；新增 `insertImageFile` / `imageCountInEditor` / `resizeImageAtCursor` 公共接口；HTML 导出把相对图片内嵌为 `data:` URI；`exportEntryHtml` / PDF 导出前加载图片资源，迁移数据库与附件目录到新位置后仍可正常显示与导出。
+- **可靠性与性能**：保存改为同目录临时 SQLite + `QSaveFile` 原子替换；打开数据库改为先加载到临时对象，失败不破坏当前状态；自动保存 1 秒防抖 + 15 秒强制落盘，编辑同步做 160ms 合并（打字时不再每次重写 HTML / 大纲 / 附件栏）；备份轮换改为首次 / 手动保存 / 至少 300 秒节流；切换条目记住光标位置与滚动位置；另存为复制附件目录并改写相对路径，失败回滚；合并 / 分卷 / 文件夹同步同步附件目录并使用原子写入；关闭窗口保存失败时不再直接退出。
+- **测试与文档**：`tests/test_diary.cpp` 新增 `editorCommercialFeatures`（行距保留、整段格式切换、查找替换回绕与可撤销、表格 Tab 加行、图片相对路径 / 尺寸 / HTML 内嵌 / 迁移后 PDF 与 PNG 导出、Markdown 行号与高亮 / 图片预览、光标记忆与自动保存），共 22 个 QtTest 函数（20 用例 + init/cleanup）；QtCpp 4 套件 58 个测试函数（QtTest 汇总 64 项）；重拍 13 张 `artifacts/ediary-shots/`。
+- **已知取舍**：农历 / 人生月历、纸纹与模板宏、自定义工具栏、格式刷、样式下拉、简繁转换、图片编辑器（裁剪 / 涂鸦）、云同步仍不在本期实现清单内。
+
 ## [未发布] · ElDiary：用 ElPlus.QtCpp + C++17 1:1 复刻 eDiary 4.4.4（2026-12-31）
 
 > 新增独立实战应用 `src/ElPlus.QtCpp/diary/`（可执行程序 `ElDiary.exe`）：使用 `ElPlusQt` 组件库与 Qt 6 / C++17 复刻本机 eDiary 4.4.4 主界面并补齐全部本地功能（加密 / 附件 / 备忘 / Markdown / 统计 / 备份合并 / 文件夹同步 / 导入导出 / PDF / 本地 AI）；不修改库公共 API，无破坏性变更。
@@ -19,7 +33,7 @@
   - **6 个导航页面**：首页（统计卡 / 最近日记 / 往年今日）、文档（列表 / 卡片视图）、日历（6×7 月历 + 每日标题 + 备忘标记 + 「＋ 添加备忘」 + 双击新建 / 编辑备忘）、同步（同步文件夹 / 同步方式 / 冲突处理 / 自动同步 / 上次同步 / 状态 + 立即同步 / 选择文件夹）、设置（6 皮肤 + 7 开关 + 设置密码 + 同步文件夹 + 加密状态 + 快捷键提示）、账号（本地账号、日记 / 文档 / 字数 / 收藏 / 回收站统计、加密状态、文件大小与路径）。
   - **编辑器补强（Word 风格）**：上标 / 下标、字体（`QFontDialog`）、文字颜色 / 背景色（`QColorDialog`）、首行缩进 / 增减缩进、单倍 / 1.5 / 2 倍行距、粘贴为纯文本（Ctrl+Shift+V）、格式工具栏新增 字体 / 颜色 / 高亮 按钮；插入日期 / 时间 / 代码块 / 符号表情；打印与打印预览（Qt PrintSupport 官方模块）；导出单篇为一张长图（PNG / JPEG）；数学表达式计算；Markdown 编辑器回车自动续写列表 / 任务 / 引用与有序列表递增、空项回车退出、Tab / Shift+Tab 缩进选中行。
   - **ElDiaryMcp 服务端**：控制台 stdio JSON-RPC 2.0（读写 SQLite `.db`，`initialize` / `ping` / `tools/list` / `tools/call` / `resources/list` / `resources/read`），11 个工具（`list_entries` / `read_entry` / `create_entry` / `update_entry` / `delete_entry` / `search_entries` / `list_tags` / `list_todos` / `stats` / `list_memos` / `create_memo`），支持加密 `password`、写入前自动备份、`ELDIARY_MCP_FILE` 默认文件与 `edf://local` 资源。
-  - **测试与截图**：`tests/test_diary.cpp` 21 个 QtTest 函数（新增加密与密码、附件与备忘重复规则、Markdown 互转与统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件、窗口高级功能与配置持久化、编辑器能力、MCP 服务端读写删查与加密密码）；`ElDiary.exe --screenshot` 生成 13 张基线截图（6 皮肤 + 6 页面 + 格式工具栏）到 `artifacts/ediary-shots/`；`tools/elqt_cpp_guard.py` 将 `diary/` 纳入调试残留与语言键检查。
+  - **测试与截图**：`tests/test_diary.cpp` 22 个 QtTest 函数（新增加密与密码、附件与备忘重复规则、Markdown 互转与统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件、窗口高级功能与配置持久化、编辑器能力、商用编辑区回归 `editorCommercialFeatures`、MCP 服务端读写删查与加密密码）；`ElDiary.exe --screenshot` 生成 13 张基线截图（6 皮肤 + 6 页面 + 格式工具栏）到 `artifacts/ediary-shots/`；`tools/elqt_cpp_guard.py` 将 `diary/` 纳入调试残留与语言键检查。
   - **已知取舍**：本地数据使用标准 SQLite `.db`（不再写入自有 `.edf` 文本格式，仅兼容读取旧版），不读取 / 修改 eDiary 加密二进制 `.edf`；**远程服务器功能不在需求范围**（用户明确不需要）：官方账号登录 / WebDAV / FTP / S3 云同步 / 会员 / 在线皮肤商店均不做，保留本地文件夹同步；AI 助手为本地离线规则实现；语音朗读仅 Windows；与 eDiary 仍非逐项等价的编辑器细节（农历 / 人生月历、纸纹管理器与模板宏、自定义工具栏、格式刷、样式下拉、简繁转换、图片编辑器等）见 `src/ElPlus.QtCpp/diary/README.md`。
 
 ## [未发布] · 深度优化：QtCpp 行为覆盖 100% / WinForms 大列表绘制 / PinBox 粘贴（2026-12-31）

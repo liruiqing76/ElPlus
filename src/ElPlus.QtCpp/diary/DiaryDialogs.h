@@ -18,13 +18,15 @@
 #include <QList>
 #include <QPair>
 #include <QPixmap>
+#include <QPlainTextEdit>
 #include <QPoint>
 #include <QRectF>
 #include <QString>
 #include <QStringList>
 
-class QPlainTextEdit;
 class QPainter;
+class QPaintEvent;
+class QSyntaxHighlighter;
 
 namespace DiaryUi {
 
@@ -121,6 +123,33 @@ private:
     bool m_confirmMode = false;
 };
 
+/** @brief 插入 / 编辑超链接表单：显示文字与链接地址。 */
+class DiaryLinkContent : public ElPlus::ElWidget {
+    Q_OBJECT
+public:
+    explicit DiaryLinkContent(QWidget* parent = nullptr);
+
+    void setText(const QString& text);
+    void setUrl(const QString& url);
+    QString text() const;
+    QString url() const;
+    QSize sizeHint() const override { return QSize(440, 154); }
+
+signals:
+    void accepted(const QString& text, const QString& url);
+    void cancelled();
+
+protected:
+    void paintContent(QPainter* painter) override;
+    void resizeEvent(QResizeEvent* event) override;
+
+private:
+    ElPlus::ElInput* m_text = nullptr;
+    ElPlus::ElInput* m_url = nullptr;
+    ElPlus::ElButton* m_ok = nullptr;
+    ElPlus::ElButton* m_cancel = nullptr;
+};
+
 /** @brief 查找与替换对话框内容。 */
 class DiaryFindContent : public ElPlus::ElWidget {
     Q_OBJECT
@@ -135,6 +164,7 @@ public:
     QSize sizeHint() const override;
 
 signals:
+    void findPreviousRequested(const QString& text, bool caseSensitive);
     void findNextRequested(const QString& text, bool caseSensitive);
     void replaceRequested(const QString& find, const QString& replace, bool caseSensitive);
     void replaceAllRequested(const QString& find, const QString& replace, bool caseSensitive);
@@ -147,6 +177,7 @@ private:
     ElPlus::ElInput* m_find = nullptr;
     ElPlus::ElInput* m_replace = nullptr;
     ElPlus::ElSwitch* m_case = nullptr;
+    ElPlus::ElButton* m_prevButton = nullptr;
     ElPlus::ElButton* m_findButton = nullptr;
     ElPlus::ElButton* m_replaceButton = nullptr;
     ElPlus::ElButton* m_replaceAllButton = nullptr;
@@ -280,7 +311,24 @@ private:
     double m_scroll = 0;
 };
 
-/** @brief Markdown 编辑模式：左侧源码（QPlainTextEdit）+ 右侧实时预览（ElMarkdown）。 */
+/** @brief Markdown 源码编辑器（QPlainTextEdit 子类）：左侧行号区 + 当前行高亮。 */
+class DiaryMarkdownSource : public QPlainTextEdit {
+    Q_OBJECT
+public:
+    explicit DiaryMarkdownSource(QWidget* parent = nullptr);
+
+    int lineNumberAreaWidth() const;
+    void paintLineNumbers(QPaintEvent* event);
+    void updateLineNumberAreaGeometry();
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+
+private:
+    QWidget* m_lineArea = nullptr;
+};
+
+/** @brief Markdown 编辑模式：左侧源码（带行号与语法高亮）+ 右侧实时预览（ElMarkdown）。 */
 class DiaryMarkdownEditor : public ElPlus::ElWidget {
     Q_OBJECT
 public:
@@ -288,12 +336,15 @@ public:
 
     void setMarkdown(const QString& text);
     QString markdown() const;
-    QPlainTextEdit* source() const { return m_source; }
+    DiaryMarkdownSource* source() const { return m_source; }
     ElPlus::ElMarkdown* preview() const { return m_preview; }
     void setPreviewVisible(bool visible);
     bool previewVisible() const { return m_previewVisible; }
     void setZoomPercent(int percent);
     void setWarmPaper(bool warm);
+    /** @brief 设置 Markdown 图片相对路径解析目录；同时作用于源码预览与图片加载。 */
+    void setBaseDirectory(const QString& directory);
+    QString baseDirectory() const { return m_baseDirectory; }
     void insertText(const QString& text);
     void applyStyle();
     QSize sizeHint() const override { return QSize(640, 420); }
@@ -311,12 +362,15 @@ protected:
 private:
     void layoutChildren();
     void updatePreview();
+    void updateCurrentLineHighlight();
 
-    QPlainTextEdit* m_source = nullptr;
+    DiaryMarkdownSource* m_source = nullptr;
     ElPlus::ElMarkdown* m_preview = nullptr;
+    QSyntaxHighlighter* m_highlighter = nullptr;
     bool m_previewVisible = true;
     bool m_warmPaper = false;
     int m_zoom = 100;
+    QString m_baseDirectory;
 };
 
 /** @brief 日历备忘编辑表单：标题 / 内容 / 日期 / 时间 / 重复 / 提前提醒 / 启用。 */
@@ -370,6 +424,8 @@ public:
     void setZoomPercent(int percent);
     int zoomPercent() const { return m_zoom; }
     DiaryRichText* richText() const { return m_richText; }
+    /** @brief 设置正文图片相对路径解析目录（日记本所在目录）。 */
+    void setBaseDirectory(const QString& directory);
 
 signals:
     void exportPdfRequested(const QString& entryId);
@@ -384,6 +440,7 @@ private:
     ElPlus::ElButton* m_zoomIn = nullptr;
     ElPlus::ElButton* m_exportPdf = nullptr;
     QString m_entryId;
+    QString m_baseDirectory;
     int m_zoom = 100;
 };
 

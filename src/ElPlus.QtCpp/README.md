@@ -43,8 +43,8 @@ src/ElPlus.QtCpp/
   tests/
     test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
     test_widgets.cpp             # 131 个工厂（121 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
-    test_behavior.cpp            # 24 个测试函数（汇总 26 项）
-    test_diary.cpp               # ElDiary 21 个测试函数（19 个用例 + init/cleanup）
+    test_behavior.cpp            # 25 个测试函数（汇总 27 项）
+    test_diary.cpp               # ElDiary 22 个测试函数（20 个用例 + init/cleanup）
     diary/DiaryMcp.cpp           # ElDiaryMcp：stdio MCP 服务端（11 工具读写 SQLite .db）
 ```
 
@@ -144,7 +144,7 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
   内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
-- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（21 函数：19 个 ElDiary 用例 + init/cleanup）共 57 个测试函数（QtTest 汇总 63 项）全部通过。
+- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（22 函数：20 个 ElDiary 用例 + init/cleanup）共 58 个测试函数（QtTest 汇总 64 项）全部通过。
 
 ## 已知取舍
 

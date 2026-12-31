@@ -11,8 +11,10 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -24,6 +26,9 @@
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
 #include <QTextEdit>
+#include <QTextFragment>
+#include <QTextLayout>
+#include <QTextTable>
 #include <QtTest>
 
 using namespace DiaryUi;
@@ -51,6 +56,7 @@ private slots:
     void secondaryDialogs();
     void windowAdvancedFeatures();
     void windowEditorPowerFeatures();
+    void editorCommercialFeatures();
     void mcpServerReadsAndWritesEdf();
 };
 
@@ -1038,7 +1044,7 @@ void TestDiary::windowEditorPowerFeatures() {
     window.handleCommand(QStringLiteral("insert.time"));
     QVERIFY(rich->toPlainText().contains(QTime::currentTime().toString(QStringLiteral("HH:mm"))));
     window.handleCommand(QStringLiteral("insert.codeBlock"));
-    QVERIFY(!rich->currentCharFormat().fontFamily().isEmpty());
+    QVERIFY(!rich->currentCharFormat().fontFamilies().toStringList().isEmpty());
 
     QApplication::clipboard()->setText(QStringLiteral("粘贴纯文本<b>不解析</b>"));
     window.handleCommand(QStringLiteral("edit.pastePlain"));
@@ -1085,6 +1091,247 @@ void TestDiary::windowEditorPowerFeatures() {
     QTest::keyClick(source, Qt::Key_Backtab);
     QCOMPARE(source->toPlainText(), QStringLiteral("abc"));
     window.close();
+}
+
+void TestDiary::editorCommercialFeatures() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
+    DiaryWindow window;
+    QVERIFY(window.loadNotebook(path, true));
+    window.resize(1090, 750);
+    window.show();
+    QTest::qWait(20);
+    qApp->processEvents();
+
+    QTextEdit* rich = window.editorPane()->richText()->editor();
+    QVERIFY(rich != nullptr);
+    const QString entryId = window.currentEntryId();
+    QVERIFY(!entryId.isEmpty());
+
+    // 1. 行距 / 首行缩进在切换条目后保留（不得被打开逻辑覆盖）。
+    rich->setPlainText(QStringLiteral("第一段\n第二段"));
+    QTextCursor first(rich->document()->firstBlock());
+    rich->setTextCursor(first);
+    window.handleCommand(QStringLiteral("format.lineHeight150"));
+    window.handleCommand(QStringLiteral("format.firstLineIndent"));
+    QCOMPARE(rich->document()->firstBlock().blockFormat().lineHeight(), 150.0);
+    QVERIFY(rich->document()->firstBlock().blockFormat().textIndent() > 0.0);
+    QVERIFY(window.saveNotebook(false));
+    const QString otherId = window.createEntry(QDate(2026, 1, 2), QStringLiteral("另一篇"),
+                                               QStringLiteral("<p>其他</p>"));
+    QVERIFY(!otherId.isEmpty());
+    window.openEntry(entryId);
+    QTest::qWait(10);
+    QCOMPARE(rich->document()->firstBlock().blockFormat().lineHeight(), 150.0);
+    QVERIFY(rich->document()->firstBlock().blockFormat().textIndent() > 0.0);
+
+    // 2. 标题作用于全部选中段落，并支持再次点击切换回正文。
+    rich->setPlainText(QStringLiteral("甲\n乙"));
+    QTextCursor all(rich->document());
+    all.select(QTextCursor::Document);
+    rich->setTextCursor(all);
+    window.handleCommand(QStringLiteral("format.h1"));
+    QCOMPARE(rich->document()->findBlockByNumber(0).blockFormat().headingLevel(), 1);
+    QCOMPARE(rich->document()->findBlockByNumber(1).blockFormat().headingLevel(), 1);
+    window.handleCommand(QStringLiteral("format.h1"));
+    QCOMPARE(rich->document()->findBlockByNumber(0).blockFormat().headingLevel(), 0);
+    QCOMPARE(rich->document()->findBlockByNumber(1).blockFormat().headingLevel(), 0);
+
+    // 3. 列表 / 对齐整段生效与切换。
+    rich->setPlainText(QStringLiteral("项一\n项二"));
+    QTextCursor listSel(rich->document());
+    listSel.select(QTextCursor::Document);
+    rich->setTextCursor(listSel);
+    window.handleCommand(QStringLiteral("format.ul"));
+    QVERIFY(rich->document()->findBlockByNumber(0).textList() != nullptr);
+    QVERIFY(rich->document()->findBlockByNumber(1).textList() != nullptr);
+    window.handleCommand(QStringLiteral("format.ul"));
+    QVERIFY(rich->document()->findBlockByNumber(0).textList() == nullptr);
+    QTextCursor alignSel(rich->document());
+    alignSel.select(QTextCursor::Document);
+    rich->setTextCursor(alignSel);
+    window.handleCommand(QStringLiteral("format.alignCenter"));
+    QCOMPARE(rich->document()->findBlockByNumber(0).blockFormat().alignment() & Qt::AlignHorizontal_Mask,
+             Qt::AlignHCenter);
+    QCOMPARE(rich->document()->findBlockByNumber(1).blockFormat().alignment() & Qt::AlignHorizontal_Mask,
+             Qt::AlignHCenter);
+
+    // 4. 查找 / 替换：区分大小写、回绕、反向、全部替换可撤销。
+    rich->setPlainText(QStringLiteral("Alpha alpha ALPHA"));
+    bool wrapped = false;
+    QVERIFY(window.findNextInEditor(QStringLiteral("alpha"), true, false, &wrapped));
+    QCOMPARE(rich->textCursor().selectedText(), QStringLiteral("alpha"));
+    QVERIFY(!wrapped);
+    QVERIFY(window.findNextInEditor(QStringLiteral("alpha"), true, false, &wrapped));
+    QCOMPARE(rich->textCursor().selectedText(), QStringLiteral("alpha"));
+    QVERIFY(wrapped);
+    QVERIFY(!window.findNextInEditor(QStringLiteral("zzz"), false, false, &wrapped));
+    QVERIFY(!wrapped);
+    QCOMPARE(window.replaceAllInEditor(QStringLiteral("alpha"), QStringLiteral("beta"), false), 3);
+    QCOMPARE(rich->toPlainText(), QStringLiteral("beta beta beta"));
+    rich->undo();
+    QCOMPARE(rich->toPlainText(), QStringLiteral("Alpha alpha ALPHA"));
+    rich->setPlainText(QStringLiteral("one two one"));
+    QTextCursor endCursor(rich->document());
+    endCursor.movePosition(QTextCursor::End);
+    rich->setTextCursor(endCursor);
+    QVERIFY(window.findNextInEditor(QStringLiteral("one"), false, true));
+    QCOMPARE(rich->textCursor().selectionStart(), 8);
+
+    // 5. 表格 Tab 切换单元格，末尾 Tab 自动加行。
+    rich->setPlainText(QStringLiteral("表格前"));
+    QTextCursor tablePos(rich->document());
+    tablePos.movePosition(QTextCursor::End);
+    rich->setTextCursor(tablePos);
+    window.handleCommand(QStringLiteral("insert.table"));
+    QTextTable* table = rich->textCursor().currentTable();
+    QVERIFY(table != nullptr);
+    const int rowsBefore = table->rows();
+    QTextCursor cell0 = table->cellAt(0, 0).firstCursorPosition();
+    rich->setTextCursor(cell0);
+    rich->setFocus();
+    QTest::keyClick(rich, Qt::Key_Tab);
+    QTextTableCell movedCell = rich->textCursor().currentTable()->cellAt(rich->textCursor());
+    QCOMPARE(movedCell.row(), 0);
+    QCOMPARE(movedCell.column(), 1);
+    QTextTable* table2 = rich->textCursor().currentTable();
+    QTextCursor lastCell = table2->cellAt(table2->rows() - 1, table2->columns() - 1).firstCursorPosition();
+    rich->setTextCursor(lastCell);
+    QTest::keyClick(rich, Qt::Key_Tab);
+    QCOMPARE(rich->textCursor().currentTable()->rows(), rowsBefore + 1);
+
+    // 6. 图片相对路径、附件只登记一次、宽度可调、HTML 导出内嵌图片，随日记本迁移后仍可显示与导出。
+    const QString imageEntryId = window.createEntry(QDate(2026, 1, 4), QStringLiteral("图片测试"),
+                                                    QStringLiteral("<p></p>"));
+    QVERIFY(!imageEntryId.isEmpty());
+    rich->clear();
+    QImage img(160, 90, QImage::Format_ARGB32);
+    img.fill(QColor(220, 80, 60));
+    const QString imgPath = QDir(dir.path()).filePath(QStringLiteral("photo.png"));
+    QVERIFY(img.save(imgPath));
+    const int attachmentsBefore = window.notebook().findEntry(imageEntryId)->attachments.size();
+    QVERIFY(window.insertImageFile(imgPath));
+    QCOMPARE(window.imageCountInEditor(), 1);
+    QCOMPARE(window.notebook().findEntry(imageEntryId)->attachments.size(), attachmentsBefore + 1);
+    QVERIFY(window.resizeImageAtCursor(200));
+    QVERIFY(window.saveNotebook(false));
+    const QString imageHtml = window.notebook().findEntry(imageEntryId)->html;
+    QVERIFY(imageHtml.contains(QStringLiteral(".attachments/"), Qt::CaseInsensitive));
+    QVERIFY(!imageHtml.contains(QStringLiteral("file://")));
+    QVERIFY(imageHtml.contains(QStringLiteral("width=\"200\""), Qt::CaseInsensitive)
+            || imageHtml.contains(QStringLiteral("width:200"), Qt::CaseInsensitive));
+    const QString exportedHtml = QDir(dir.path()).filePath(QStringLiteral("with-image.html"));
+    QVERIFY(window.notebook().exportEntryHtml(imageEntryId, exportedHtml));
+    {
+        QFile htmlFile(exportedHtml);
+        QVERIFY(htmlFile.open(QIODevice::ReadOnly));
+        const QByteArray htmlBytes = htmlFile.readAll();
+        QVERIFY(htmlBytes.contains("data:image/png;base64,"));
+    }
+
+    // 7. Markdown 模式：加粗按钮光标落点、切换、行号、语法高亮与图片预览。
+    const QString markdownEntryId = window.createEntry(QDate(2026, 1, 5), QStringLiteral("Markdown 测试"),
+                                                       QStringLiteral("<p></p>"));
+    QVERIFY(!markdownEntryId.isEmpty());
+    QVERIFY(window.toggleMarkdownMode());
+    DiaryMarkdownSource* markdownSource =
+        static_cast<DiaryMarkdownSource*>(window.editorPane()->markdownEditor()->source());
+    QVERIFY(markdownSource != nullptr);
+    QVERIFY(markdownSource->lineNumberAreaWidth() > 0);
+    markdownSource->setPlainText(QString());
+    QTextCursor mdCursor(markdownSource->document());
+    mdCursor.movePosition(QTextCursor::Start);
+    markdownSource->setTextCursor(mdCursor);
+    window.handleCommand(QStringLiteral("format.bold"));
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("****"));
+    QCOMPARE(markdownSource->textCursor().position(), 2);
+    markdownSource->insertPlainText(QStringLiteral("重点"));
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("**重点**"));
+    QTextCursor mdAll(markdownSource->document());
+    mdAll.select(QTextCursor::Document);
+    markdownSource->setTextCursor(mdAll);
+    window.handleCommand(QStringLiteral("format.bold"));
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("重点"));
+    markdownSource->setPlainText(QStringLiteral("甲\n乙"));
+    mdAll = QTextCursor(markdownSource->document());
+    mdAll.select(QTextCursor::Document);
+    markdownSource->setTextCursor(mdAll);
+    window.handleCommand(QStringLiteral("format.ol"));
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("1. 甲\n2. 乙"));
+    window.handleCommand(QStringLiteral("format.ol"));
+    QCOMPARE(markdownSource->toPlainText(), QStringLiteral("甲\n乙"));
+    markdownSource->setPlainText(QStringLiteral("# 标题\n\n**粗体** 与 `代码`"));
+    QTest::qWait(20);
+    QVERIFY(!markdownSource->document()->firstBlock().layout()->formats().isEmpty());
+    QVERIFY(window.editorPane()->markdownEditor()->preview()->exportHtml().contains(QStringLiteral("<b>粗体</b>")));
+    markdownSource->setPlainText(QStringLiteral("![图片](我的日记本.attachments/%1/photo.png)").arg(imageEntryId));
+    QTest::qWait(20);
+    QVERIFY(window.editorPane()->markdownEditor()->preview()->exportHtml().contains(QStringLiteral("<img")));
+
+    // 迁移数据库与附件目录到新位置后，仍能解析图片资源并导出 PDF / 图片。
+    QVERIFY(window.saveNotebook(false));
+    QTemporaryDir movedDir;
+    QVERIFY(movedDir.isValid());
+    const QString movedDb = QDir(movedDir.path()).filePath(QStringLiteral("我的日记本.db"));
+    QVERIFY(QFile::copy(path, movedDb));
+    const QString srcRoot = QDir(dir.path()).filePath(QStringLiteral("我的日记本.attachments"));
+    const QString dstRoot = QDir(movedDir.path()).filePath(QStringLiteral("我的日记本.attachments"));
+    QDirIterator it(srcRoot, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString sourcePath = it.next();
+        const QString targetPath = QDir(dstRoot).filePath(QDir(srcRoot).relativeFilePath(sourcePath));
+        QDir().mkpath(QFileInfo(targetPath).absolutePath());
+        QVERIFY(QFile::copy(sourcePath, targetPath));
+    }
+    DiaryWindow moved;
+    QVERIFY(moved.loadNotebook(movedDb, false));
+    moved.resize(1090, 750);
+    moved.show();
+    moved.openEntry(imageEntryId);
+    QTest::qWait(20);
+    QCOMPARE(moved.imageCountInEditor(), 1);
+    QTextEdit* movedRich = moved.editorPane()->richText()->editor();
+    QVERIFY(movedRich != nullptr);
+    bool hasImageResource = false;
+    for (QTextBlock block = movedRich->document()->begin(); block.isValid(); block = block.next()) {
+        for (QTextBlock::iterator fit = block.begin(); !fit.atEnd(); ++fit) {
+            if (!fit.fragment().isValid() || !fit.fragment().charFormat().isImageFormat()) continue;
+            const QString name = fit.fragment().charFormat().toImageFormat().name();
+            const QVariant resource = movedRich->document()->resource(QTextDocument::ImageResource, QUrl(name));
+            if (!resource.isNull() && !resource.value<QImage>().isNull()) hasImageResource = true;
+        }
+    }
+    QVERIFY(hasImageResource);
+    const QString movedPdf = QDir(movedDir.path()).filePath(QStringLiteral("moved.pdf"));
+    QVERIFY(moved.exportPdfFile(movedPdf, imageEntryId));
+    QVERIFY(QFileInfo(movedPdf).size() > 1000);
+    const QString movedPng = QDir(movedDir.path()).filePath(QStringLiteral("moved.png"));
+    QVERIFY(moved.exportEntryImage(movedPng, imageEntryId));
+    QVERIFY(QFileInfo(movedPng).size() > 500);
+
+    // 8. 光标位置记忆与自动保存。
+    moved.openEntry(imageEntryId);
+    movedRich->setPlainText(QStringLiteral("光标记忆与自动保存"));
+    QTextCursor place(movedRich->document());
+    place.setPosition(4);
+    movedRich->setTextCursor(place);
+    const QString cursorEntry = moved.currentEntryId();
+    const QString anotherId = moved.createEntry(QDate(2026, 1, 3), QStringLiteral("切换目标"),
+                                                QStringLiteral("<p>切走</p>"));
+    QVERIFY(!anotherId.isEmpty());
+    moved.openEntry(cursorEntry);
+    QTest::qWait(20);
+    QCOMPARE(movedRich->textCursor().position(), 4);
+    movedRich->setPlainText(QStringLiteral("自动保存验证"));
+    QTest::qWait(1700);
+    qApp->processEvents();
+    DiaryNotebook autoSaved;
+    QVERIFY(DiaryNotebook::loadFromFile(movedDb, &autoSaved));
+    QVERIFY(autoSaved.findEntry(cursorEntry)->html.contains(QStringLiteral("自动保存验证")));
+    moved.close();
+    window.close();
+    ElPlus::ElOverlayManager::instance().closeAll();
 }
 
 void TestDiary::mcpServerReadsAndWritesEdf() {
