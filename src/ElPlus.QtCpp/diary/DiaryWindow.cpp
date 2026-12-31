@@ -7,6 +7,8 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QColorDialog>
+#include <QDialog>
 #include <QCloseEvent>
 #include <QContextMenuEvent>
 #include <QDesktopServices>
@@ -16,6 +18,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFontDialog>
 #include <QHBoxLayout>
 #include <QImage>
 #include <QJsonArray>
@@ -24,6 +27,9 @@
 #include <QKeyEvent>
 #include <QMimeData>
 #include <QPlainTextEdit>
+#include <QPrintDialog>
+#include <QPrintPreviewDialog>
+#include <QPrinter>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QResizeEvent>
@@ -44,6 +50,9 @@
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
+
+#include <cmath>
+#include <functional>
 
 using namespace ElPlus;
 
@@ -432,6 +441,8 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
             if (!m_currentId.isEmpty()) exportEntryPdfDialog(m_currentId);
         } else if (command == QLatin1String("editor.image")) {
             if (!m_contextImagePath.isEmpty()) showImageViewer(m_contextImagePath);
+        } else if (command == QLatin1String("editor.png")) {
+            handleCommand(QStringLiteral("file.exportPng"));
         } else {
             handleCommand(command);
         }
@@ -1190,6 +1201,57 @@ bool DiaryWindow::exportMarkdownFile(const QString& path) {
     }
     showError(error);
     return false;
+}
+
+bool DiaryWindow::exportEntryImage(const QString& path, const QString& entryId) {
+    syncCurrentEntryFromEditor();
+    const QString id = entryId.isEmpty() ? m_currentId : entryId;
+    QString error;
+    if (m_notebook.exportEntryImage(id, path, &error)) {
+        ElMessage::success(QStringLiteral("图片导出成功"), 1600, this);
+        return true;
+    }
+    showError(error);
+    return false;
+}
+
+void DiaryWindow::applyFont(const QFont& font) {
+    if (m_editorPane->markdownMode()) {
+        ElMessage::info(QStringLiteral("Markdown 模式不支持字体设置，请切换回富文本模式"), 2000, this);
+        return;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    QTextCharFormat format;
+    format.setFont(font);
+    editor->mergeCurrentCharFormat(format);
+    editor->setFocus();
+}
+
+void DiaryWindow::applyTextColor(const QColor& color) {
+    if (m_editorPane->markdownMode()) {
+        ElMessage::info(QStringLiteral("Markdown 模式不支持文字颜色，请切换回富文本模式"), 2000, this);
+        return;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    QTextCharFormat format;
+    format.setForeground(color);
+    editor->mergeCurrentCharFormat(format);
+    editor->setFocus();
+}
+
+void DiaryWindow::applyBackgroundColor(const QColor& color) {
+    if (m_editorPane->markdownMode()) {
+        ElMessage::info(QStringLiteral("Markdown 模式不支持文字背景色，请切换回富文本模式"), 2000, this);
+        return;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    QTextCharFormat format;
+    format.setBackground(color);
+    editor->mergeCurrentCharFormat(format);
+    editor->setFocus();
 }
 
 QString DiaryWindow::addLinkAttachment(const QString& name, const QString& target) {
@@ -2502,6 +2564,7 @@ void DiaryWindow::showEditorContextMenu(const QPoint& globalPos) {
     items.append(ElDropdownItem(QStringLiteral("剪切"), QStringLiteral("edit.cut")));
     items.append(ElDropdownItem(QStringLiteral("复制"), QStringLiteral("edit.copy")));
     items.append(ElDropdownItem(QStringLiteral("粘贴"), QStringLiteral("edit.paste")));
+    items.append(ElDropdownItem(QStringLiteral("粘贴为纯文本"), QStringLiteral("edit.pastePlain")));
     items.append(ElDropdownItem(QStringLiteral("全选"), QStringLiteral("edit.selectAll")));
     items.append(divider);
     items.append(ElDropdownItem(QStringLiteral("查找与替换..."), QStringLiteral("edit.find")));
@@ -2511,6 +2574,7 @@ void DiaryWindow::showEditorContextMenu(const QPoint& globalPos) {
     items.append(ElDropdownItem(QStringLiteral("朗读文章"), QStringLiteral("editor.read")));
     items.append(ElDropdownItem(QStringLiteral("在独立窗口中阅读"), QStringLiteral("editor.reader")));
     items.append(ElDropdownItem(QStringLiteral("导出为 PDF..."), QStringLiteral("editor.pdf")));
+    items.append(ElDropdownItem(QStringLiteral("导出为图片..."), QStringLiteral("editor.png")));
     if (!m_contextImagePath.isEmpty()) {
         items.append(ElDropdownItem(QStringLiteral("浏览图片..."), QStringLiteral("editor.image")));
     }
@@ -2590,8 +2654,16 @@ void DiaryWindow::insertTable(int rows, int columns) {
 
 void DiaryWindow::applyFormat(const QString& command) {
     if (m_editorPane->markdownMode()) {
+        if (command == QLatin1String("format.font") || command == QLatin1String("format.color")
+            || command == QLatin1String("format.highlight") || command == QLatin1String("format.superscript")
+            || command == QLatin1String("format.subscript")) {
+            ElMessage::info(QStringLiteral("Markdown 模式请使用 Markdown 语法（如 **粗体**、> 引用、``` 代码块）"), 2200, this);
+            return;
+        }
         if (command == QLatin1String("format.alignLeft") || command == QLatin1String("format.alignCenter")
-            || command == QLatin1String("format.alignRight")) {
+            || command == QLatin1String("format.alignRight") || command.startsWith(QLatin1String("format.lineHeight"))
+            || command == QLatin1String("format.indent") || command == QLatin1String("format.outdent")
+            || command == QLatin1String("format.firstLineIndent")) {
             return;
         }
         applyMarkdownFormat(m_editorPane->markdownEditor()->source(), command);
@@ -2670,6 +2742,50 @@ void DiaryWindow::applyFormat(const QString& command) {
         QTextListFormat list;
         list.setStyle(command == QLatin1String("format.ul") ? QTextListFormat::ListDisc : QTextListFormat::ListDecimal);
         cursor.createList(list);
+    } else if (command == QLatin1String("format.superscript") || command == QLatin1String("format.subscript")) {
+        QTextCharFormat format = editor->currentCharFormat();
+        const QTextCharFormat::VerticalAlignment target = command == QLatin1String("format.superscript")
+            ? QTextCharFormat::AlignSuperScript : QTextCharFormat::AlignSubScript;
+        format.setVerticalAlignment(format.verticalAlignment() == target
+                                        ? QTextCharFormat::AlignNormal : target);
+        editor->mergeCurrentCharFormat(format);
+    } else if (command.startsWith(QLatin1String("format.lineHeight"))) {
+        const int percent = command.endsWith(QLatin1String("150")) ? 150
+            : (command.endsWith(QLatin1String("200")) ? 200 : 100);
+        QTextCursor cursor = editor->textCursor();
+        const QTextBlock first = editor->document()->findBlock(cursor.selectionStart());
+        const QTextBlock last = editor->document()->findBlock(cursor.selectionEnd());
+        QTextCursor edit(first);
+        edit.beginEditBlock();
+        for (QTextBlock block = first; block.isValid(); block = block.next()) {
+            QTextBlockFormat blockFormat = block.blockFormat();
+            blockFormat.setLineHeight(percent, QTextBlockFormat::ProportionalHeight);
+            QTextCursor blockCursor(block);
+            blockCursor.mergeBlockFormat(blockFormat);
+            if (block == last) break;
+        }
+        edit.endEditBlock();
+    } else if (command == QLatin1String("format.indent") || command == QLatin1String("format.outdent")
+               || command == QLatin1String("format.firstLineIndent")) {
+        QTextCursor cursor = editor->textCursor();
+        const QTextBlock first = editor->document()->findBlock(cursor.selectionStart());
+        const QTextBlock last = editor->document()->findBlock(cursor.selectionEnd());
+        QTextCursor edit(first);
+        edit.beginEditBlock();
+        for (QTextBlock block = first; block.isValid(); block = block.next()) {
+            QTextBlockFormat blockFormat = block.blockFormat();
+            if (command == QLatin1String("format.indent")) {
+                blockFormat.setLeftMargin(blockFormat.leftMargin() + 24);
+            } else if (command == QLatin1String("format.outdent")) {
+                blockFormat.setLeftMargin(qMax(0.0, blockFormat.leftMargin() - 24));
+            } else {
+                blockFormat.setTextIndent(blockFormat.textIndent() > 0 ? 0 : 26);
+            }
+            QTextCursor blockCursor(block);
+            blockCursor.mergeBlockFormat(blockFormat);
+            if (block == last) break;
+        }
+        edit.endEditBlock();
     } else if (command == QLatin1String("format.clear")) {
         QTextCursor cursor = editor->textCursor();
         if (cursor.hasSelection()) cursor.setCharFormat(QTextCharFormat());
@@ -2679,6 +2795,8 @@ void DiaryWindow::applyFormat(const QString& command) {
         blockFormat.setLeftMargin(0);
         blockFormat.setTopMargin(0);
         blockFormat.setBottomMargin(0);
+        blockFormat.setTextIndent(0);
+        blockFormat.setLineHeight(100, QTextBlockFormat::ProportionalHeight);
         cursor.mergeBlockFormat(blockFormat);
         editor->setTextCursor(cursor);
     }
@@ -2709,6 +2827,230 @@ void DiaryWindow::applyTableCommand(const QString& command) {
     else if (command == QLatin1String("table.colAfter")) table->insertColumns(column + 1, 1);
     else if (command == QLatin1String("table.colDelete")) table->removeColumns(column, 1);
     editor->setFocus();
+}
+
+void DiaryWindow::showFontDialog() {
+    if (m_editorPane->markdownMode()) {
+        ElMessage::info(QStringLiteral("Markdown 模式不支持字体设置，请切换回富文本模式"), 2000, this);
+        return;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    bool ok = false;
+    const QFont font = QFontDialog::getFont(&ok, editor->currentCharFormat().font(), this,
+                                            QStringLiteral("选择字体"));
+    if (ok) applyFont(font);
+}
+
+void DiaryWindow::showColorDialog(bool background) {
+    if (m_editorPane->markdownMode()) {
+        ElMessage::info(QStringLiteral("Markdown 模式不支持颜色设置，请切换回富文本模式"), 2000, this);
+        return;
+    }
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return;
+    const QColor initial = background ? editor->textBackgroundColor() : editor->textColor();
+    const QColor color = QColorDialog::getColor(initial, this,
+                                                background ? QStringLiteral("选择文字背景色")
+                                                           : QStringLiteral("选择文字颜色"),
+                                                QColorDialog::ShowAlphaChannel);
+    if (!color.isValid()) return;
+    if (background) applyBackgroundColor(color);
+    else applyTextColor(color);
+}
+
+void DiaryWindow::showSymbolDialog() {
+    if (m_currentId.isEmpty()) return;
+    auto* content = new DiaryInputContent(QStringLiteral("插入符号 / 表情（可一次输入多个）"), QString(), false);
+    content->setPlaceholder(QStringLiteral("例如：★ ☆ ♥ ☺ ※ ℃ ① → ←"));
+    auto* dialog = new ElDialog(QStringLiteral("插入符号"), this);
+    dialog->setDialogWidth(440);
+    dialog->setContentWidget(content);
+    connect(content, &DiaryInputContent::accepted, this, [this, dialog](const QString& value) {
+        dialog->closeOverlay();
+        if (!value.isEmpty()) insertPlainTextAtCursor(value);
+    });
+    connect(content, &DiaryInputContent::cancelled, dialog, &ElOverlay::closeOverlay);
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::insertCodeBlock() {
+    if (m_editorPane->markdownMode()) {
+        QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+        if (source == nullptr) return;
+        QTextCursor cursor = source->textCursor();
+        cursor.insertText(QStringLiteral("```\n\n```"));
+        cursor.movePosition(QTextCursor::Up);
+        cursor.movePosition(QTextCursor::EndOfBlock);
+        source->setTextCursor(cursor);
+        source->setFocus();
+        return;
+    }
+    applyFormat(QStringLiteral("format.code"));
+}
+
+void DiaryWindow::indentMarkdown(bool outdent) {
+    QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+    if (source == nullptr) return;
+    QTextCursor cursor = source->textCursor();
+    const QTextBlock first = source->document()->findBlock(cursor.selectionStart());
+    const QTextBlock last = source->document()->findBlock(cursor.selectionEnd());
+    if (!first.isValid() || !last.isValid()) return;
+    const int beginPos = first.position();
+    const int endPos = last.position() + last.length() - 1;
+    QTextCursor edit(source->document());
+    edit.setPosition(beginPos);
+    edit.setPosition(endPos, QTextCursor::KeepAnchor);
+    QStringList lines = edit.selectedText().split(QChar::ParagraphSeparator);
+    for (QString& line : lines) {
+        if (outdent) {
+            if (line.startsWith(QLatin1Char('\t'))) {
+                line.remove(0, 1);
+            } else {
+                int spaces = 0;
+                while (spaces < 4 && line.mid(spaces, 1) == QLatin1String(" ")) ++spaces;
+                if (spaces > 0) line.remove(0, spaces);
+            }
+        } else {
+            line.prepend(QStringLiteral("    "));
+        }
+    }
+    edit.insertText(lines.join(QLatin1Char('\n')));
+    source->setTextCursor(edit);
+    source->ensureCursorVisible();
+    source->setFocus();
+}
+
+bool DiaryWindow::handleMarkdownReturn() {
+    QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
+    if (source == nullptr) return false;
+    QTextCursor cursor = source->textCursor();
+    if (cursor.hasSelection()) return false;
+    const QTextBlock block = cursor.block();
+    const QString text = block.text();
+    static const QRegularExpression listRe(
+        QStringLiteral("^(\\s*)([-*+]\\s+\\[[ xX]\\]\\s+|[-*+]\\s+|(\\d+)([.)])\\s+|>\\s?)(.*)$"));
+    const QRegularExpressionMatch match = listRe.match(text);
+    if (!match.hasMatch()) return false;
+    if (match.captured(5).trimmed().isEmpty()) {
+        QTextCursor edit(block);
+        edit.setPosition(block.position());
+        edit.setPosition(block.position() + match.capturedLength(2), QTextCursor::KeepAnchor);
+        edit.removeSelectedText();
+        source->setTextCursor(edit);
+        return true;
+    }
+    QString prefix = match.captured(2);
+    if (!match.captured(3).isEmpty()) {
+        const int number = match.captured(3).toInt() + 1;
+        prefix = QString::number(number) + match.captured(4) + QStringLiteral(" ");
+    }
+    cursor.insertText(QStringLiteral("\n") + match.captured(1) + prefix);
+    source->setTextCursor(cursor);
+    source->ensureCursorVisible();
+    return true;
+}
+
+double DiaryWindow::evaluateExpression(const QString& expression, bool* ok) const {
+    QString text = expression;
+    text.replace(QStringLiteral("×"), QStringLiteral("*"));
+    text.replace(QStringLiteral("÷"), QStringLiteral("/"));
+    text.replace(QStringLiteral("（"), QStringLiteral("("));
+    text.replace(QStringLiteral("）"), QStringLiteral(")"));
+    text.remove(QRegularExpression(QStringLiteral("\\s+")));
+    int pos = 0;
+    std::function<double()> parseExpr;
+    std::function<double()> parseTerm;
+    std::function<double()> parseFactor;
+    parseExpr = [&]() {
+        double value = parseTerm();
+        while (pos < text.size() && (text.at(pos) == QLatin1Char('+') || text.at(pos) == QLatin1Char('-'))) {
+            const QChar op = text.at(pos++);
+            const double right = parseTerm();
+            value = op == QLatin1Char('+') ? value + right : value - right;
+        }
+        return value;
+    };
+    parseTerm = [&]() {
+        double value = parseFactor();
+        while (pos < text.size() && (text.at(pos) == QLatin1Char('*') || text.at(pos) == QLatin1Char('/')
+                                     || text.at(pos) == QLatin1Char('%'))) {
+            const QChar op = text.at(pos++);
+            const double right = parseFactor();
+            if (op == QLatin1Char('*')) value *= right;
+            else if (op == QLatin1Char('/')) value = right == 0.0 ? std::nan("") : value / right;
+            else value = right == 0.0 ? std::nan("") : std::fmod(value, right);
+        }
+        return value;
+    };
+    parseFactor = [&]() -> double {
+        if (pos >= text.size()) return std::nan("");
+        if (text.at(pos) == QLatin1Char('(')) {
+            ++pos;
+            const double value = parseExpr();
+            if (pos < text.size() && text.at(pos) == QLatin1Char(')')) ++pos;
+            return value;
+        }
+        if (text.at(pos) == QLatin1Char('-')) { ++pos; return -parseFactor(); }
+        if (text.at(pos) == QLatin1Char('+')) { ++pos; return parseFactor(); }
+        const int start = pos;
+        while (pos < text.size() && (text.at(pos).isDigit() || text.at(pos) == QLatin1Char('.'))) ++pos;
+        if (pos == start) return std::nan("");
+        bool numberOk = false;
+        const double value = text.mid(start, pos - start).toDouble(&numberOk);
+        return numberOk ? value : std::nan("");
+    };
+    const double result = parseExpr();
+    if (ok) *ok = pos == text.size() && !text.isEmpty() && !std::isnan(result) && !std::isinf(result);
+    return result;
+}
+
+void DiaryWindow::showCalculatorDialog() {
+    auto* content = new DiaryInputContent(QStringLiteral("输入数学表达式（+ - * / % 与括号，支持 × ÷）"), QString(), false);
+    content->setPlaceholder(QStringLiteral("例如：(12 + 8) * 3 / 5"));
+    auto* dialog = new ElDialog(QStringLiteral("数学表达式计算"), this);
+    dialog->setDialogWidth(460);
+    dialog->setContentWidget(content);
+    connect(content, &DiaryInputContent::accepted, this, [this, dialog](const QString& value) {
+        dialog->closeOverlay();
+        bool ok = false;
+        const double result = evaluateExpression(value, &ok);
+        if (!ok) {
+            ElMessage::error(QStringLiteral("表达式无效：%1").arg(value), 2200, this);
+            return;
+        }
+        ElMessage::success(QStringLiteral("%1 = %2").arg(value.trimmed(),
+                                                        QString::number(result, 'g', 12)), 3200, this);
+    });
+    connect(content, &DiaryInputContent::cancelled, dialog, &ElOverlay::closeOverlay);
+    connect(dialog, &ElOverlay::closed, dialog, &QObject::deleteLater);
+    dialog->open(this);
+}
+
+void DiaryWindow::printEntry(bool preview) {
+    syncCurrentEntryFromEditor();
+    const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+    if (entry == nullptr) return;
+    const QString body = entry->markdown ? DiaryNotebook::markdownToHtml(entry->html) : entry->html;
+    const QString html = QStringLiteral(
+        "<h1 style=\"font-size:20px;\">%1</h1><p style=\"font-size:11px; color:#666;\">%2</p>%3")
+        .arg(entry->title.toHtmlEscaped(),
+             entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), body);
+    QTextDocument document;
+    document.setHtml(html);
+    QPrinter printer(QPrinter::HighResolution);
+    printer.setDocName(entry->title);
+    if (preview) {
+        QPrintPreviewDialog dialog(&printer, this);
+        connect(&dialog, &QPrintPreviewDialog::paintRequested, this,
+                [&document](QPrinter* target) { document.print(target); });
+        dialog.exec();
+    } else {
+        QPrintDialog dialog(&printer, this);
+        dialog.setWindowTitle(QStringLiteral("打印日记"));
+        if (dialog.exec() == QDialog::Accepted) document.print(&printer);
+    }
 }
 
 void DiaryWindow::applyPaperStyle() {
@@ -2910,6 +3252,19 @@ void DiaryWindow::handleCommand(const QString& command) {
         exportAllDialog(QStringLiteral("md"));
     } else if (command == QLatin1String("file.exportPdf")) {
         exportAllDialog(QStringLiteral("pdf"));
+    } else if (command == QLatin1String("file.exportPng")) {
+        if (m_currentId.isEmpty()) return;
+        syncCurrentEntryFromEditor();
+        const DiaryEntry* entry = m_notebook.findEntry(m_currentId);
+        if (entry == nullptr) return;
+        const QString defaultPath = QDir(dir).filePath(safeFileName(entry->title) + QStringLiteral(".png"));
+        const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("导出为图片"), defaultPath,
+                                                          QStringLiteral("PNG 图片 (*.png);;JPEG 图片 (*.jpg *.jpeg)"));
+        if (!path.isEmpty()) exportEntryImage(path, m_currentId);
+    } else if (command == QLatin1String("file.print")) {
+        printEntry(false);
+    } else if (command == QLatin1String("file.printPreview")) {
+        printEntry(true);
     } else if (command == QLatin1String("file.backup")) {
         showBackupDialog();
     } else if (command == QLatin1String("file.splitMerge")) {
@@ -2923,6 +3278,23 @@ void DiaryWindow::handleCommand(const QString& command) {
         }
         if (command == QLatin1String("edit.search")) {
             showSearchDialog();
+            return;
+        }
+        if (command == QLatin1String("edit.pastePlain")) {
+            const QClipboard* clipboard = QApplication::clipboard();
+            const QString text = clipboard != nullptr ? clipboard->text() : QString();
+            if (text.isEmpty()) return;
+            if (m_editorPane->markdownMode()) {
+                if (QPlainTextEdit* source = m_editorPane->markdownEditor()->source()) {
+                    source->insertPlainText(text);
+                    source->setFocus();
+                }
+            } else if (QTextEdit* editor = m_editorPane->richText()->editor()) {
+                QTextCursor cursor = editor->textCursor();
+                cursor.insertText(text);
+                editor->setTextCursor(cursor);
+                editor->setFocus();
+            }
             return;
         }
         if (m_editorPane->markdownMode()) {
@@ -3012,6 +3384,14 @@ void DiaryWindow::handleCommand(const QString& command) {
         showPastTodayDialog();
     } else if (command == QLatin1String("insert.datetime")) {
         insertPlainTextAtCursor(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+    } else if (command == QLatin1String("insert.date")) {
+        insertPlainTextAtCursor(QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd")));
+    } else if (command == QLatin1String("insert.time")) {
+        insertPlainTextAtCursor(QTime::currentTime().toString(QStringLiteral("HH:mm")));
+    } else if (command == QLatin1String("insert.codeBlock")) {
+        insertCodeBlock();
+    } else if (command == QLatin1String("insert.symbol")) {
+        showSymbolDialog();
     } else if (command == QLatin1String("insert.image")) {
         insertImageDialog();
     } else if (command == QLatin1String("insert.link")) {
@@ -3031,6 +3411,12 @@ void DiaryWindow::handleCommand(const QString& command) {
         insertLinkDialog();
     } else if (command == QLatin1String("attach.addComment")) {
         addCommentDialog();
+    } else if (command == QLatin1String("format.font")) {
+        showFontDialog();
+    } else if (command == QLatin1String("format.color")) {
+        showColorDialog(false);
+    } else if (command == QLatin1String("format.highlight")) {
+        showColorDialog(true);
     } else if (command.startsWith(QLatin1String("format."))) {
         applyFormat(command);
     } else if (command.startsWith(QLatin1String("table."))) {
@@ -3049,6 +3435,8 @@ void DiaryWindow::handleCommand(const QString& command) {
         showTodoSummaryDialog();
     } else if (command == QLatin1String("tools.ai")) {
         showAiDialog();
+    } else if (command == QLatin1String("tools.calculator")) {
+        showCalculatorDialog();
     } else if (command == QLatin1String("tools.templates")) {
         showTemplateDialog();
     } else if (command == QLatin1String("tools.skins")) {
@@ -3133,6 +3521,18 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
     }
     if (event->type() == QEvent::KeyPress) {
         auto* key = static_cast<QKeyEvent*>(event);
+        if (markdownTarget && watched == markdownSource
+            && !(key->modifiers() & (Qt::ControlModifier | Qt::AltModifier))) {
+            if (key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) {
+                if (handleMarkdownReturn()) return true;
+            } else if (key->key() == Qt::Key_Tab) {
+                indentMarkdown(false);
+                return true;
+            } else if (key->key() == Qt::Key_Backtab) {
+                indentMarkdown(true);
+                return true;
+            }
+        }
         if (key->modifiers() & Qt::ControlModifier) {
             if (key->key() == Qt::Key_S) { handleCommand(QStringLiteral("file.save")); return true; }
             if (key->key() == Qt::Key_N) { handleCommand(QStringLiteral("diary.new")); return true; }
@@ -3143,6 +3543,10 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
             }
             if (key->key() == Qt::Key_Alt && key->key() == Qt::Key_F) {
                 m_sidebar->searchBox()->setFocus();
+                return true;
+            }
+            if (key->key() == Qt::Key_V && (key->modifiers() & Qt::ShiftModifier)) {
+                handleCommand(QStringLiteral("edit.pastePlain"));
                 return true;
             }
             if (editorTarget) {

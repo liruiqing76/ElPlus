@@ -1,3 +1,5 @@
+find_package(Qt6 REQUIRED COMPONENTS PrintSupport)
+
 add_library(ElDiaryCore STATIC
     DiaryModel.cpp
     DiaryModel.h
@@ -18,10 +20,13 @@ add_library(ElDiaryUi STATIC
     DiaryWindow.h
 )
 target_include_directories(ElDiaryUi PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(ElDiaryUi PUBLIC ElDiaryCore ElPlusQt)
+target_link_libraries(ElDiaryUi PUBLIC ElDiaryCore ElPlusQt Qt6::PrintSupport)
 
 add_executable(ElDiary main.cpp)
 target_link_libraries(ElDiary PRIVATE ElDiaryUi ElDiaryCore ElPlusQt)
+
+add_executable(ElDiaryMcp DiaryMcp.cpp)
+target_link_libraries(ElDiaryMcp PRIVATE ElDiaryCore ElPlusQt)
 
 if(WIN32)
     get_filename_component(_eldiary_qt_prefix "${Qt6_DIR}/../../.." ABSOLUTE)

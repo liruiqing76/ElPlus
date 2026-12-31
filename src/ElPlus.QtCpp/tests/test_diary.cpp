@@ -9,12 +9,20 @@
 #include <ElPlus/ElTheme.h>
 
 #include <QApplication>
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QProcess>
 #include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextBlockFormat>
+#include <QTextCharFormat>
 #include <QTextEdit>
 #include <QtTest>
 
@@ -42,6 +50,8 @@ private slots:
     void modelBackupMergeSplitImportExport();
     void secondaryDialogs();
     void windowAdvancedFeatures();
+    void windowEditorPowerFeatures();
+    void mcpServerReadsAndWritesEdf();
 };
 
 void TestDiary::initTestCase() {
@@ -938,6 +948,257 @@ void TestDiary::windowAdvancedFeatures() {
     QVERIFY(!DiaryNotebook::isEncryptedFile(path));
     QVERIFY(!reloaded.isEncrypted());
     reloaded.close();
+}
+
+void TestDiary::windowEditorPowerFeatures() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("editor.edf"));
+    DiaryWindow window;
+    QVERIFY(window.loadNotebook(path, true));
+    window.resize(1090, 750);
+    window.show();
+    QTest::qWait(20);
+    qApp->processEvents();
+
+    QTextEdit* rich = window.editorPane()->richText()->editor();
+    QVERIFY(rich != nullptr);
+    rich->setPlainText(QStringLiteral("测试文本"));
+
+    QTextCursor cursor(rich->document());
+    cursor.select(QTextCursor::Document);
+    rich->setTextCursor(cursor);
+    QFont font(QStringLiteral("Arial"));
+    font.setPointSize(16);
+    font.setBold(true);
+    window.applyFont(font);
+    QVERIFY(rich->toHtml().contains(QStringLiteral("Arial"), Qt::CaseInsensitive)
+            || rich->toHtml().contains(QStringLiteral("font-size:16"), Qt::CaseInsensitive));
+    window.applyTextColor(QColor(QStringLiteral("#ff0000")));
+    QVERIFY(rich->toHtml().contains(QStringLiteral("#ff0000"), Qt::CaseInsensitive));
+    window.applyBackgroundColor(QColor(QStringLiteral("#ffff00")));
+    QVERIFY(rich->toHtml().contains(QStringLiteral("#ffff00"), Qt::CaseInsensitive));
+
+    rich->clear();
+    rich->setPlainText(QStringLiteral("段落一\n段落二"));
+    QTextCursor blockCursor(rich->document()->firstBlock());
+    blockCursor.select(QTextCursor::BlockUnderCursor);
+    rich->setTextCursor(blockCursor);
+    window.handleCommand(QStringLiteral("format.superscript"));
+    QVERIFY(rich->toHtml().contains(QStringLiteral("vertical-align:super")));
+    rich->setTextCursor(blockCursor);
+    window.handleCommand(QStringLiteral("format.indent"));
+    QCOMPARE(rich->document()->firstBlock().blockFormat().leftMargin(), 24.0);
+    window.handleCommand(QStringLiteral("format.lineHeight150"));
+    QCOMPARE(rich->document()->firstBlock().blockFormat().lineHeight(), 150.0);
+    window.handleCommand(QStringLiteral("format.firstLineIndent"));
+    QVERIFY(rich->document()->firstBlock().blockFormat().textIndent() > 0.0);
+    window.handleCommand(QStringLiteral("format.outdent"));
+    QCOMPARE(rich->document()->firstBlock().blockFormat().leftMargin(), 0.0);
+    window.handleCommand(QStringLiteral("format.clear"));
+    QCOMPARE(rich->document()->firstBlock().blockFormat().headingLevel(), 0);
+
+    QTextCursor endCursor = rich->textCursor();
+    endCursor.movePosition(QTextCursor::End);
+    rich->setTextCursor(endCursor);
+    window.handleCommand(QStringLiteral("insert.date"));
+    QVERIFY(rich->toPlainText().contains(QDate::currentDate().toString(QStringLiteral("yyyy-MM-dd"))));
+    window.handleCommand(QStringLiteral("insert.time"));
+    QVERIFY(rich->toPlainText().contains(QTime::currentTime().toString(QStringLiteral("HH:mm"))));
+    window.handleCommand(QStringLiteral("insert.codeBlock"));
+    QVERIFY(!rich->currentCharFormat().fontFamily().isEmpty());
+
+    QApplication::clipboard()->setText(QStringLiteral("粘贴纯文本<b>不解析</b>"));
+    window.handleCommand(QStringLiteral("edit.pastePlain"));
+    QVERIFY(rich->toPlainText().contains(QStringLiteral("粘贴纯文本<b>不解析</b>")));
+
+    const QString pngPath = QDir(dir.path()).filePath(QStringLiteral("entry.png"));
+    QVERIFY(window.exportEntryImage(pngPath));
+    QVERIFY(QFileInfo(pngPath).size() > 500);
+
+    bool ok = false;
+    QCOMPARE(window.evaluateExpression(QStringLiteral("(12 + 8) * 3 / 5"), &ok), 12.0);
+    QVERIFY(ok);
+    QCOMPARE(window.evaluateExpression(QStringLiteral("（2+3）×4÷2"), &ok), 10.0);
+    QVERIFY(ok);
+    window.evaluateExpression(QStringLiteral("1 +"), &ok);
+    QVERIFY(!ok);
+
+    QVERIFY(window.toggleMarkdownMode());
+    QPlainTextEdit* source = window.editorPane()->markdownEditor()->source();
+    QVERIFY(source != nullptr);
+    source->setPlainText(QStringLiteral("- 第一项"));
+    QTextCursor markdownCursor = source->textCursor();
+    markdownCursor.movePosition(QTextCursor::End);
+    source->setTextCursor(markdownCursor);
+    source->setFocus();
+    QTest::keyClick(source, Qt::Key_Return);
+    QVERIFY(source->toPlainText().endsWith(QStringLiteral("- 第一项\n- ")));
+    QTest::keyClick(source, Qt::Key_Return);
+    QCOMPARE(source->toPlainText(), QStringLiteral("- 第一项\n"));
+
+    source->setPlainText(QStringLiteral("1. 第一项"));
+    markdownCursor = source->textCursor();
+    markdownCursor.movePosition(QTextCursor::End);
+    source->setTextCursor(markdownCursor);
+    QTest::keyClick(source, Qt::Key_Return);
+    QVERIFY(source->toPlainText().contains(QStringLiteral("2. ")));
+
+    source->setPlainText(QStringLiteral("abc"));
+    QTextCursor selectAll(source->document());
+    selectAll.select(QTextCursor::Document);
+    source->setTextCursor(selectAll);
+    QTest::keyClick(source, Qt::Key_Tab);
+    QCOMPARE(source->toPlainText(), QStringLiteral("    abc"));
+    QTest::keyClick(source, Qt::Key_Backtab);
+    QCOMPARE(source->toPlainText(), QStringLiteral("abc"));
+    window.close();
+}
+
+void TestDiary::mcpServerReadsAndWritesEdf() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("mcp.edf"));
+    DiaryNotebook notebook = DiaryNotebook::createSample();
+    QString error;
+    QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
+
+    QString exe = QCoreApplication::applicationDirPath() + QStringLiteral("/../diary/ElDiaryMcp");
+#ifdef Q_OS_WIN
+    exe += QStringLiteral(".exe");
+#endif
+    QVERIFY2(QFileInfo::exists(exe), qPrintable(exe));
+    QProcess process;
+    process.start(exe, QStringList());
+    QVERIFY(process.waitForStarted(5000));
+
+    auto send = [&process](const QJsonObject& request) -> QJsonObject {
+        process.write(QJsonDocument(request).toJson(QJsonDocument::Compact) + QByteArray("\n"));
+        process.waitForBytesWritten(3000);
+        QByteArray line;
+        while (line.trimmed().isEmpty()) {
+            if (!process.waitForReadyRead(5000)) break;
+            line = process.readLine();
+        }
+        return QJsonDocument::fromJson(line).object();
+    };
+    auto makeRequest = [](const QString& method, const QJsonValue& params, int id) {
+        QJsonObject request;
+        request.insert(QStringLiteral("jsonrpc"), QStringLiteral("2.0"));
+        request.insert(QStringLiteral("id"), id);
+        request.insert(QStringLiteral("method"), method);
+        if (!params.isUndefined()) request.insert(QStringLiteral("params"), params);
+        return request;
+    };
+    auto callTool = [&](const QString& name, const QJsonObject& arguments, int id) {
+        QJsonObject params;
+        params.insert(QStringLiteral("name"), name);
+        params.insert(QStringLiteral("arguments"), arguments);
+        return send(makeRequest(QStringLiteral("tools/call"), params, id));
+    };
+    auto toolJson = [](const QJsonObject& response) {
+        const QJsonObject result = response.value(QStringLiteral("result")).toObject();
+        const QJsonArray content = result.value(QStringLiteral("content")).toArray();
+        if (content.isEmpty()) return QJsonObject();
+        return QJsonDocument::fromJson(content.first().toObject().value(QStringLiteral("text")).toString().toUtf8()).object();
+    };
+
+    const QJsonObject init = send(makeRequest(QStringLiteral("initialize"), QJsonObject(), 1));
+    QCOMPARE(init.value(QStringLiteral("result")).toObject().value(QStringLiteral("serverInfo")).toObject()
+                 .value(QStringLiteral("name")).toString(), QStringLiteral("eldiary-mcp"));
+    const QJsonObject tools = send(makeRequest(QStringLiteral("tools/list"), QJsonObject(), 2));
+    QVERIFY(tools.value(QStringLiteral("result")).toObject().value(QStringLiteral("tools")).toArray().size() >= 10);
+
+    const QJsonObject listResult = callTool(QStringLiteral("list_entries"),
+                                            QJsonObject{{QStringLiteral("path"), path}}, 3);
+    QCOMPARE(toolJson(listResult).value(QStringLiteral("count")).toInt(), 32);
+
+    const QJsonObject createResult = callTool(
+        QStringLiteral("create_entry"),
+        QJsonObject{{QStringLiteral("path"), path}, {QStringLiteral("title"), QStringLiteral("MCP 新建")},
+                    {QStringLiteral("content"), QStringLiteral("你好，MCP")}}, 4);
+    const QString newId = toolJson(createResult).value(QStringLiteral("id")).toString();
+    QVERIFY(!newId.isEmpty());
+
+    const QJsonObject readResult = callTool(
+        QStringLiteral("read_entry"), QJsonObject{{QStringLiteral("path"), path}, {QStringLiteral("id"), newId}}, 5);
+    QCOMPARE(toolJson(readResult).value(QStringLiteral("title")).toString(), QStringLiteral("MCP 新建"));
+    QVERIFY(toolJson(readResult).value(QStringLiteral("content")).toString().contains(QStringLiteral("你好，MCP")));
+
+    const QJsonObject searchResult = callTool(
+        QStringLiteral("search_entries"), QJsonObject{{QStringLiteral("path"), path}, {QStringLiteral("keyword"), QStringLiteral("MCP")}}, 6);
+    QVERIFY(toolJson(searchResult).value(QStringLiteral("hits")).toArray().size() >= 1);
+
+    const QJsonObject updateResult = callTool(
+        QStringLiteral("update_entry"),
+        QJsonObject{{QStringLiteral("path"), path}, {QStringLiteral("id"), newId},
+                    {QStringLiteral("title"), QStringLiteral("MCP 修改")},
+                    {QStringLiteral("tags"), QJsonArray{QStringLiteral("工作笔记")}},
+                    {QStringLiteral("starred"), true}}, 7);
+    QCOMPARE(toolJson(updateResult).value(QStringLiteral("title")).toString(), QStringLiteral("MCP 修改"));
+    QVERIFY(toolJson(updateResult).value(QStringLiteral("starred")).toBool());
+
+    const QJsonObject deleteResult = callTool(
+        QStringLiteral("delete_entry"), QJsonObject{{QStringLiteral("path"), path}, {QStringLiteral("id"), newId}}, 8);
+    QCOMPARE(toolJson(deleteResult).value(QStringLiteral("ok")).toBool(), true);
+
+    const QJsonObject statsResult = callTool(QStringLiteral("stats"), QJsonObject{{QStringLiteral("path"), path}}, 9);
+    QVERIFY(toolJson(statsResult).value(QStringLiteral("writingDays")).toInt() >= 20);
+
+    process.write("{\"jsonrpc\":\"2.0\",\"id\":10,\"method\":\"unknown\"}\n");
+    process.waitForBytesWritten(3000);
+    QByteArray errorLine;
+    while (errorLine.trimmed().isEmpty()) {
+        if (!process.waitForReadyRead(5000)) break;
+        errorLine = process.readLine();
+    }
+    QCOMPARE(QJsonDocument::fromJson(errorLine).object().value(QStringLiteral("error")).toObject()
+                 .value(QStringLiteral("code")).toInt(), -32601);
+
+    process.closeWriteChannel();
+    process.waitForFinished(5000);
+    if (process.state() != QProcess::NotRunning) {
+        process.kill();
+        process.waitForFinished(2000);
+    }
+
+    DiaryNotebook reloaded;
+    QVERIFY(DiaryNotebook::loadFromFile(path, &reloaded));
+    const DiaryEntry* deletedEntry = reloaded.findEntry(newId);
+    QVERIFY(deletedEntry != nullptr);
+    QVERIFY(deletedEntry->deleted);
+    QCOMPARE(deletedEntry->title, QStringLiteral("MCP 修改"));
+
+    const QString encPath = QDir(dir.path()).filePath(QStringLiteral("mcp-enc.edf"));
+    QVERIFY2(notebook.saveToFile(encPath, &error, QStringLiteral("mcp-pass")), qPrintable(error));
+    QProcess encProcess;
+    encProcess.start(exe, QStringList());
+    QVERIFY(encProcess.waitForStarted(5000));
+    auto sendTo = [](QProcess& proc, const QJsonObject& request) -> QJsonObject {
+        proc.write(QJsonDocument(request).toJson(QJsonDocument::Compact) + QByteArray("\n"));
+        proc.waitForBytesWritten(3000);
+        QByteArray line;
+        while (line.trimmed().isEmpty()) {
+            if (!proc.waitForReadyRead(5000)) break;
+            line = proc.readLine();
+        }
+        return QJsonDocument::fromJson(line).object();
+    };
+    QJsonObject params;
+    params.insert(QStringLiteral("name"), QStringLiteral("list_entries"));
+    params.insert(QStringLiteral("arguments"), QJsonObject{{QStringLiteral("path"), encPath}});
+    const QJsonObject denied = sendTo(encProcess, makeRequest(QStringLiteral("tools/call"), params, 1));
+    QCOMPARE(denied.value(QStringLiteral("result")).toObject().value(QStringLiteral("isError")).toBool(), true);
+    params.insert(QStringLiteral("arguments"),
+                  QJsonObject{{QStringLiteral("path"), encPath}, {QStringLiteral("password"), QStringLiteral("mcp-pass")}});
+    const QJsonObject allowed = sendTo(encProcess, makeRequest(QStringLiteral("tools/call"), params, 2));
+    QCOMPARE(allowed.value(QStringLiteral("result")).toObject().value(QStringLiteral("isError")).toBool(), false);
+    encProcess.closeWriteChannel();
+    encProcess.waitForFinished(5000);
+    if (encProcess.state() != QProcess::NotRunning) {
+        encProcess.kill();
+        encProcess.waitForFinished(2000);
+    }
 }
 
 QTEST_MAIN(TestDiary)

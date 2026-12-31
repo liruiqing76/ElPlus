@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFont>
+#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -1492,6 +1493,40 @@ bool DiaryNotebook::exportEntryHtml(const QString& id, const QString& path, QStr
     file.write(html.toUtf8());
     if (!file.commit()) {
         if (error) *error = QStringLiteral("保存文件失败：%1").arg(file.errorString());
+        return false;
+    }
+    return true;
+}
+
+bool DiaryNotebook::exportEntryImage(const QString& id, const QString& path, QString* error) const {
+    const DiaryEntry* entry = findEntry(id);
+    if (entry == nullptr) {
+        if (error) *error = QStringLiteral("未找到日记条目");
+        return false;
+    }
+    const QString body = entry->markdown ? markdownToHtml(entry->html) : entry->html;
+    const QString html = QStringLiteral(
+        "<div style=\"font-size:13px; line-height:160%;\">"
+        "<h1 style=\"font-size:20px;\">%1</h1>"
+        "<p style=\"font-size:11px; color:#666;\">%2</p>%3</div>")
+        .arg(entry->title.toHtmlEscaped(),
+             entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), body);
+    QTextDocument document;
+    document.setDocumentMargin(32);
+    document.setTextWidth(720);
+    document.setHtml(html);
+    const int width = 800;
+    const int height = qMax(120, int(document.size().height()) + 64);
+    QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::white);
+    QPainter painter(&image);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    painter.translate(40, 32);
+    document.drawContents(&painter);
+    painter.end();
+    if (!image.save(path)) {
+        if (error) *error = QStringLiteral("无法保存图片：%1").arg(path);
         return false;
     }
     return true;

@@ -4,6 +4,8 @@
 #include "DiaryPages.h"
 #include "DiaryWidgets.h"
 
+#include <QColor>
+#include <QFont>
 #include <QHash>
 #include <QPoint>
 #include <QString>
@@ -98,6 +100,17 @@ public:
     bool exportPdfFile(const QString& path, const QString& entryId = QString());
     /** @brief 导出整本为 Markdown。 */
     bool exportMarkdownFile(const QString& path);
+    /** @brief 导出当前（或指定）条目为一张长图片。 */
+    bool exportEntryImage(const QString& path, const QString& entryId = QString());
+
+    /** @brief 对当前富文本编辑器选区 / 插入点应用字体（字体族、字号、粗斜下划线）。 */
+    void applyFont(const QFont& font);
+    /** @brief 对当前富文本编辑器选区 / 插入点应用文字颜色。 */
+    void applyTextColor(const QColor& color);
+    /** @brief 对当前富文本编辑器选区 / 插入点应用文字背景色。 */
+    void applyBackgroundColor(const QColor& color);
+    /** @brief 计算数学表达式（+ - * / % 括号，支持全角括号与 × ÷）；ok 指示是否有效。 */
+    double evaluateExpression(const QString& expression, bool* ok = nullptr) const;
 
     /** @brief 为当前条目添加链接附件（写入附件列表与正文链接）。 */
     QString addLinkAttachment(const QString& name, const QString& target);
@@ -201,6 +214,14 @@ private:
     void insertTable(int rows, int columns);
     void applyFormat(const QString& command);
     void applyTableCommand(const QString& command);
+    void showFontDialog();
+    void showColorDialog(bool background);
+    void showSymbolDialog();
+    void showCalculatorDialog();
+    void printEntry(bool preview);
+    void insertCodeBlock();
+    void indentMarkdown(bool outdent);
+    bool handleMarkdownReturn();
     void applyPaperStyle();
     void insertImageFromClipboard();
     void insertImageFile(const QString& path);

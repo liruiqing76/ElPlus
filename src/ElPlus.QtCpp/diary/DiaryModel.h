@@ -250,6 +250,8 @@ public:
     bool exportEntryHtml(const QString& id, const QString& path, QString* error = nullptr) const;
     /** @brief 导出单篇条目或整本日记为 PDF（entryId 为空时导出整本带目录的 PDF）。 */
     bool exportPdf(const QString& path, const QString& entryId, QString* error = nullptr) const;
+    /** @brief 将单篇条目渲染为一张长图片（PNG/JPG，eDiary「导出为图片」对齐）。 */
+    bool exportEntryImage(const QString& id, const QString& path, QString* error = nullptr) const;
 
     /** @brief 合并另一个日记本（按 id 去重，较新的 updated 覆盖；返回新增 / 更新条目数）。 */
     int mergeFrom(const DiaryNotebook& other);
