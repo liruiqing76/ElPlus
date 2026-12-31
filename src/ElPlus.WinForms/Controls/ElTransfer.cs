@@ -34,6 +34,8 @@ public class ElTransfer : ElControlBase
     private RectangleF _rightFilterRect;
     private RectangleF _leftPanelRect;
     private RectangleF _rightPanelRect;
+    private int _leftRowStart;
+    private int _rightRowStart;
     private float _leftScrollOffset;
     private float _rightScrollOffset;
     private string _titleLeft = string.Empty;
@@ -437,20 +439,32 @@ public class ElTransfer : ElControlBase
             }
         }
 
-        for (var i = 0; i < _leftRowRects.Count && i < _leftVisible.Count; i++)
+        for (var i = 0; i < _leftRowRects.Count; i++)
         {
+            var optionIndex = _leftRowStart + i;
+            if (optionIndex >= _leftVisible.Count)
+            {
+                break;
+            }
+
             if (!_leftRowRects[i].IsEmpty && _leftRowRects[i].Contains(e.Location))
             {
-                ToggleSelection(_leftVisible[i], _leftSelected);
+                ToggleSelection(_leftVisible[optionIndex], _leftSelected);
                 return;
             }
         }
 
-        for (var i = 0; i < _rightRowRects.Count && i < _rightVisible.Count; i++)
+        for (var i = 0; i < _rightRowRects.Count; i++)
         {
+            var optionIndex = _rightRowStart + i;
+            if (optionIndex >= _rightVisible.Count)
+            {
+                break;
+            }
+
             if (!_rightRowRects[i].IsEmpty && _rightRowRects[i].Contains(e.Location))
             {
-                ToggleSelection(_rightVisible[i], _rightSelected);
+                ToggleSelection(_rightVisible[optionIndex], _rightSelected);
                 return;
             }
         }
@@ -514,10 +528,25 @@ public class ElTransfer : ElControlBase
         _rightPanelRect = rightRect;
 
         SyncTargetsFromValues();
+        var leftOrdered = GetOrderedLeftItems();
+        var rightOrdered = GetOrderedRightItems();
         _leftVisible.Clear();
         _rightVisible.Clear();
-        _leftVisible.AddRange(GetOrderedLeftItems().Where(option => MatchesFilter(option, _leftFilterText)));
-        _rightVisible.AddRange(GetOrderedRightItems().Where(option => MatchesFilter(option, _rightFilterText)));
+        foreach (var option in leftOrdered)
+        {
+            if (MatchesFilter(option, _leftFilterText))
+            {
+                _leftVisible.Add(option);
+            }
+        }
+
+        foreach (var option in rightOrdered)
+        {
+            if (MatchesFilter(option, _rightFilterText))
+            {
+                _rightVisible.Add(option);
+            }
+        }
 
         DrawPanel(
             g,
@@ -525,14 +554,15 @@ public class ElTransfer : ElControlBase
             leftRect,
             LeftTitle,
             _leftVisible,
-            GetOrderedLeftItems().Count,
+            leftOrdered.Count,
             _leftSelected,
             _leftFilterText,
             _activeFilterSide == 0,
             disabled,
             _leftRowRects,
             ref _leftScrollOffset,
-            out _leftFilterRect);
+            out _leftFilterRect,
+            out _leftRowStart);
 
         DrawPanel(
             g,
@@ -540,14 +570,15 @@ public class ElTransfer : ElControlBase
             rightRect,
             RightTitle,
             _rightVisible,
-            GetOrderedRightItems().Count,
+            rightOrdered.Count,
             _rightSelected,
             _rightFilterText,
             _activeFilterSide == 1,
             disabled,
             _rightRowRects,
             ref _rightScrollOffset,
-            out _rightFilterRect);
+            out _rightFilterRect,
+            out _rightRowStart);
 
         var buttonWidth = ScaleF(40);
         var buttonHeight = ScaleF(30);
@@ -896,10 +927,12 @@ public class ElTransfer : ElControlBase
         bool disabled,
         List<RectangleF> rowRects,
         ref float scrollOffset,
-        out RectangleF filterRect)
+        out RectangleF filterRect,
+        out int rowStart)
     {
         rowRects.Clear();
         filterRect = RectangleF.Empty;
+        rowStart = 0;
         if (rect.Width <= 0 || rect.Height <= 0)
         {
             return;
@@ -967,23 +1000,25 @@ public class ElTransfer : ElControlBase
         var scrollable = contentH > viewportH + 0.5f;
         var scrollReserve = scrollable ? ScaleF(10) : 0f;
         var font = theme.GetFont((float)theme.Scalar(ElTokenKeys.FontSizeBase), FontStyle.Regular, DpiScale);
+        var (firstRow, lastRow) = ComputeVisibleRowRange(options.Count, rowHeight, scrollOffset, viewportH);
+        rowStart = firstRow;
         var state = g.Save();
         try
         {
             g.SetClip(new RectangleF(rect.X + 1, startY, Math.Max(0, rect.Width - 2), viewportH));
-            for (var i = 0; i < options.Count; i++)
+            for (var i = firstRow; i <= lastRow; i++)
             {
                 var option = options[i];
                 var rowTop = startY + i * rowHeight - scrollOffset;
                 var rowRect = new RectangleF(rect.X + 1, rowTop, Math.Max(0, rect.Width - 2 - scrollReserve), rowHeight);
-                if (rowTop + rowHeight <= startY + 0.5f || rowTop >= startY + viewportH - 0.5f)
+                var hitTop = Math.Max(rowTop, startY);
+                var hitBottom = Math.Min(rowTop + rowHeight, startY + viewportH);
+                if (hitBottom <= hitTop + 0.5f)
                 {
                     rowRects.Add(RectangleF.Empty);
                     continue;
                 }
 
-                var hitTop = Math.Max(rowTop, startY);
-                var hitBottom = Math.Min(rowTop + rowHeight, startY + viewportH);
                 rowRects.Add(new RectangleF(rowRect.X, hitTop, rowRect.Width, Math.Max(0, hitBottom - hitTop)));
 
                 var isChecked = selected.Contains(option.EffectiveValue);
@@ -1042,6 +1077,21 @@ public class ElTransfer : ElControlBase
             var thumbY = trackRect.Y + (trackRect.Height - thumbHeight) * (maxScroll > 0 ? scrollOffset / maxScroll : 0f);
             ElPainter.FillRounded(g, new RectangleF(trackRect.X, thumbY, trackWidth, thumbHeight), thumbRadius, theme.Color("TextPlaceholder"));
         }
+    }
+
+    /// <summary>
+    /// 计算当前视口内需要绘制的行区间（含上下各 1 行缓冲），避免大列表逐行空转。
+    /// </summary>
+    internal static (int First, int Last) ComputeVisibleRowRange(int count, float rowHeight, float scrollOffset, float viewportHeight)
+    {
+        if (count <= 0 || rowHeight <= 0f || viewportHeight <= 0f)
+        {
+            return (0, -1);
+        }
+
+        var first = Math.Max(0, (int)Math.Floor(scrollOffset / rowHeight) - 1);
+        var last = Math.Min(count - 1, (int)Math.Floor((scrollOffset + viewportHeight) / rowHeight) + 1);
+        return (first, last);
     }
 
     private float ClampScroll(float offset, int count, RectangleF panelRect)

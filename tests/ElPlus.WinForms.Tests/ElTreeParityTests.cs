@@ -51,6 +51,18 @@ public sealed class ElTreeParityTests
             tree.LoadData(new[] { new { Label = "C" } });
             Assert.Single(tree.Nodes);
             Assert.Equal("C", tree.Nodes[0].Text);
+
+            var range = ElTree.ComputeVisibleRowRange(2000, 30, 3000, 300f);
+            Assert.Equal(99, range.First);
+            Assert.Equal(111, range.Last);
+            Assert.Equal((0, -1), ElTree.ComputeVisibleRowRange(0, 30, 0, 300f));
+
+            using var large = new ElTree { Size = new Size(320, 220), ShowLine = true };
+            var many = Enumerable.Range(0, 2000).Select(i => Node($"节点{i}")).ToArray();
+            large.AddRange(many);
+            Assert.Equal(2000, large.VisibleNodes.Count);
+            using var bitmap = new Bitmap(320, 220);
+            large.DrawToBitmap(bitmap, new Rectangle(0, 0, 320, 220));
         });
     }
 

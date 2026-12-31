@@ -44,6 +44,7 @@
 - **双缓冲自绘**：全部控件继承 `ElControlBase`（开启 `OptimizedDoubleBuffer | AllPaintingInWmPaint | UserPaint | ResizeRedraw`），单次 `OnPaint` 完成绘制，无闪烁。
 - **主题切换零字体重建**：`ElInput` / `ElInputTag` / `ElInputNumber` 的内部编辑器字体由 `ElTrackedFont` 按（字体族 / DIP 字号 / 样式 / DPI）四元组复用，切主题不产生 GDI 字体句柄抖动。
 - **零反射数据绑定与 NativeAOT**：`ElMemberPathResolver` 对内置 7 个数据模型、`IDictionary`、`DataRowView` 走零反射快路径；`ElPlus.WinForms.Demo` 实测 `win-x64` NativeAOT 单文件发布体积约 **22 MB**（免 .NET 运行时、无 JIT 冷启动），详见 [docs/AOT.md](AOT.md)。
+- **大列表绘制**：WinForms `ElTree` / `ElTransfer` 只绘制视口内行区间（上下各 1 行缓冲）；`ElTree` 在可见节点序列未变化时跳过 `ObservableCollection` 重建，`ElTransfer` 每帧只构建一次左右有序列表，绘制成本与可视行数相关。
 
 ## 性能 FAQ
 

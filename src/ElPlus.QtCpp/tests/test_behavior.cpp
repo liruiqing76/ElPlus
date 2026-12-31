@@ -3,6 +3,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QDropEvent>
+#include <QFontMetricsF>
 #include <QImage>
 #include <QLabel>
 #include <QLineEdit>
@@ -133,6 +134,70 @@ void TestBehavior::overlayPlacementAndFlip() {
     QCOMPARE(bottomEdge.y, 700);
     QCOMPARE(bottomEdge.width, 1000);
     QCOMPARE(bottomEdge.height, 100);
+
+    ElDropdown dropdown({QStringLiteral("编辑"), QStringLiteral("-"), QStringLiteral("删除")});
+    QCOMPARE(dropdown.items().size(), 3);
+    QVERIFY(dropdown.items().at(1).divided);
+    QSignalSpy commandSpy(&dropdown, &ElDropdown::command);
+    dropdown.showAt(QRect(200, 200, 80, 30));
+    QCoreApplication::processEvents();
+    QVERIFY(dropdown.isOpen());
+    const ElThickness dropPad = dropdown.tokenThickness(QStringLiteral("ElDropdownMenuPadding"));
+    const double dropRowH = dropdown.tokenNumber(QStringLiteral("ElDropdownItemHeight"));
+    QTest::mouseClick(&dropdown, Qt::LeftButton, {},
+                      QPoint(qRound(dropPad.left + 10), qRound(dropPad.top + dropRowH / 2.0)));
+    QCOMPARE(commandSpy.count(), 1);
+    QCOMPARE(commandSpy.at(0).at(0).toString(), QStringLiteral("编辑"));
+    QVERIFY(!dropdown.isOpen());
+
+    ElPopover popover(QStringLiteral("标题"), QStringLiteral("正文内容"));
+    popover.setPreferredWidth(240);
+    popover.setShowArrow(true);
+    QSignalSpy popoverClosed(&popover, &ElOverlay::closed);
+    popover.showAt(QRect(100, 100, 80, 30));
+    QCoreApplication::processEvents();
+    QVERIFY(popover.isOpen());
+    QVERIFY(popover.width() >= 240);
+    popover.closeOverlay();
+    QVERIFY(!popover.isOpen());
+    QCOMPARE(popoverClosed.count(), 1);
+
+    ElPopconfirm confirm(QStringLiteral("确认删除？"));
+    confirm.setConfirmText(QStringLiteral("删除"));
+    confirm.setCancelText(QStringLiteral("取消"));
+    QCOMPARE(confirm.title(), QStringLiteral("确认删除？"));
+    QCOMPARE(confirm.confirmText(), QStringLiteral("删除"));
+    QCOMPARE(confirm.cancelText(), QStringLiteral("取消"));
+    QSignalSpy confirmedSpy(&confirm, &ElPopconfirm::confirmed);
+    QSignalSpy cancelledSpy(&confirm, &ElPopconfirm::cancelled);
+    confirm.showAt(QRect(200, 300, 80, 30));
+    QCoreApplication::processEvents();
+    const ElThickness popPad = confirm.tokenThickness(QStringLiteral("ElPopoverPadding"));
+    const double arrow = confirm.tokenNumber(QStringLiteral("ElPopupArrowSize"))
+        + confirm.tokenNumber(QStringLiteral("ElPopupArrowStrokeThickness"));
+    const double bodyW = confirm.width() - popPad.left - popPad.right - arrow * 2.0;
+    const double bodyH = confirm.height() - popPad.top - popPad.bottom - arrow * 2.0;
+    const double buttonH = confirm.tokenNumber(QStringLiteral("ElButtonHeightSmall"));
+    const ElThickness buttonPad = confirm.tokenThickness(QStringLiteral("ElButtonPaddingSmall"));
+    const QFont buttonFont = confirm.makePixelFont(confirm.tokenNumber(QStringLiteral("ElButtonFontSizeSmall")));
+    const QFontMetricsF metrics(buttonFont);
+    const double confirmW = buttonPad.left + buttonPad.right + metrics.horizontalAdvance(QStringLiteral("删除"));
+    const double cancelW = buttonPad.left + buttonPad.right + metrics.horizontalAdvance(QStringLiteral("取消"));
+    const double buttonGap = confirm.tokenThickness(QStringLiteral("ElPopconfirmButtonGap")).left;
+    const double confirmRight = popPad.left + bodyW;
+    const double confirmBottom = popPad.top + bodyH;
+    QTest::mouseClick(&confirm, Qt::LeftButton, {},
+                      QPoint(qRound(confirmRight - confirmW / 2.0),
+                             qRound(confirmBottom - buttonH / 2.0)));
+    QCOMPARE(confirmedSpy.count(), 1);
+    QVERIFY(!confirm.isOpen());
+    confirm.showAt(QRect(200, 300, 80, 30));
+    QCoreApplication::processEvents();
+    QTest::mouseClick(&confirm, Qt::LeftButton, {},
+                      QPoint(qRound(confirmRight - confirmW - buttonGap - cancelW / 2.0),
+                             qRound(confirmBottom - buttonH / 2.0)));
+    QCOMPARE(cancelledSpy.count(), 1);
+    QVERIFY(!confirm.isOpen());
 }
 
 void TestBehavior::overlayManagerLifecycle() {
@@ -285,6 +350,24 @@ void TestBehavior::selectionSignals() {
     QCOMPARE(rateSpy.count(), 1);
     rate.setValue(9.0);
     QCOMPARE(rate.value(), 5.0);
+
+    ElCheckboxButton checkboxButton(QStringLiteral("记住"), false);
+    QSignalSpy checkboxButtonSpy(&checkboxButton, &ElCheckbox::toggled);
+    checkboxButton.resize(checkboxButton.sizeHint());
+    QTest::mouseClick(&checkboxButton, Qt::LeftButton);
+    QVERIFY(checkboxButton.isChecked());
+    QCOMPARE(checkboxButtonSpy.count(), 1);
+    checkboxButton.setIndeterminate(true);
+    QVERIFY(checkboxButton.isIndeterminate());
+
+    ElRadioButton radioButton(QStringLiteral("选项"), false);
+    QSignalSpy radioButtonSpy(&radioButton, &ElRadio::toggled);
+    radioButton.resize(radioButton.sizeHint());
+    QTest::mouseClick(&radioButton, Qt::LeftButton);
+    QVERIFY(radioButton.isChecked());
+    QCOMPARE(radioButtonSpy.count(), 1);
+    radioButton.setChecked(false);
+    QCOMPARE(radioButtonSpy.count(), 2);
 }
 
 void TestBehavior::formValidation() {
@@ -355,6 +438,13 @@ void TestBehavior::newBasicWidgets() {
     QCOMPARE(completedSpy.count(), 1);
     pin.inputText(QStringLiteral("abc"));
     QCOMPARE(pin.value(), QStringLiteral("1234"));
+    QGuiApplication::clipboard()->setText(QStringLiteral("a8b9"));
+    pin.setValue(QStringLiteral("12"));
+    QVERIFY(pin.paste());
+    QCOMPARE(pin.value(), QStringLiteral("1289"));
+    pin.setValue(QStringLiteral("12"));
+    QTest::keyClick(&pin, Qt::Key_V, Qt::ControlModifier);
+    QCOMPARE(pin.value(), QStringLiteral("1289"));
     pin.setValue(QStringLiteral("9x8y7z6w5"));
     QCOMPARE(pin.value(), QStringLiteral("9876"));
     pin.show();
@@ -371,6 +461,10 @@ void TestBehavior::newBasicWidgets() {
     image.fill(Qt::transparent);
     pin.resize(pin.sizeHint());
     pin.render(&image);
+    QTest::keyClick(&pin, Qt::Key_Home);
+    QTest::keyClick(&pin, Qt::Key_Right);
+    QTest::keyClick(&pin, Qt::Key_Backspace);
+    QCOMPARE(pin.value(), QStringLiteral("9"));
 }
 
 void TestBehavior::basicWidgets() {
@@ -443,6 +537,129 @@ void TestBehavior::basicWidgets() {
     ElCard card(QStringLiteral("标题"));
     card.add(new ElText(QStringLiteral("内容")));
     QCOMPARE(card.header(), QStringLiteral("标题"));
+
+    ElAlert alert(QStringLiteral("提醒"), ElAlertType::Warning);
+    alert.setDescription(QStringLiteral("描述"));
+    alert.setEffect(ElAlertEffect::Dark);
+    alert.setShowIcon(true);
+    alert.setClosable(true);
+    alert.setCloseText(QStringLiteral("关闭"));
+    QCOMPARE(alert.alertType(), ElAlertType::Warning);
+    QCOMPARE(alert.effect(), ElAlertEffect::Dark);
+    QCOMPARE(alert.closeText(), QStringLiteral("关闭"));
+    alert.resize(320, 64);
+    alert.show();
+    QCoreApplication::processEvents();
+    QSignalSpy alertClosed(&alert, &ElAlert::closed);
+    const ElThickness alertPad = alert.tokenThickness(QStringLiteral("ElAlertPadding"));
+    const double alertCloseSize = alert.tokenNumber(QStringLiteral("ElAlertCloseSize"));
+    const ElThickness alertCloseGap = alert.tokenThickness(QStringLiteral("ElAlertCloseGap"));
+    QTest::mouseClick(&alert, Qt::LeftButton, {},
+                      QPoint(qRound(alert.width() - alertPad.right - alertCloseSize - alertCloseGap.left
+                                     + alertCloseSize / 2.0),
+                             qRound(alertPad.top + alertCloseSize / 2.0)));
+    QCOMPARE(alertClosed.count(), 1);
+    QVERIFY(alert.isHidden());
+
+    ElAvatar avatar(QStringLiteral("A"));
+    avatar.setShape(ElAvatarShape::Square);
+    avatar.setIcon(QStringLiteral("user"));
+    QCOMPARE(avatar.shape(), ElAvatarShape::Square);
+    QCOMPARE(avatar.icon(), QStringLiteral("user"));
+    QVERIFY(avatar.sizeHint().width() > 0);
+
+    ElButtonGroup buttonGroup;
+    buttonGroup.addButton(new ElButton(QStringLiteral("一")));
+    buttonGroup.addButton(new ElButton(QStringLiteral("二")));
+    QCOMPARE(buttonGroup.buttons().size(), 2);
+    QVERIFY(buttonGroup.sizeHint().width() > 0);
+
+    ElDivider divider(QStringLiteral("分组"));
+    divider.setDirection(ElDirection::Vertical);
+    divider.setContentPosition(ElContentPosition::Left);
+    QCOMPARE(divider.content(), QStringLiteral("分组"));
+    QCOMPARE(divider.direction(), ElDirection::Vertical);
+    QCOMPARE(divider.contentPosition(), ElContentPosition::Left);
+    QVERIFY(divider.sizeHint().height() > 0);
+
+    ElEmpty empty(QStringLiteral("暂无"));
+    empty.setDescription(QStringLiteral("没有数据"));
+    empty.setImageIcon(QStringLiteral("search"));
+    QCOMPARE(empty.description(), QStringLiteral("没有数据"));
+    QCOMPARE(empty.imageIcon(), QStringLiteral("search"));
+    QVERIFY(empty.sizeHint().height() > 0);
+
+    ElIcon icon(QStringLiteral("search"));
+    QVERIFY(!icon.name().isEmpty());
+    icon.setIconSize(20);
+    QCOMPARE(icon.sizeHint(), QSize(20, 20));
+    QCOMPARE(icon.effectiveIconSize(), 20.0);
+    icon.setCustomColor(ElColor(255, 0, 0, 255));
+    QVERIFY(icon.customColor().has_value());
+    icon.setSpin(true);
+    QVERIFY(icon.spin());
+    icon.show();
+    QCoreApplication::processEvents();
+    icon.hide();
+
+    ElLink link(QStringLiteral("链接"), QStringLiteral("https://example.com"));
+    link.setLinkType(ElLinkType::Success);
+    link.setUnderline(true);
+    QCOMPARE(link.href(), QStringLiteral("https://example.com"));
+    QCOMPARE(link.linkType(), ElLinkType::Success);
+    QVERIFY(link.isUnderline());
+    link.resize(link.sizeHint());
+    QSignalSpy linkSpy(&link, &ElLink::clicked);
+    QTest::mouseClick(&link, Qt::LeftButton);
+    QCOMPARE(linkSpy.count(), 1);
+
+    ElParagraph paragraph(QStringLiteral("段落"));
+    paragraph.setText(QStringLiteral("新段落"));
+    paragraph.setTextType(ElTextType::Success);
+    QCOMPARE(paragraph.text(), QStringLiteral("新段落"));
+    QVERIFY(paragraph.textType().has_value());
+    QCOMPARE(*paragraph.textType(), ElTextType::Success);
+
+    ElResult result(QStringLiteral("成功"));
+    result.setSubTitle(QStringLiteral("已保存"));
+    result.setIcon(QStringLiteral("success-filled"));
+    QCOMPARE(result.title(), QStringLiteral("成功"));
+    QCOMPARE(result.subTitle(), QStringLiteral("已保存"));
+    QCOMPARE(result.icon(), QStringLiteral("success-filled"));
+
+    ElTitle title(QStringLiteral("标题"), 2);
+    title.setLevel(4);
+    title.setText(QStringLiteral("新标题"));
+    QCOMPARE(title.level(), 4);
+    QCOMPARE(title.text(), QStringLiteral("新标题"));
+    QVERIFY(title.sizeHint().height() > 0);
+
+    ElSkeleton skeleton(3);
+    skeleton.setRows(5);
+    QCOMPARE(skeleton.rows(), 5);
+    QVERIFY(skeleton.sizeHint().height() > 0);
+
+    ElSkeletonItem skeletonItem(ElSkeletonItem::Variant::H1);
+    skeletonItem.setVariant(ElSkeletonItem::Variant::Circle);
+    QCOMPARE(skeletonItem.variant(), ElSkeletonItem::Variant::Circle);
+    QVERIFY(skeletonItem.sizeHint().width() > 0);
+
+    ElSegmentedItem segmentedItem(QStringLiteral("标签"));
+    segmentedItem.setSelected(true);
+    segmentedItem.setItemDisabled(true);
+    QVERIFY(segmentedItem.isSelected());
+    QVERIFY(segmentedItem.isItemDisabled());
+    QVERIFY(segmentedItem.sizeHint().width() > 0);
+
+    ElSpace space;
+    space.add(new ElText(QStringLiteral("甲")));
+    space.add(new ElText(QStringLiteral("乙")));
+    QCOMPARE(space.widgets().size(), 2);
+    space.setWrap(false);
+    QVERIFY(!space.wrap());
+    space.addStretch();
+    space.resize(200, 40);
+    QVERIFY(!space.grab().isNull());
 }
 
 void TestBehavior::layoutWidgets() {
@@ -496,6 +713,57 @@ void TestBehavior::layoutWidgets() {
     QVERIFY(panel->isOpen());
     panel->closePanel();
     QVERIFY(!panel->isOpen());
+
+    ElHeader header;
+    header.add(new ElText(QStringLiteral("头部")));
+    QVERIFY(header.sizeHint().height() > 0);
+    header.resize(200, qMax(1, header.sizeHint().height()));
+    QVERIFY(!header.grab().isNull());
+
+    ElFooter footer;
+    footer.add(new ElText(QStringLiteral("底部")));
+    QVERIFY(footer.sizeHint().height() > 0);
+    footer.resize(200, qMax(1, footer.sizeHint().height()));
+    QVERIFY(!footer.grab().isNull());
+
+    ElAside aside;
+    aside.add(new ElText(QStringLiteral("侧栏")));
+    QVERIFY(aside.sizeHint().width() > 0);
+    aside.resize(qMax(1, aside.sizeHint().width()), 200);
+    QVERIFY(!aside.grab().isNull());
+
+    ElMain mainArea;
+    mainArea.add(new ElText(QStringLiteral("主区")));
+    QVERIFY(mainArea.sizeHint().height() > 0);
+    mainArea.resize(320, 180);
+    QVERIFY(!mainArea.grab().isNull());
+
+    ElToolBar toolBar;
+    toolBar.add(new ElText(QStringLiteral("工具")));
+    toolBar.addSeparator();
+    toolBar.addStretch();
+    QVERIFY(toolBar.sizeHint().height() > 0);
+    toolBar.resize(260, qMax(1, toolBar.sizeHint().height()));
+    QVERIFY(!toolBar.grab().isNull());
+
+    ElStatusBar statusBar;
+    statusBar.add(new ElText(QStringLiteral("就绪")));
+    statusBar.addSeparator();
+    statusBar.addStretch();
+    QVERIFY(statusBar.sizeHint().height() > 0);
+    statusBar.resize(260, qMax(1, statusBar.sizeHint().height()));
+    QVERIFY(!statusBar.grab().isNull());
+
+    ElBacktop backtop;
+    backtop.setVisibilityHeight(120);
+    QCOMPARE(backtop.visibilityHeight(), 120.0);
+    backtop.resize(backtop.sizeHint());
+    backtop.show();
+    QCoreApplication::processEvents();
+    QSignalSpy backtopSpy(&backtop, &ElBacktop::clicked);
+    QTest::mouseClick(&backtop, Qt::LeftButton);
+    QCOMPARE(backtopSpy.count(), 1);
+    backtop.hide();
 }
 
 void TestBehavior::tabsStepsAndBreadcrumb() {
@@ -589,6 +857,46 @@ void TestBehavior::menuCollapsePagination() {
     QCOMPARE(pagination.currentPage(), 11);
     pagination.setPageSize(20);
     QCOMPARE(pagination.pageCount(), 6);
+
+    ElAnchor anchor;
+    anchor.addLink(QStringLiteral("第一节"), QStringLiteral("#one"));
+    anchor.addLink(QStringLiteral("第二节"), QStringLiteral("#two"));
+    QCOMPARE(anchor.links().size(), 2);
+    QCOMPARE(anchor.activeHref(), QStringLiteral("#one"));
+    anchor.resize(anchor.sizeHint());
+    QSignalSpy anchorClickSpy(&anchor, &ElAnchor::linkClick);
+    QSignalSpy anchorActiveSpy(&anchor, &ElAnchor::activeChanged);
+    const ElThickness anchorPad = anchor.tokenThickness(QStringLiteral("ElAnchorPadding"));
+    const double anchorItemH = anchor.tokenNumber(QStringLiteral("ElAnchorItemHeight"));
+    QTest::mouseClick(&anchor, Qt::LeftButton, {},
+                      QPoint(anchor.width() / 2, qRound(anchorPad.top + anchorItemH * 1.5)));
+    QCOMPARE(anchorClickSpy.count(), 1);
+    QCOMPARE(anchorClickSpy.at(0).at(0).toString(), QStringLiteral("#two"));
+    QCOMPARE(anchor.activeHref(), QStringLiteral("#two"));
+    QCOMPARE(anchorActiveSpy.count(), 1);
+
+    ElNotificationCenter center;
+    center.addNotification(ElNotificationItem(QStringLiteral("新消息"), QStringLiteral("内容"),
+                                              QStringLiteral("10:00"), false));
+    center.addNotification(ElNotificationItem(QStringLiteral("已读消息"), QStringLiteral("内容"),
+                                              QStringLiteral("09:00"), true));
+    QCOMPARE(center.unreadCount(), 1);
+    center.resize(center.sizeHint());
+    QSignalSpy centerClickSpy(&center, &ElNotificationCenter::itemClicked);
+    const ElThickness centerPad = center.tokenThickness(QStringLiteral("ElNotificationCenterPadding"));
+    const double centerHeaderH = center.tokenNumber(QStringLiteral("ElNotificationCenterHeaderHeight"));
+    const double centerItemH = center.tokenNumber(QStringLiteral("ElNotificationCenterItemHeight"));
+    QTest::mouseClick(&center, Qt::LeftButton, {},
+                      QPoint(center.width() / 2, qRound(centerPad.top + centerHeaderH + centerItemH / 2.0)));
+    QCOMPARE(centerClickSpy.count(), 1);
+    QCOMPARE(centerClickSpy.at(0).at(0).toInt(), 0);
+    QCOMPARE(center.unreadCount(), 0);
+    center.markAllRead();
+    QCOMPARE(center.unreadCount(), 0);
+    QSignalSpy clearedSpy(&center, &ElNotificationCenter::cleared);
+    center.clear();
+    QVERIFY(center.items().isEmpty());
+    QCOMPARE(clearedSpy.count(), 1);
 }
 
 void TestBehavior::inputBehaviours() {
@@ -968,6 +1276,34 @@ void TestBehavior::tableAndTreeInteractions() {
     image.setFit(ElImageFit::Contain);
     QCOMPARE(image.alt(), QStringLiteral("示意图"));
     QCOMPARE(image.fit(), ElImageFit::Contain);
+
+    ElTableV2 tableV2;
+    tableV2.setData({{QStringLiteral("A"), QStringLiteral("1")},
+                     {QStringLiteral("B"), QStringLiteral("2")}});
+    QCOMPARE(tableV2.rows().size(), 2);
+    tableV2.resize(280, 160);
+    QSignalSpy v2RowSpy(&tableV2, &ElTable::rowClicked);
+    const double v2HeaderH = tableV2.tokenNumber(QStringLiteral("ElTableHeaderHeight"));
+    const double v2RowH = tableV2.tokenNumber(QStringLiteral("ElTableRowHeight") + tableV2.sizeVariant());
+    QTest::mouseClick(&tableV2, Qt::LeftButton, {}, QPoint(30, qRound(v2HeaderH + v2RowH / 2.0)));
+    QCOMPARE(v2RowSpy.count(), 1);
+    QCOMPARE(tableV2.currentRow(), 0);
+
+    ElTreeV2 treeV2;
+    ElTreeNode v2Root(QStringLiteral("根"), QStringLiteral("vroot"));
+    v2Root.expanded = true;
+    v2Root.children = {ElTreeNode(QStringLiteral("子"), QStringLiteral("vchild"))};
+    treeV2.setNodes({v2Root});
+    QCOMPARE(treeV2.nodes().size(), 1);
+    treeV2.setShowCheckbox(true);
+    treeV2.setCheckedKeys({QStringLiteral("vchild")});
+    QVERIFY(treeV2.checkedKeys().contains(QStringLiteral("vchild")));
+    treeV2.resize(280, 160);
+    QSignalSpy v2NodeSpy(&treeV2, &ElTree::nodeClicked);
+    const double v2TreeRowH = treeV2.tokenNumber(QStringLiteral("ElTreeNodeHeight") + treeV2.sizeVariant());
+    QTest::mouseClick(&treeV2, Qt::LeftButton, {}, QPoint(120, qRound(v2TreeRowH * 1.5)));
+    QCOMPARE(v2NodeSpy.count(), 1);
+    QCOMPARE(v2NodeSpy.at(0).at(0).toString(), QStringLiteral("vchild"));
 }
 
 void TestBehavior::listAndCarouselInteractions() {

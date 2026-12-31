@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Reflection;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace ElPlus.WinForms.Tests;
@@ -118,6 +119,29 @@ public class NewComponentTests
                 box.Value = "9x8y7z6w5";
                 Assert.Equal("9876", box.Value);
 
+                for (var attempt = 0; attempt < 20; attempt++)
+                {
+                    try
+                    {
+                        System.Windows.Forms.Clipboard.SetText("a8b9");
+                        if (System.Windows.Forms.Clipboard.GetText() == "a8b9")
+                        {
+                            break;
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // 剪贴板可能被其他进程短暂占用，稍后重试
+                    }
+
+                    WinFormsTestHost.DoEvents();
+                    Thread.Sleep(25);
+                }
+
+                box.Value = "12";
+                Assert.True(box.PasteFromClipboard());
+                Assert.Equal("1289", box.Value);
+
                 using (var bitmap = new Bitmap(box.Width, box.Height))
                 {
                     box.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
@@ -170,6 +194,11 @@ public class NewComponentTests
 
                 box.Length = 3;
                 Assert.Equal("834", box.Value);
+
+                Press(Keys.Home);
+                Press(Keys.Right);
+                Press(Keys.Back);
+                Assert.Equal("84", box.Value);
 
                 box.ControlSize = ElSize.Small;
                 Assert.True(box.Height < (int)Math.Round(32 * box.DeviceDpi / 96.0));

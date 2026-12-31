@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -215,6 +216,42 @@ public class ElPinBox : Control
         base.OnTextInput(e);
     }
 
+    /// <summary>
+    /// 从系统剪贴板读取文本并按 <see cref="InputText"/> 规则输入（仅保留数字字符）。
+    /// 供 Ctrl+V 快捷键与内部测试调用。
+    /// </summary>
+    internal bool PasteFromClipboard()
+    {
+        if (!IsEnabled)
+        {
+            return false;
+        }
+
+        string text;
+        try
+        {
+            if (!Clipboard.ContainsText())
+            {
+                return false;
+            }
+
+            text = Clipboard.GetText();
+        }
+        catch (ExternalException)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var before = Value;
+        InputText(text);
+        return !string.Equals(before, Value, StringComparison.Ordinal);
+    }
+
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -222,6 +259,15 @@ public class ElPinBox : Control
         {
             base.OnKeyDown(e);
             return;
+        }
+
+        if (e.Key == Key.V && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
+        {
+            if (PasteFromClipboard())
+            {
+                e.Handled = true;
+                return;
+            }
         }
 
         switch (e.Key)
@@ -384,17 +430,18 @@ public class ElPinBox : Control
             return;
         }
 
+        var index = Math.Min(_activeIndex, current.Length - 1);
         _updatingValue = true;
         try
         {
-            Value = current[..^1];
+            Value = current.Remove(index, 1);
         }
         finally
         {
             _updatingValue = false;
         }
 
-        _activeIndex = Math.Min(Value.Length, Length - 1);
+        _activeIndex = Math.Clamp(index, 0, Length - 1);
         UpdateCells();
     }
 

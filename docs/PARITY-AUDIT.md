@@ -84,8 +84,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\parity-audit.ps1 -Json
 | 控件 | WPF | WinForms | 定性 |
 |---|---|---|---|
 | `ElTable` | `ElTableRowsPanel`（`IScrollInfo` 行回收） | 自绘，按滚动偏移只画可见行 | 机制不同，效果等价（固有） |
-| `ElTree` | `VirtualizingStackPanel`（Recycling） | 绘制遍历全部节点（离屏 `continue`） | 固有（节点数大时 WinForms 待优化） |
-| `ElTransfer` | 虚拟化列表 | 自绘裁剪视图区 + 像素滚动偏移 + 滚动条，支持鼠标滚轮滚动并按边界 clamp | 已补（2026-12-30；大列表渲染仍非虚拟化，属性能取舍） |
+| `ElTree` | `VirtualizingStackPanel`（Recycling） | 绘制只遍历视口可见行区间（含上下缓冲），可见节点序列未变时跳过 `VisibleNodes` 集合重建 | 已补（2026-12-31；大列表绘制不再逐行空转） |
+| `ElTransfer` | 虚拟化列表 | 自绘裁剪视图区 + 可见行区间绘制 + 像素滚动偏移 + 滚动条，支持鼠标滚轮滚动并按边界 clamp；每帧只构建一次左右有序列表 | 已补（2026-12-30 滚动 / 2026-12-31 可见区间绘制与分配优化） |
 
 ### 可访问性
 

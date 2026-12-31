@@ -229,6 +229,23 @@ public class ElTransferParityTests
 
             transfer.TargetOrder = ElTransferTargetOrder.Unshift;
             Assert.Equal(new[] { "甲", "丙" }, transfer.RightItems.Select(item => item.Label));
+
+            var range = ElTransfer.ComputeVisibleRowRange(500, 32f, 1000f, 200f);
+            Assert.Equal(30, range.First);
+            Assert.Equal(38, range.Last);
+            Assert.Equal((0, -1), ElTransfer.ComputeVisibleRowRange(0, 32f, 0f, 200f));
+
+            for (var i = 0; i < 500; i++)
+            {
+                transfer.Items.Add(new ElOption($"项{i}", $"k{i}"));
+            }
+
+            Draw(transfer);
+            var visible = GetVisible(transfer, "_leftVisible");
+            Assert.Equal(501, visible.Count);
+            var rowRects = (List<RectangleF>)typeof(ElTransfer)
+                .GetField("_leftRowRects", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(transfer)!;
+            Assert.InRange(rowRects.Count, 1, 20);
         });
     }
 

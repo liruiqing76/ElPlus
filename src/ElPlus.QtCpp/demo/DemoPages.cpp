@@ -185,14 +185,14 @@ ElWidget* createOverviewPage() {
         new ElTag(QStringLiteral("浮层与引导"), ElTagType::Info)}, 4, 8);
     auto* coverage = new ElProgress(100.0);
     coverage->setStatus(ElProgressStatus::Success);
-    auto* behavior = new ElProgress(74.6);
-    behavior->setStatus(ElProgressStatus::Warning);
+    auto* behavior = new ElProgress(100.0);
+    behavior->setStatus(ElProgressStatus::Success);
     auto* localeAssets = new ElProgress(100.0);
     localeAssets->setStatus(ElProgressStatus::Success);
     auto* quality = column({
         new ElText(QStringLiteral("控件覆盖 · 121 / 121")),
         coverage,
-        new ElText(QStringLiteral("行为覆盖 · 91 / 121（75.2%）")),
+        new ElText(QStringLiteral("行为覆盖 · 121 / 121（100%）")),
         behavior,
         new ElText(QStringLiteral("共享数据 · 8 语言 × 193 键 / 293 图标")),
         localeAssets});

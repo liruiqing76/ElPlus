@@ -177,11 +177,53 @@ public class ElPinBox : ElControlBase
         base.OnKeyPress(e);
     }
 
+    /// <summary>
+    /// 从系统剪贴板读取文本并按 <see cref="InputText"/> 规则输入（仅保留数字字符）。
+    /// 供 Ctrl+V 快捷键与内部测试调用。
+    /// </summary>
+    internal bool PasteFromClipboard()
+    {
+        if (!Enabled)
+        {
+            return false;
+        }
+
+        string text;
+        try
+        {
+            if (!System.Windows.Forms.Clipboard.ContainsText())
+            {
+                return false;
+            }
+
+            text = System.Windows.Forms.Clipboard.GetText();
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrEmpty(text))
+        {
+            return false;
+        }
+
+        var before = _value;
+        InputText(text);
+        return !string.Equals(before, _value, StringComparison.Ordinal);
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (!Enabled)
         {
             base.OnKeyDown(e);
+            return;
+        }
+
+        if (e.Control && e.KeyCode == Keys.V && PasteFromClipboard())
+        {
+            e.Handled = true;
             return;
         }
 
@@ -340,8 +382,9 @@ public class ElPinBox : ElControlBase
             return;
         }
 
-        SetValueInternal(_value[..^1], keepActive: true);
-        ActiveIndex = Math.Min(_value.Length, _length - 1);
+        var index = Math.Min(_activeIndex, _value.Length - 1);
+        SetValueInternal(_value.Remove(index, 1), keepActive: true);
+        ActiveIndex = ElMath.Clamp(index, 0, _length - 1);
     }
 
     private void DeleteAtActive()

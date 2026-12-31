@@ -32,6 +32,7 @@ public partial class ElTree
         var contentHeight = _visible.Count * rowHeight;
         var maxScroll = Math.Max(0, (int)Math.Ceiling((double)contentHeight - bounds.Height));
         _scrollOffset = ElMath.Clamp(_scrollOffset, 0, maxScroll);
+        var (firstRow, lastRow) = ComputeVisibleRowRange(_visible.Count, rowHeight, _scrollOffset, bounds.Height);
         var state = g.Save();
         g.SetClip(bounds);
         var padLeft = ScaleF(8f);
@@ -44,7 +45,7 @@ public partial class ElTree
 
         if (ShowLine && _visible.Count > 0)
         {
-            for (var i = 0; i < _visible.Count; i++)
+            for (var i = firstRow; i <= lastRow; i++)
             {
                 var (_, depth, _) = _visible[i];
                 if (depth == 0)
@@ -58,14 +59,9 @@ public partial class ElTree
             }
         }
 
-        for (var i = 0; i < _visible.Count; i++)
+        for (var i = firstRow; i <= lastRow; i++)
         {
             var rowTop = bounds.Y + i * rowHeight - _scrollOffset;
-            if (rowTop + rowHeight < bounds.Top || rowTop > bounds.Bottom)
-            {
-                continue;
-            }
-
             var (node, depth, _) = _visible[i];
             var rowRect = new RectangleF(bounds.X + ScaleF(4f), rowTop + ScaleF(1f), Math.Max(0, bounds.Width - ScaleF(8f)), rowHeight - ScaleF(2f));
             var selected = ReferenceEquals(node, _selectedNode);
@@ -128,6 +124,21 @@ public partial class ElTree
         {
             ElPainter.DrawFocusRing(g, RectangleF.Inflate(bounds, -1, -1), ScaleF(2f), theme.Color("Primary"), ScaleF(1.5f));
         }
+    }
+
+    /// <summary>
+    /// 计算当前视口内需要绘制的行区间（含上下各 1 行缓冲），避免对长列表逐行空转。
+    /// </summary>
+    internal static (int First, int Last) ComputeVisibleRowRange(int count, int rowHeight, int scrollOffset, float viewportHeight)
+    {
+        if (count <= 0 || rowHeight <= 0 || viewportHeight <= 0f)
+        {
+            return (0, -1);
+        }
+
+        var first = Math.Max(0, scrollOffset / rowHeight - 1);
+        var last = Math.Min(count - 1, (int)((scrollOffset + viewportHeight) / rowHeight) + 1);
+        return (first, last);
     }
 
     private void DrawChevron(Graphics g, ElWinTheme theme, RectangleF rect, bool expanded, bool disabled)

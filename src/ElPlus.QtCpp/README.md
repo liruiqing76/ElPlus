@@ -5,7 +5,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 设计令牌、主题、图标与语言包直接复用 ElQT（Python）导出的同一套数据，由 CMake 编译进 Qt 资源，
 运行期不依赖源码目录，也不引入任何第三方库。
 
-- 与 WPF / WinForms / ElQT 对齐的 **121 / 121 真实控件覆盖**（另 11 个模型 / 静态服务类型单列；逐项对照见 `docs/COVERAGE-QTCPP.md`，行为覆盖单列）
+- 与 WPF / WinForms / ElQT 对齐的 **121 / 121 真实控件覆盖**（另 11 个模型 / 静态服务类型单列；逐项对照见 `docs/COVERAGE-QTCPP.md`；行为测试覆盖 **121 / 121（100%）**）
 - 13 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight / Material / Carbon / Nord / Catppuccin），主题是数据（`ElThemeSpec`），可原子切换
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）

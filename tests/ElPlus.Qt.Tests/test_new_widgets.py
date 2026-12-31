@@ -10,6 +10,7 @@ app = boot.get_app()
 
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QKeyEvent, QMouseEvent, QPainter, QPixmap
+from PySide6.QtWidgets import QApplication
 
 from elqt import ElSize, ElTheme
 from elqt.widgets import ElKbd, ElNoticeBar, ElPinBox
@@ -88,6 +89,11 @@ class NewWidgetTests(unittest.TestCase):
         self.assertEqual(box.value, "1234")
         box.value = "9x8y7z6w5"
         self.assertEqual(box.value, "9876")
+        QApplication.clipboard().setText("a8b9")
+        box.value = "12"
+        self.assertTrue(box.paste())
+        self.assertEqual(box.value, "1289")
+        box.value = "9876"
         box.length = 2
         self.assertEqual(box.value, "98")
         _render(box, 200, 32)
@@ -114,10 +120,23 @@ class NewWidgetTests(unittest.TestCase):
         press(Qt.Key.Key_End)
         press(Qt.Key.Key_7, "7")
         self.assertEqual(box.value, "83497")
+        press(Qt.Key.Key_Home)
+        press(Qt.Key.Key_Right)
+        press(Qt.Key.Key_Backspace)
+        self.assertEqual(box.value, "8497")
+
+        QApplication.clipboard().setText("a1b2")
+        box.value = ""
+        paste_event = QKeyEvent(
+            QEvent.Type.KeyPress, Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier, ""
+        )
+        box.keyPressEvent(paste_event)
+        self.assertEqual(box.value, "12")
+
         box.mask = True
         _render(box, 300, 32)
         self.assertTrue(box.mask)
-        self.assertEqual(box.value, "83497")
+        self.assertEqual(box.value, "12")
 
 
 if __name__ == "__main__":

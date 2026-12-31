@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFontMetricsF, QPainter, QPalette
 from PySide6.QtWidgets import (
+    QApplication,
     QFrame,
     QLineEdit,
     QPlainTextEdit,
@@ -1178,6 +1179,18 @@ class ElPinBox(ElWidget):
         self._active_index = max(0, min(position, self._length - 1))
         self._refresh()
 
+    def paste(self) -> bool:
+        """从系统剪贴板读取文本并按 ``input_text`` 规则输入（仅保留数字）；返回值是否变化。"""
+        if not self.isEnabled():
+            return False
+        clipboard = QApplication.clipboard()
+        text = clipboard.text() if clipboard is not None else ""
+        if not text:
+            return False
+        before = self._value
+        self.input_text(text)
+        return self._value != before
+
     def _sanitize(self, raw) -> str:
         text = "" if raw is None else str(raw)
         digits = [ch for ch in text if ch.isdigit()]
@@ -1261,10 +1274,15 @@ class ElPinBox(ElWidget):
             super().keyPressEvent(event)
             return
         key = event.key()
+        if key == Qt.Key.Key_V and (event.modifiers() & Qt.KeyboardModifier.ControlModifier):
+            if self.paste():
+                event.accept()
+                return
         if key == Qt.Key.Key_Backspace:
             if self._value:
-                self._set_value(self._value[:-1], keep_active=True)
-                self._active_index = min(len(self._value), self._length - 1)
+                index = min(self._active_index, len(self._value) - 1)
+                self._set_value(self._value[:index] + self._value[index + 1 :], keep_active=True)
+                self._active_index = max(0, min(index, self._length - 1))
                 self._refresh()
             event.accept()
             return

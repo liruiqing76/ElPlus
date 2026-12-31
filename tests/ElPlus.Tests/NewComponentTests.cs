@@ -325,6 +325,30 @@ public class ElPinBoxTests
             box.Value = "9x8y7z6w5";
             Assert.Equal("9876", box.Value);
             Assert.Equal(3, changed);
+
+            // 剪贴板粘贴仅保留数字并按活动格写入
+            box.Value = "12";
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                try
+                {
+                    Clipboard.SetText("a8b9");
+                    if (Clipboard.GetText() == "a8b9")
+                    {
+                        break;
+                    }
+                }
+                catch (Exception)
+                {
+                    // 剪贴板可能被其他进程短暂占用，稍后重试
+                }
+
+                Wpf.DoEvents();
+                Thread.Sleep(25);
+            }
+
+            Assert.True(box.PasteFromClipboard());
+            Assert.Equal("1289", box.Value);
         });
     }
 
@@ -358,6 +382,12 @@ public class ElPinBoxTests
                 M4TestUtil.RaiseKey(box, Key.End);
                 box.InputText("7");
                 Assert.Equal("83497", box.Value);
+
+                // 活动格在中间时退格删除活动格字符，而不是固定删末尾
+                M4TestUtil.RaiseKey(box, Key.Home);
+                M4TestUtil.RaiseKey(box, Key.Right);
+                M4TestUtil.RaiseKey(box, Key.Back);
+                Assert.Equal("8497", box.Value);
             }
             finally
             {

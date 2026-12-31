@@ -692,6 +692,8 @@ public:
     bool isMask() const { return m_mask; }
     void setMask(bool mask);
     void inputText(const QString& text);
+    /** @brief 从系统剪贴板读取文本并按 inputText 规则输入（仅保留数字）；返回值是否发生变化。 */
+    bool paste();
     QSize sizeHint() const override;
 
 signals:

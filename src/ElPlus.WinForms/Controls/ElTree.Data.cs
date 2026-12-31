@@ -29,11 +29,31 @@ public partial class ElTree
             }
         }
 
-        _visibleNodes.Clear();
+        var visibleChanged = _visibleNodes.Count != _visible.Count;
+        if (!visibleChanged)
+        {
+            for (var i = 0; i < _visible.Count; i++)
+            {
+                if (!ReferenceEquals(_visibleNodes[i], _visible[i].Node))
+                {
+                    visibleChanged = true;
+                    break;
+                }
+            }
+        }
+
         foreach (var entry in _visible)
         {
             entry.Node.Depth = entry.Depth;
-            _visibleNodes.Add(entry.Node);
+        }
+
+        if (visibleChanged)
+        {
+            _visibleNodes.Clear();
+            foreach (var entry in _visible)
+            {
+                _visibleNodes.Add(entry.Node);
+            }
         }
 
         if (Checkable)

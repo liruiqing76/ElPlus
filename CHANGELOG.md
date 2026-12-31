@@ -4,6 +4,16 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 深度优化：QtCpp 行为覆盖 100% / WinForms 大列表绘制 / PinBox 粘贴（2026-12-31）
+
+> 在不改变控件数量与公共 API 的前提下，补齐 QtCpp 行为测试缺口、优化 WinForms 大列表绘制，并增强 `ElPinBox` 四端交互；无破坏性变更。
+
+### 优化与修复
+
+- **QtCpp 行为测试覆盖 91 / 121 → 121 / 121（100%）**：为剩余 30 个控件补齐真实行为断言（显示 / 布局 / 选择 / 导航 / 浮层 / V2），Demo 总览指标同步为 100%；测试函数仍为 36 个（QtTest 汇总 42 项）。
+- **WinForms 大列表绘制优化**：`ElTree` 只遍历并绘制视口可见行区间（含上下缓冲），可见节点序列未变化时跳过 `VisibleNodes` 的 `ObservableCollection` 重建；`ElTransfer` 每帧只构建一次左右有序列表，只绘制可见行区间，命中测试改用可见起始偏移。新增内部 `ComputeVisibleRowRange` 与 2000 节点 / 500 项渲染回归测试。
+- **ElPinBox 四端增强**：WPF / WinForms / ElQT / QtCpp 新增剪贴板粘贴（Ctrl+V / `PasteFromClipboard` / `paste`，仅保留数字），Backspace 改为删除当前活动格字符（活动格在中间时不再固定删末尾），并补充粘贴与中间退格测试。
+
 ## [未发布] · 新增组件扩充：ElKbd / ElNoticeBar / ElPinBox（2026-12-31）
 
 > 在四端（WPF / WinForms / ElQT / QtCpp）同步新增三个真实组件，WPF 控件数 118 → 121；无破坏性变更。

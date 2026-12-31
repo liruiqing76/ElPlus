@@ -3,8 +3,10 @@
 #include "ElPlus/ElOverlay.h"
 #include "ElPlus/ElPainting.h"
 
+#include <QClipboard>
 #include <QCursor>
 #include <QDragEnterEvent>
+#include <QGuiApplication>
 #include <QDropEvent>
 #include <QEvent>
 #include <QFileInfo>
@@ -2598,16 +2600,39 @@ void ElPinBox::paintContent(QPainter* painter) {
     }
 }
 
+bool ElPinBox::paste() {
+    if (!isEnabled()) {
+        return false;
+    }
+    QClipboard* clipboard = QGuiApplication::clipboard();
+    const QString text = clipboard ? clipboard->text() : QString();
+    if (text.isEmpty()) {
+        return false;
+    }
+    const QString before = m_value;
+    inputText(text);
+    return m_value != before;
+}
+
 void ElPinBox::keyPressEvent(QKeyEvent* event) {
     if (!isEnabled()) {
         ElWidget::keyPressEvent(event);
         return;
     }
+    if (event->key() == Qt::Key_V && (event->modifiers() & Qt::ControlModifier) != 0) {
+        if (paste()) {
+            event->accept();
+            return;
+        }
+    }
     switch (event->key()) {
     case Qt::Key_Backspace:
         if (!m_value.isEmpty()) {
-            setValueInternal(m_value.left(m_value.size() - 1), true);
-            m_activeIndex = qMin(m_value.size(), m_length - 1);
+            const int index = qMin(m_activeIndex, m_value.size() - 1);
+            QString next = m_value;
+            next.remove(index, 1);
+            setValueInternal(next, true);
+            m_activeIndex = qBound(0, index, m_length - 1);
             update();
         }
         event->accept();
