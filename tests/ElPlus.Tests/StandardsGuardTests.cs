@@ -273,6 +273,8 @@ public class StandardsGuardTests
             "ElNotificationItem",
             // 图表数据模型：非控件，只是随控件文件放置的公共类型
             "ElChartSeries",
+            // PIN 输入分格状态模型：只读数据模型，供 ElPinBox 模板绑定，不是控件
+            "ElPinBoxCell",
             "ElPieSlice",
             "ElRadarSeries",
         };

@@ -5,7 +5,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 设计令牌、主题、图标与语言包直接复用 ElQT（Python）导出的同一套数据，由 CMake 编译进 Qt 资源，
 运行期不依赖源码目录，也不引入任何第三方库。
 
-- 与 WPF / WinForms / ElQT 对齐的 **118 / 118 真实控件覆盖**（另 10 个模型 / 静态服务类型单列；逐项对照见 `docs/COVERAGE-QTCPP.md`，行为覆盖单列）
+- 与 WPF / WinForms / ElQT 对齐的 **121 / 121 真实控件覆盖**（另 11 个模型 / 静态服务类型单列；逐项对照见 `docs/COVERAGE-QTCPP.md`，行为覆盖单列）
 - 13 套内置主题（Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight / Material / Carbon / Nord / Catppuccin），主题是数据（`ElThemeSpec`），可原子切换
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
@@ -34,7 +34,7 @@ src/ElPlus.QtCpp/
     main.cpp                     # --screenshot <dir> 离屏截图；offscreen 下自动设置系统字体目录
   tests/
     test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
-    test_widgets.cpp             # 128 个工厂（118 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
+    test_widgets.cpp             # 131 个工厂（121 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
     test_behavior.cpp            # 24 个测试函数（汇总 26 项）
 ```
 
@@ -72,7 +72,7 @@ build/demo/ElPlusQtDemo.exe --screenshot ../../artifacts/qtcpp-shots
 ```bash
 # 仓库根目录执行
 python -X utf8 tools/elqt_cpp_guard.py      # 颜色 / 系统对话框 / 调试残留 / 令牌 / 颜色 / locale 键 / 尺寸字面量
-python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.md，并校验 118 控件覆盖
+python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.md，并校验 121 控件覆盖
 ```
 
 `elqt_cpp_guard.py` 检查内容：
@@ -129,7 +129,7 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
   内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
-- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，128 工厂含 118 控件 × 2 主题渲染与主题切换）、`test_behavior`（24 函数 / 26 项）共 35 个测试函数（QtTest 汇总 41 项）全部通过。
+- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）共 36 个测试函数（QtTest 汇总 42 项）全部通过。
 
 ## 已知取舍
 

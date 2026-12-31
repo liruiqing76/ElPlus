@@ -158,6 +158,8 @@ internal static class ScreenshotRunner
             ("134-theme-carbon.png", "theme", "Carbon", ElThemeMode.Light, null, null),
             ("135-theme-nord.png", "theme", "Nord", ElThemeMode.Dark, null, null),
             ("136-theme-catppuccin.png", "theme", "Catppuccin", ElThemeMode.Dark, null, null),
+            ("137-new-components-light.png", "new", "Light", ElThemeMode.Light, null, null),
+            ("138-new-components-dark.png", "new", "Light", ElThemeMode.Dark, null, null),
         };
 
         foreach (var step in steps)

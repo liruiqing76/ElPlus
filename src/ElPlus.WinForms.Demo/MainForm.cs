@@ -16,6 +16,7 @@ internal sealed class MainForm : Form
         ("基础", new[]
         {
             ("overview", "概览 · 设计令牌"),
+            ("new", "新增 · Kbd / NoticeBar / PinBox"),
             ("controls", "控件 · Button / Input"),
             ("display", "展示 · 文本 / 容器"),
         }),
@@ -73,6 +74,7 @@ internal sealed class MainForm : Form
     private static readonly Dictionary<string, string> NavIcons = new(StringComparer.Ordinal)
     {
         ["overview"] = "house",
+        ["new"] = "grid",
         ["controls"] = "grid",
         ["display"] = "view",
         ["form"] = "edit",
@@ -205,7 +207,7 @@ internal sealed class MainForm : Form
         };
         _footerDesc = new Label
         {
-            Text = "118 控件 · 13 主题 · 8 语言",
+            Text = "121 控件 · 13 主题 · 8 语言",
             AutoSize = true,
             Font = _footerSubtitleFont,
             Location = new Point(26, 36),
@@ -288,6 +290,7 @@ internal sealed class MainForm : Form
         {
             page = key switch
             {
+                "new" => new NewComponentsPage(),
                 "controls" => new ControlsPage(),
                 "display" => new DisplayPage(),
                 "form" => new FormPage(),

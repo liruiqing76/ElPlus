@@ -847,6 +847,14 @@ public static class ElWinApiCatalog
             new("ai", "AI · 提示词 / 轨迹"),
             new("form", "输入 · 表单 / 校验"),
         }),
+        new("ElKbd", "WinForms 键盘按键（键帽），对应 WPF ElKbd。 绘制圆角键帽与底部加厚描边，支持三档尺寸与禁用态；全部配色来自语义令牌。", new ElWinApiMember[]
+        {
+            new("Text", "属性", "按键文本，默认空字符串。"),
+            new("GetPreferredSize", "方法", "返回按文本与尺寸档位计算的推荐尺寸。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
+        }),
         new("ElLedLabel", "WinForms 原生自绘 LED 指示灯 + 文本（P4 工业小件）：圆点灯亮灭 + 状态文本，灯色默认走语义色。", new ElWinApiMember[]
         {
             new("LedColor", "属性", "灯色覆盖；null（默认）点亮走成功色、熄灭走中性填充。"),
@@ -981,6 +989,17 @@ public static class ElWinApiCatalog
         {
             new("chart", "图表 · 曲线 / 仪表"),
         }),
+        new("ElNoticeBar", "WinForms 公告条，对应 WPF ElNoticeBar。 单行公告条：按 Type 映射语义配色与图标，支持 ShowIcon、 Closable 与三档高度；点击关闭按钮触发 Close 并隐藏自身。", new ElWinApiMember[]
+        {
+            new("Closable", "属性", "是否显示关闭按钮，默认 false。"),
+            new("ShowIcon", "属性", "是否显示类型图标，默认 true。"),
+            new("Text", "属性", "公告文本，默认 null。"),
+            new("Type", "属性", "公告类型（配色与图标），默认 Info。"),
+            new("Close", "事件", "点击关闭按钮时触发；事件触发后公告条隐藏自身（Visible=false）。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
+        }),
         new("ElNotificationCenter", "WinForms 通知中心（持久列表）。", new ElWinApiMember[]
         {
             new("EmptyText", "属性", "空状态文本，默认取 ElWinLocale 文案（中文为“暂无通知”）。"),
@@ -1059,6 +1078,18 @@ public static class ElWinApiCatalog
         }, new ElWinApiDemoPage[]
         {
             new("chart", "图表 · 曲线 / 仪表"),
+        }),
+        new("ElPinBox", "WinForms PIN / 验证码分格输入框，对应 WPF ElPinBox。 仅接受数字字符，Value 自动去非数字并截断到 Length； 支持键盘数字输入、退格 / 删除、左右 / Home / End 移动活动格与 String 多字符输入； 输入满位触发 Completed。", new ElWinApiMember[]
+        {
+            new("Length", "属性", "分格数量（1–12），默认 6。"),
+            new("Mask", "属性", "是否以圆点掩码显示已输入字符，默认 false。"),
+            new("Value", "属性", "当前输入值（仅数字，长度不超过 Length），默认空字符串。"),
+            new("Completed", "事件", "输入值达到 Length 位时触发（仅在长度首次达到满位时触发一次）。"),
+            new("ValueChanged", "事件", "输入值发生变化时触发。"),
+            new("InputText", "方法", "输入一段文本（仅保留数字字符，非数字忽略）；从当前活动格开始覆盖或追加， 达到 Length 位后停止并触发 Completed。"),
+        }, new ElWinApiDemoPage[]
+        {
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
         }),
         new("ElProgress", "WinForms 原生自绘进度条，对应 Element Plus 的 el-progress。 支持线形、环形、仪表盘形，状态色与内置百分比文字。", new ElWinApiMember[]
         {

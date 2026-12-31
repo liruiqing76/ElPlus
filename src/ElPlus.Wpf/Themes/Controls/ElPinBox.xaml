@@ -1,0 +1,84 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:el="clr-namespace:ElPlus">
+
+    <!--
+        ElPinBox 的默认样式。
+        约束：TargetType 固定为 el:ElPinBox 且不带 x:Key；颜色 / 尺寸 / 圆角 / 间距全部引用令牌（DynamicResource）。
+        单元格由 ItemsControl + DataTemplate 呈现，活动 / 已填充 / 禁用 / 尺寸三档状态全部由 DataTemplate 触发器完成。
+    -->
+
+    <Style TargetType="{x:Type el:ElPinBox}">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource ElBrushTextPrimary}" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource ElFocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type el:ElPinBox}">
+                    <ItemsControl x:Name="PART_Cells"
+                                  ItemsSource="{Binding Cells, RelativeSource={RelativeSource TemplatedParent}}"
+                                  Focusable="False"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Cell"
+                                        Width="{DynamicResource ElPinBoxCellWidthDefault}"
+                                        Height="{DynamicResource ElPinBoxCellHeightDefault}"
+                                        Margin="{DynamicResource ElPinBoxCellGapDefault}"
+                                        Background="{DynamicResource ElBrushBgBase}"
+                                        BorderBrush="{DynamicResource ElBrushBorder}"
+                                        BorderThickness="{DynamicResource ElPinBoxBorderWidth}"
+                                        CornerRadius="{DynamicResource ElPinBoxRadius}"
+                                        SnapsToDevicePixels="True">
+                                    <TextBlock x:Name="Digit"
+                                               Text="{Binding DisplayText}"
+                                               FontSize="{DynamicResource ElPinBoxFontSizeDefault}"
+                                               Foreground="{DynamicResource ElBrushTextPrimary}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsFilled}" Value="True">
+                                        <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource ElBrushPrimaryLight5}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                        <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource ElBrushPrimary}" />
+                                        <Setter TargetName="Cell" Property="BorderThickness" Value="{DynamicResource ElPinBoxActiveBorderWidth}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Size, RelativeSource={RelativeSource AncestorType={x:Type el:ElPinBox}}}" Value="Small">
+                                        <Setter TargetName="Cell" Property="Width" Value="{DynamicResource ElPinBoxCellWidthSmall}" />
+                                        <Setter TargetName="Cell" Property="Height" Value="{DynamicResource ElPinBoxCellHeightSmall}" />
+                                        <Setter TargetName="Cell" Property="Margin" Value="{DynamicResource ElPinBoxCellGapSmall}" />
+                                        <Setter TargetName="Digit" Property="FontSize" Value="{DynamicResource ElPinBoxFontSizeSmall}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Size, RelativeSource={RelativeSource AncestorType={x:Type el:ElPinBox}}}" Value="Large">
+                                        <Setter TargetName="Cell" Property="Width" Value="{DynamicResource ElPinBoxCellWidthLarge}" />
+                                        <Setter TargetName="Cell" Property="Height" Value="{DynamicResource ElPinBoxCellHeightLarge}" />
+                                        <Setter TargetName="Cell" Property="Margin" Value="{DynamicResource ElPinBoxCellGapLarge}" />
+                                        <Setter TargetName="Digit" Property="FontSize" Value="{DynamicResource ElPinBoxFontSizeLarge}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType={x:Type el:ElPinBox}}}" Value="False">
+                                        <Setter TargetName="Cell" Property="Background" Value="{DynamicResource ElBrushDisabledBg}" />
+                                        <Setter TargetName="Cell" Property="BorderBrush" Value="{DynamicResource ElBrushDisabledBorder}" />
+                                        <Setter TargetName="Digit" Property="Foreground" Value="{DynamicResource ElBrushDisabledText}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -27,6 +27,7 @@ private slots:
     void selectionSignals();
     void formValidation();
     void basicWidgets();
+    void newBasicWidgets();
     void layoutWidgets();
     void tabsStepsAndBreadcrumb();
     void menuCollapsePagination();
@@ -310,6 +311,66 @@ void TestBehavior::formValidation() {
     rangeRule.setRange(1, 5);
     QVERIFY(!rangeRule.validate(QStringLiteral("8")).valid());
     QVERIFY(rangeRule.validate(QStringLiteral("3")).valid());
+}
+
+void TestBehavior::newBasicWidgets() {
+    ElKbd kbd(QStringLiteral("K"));
+    QCOMPARE(kbd.sizeHint().height(), 22);
+    kbd.setElSize(ElSize::Small);
+    QCOMPARE(kbd.sizeHint().height(), 18);
+    kbd.setElSize(ElSize::Large);
+    QCOMPARE(kbd.sizeHint().height(), 26);
+    kbd.setText(QStringLiteral("Ctrl"));
+    QVERIFY(kbd.sizeHint().width() > 20);
+
+    ElNoticeBar bar(QStringLiteral("公告"), ElAlertType::Warning);
+    bar.resize(360, 32);
+    QCOMPARE(bar.noticeType(), ElAlertType::Warning);
+    QVERIFY(bar.showIcon());
+    bar.setClosable(true);
+    QSignalSpy closeSpy(&bar, &ElNoticeBar::closed);
+    bar.show();
+    const ElThickness pad = bar.tokenThickness(QStringLiteral("ElNoticeBarPaddingDefault"));
+    const double closeSize = bar.tokenNumber(QStringLiteral("ElNoticeBarCloseSize"));
+    const double closeGap = bar.tokenThickness(QStringLiteral("ElNoticeBarCloseGap")).left;
+    const QPointF closePoint(bar.width() - pad.right - closeSize - closeGap + closeSize / 2.0, bar.height() / 2.0);
+    QTest::mouseClick(&bar, Qt::LeftButton, Qt::NoModifier, closePoint.toPoint());
+    QCoreApplication::processEvents();
+    QCOMPARE(closeSpy.count(), 1);
+    QVERIFY(bar.isHidden());
+    bar.setElSize(ElSize::Small);
+    QCOMPARE(bar.sizeHint().height(), 24);
+    bar.setElSize(ElSize::Large);
+    QCOMPARE(bar.sizeHint().height(), 40);
+
+    ElPinBox pin(QString(), 4);
+    QSignalSpy changedSpy(&pin, &ElPinBox::valueChanged);
+    QSignalSpy completedSpy(&pin, &ElPinBox::completed);
+    pin.inputText(QStringLiteral("a1b2"));
+    QCOMPARE(pin.value(), QStringLiteral("12"));
+    QCOMPARE(changedSpy.count(), 1);
+    QCOMPARE(completedSpy.count(), 0);
+    pin.inputText(QStringLiteral("345"));
+    QCOMPARE(pin.value(), QStringLiteral("1234"));
+    QCOMPARE(completedSpy.count(), 1);
+    pin.inputText(QStringLiteral("abc"));
+    QCOMPARE(pin.value(), QStringLiteral("1234"));
+    pin.setValue(QStringLiteral("9x8y7z6w5"));
+    QCOMPARE(pin.value(), QStringLiteral("9876"));
+    pin.show();
+    pin.setFocus();
+    QTest::keyClick(&pin, Qt::Key_Backspace);
+    QCOMPARE(pin.value(), QStringLiteral("987"));
+    QTest::keyClick(&pin, Qt::Key_Left);
+    pin.inputText(QStringLiteral("5"));
+    QCOMPARE(pin.value(), QStringLiteral("985"));
+    pin.setLength(2);
+    QCOMPARE(pin.value(), QStringLiteral("98"));
+    pin.setMask(true);
+    QImage image(pin.sizeHint(), QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    pin.resize(pin.sizeHint());
+    pin.render(&image);
 }
 
 void TestBehavior::basicWidgets() {

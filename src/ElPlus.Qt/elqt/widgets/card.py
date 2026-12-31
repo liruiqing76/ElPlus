@@ -741,3 +741,142 @@ class ElResult(ElWidget):
                 self.color("TextSecondary"),
                 align=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
             )
+
+
+class ElNoticeBar(ElWidget):
+    """单行公告条（对应 ``ElNoticeBar``）。"""
+
+    text = el_property("text", "", normalizer=str)
+    notice_type = el_property(
+        "notice_type", ElAlertType.INFO, normalizer=lambda v: coerce_enum(v, ElAlertType)
+    )
+    show_icon = el_property("show_icon", True, normalizer=bool)
+    closable = el_property("closable", False, normalizer=bool)
+
+    def __init__(
+        self,
+        text: str = "",
+        *,
+        notice_type: ElAlertType | str = ElAlertType.INFO,
+        show_icon: bool = True,
+        closable: bool = False,
+        size=None,
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.close = ElSignal()
+        self._text = str(text or "")
+        self._notice_type = coerce_enum(notice_type, ElAlertType)
+        self._show_icon = bool(show_icon)
+        self._closable = bool(closable)
+        if size is not None:
+            self.el_size = size
+        self._close_rect = QRectF()
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setCursor(Qt.CursorShape.ArrowCursor)
+
+    def _type_token(self) -> str:
+        name = normalize_type_name(self.notice_type.value)
+        token = type_token(self, name)
+        return token or "Info"
+
+    def _icon_name(self) -> str | None:
+        if not self._show_icon:
+            return None
+        return _ALERT_ICONS.get(self._notice_type.value, "info-filled")
+
+    def _metrics(self):
+        variant = self.size_variant
+        height = float(self.token(f"ElNoticeBarHeight{variant}"))
+        pad = self.token(f"ElNoticeBarPadding{variant}")
+        font = self.make_font(f"ElNoticeBarFontSize{variant}", 400)
+        icon_name = self._icon_name()
+        icon_size = float(self.token("ElNoticeBarIconSize")) if icon_name else 0.0
+        icon_gap = float(self.token("ElNoticeBarIconGap")[2]) if icon_name else 0.0
+        close_size = float(self.token("ElNoticeBarCloseSize")) if self.closable else 0.0
+        close_gap = float(self.token("ElNoticeBarCloseGap")[0]) if self.closable else 0.0
+        text_w = QFontMetricsF(font).horizontalAdvance(self.text or "")
+        total_w = (
+            pad[0] + pad[2] + text_w
+            + (icon_size + icon_gap if icon_name else 0.0)
+            + (close_size + close_gap if self.closable else 0.0)
+        )
+        return {
+            "height": height,
+            "pad": pad,
+            "font": font,
+            "icon_name": icon_name,
+            "icon_size": icon_size,
+            "icon_gap": icon_gap,
+            "close_size": close_size,
+            "close_gap": close_gap,
+            "total_w": max(48.0, total_w),
+        }
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        info = self._metrics()
+        return QSize(int(round(info["total_w"])), int(round(info["height"])))
+
+    def paint_content(self, painter) -> None:
+        rect = QRectF(self.rect())
+        info = self._metrics()
+        token = self._type_token()
+        disabled = not self.isEnabled()
+        bg = self.color("DisabledBg") if disabled else self.color(f"{token}Light9")
+        border = self.color("DisabledBorder") if disabled else self.color(f"{token}Light8")
+        fg = self.color("DisabledText") if disabled else self.color(token)
+        text_fg = self.color("DisabledText") if disabled else self.color("TextRegular")
+        radius = float(self.token("ElNoticeBarRadius"))
+        border_width = float(self.token("ElNoticeBarBorderWidth")[0])
+        paint_box(painter, rect, bg=bg, border=border, border_width=border_width, radius=radius)
+
+        pad = info["pad"]
+        x = rect.left() + pad[0]
+        center_y = rect.center().y()
+        if info["icon_name"]:
+            icon_size = info["icon_size"]
+            icon_rect = QRectF(x, center_y - icon_size / 2.0, icon_size, icon_size)
+            ElIcons.paint(painter, icon_rect, info["icon_name"], fg)
+            x += icon_size + info["icon_gap"]
+        right = rect.right() - pad[2]
+        if self.closable:
+            close_size = info["close_size"]
+            self._close_rect = QRectF(right - close_size, center_y - close_size / 2.0, close_size, close_size)
+            close_icon = float(self.token("ElNoticeBarCloseIconSize"))
+            self._close_rect = QRectF(right - close_size, center_y - close_size / 2.0, close_size, close_size)
+            ElIcons.paint(
+                painter,
+                QRectF(
+                    self._close_rect.center().x() - close_icon / 2.0,
+                    center_y - close_icon / 2.0,
+                    close_icon,
+                    close_icon,
+                ),
+                "close",
+                fg,
+            )
+            right -= close_size + info["close_gap"]
+        else:
+            self._close_rect = QRectF()
+        draw_text(
+            painter,
+            QRectF(x, rect.top(), max(0.0, right - x), rect.height()),
+            self.text or "",
+            info["font"],
+            text_fg,
+            align=Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            elide=True,
+        )
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        if (
+            self.closable
+            and self.isEnabled()
+            and event.button() == Qt.MouseButton.LeftButton
+            and self._close_rect.contains(event.position())
+        ):
+            self.close.emit()
+            self.hide()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)

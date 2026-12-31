@@ -23,7 +23,7 @@ public:
 
         auto* title = new ElTitle(QStringLiteral("ElPlus Qt"), 3);
         layout->addWidget(title);
-        auto* subtitle = new ElText(QStringLiteral("C++ 组件库 · 118 控件 · 24 页"));
+        auto* subtitle = new ElText(QStringLiteral("C++ 组件库 · 121 控件 · 24 页"));
         subtitle->setTextType(ElTextType::Primary);
         subtitle->setBold(true);
         layout->addWidget(subtitle);

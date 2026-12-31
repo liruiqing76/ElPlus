@@ -64,6 +64,10 @@ public partial class MainWindow : Window
                     page = new TagPage();
                     entry = (page, "组件", "ElTag · 类型 / 主题效果 / 可关闭 / 胶囊 / 高亮边框 / 三档尺寸");
                     break;
+                case "new":
+                    page = new NewComponentsPage();
+                    entry = (page, "新增组件", "ElKbd / ElNoticeBar / ElPinBox · 键帽 / 公告条 / 分格验证码");
+                    break;
                 case "link":
                     page = new LinkPage();
                     entry = (page, "组件", "ElLink · 类型 / 下划线 / 图标 / 禁用 / Href 导航 / 三档字号");

@@ -165,4 +165,4 @@ python -X utf8 -m unittest discover -s tests/ElPlus.Qt.Tests -t tests/ElPlus.Qt.
 ## 组件覆盖
 
 完整逐项对照见仓库根目录 `docs/COVERAGE.md`（由 `python tools/elqt_coverage.py` 生成）。
-当前快照：WPF 真实控件类 118 个同名覆盖 118 个（100%，另 10 个模型 / 静态服务类型单列），另有 Qt 侧导出类（如 `ElWidget`、`ElSelectOption`、`ElOverlay` 等）。
+当前快照：WPF 真实控件类 121 个同名覆盖 121 个（100%，另 11 个模型 / 静态服务类型单列），另有 Qt 侧导出类（如 `ElWidget`、`ElSelectOption`、`ElOverlay` 等）。

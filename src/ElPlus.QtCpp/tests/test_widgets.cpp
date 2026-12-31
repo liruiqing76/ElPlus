@@ -388,6 +388,13 @@ QList<QPair<QString, Factory>> allWidgetFactories() {
         return w;
     });
     add(QStringLiteral("ElTag"), [] { return new ElTag(QStringLiteral("标签"), ElTagType::Success); });
+    add(QStringLiteral("ElKbd"), [] { return new ElKbd(QStringLiteral("Ctrl")); });
+    add(QStringLiteral("ElNoticeBar"), [] {
+        auto* w = new ElNoticeBar(QStringLiteral("系统维护公告"), ElAlertType::Warning);
+        w->setClosable(true);
+        return w;
+    });
+    add(QStringLiteral("ElPinBox"), [] { return new ElPinBox(QStringLiteral("12"), 6); });
     add(QStringLiteral("ElTerminalView"), [] {
         auto* w = new ElTerminalView(QStringLiteral("终端"));
         w->appendLine(QStringLiteral("$ dotnet build ElPlus.sln"), QStringLiteral("input"));
@@ -527,7 +534,7 @@ void TestWidgets::allWpfControlsHaveFactories() {
     const QList<QPair<QString, Factory>> factories = allWidgetFactories();
     QSet<QString> names;
     for (const auto& entry : factories) names.insert(entry.first);
-    QCOMPARE(names.size(), 128);
+    QCOMPARE(names.size(), 131);
     // 关键名单抽查，防止漏项
     const QStringList required = {
         QStringLiteral("ElAffix"), QStringLiteral("ElAlert"), QStringLiteral("ElAnchor"), QStringLiteral("ElAvatar"),
@@ -541,6 +548,7 @@ void TestWidgets::allWpfControlsHaveFactories() {
         QStringLiteral("ElFormItem"), QStringLiteral("ElGauge"), QStringLiteral("ElIcon"), QStringLiteral("ElImage"),
         QStringLiteral("ElHeader"), QStringLiteral("ElImageCropper"), QStringLiteral("ElInlineAiToolbar"),
         QStringLiteral("ElInput"), QStringLiteral("ElInputNumber"), QStringLiteral("ElInputTag"),
+        QStringLiteral("ElKbd"), QStringLiteral("ElNoticeBar"), QStringLiteral("ElPinBox"),
         QStringLiteral("ElLedLabel"), QStringLiteral("ElLink"), QStringLiteral("ElListBox"), QStringLiteral("ElLoading"),
         QStringLiteral("ElMain"), QStringLiteral("ElMarkdown"), QStringLiteral("ElMention"), QStringLiteral("ElMenu"),
         QStringLiteral("ElMessage"), QStringLiteral("ElMessageBox"), QStringLiteral("ElModelPicker"), QStringLiteral("ElNotification"),

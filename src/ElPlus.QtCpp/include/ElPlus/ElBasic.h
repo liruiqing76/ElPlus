@@ -652,4 +652,53 @@ private:
     int m_selectedIndex = 0;
 };
 
+/** @brief 键盘按键 / 键帽（对应 ElKbd）。 */
+class ElKbd : public ElWidget {
+    Q_OBJECT
+public:
+    explicit ElKbd(const QString& text = QString(), QWidget* parent = nullptr);
+    QString text() const { return m_text; }
+    void setText(const QString& text);
+    QSize sizeHint() const override;
+
+protected:
+    void paintContent(QPainter* painter) override;
+
+private:
+    QString m_text;
+};
+
+/** @brief 单行公告条（对应 ElNoticeBar）。 */
+class ElNoticeBar : public ElWidget {
+    Q_OBJECT
+public:
+    explicit ElNoticeBar(const QString& text = QString(), ElAlertType type = ElAlertType::Info,
+                         QWidget* parent = nullptr);
+    QString text() const { return m_text; }
+    void setText(const QString& text);
+    ElAlertType noticeType() const { return m_type; }
+    void setNoticeType(ElAlertType type);
+    bool showIcon() const { return m_showIcon; }
+    void setShowIcon(bool show);
+    bool isClosable() const { return m_closable; }
+    void setClosable(bool closable);
+    QSize sizeHint() const override;
+
+signals:
+    /** @brief 点击关闭按钮（随后隐藏自身）。 */
+    void closed();
+
+protected:
+    void paintContent(QPainter* painter) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
+
+private:
+    QRectF closeRect() const;
+
+    QString m_text;
+    ElAlertType m_type = ElAlertType::Info;
+    bool m_showIcon = true;
+    bool m_closable = false;
+};
+
 } // namespace ElPlus

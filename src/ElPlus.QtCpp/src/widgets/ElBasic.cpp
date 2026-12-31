@@ -1826,4 +1826,141 @@ void ElSegmented::keyPressEvent(QKeyEvent* event) {
     ElWidget::keyPressEvent(event);
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// ElKbd
+// ═══════════════════════════════════════════════════════════════════════════
+ElKbd::ElKbd(const QString& text, QWidget* parent) : ElWidget(parent), m_text(text) {
+    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+}
+
+void ElKbd::setText(const QString& text) {
+    m_text = text;
+    updateGeometry();
+    update();
+}
+
+QSize ElKbd::sizeHint() const {
+    const QString suffix = sizeVariant();
+    const double height = tokenNumber(QStringLiteral("ElKbdHeight%1").arg(suffix));
+    const ElThickness padding = tokenThickness(QStringLiteral("ElKbdPadding%1").arg(suffix));
+    const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElKbdFontSize%1").arg(suffix)), 500);
+    const double width = qMax(20.0, padding.left + padding.right + textWidth(m_text, font));
+    return QSize(qRound(width), qRound(height));
+}
+
+void ElKbd::paintContent(QPainter* painter) {
+    const QRectF rect = QRectF(this->rect());
+    const QString suffix = sizeVariant();
+    const double radius = tokenNumber(QStringLiteral("ElKbdRadius"));
+    const ElThickness border = tokenThickness(QStringLiteral("ElKbdBorderThickness"));
+    const bool disabled = !isEnabled();
+    const ElColor bg = disabled ? color(QStringLiteral("DisabledBg")) : color(QStringLiteral("FillLight"));
+    const ElColor borderColor = disabled ? color(QStringLiteral("DisabledBorder")) : color(QStringLiteral("Border"));
+    const ElColor fg = disabled ? color(QStringLiteral("DisabledText")) : color(QStringLiteral("TextRegular"));
+    paintBox(painter, rect, bg, borderColor, border.top, radius);
+    if (border.bottom > border.top) {
+        QPen pen(borderColor.toQColor());
+        pen.setWidthF(border.bottom);
+        painter->setPen(pen);
+        const double y = rect.bottom() - border.bottom / 2.0;
+        painter->drawLine(QPointF(rect.left() + radius, y), QPointF(rect.right() - radius, y));
+    }
+    const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElKbdFontSize%1").arg(suffix)), 500);
+    drawText(painter, rect, m_text, font, fg, int(Qt::AlignCenter));
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ElNoticeBar
+// ═══════════════════════════════════════════════════════════════════════════
+ElNoticeBar::ElNoticeBar(const QString& text, ElAlertType type, QWidget* parent)
+    : ElWidget(parent), m_text(text), m_type(type) {
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+}
+
+void ElNoticeBar::setText(const QString& text) { m_text = text; updateGeometry(); update(); }
+void ElNoticeBar::setNoticeType(ElAlertType type) { m_type = type; update(); }
+void ElNoticeBar::setShowIcon(bool show) { m_showIcon = show; updateGeometry(); update(); }
+void ElNoticeBar::setClosable(bool closable) { m_closable = closable; updateGeometry(); update(); }
+
+QRectF ElNoticeBar::closeRect() const {
+    const QString suffix = sizeVariant();
+    const ElThickness padding = tokenThickness(QStringLiteral("ElNoticeBarPadding%1").arg(suffix));
+    const double size = tokenNumber(QStringLiteral("ElNoticeBarCloseSize"));
+    const double gap = tokenThickness(QStringLiteral("ElNoticeBarCloseGap")).left;
+    const double height = tokenNumber(QStringLiteral("ElNoticeBarHeight%1").arg(suffix));
+    return QRectF(width() - padding.right - size - gap, (height - size) / 2.0, size, size);
+}
+
+QSize ElNoticeBar::sizeHint() const {
+    const QString suffix = sizeVariant();
+    const double height = tokenNumber(QStringLiteral("ElNoticeBarHeight%1").arg(suffix));
+    const ElThickness padding = tokenThickness(QStringLiteral("ElNoticeBarPadding%1").arg(suffix));
+    const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElNoticeBarFontSize%1").arg(suffix)));
+    const double iconSize = m_showIcon ? tokenNumber(QStringLiteral("ElNoticeBarIconSize")) : 0.0;
+    const double iconGap = m_showIcon ? tokenThickness(QStringLiteral("ElNoticeBarIconGap")).right : 0.0;
+    const double closeW = m_closable
+        ? tokenNumber(QStringLiteral("ElNoticeBarCloseSize"))
+              + tokenThickness(QStringLiteral("ElNoticeBarCloseGap")).left
+        : 0.0;
+    const double width = padding.left + padding.right + iconSize + iconGap + closeW
+        + textWidth(m_text, font);
+    return QSize(qRound(qMax(48.0, width)), qRound(height));
+}
+
+void ElNoticeBar::paintContent(QPainter* painter) {
+    const QRectF rect = QRectF(this->rect());
+    const QString suffix = sizeVariant();
+    const QString prefix = semanticToken(m_type);
+    const bool disabled = !isEnabled();
+    const ElColor bg = disabled ? color(QStringLiteral("DisabledBg"))
+                                : color(prefix + QStringLiteral("Light9"));
+    const ElColor border = disabled ? color(QStringLiteral("DisabledBorder"))
+                                    : color(prefix + QStringLiteral("Light8"));
+    const ElColor fg = disabled ? color(QStringLiteral("DisabledText")) : color(prefix);
+    const ElColor textFg = disabled ? color(QStringLiteral("DisabledText"))
+                                    : color(QStringLiteral("TextRegular"));
+    const double radius = tokenNumber(QStringLiteral("ElNoticeBarRadius"));
+    const double borderWidth = tokenThickness(QStringLiteral("ElNoticeBarBorderWidth")).left;
+    paintBox(painter, rect, bg, border, borderWidth, radius);
+
+    const ElThickness padding = tokenThickness(QStringLiteral("ElNoticeBarPadding%1").arg(suffix));
+    double x = padding.left;
+    const double centerY = rect.center().y();
+    if (m_showIcon) {
+        const double iconSize = tokenNumber(QStringLiteral("ElNoticeBarIconSize"));
+        const double gap = tokenThickness(QStringLiteral("ElNoticeBarIconGap")).right;
+        QString iconName = QStringLiteral("info-filled");
+        if (m_type == ElAlertType::Success) iconName = QStringLiteral("success-filled");
+        else if (m_type == ElAlertType::Warning) iconName = QStringLiteral("warning-filled");
+        else if (m_type == ElAlertType::Error) iconName = QStringLiteral("circle-close-filled");
+        ElIcons::paint(painter, QRectF(x, centerY - iconSize / 2.0, iconSize, iconSize),
+                       iconName, fg);
+        x += iconSize + gap;
+    }
+    double right = rect.right() - padding.right;
+    if (m_closable) {
+        const QRectF close = closeRect();
+        const double iconSize = tokenNumber(QStringLiteral("ElNoticeBarCloseIconSize"));
+        ElIcons::paint(painter, QRectF(close.center().x() - iconSize / 2.0,
+                                      close.center().y() - iconSize / 2.0, iconSize, iconSize),
+                       QStringLiteral("close"), fg);
+        right -= tokenNumber(QStringLiteral("ElNoticeBarCloseSize"))
+            + tokenThickness(QStringLiteral("ElNoticeBarCloseGap")).left;
+    }
+    const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElNoticeBarFontSize%1").arg(suffix)));
+    drawText(painter, QRectF(x, 0, qMax(0.0, right - x), rect.height()), m_text, font, textFg,
+             int(Qt::AlignLeft | Qt::AlignVCenter), true);
+}
+
+void ElNoticeBar::mouseReleaseEvent(QMouseEvent* event) {
+    if (m_closable && isEnabled() && event->button() == Qt::LeftButton
+        && closeRect().contains(event->position())) {
+        emit closed();
+        hide();
+        event->accept();
+        return;
+    }
+    ElWidget::mouseReleaseEvent(event);
+}
+
 } // namespace ElPlus

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal, ROUND_HALF_UP
 
-from PySide6.QtCore import QEvent, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QFontMetricsF, QPen
 from PySide6.QtWidgets import QApplication, QBoxLayout, QSizePolicy, QWidget
 
@@ -833,6 +833,60 @@ class ElStatistic(ElWidget):
             )
 
 
+
+class ElKbd(ElWidget):
+    """键盘按键 / 键帽（对应 ``ElKbd``）。"""
+
+    text = el_property("text", "", normalizer=str)
+
+    def __init__(self, text: str = "", *, size=None, parent=None) -> None:
+        super().__init__(parent)
+        self._text = str(text or "")
+        if size is not None:
+            self.el_size = size
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def _metrics(self):
+        variant = self.size_variant
+        height = float(self.token(f"ElKbdHeight{variant}"))
+        pad = self.token(f"ElKbdPadding{variant}")
+        font = self.make_font(f"ElKbdFontSize{variant}", 500, family_token="ElFontFamilyMono")
+        metrics = QFontMetricsF(font)
+        text_w = metrics.horizontalAdvance(self.text or "")
+        width = pad[0] + pad[2] + text_w
+        return height, pad, font, max(20.0, width)
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        height, _pad, _font, width = self._metrics()
+        return QSize(int(round(width)), int(round(height)))
+
+    def paint_content(self, painter) -> None:
+        rect = QRectF(self.rect())
+        _height, _pad, font, _width = self._metrics()
+        disabled = not self.isEnabled()
+        bg = self.color("DisabledBg") if disabled else self.color("FillLight")
+        border = self.color("DisabledBorder") if disabled else self.color("Border")
+        fg = self.color("DisabledText") if disabled else self.color("TextRegular")
+        radius = float(self.token("ElKbdRadius"))
+        paint_box(painter, rect, bg=bg, border=border, border_width=1.0, radius=radius)
+        # 底部加厚描边模拟按键厚度（对应 WPF ElKbdBorderThickness 下边 2px）
+        depth = float(self.token("ElKbdBorderThickness")[3])
+        if depth > 0:
+            pen = QPen(to_qcolor(border))
+            pen.setWidthF(depth)
+            painter.setPen(pen)
+            y = rect.bottom() - depth / 2.0
+            painter.drawLine(QPointF(rect.left() + radius, y), QPointF(rect.right() - radius, y))
+        draw_text(
+            painter,
+            rect,
+            self.text or "",
+            font,
+            fg,
+            align=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+        )
+
+
 # 避免未使用 import 警告（QEvent 供子类事件使用时可用）
 __all__ = [
     "ElText",
@@ -842,4 +896,5 @@ __all__ = [
     "ElDivider",
     "ElSpace",
     "ElStatistic",
+    "ElKbd",
 ]

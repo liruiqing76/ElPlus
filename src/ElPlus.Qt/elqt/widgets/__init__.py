@@ -30,7 +30,7 @@ from .ai_widgets import (
     ElTerminalView,
     ElAgentTree,
 )
-from .card import ElAlert, ElCard, ElEmpty, ElResult
+from .card import ElAlert, ElCard, ElEmpty, ElNoticeBar, ElResult
 from .icon import ElIcon
 from .layout import (
     ElAside,
@@ -83,7 +83,7 @@ from .form import (
     ElFormValidateResult,
     ElValidationState,
 )
-from .input import ElInput, ElInputNumber
+from .input import ElInput, ElInputNumber, ElPinBox
 from .misc import (
     ElSplitter,
     ElToolBar,
@@ -149,6 +149,7 @@ from .typography import (
     ElLink,
     ElParagraph,
     ElSpace,
+    ElKbd,
     ElStatistic,
     ElText,
     ElTitle,
@@ -160,6 +161,7 @@ __all__ = [
     "ElButtonGroup",
     "ElAlert",
     "ElCard",
+    "ElNoticeBar",
     "ElChart",
     "ElChartSeries",
     "ElPieChart",
@@ -205,11 +207,13 @@ __all__ = [
     "ElLink",
     "ElParagraph",
     "ElSpace",
+    "ElKbd",
     "ElStatistic",
     "ElText",
     "ElTitle",
     "ElInput",
     "ElInputNumber",
+    "ElPinBox",
     "ElCheckbox",
     "ElCheckboxButton",
     "ElCheckboxGroup",

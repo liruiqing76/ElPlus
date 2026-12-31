@@ -14,6 +14,9 @@
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElButton.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElTag.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElLink.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElKbd.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElNoticeBar.xaml" />
+        <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElPinBox.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElDivider.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElText.xaml" />
         <ResourceDictionary Source="/ElPlus.Wpf;component/Themes/Controls/ElTitle.xaml" />

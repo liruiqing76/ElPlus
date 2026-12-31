@@ -8,6 +8,7 @@
 #include <QDropEvent>
 #include <QEvent>
 #include <QFileInfo>
+#include <QFocusEvent>
 #include <QFontMetricsF>
 #include <QMimeData>
 #include <QUrl>
@@ -2443,6 +2444,247 @@ void ElModelPicker::mouseReleaseEvent(QMouseEvent* event) {
         return;
     }
     ElWidget::mouseReleaseEvent(event);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ElPinBox
+// ═══════════════════════════════════════════════════════════════════════════
+ElPinBox::ElPinBox(const QString& value, int length, QWidget* parent) : ElWidget(parent) {
+    m_length = qBound(1, length, 12);
+    setFocusPolicy(Qt::StrongFocus);
+    setCursor(Qt::IBeamCursor);
+    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    if (!value.isEmpty()) {
+        setValue(value);
+    }
+}
+
+double ElPinBox::cellWidth() const {
+    return tokenNumber(QStringLiteral("ElPinBoxCellWidth%1").arg(sizeVariant()));
+}
+
+double ElPinBox::cellHeight() const {
+    return tokenNumber(QStringLiteral("ElPinBoxCellHeight%1").arg(sizeVariant()));
+}
+
+double ElPinBox::cellGap() const {
+    return tokenThickness(QStringLiteral("ElPinBoxCellGap%1").arg(sizeVariant())).right;
+}
+
+QString ElPinBox::sanitize(const QString& raw) const {
+    QString digits;
+    digits.reserve(raw.size());
+    for (const QChar ch : raw) {
+        if (ch.isDigit()) {
+            digits.append(ch);
+            if (digits.size() >= m_length) {
+                break;
+            }
+        }
+    }
+    return digits;
+}
+
+void ElPinBox::setLength(int length) {
+    const int normalized = qBound(1, length, 12);
+    if (normalized == m_length) {
+        return;
+    }
+    m_length = normalized;
+    if (m_value.size() > m_length) {
+        setValueInternal(m_value.left(m_length), false);
+    }
+    m_activeIndex = qMin(m_activeIndex, m_length - 1);
+    updateGeometry();
+    update();
+}
+
+void ElPinBox::setValue(const QString& value) {
+    setValueInternal(sanitize(value), false);
+}
+
+void ElPinBox::setMask(bool mask) {
+    m_mask = mask;
+    update();
+}
+
+void ElPinBox::setValueInternal(const QString& next, bool keepActive) {
+    if (next == m_value) {
+        if (!keepActive) {
+            m_activeIndex = qMin(m_value.size(), m_length - 1);
+            update();
+        }
+        return;
+    }
+    const QString previous = m_value;
+    m_value = next;
+    if (!keepActive) {
+        m_activeIndex = qMin(m_value.size(), m_length - 1);
+    }
+    update();
+    emit valueChanged(m_value);
+    if (m_value.size() == m_length && previous.size() != m_length) {
+        emit completed(m_value);
+    }
+}
+
+void ElPinBox::inputText(const QString& text) {
+    if (!isEnabled() || text.isEmpty()) {
+        return;
+    }
+    QString digits;
+    for (const QChar ch : text) {
+        if (ch.isDigit()) {
+            digits.append(ch);
+        }
+    }
+    if (digits.isEmpty()) {
+        return;
+    }
+    QString chars = m_value;
+    int position = qMin(m_activeIndex, chars.size());
+    for (const QChar ch : digits) {
+        if (position >= m_length) {
+            break;
+        }
+        if (position < chars.size()) {
+            chars[position] = ch;
+        } else {
+            chars.append(ch);
+        }
+        position++;
+    }
+    const QString next = chars.left(m_length);
+    setValueInternal(next, true);
+    m_activeIndex = qBound(0, position, m_length - 1);
+    update();
+}
+
+QSize ElPinBox::sizeHint() const {
+    const double width = m_length * cellWidth() + qMax(0, m_length - 1) * cellGap();
+    return QSize(qRound(width), qRound(cellHeight()));
+}
+
+void ElPinBox::paintContent(QPainter* painter) {
+    const double cw = cellWidth();
+    const double ch = cellHeight();
+    const double gap = cellGap();
+    const double top = (height() - ch) / 2.0;
+    const double radius = tokenNumber(QStringLiteral("ElPinBoxRadius"));
+    const double borderWidth = tokenThickness(QStringLiteral("ElPinBoxBorderWidth")).left;
+    const double activeWidth = tokenThickness(QStringLiteral("ElPinBoxActiveBorderWidth")).left;
+    const QFont font = makePixelFont(tokenNumber(QStringLiteral("ElPinBoxFontSize%1").arg(sizeVariant())), 500);
+    const bool disabled = !isEnabled();
+    const bool focused = hasFocus() && !disabled;
+    for (int i = 0; i < m_length; ++i) {
+        const QRectF cell(i * (cw + gap), top, cw, ch);
+        const bool filled = i < m_value.size();
+        const bool active = i == m_activeIndex;
+        const ElColor bg = disabled ? color(QStringLiteral("DisabledBg")) : color(QStringLiteral("BgBase"));
+        ElColor border = color(QStringLiteral("Border"));
+        if (disabled) {
+            border = color(QStringLiteral("DisabledBorder"));
+        } else if (active) {
+            border = color(QStringLiteral("Primary"));
+        } else if (filled) {
+            border = color(QStringLiteral("PrimaryLight5"));
+        }
+        const ElColor fg = disabled ? color(QStringLiteral("DisabledText")) : color(QStringLiteral("TextPrimary"));
+        paintBox(painter, cell, bg, border, (active && focused) ? activeWidth : borderWidth, radius);
+        if (filled) {
+            const QString display = m_mask ? QStringLiteral("●") : QString(m_value.at(i));
+            drawText(painter, cell, display, font, fg, int(Qt::AlignCenter));
+        }
+    }
+}
+
+void ElPinBox::keyPressEvent(QKeyEvent* event) {
+    if (!isEnabled()) {
+        ElWidget::keyPressEvent(event);
+        return;
+    }
+    switch (event->key()) {
+    case Qt::Key_Backspace:
+        if (!m_value.isEmpty()) {
+            setValueInternal(m_value.left(m_value.size() - 1), true);
+            m_activeIndex = qMin(m_value.size(), m_length - 1);
+            update();
+        }
+        event->accept();
+        return;
+    case Qt::Key_Delete:
+        if (!m_value.isEmpty()) {
+            const int index = qMin(m_activeIndex, m_value.size() - 1);
+            QString next = m_value;
+            next.remove(index, 1);
+            setValueInternal(next, true);
+            m_activeIndex = qBound(0, index, m_length - 1);
+            update();
+        }
+        event->accept();
+        return;
+    case Qt::Key_Left:
+        m_activeIndex = qMax(0, m_activeIndex - 1);
+        update();
+        event->accept();
+        return;
+    case Qt::Key_Right:
+        m_activeIndex = qMin(m_length - 1, m_activeIndex + 1);
+        update();
+        event->accept();
+        return;
+    case Qt::Key_Home:
+        m_activeIndex = 0;
+        update();
+        event->accept();
+        return;
+    case Qt::Key_End:
+        m_activeIndex = qMin(m_value.size(), m_length - 1);
+        update();
+        event->accept();
+        return;
+    default:
+        break;
+    }
+    const QString text = event->text();
+    if (!text.isEmpty()) {
+        bool hasDigit = false;
+        for (const QChar ch : text) {
+            if (ch.isDigit()) {
+                hasDigit = true;
+                break;
+            }
+        }
+        if (hasDigit) {
+            inputText(text);
+            event->accept();
+            return;
+        }
+    }
+    ElWidget::keyPressEvent(event);
+}
+
+void ElPinBox::mousePressEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton && isEnabled()) {
+        setFocus();
+        const double step = cellWidth() + cellGap();
+        const int index = step > 0 ? int(event->position().x() / step) : 0;
+        m_activeIndex = qBound(0, index, m_length - 1);
+        update();
+        event->accept();
+        return;
+    }
+    ElWidget::mousePressEvent(event);
+}
+
+void ElPinBox::focusInEvent(QFocusEvent* event) {
+    ElWidget::focusInEvent(event);
+    update();
+}
+
+void ElPinBox::focusOutEvent(QFocusEvent* event) {
+    ElWidget::focusOutEvent(event);
+    update();
 }
 
 } // namespace ElPlus

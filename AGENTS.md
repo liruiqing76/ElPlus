@@ -58,7 +58,7 @@ cmake -S src\ElPlus.QtCpp -B src\ElPlus.QtCpp\build -G Ninja -DCMAKE_BUILD_TYPE=
   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe `
   -DELPLUS_QT_BUILD_DEMO=ON
 cmake --build src\ElPlus.QtCpp\build
-ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 3 套件（35 个测试函数；QtTest 汇总含 init/cleanup 为 41）
+ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 3 套件（36 个测试函数；QtTest 汇总含 init/cleanup 为 42）
 src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 58 张
 python -X utf8 tools\elqt_cpp_guard.py
 python -X utf8 tools\elqt_cpp_coverage.py
@@ -96,9 +96,9 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.DiaryDemo/` | 用 ElPlus.Wpf 搭建的 eDiary 风格本地日记应用（示例实战 + 缺陷回归验证） |
 | `tests/ElPlus.DiaryDemo.Tests/` | DiaryDemo 的存储 / ViewModel / 真实窗口交互测试 |
 | `src/ElPlus.WeChatDemo/` | 用 ElPlus.Wpf 搭建的微信风格示例（客户端提效组件实战：会话列表 / 右键菜单 / 命令面板等；README / 基础测试 / `--screenshot artifacts\wechat-shots`） |
-| `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：118/118 WPF 真实控件覆盖、13 套主题、15 页 Demo、共享数据源 |
+| `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：121/121 WPF 真实控件覆盖、13 套主题、15 页 Demo、共享数据源 |
 | `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 3 套 QtTest + 58 张截图） |
-| `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 118 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
+| `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 121 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
 | `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张） |
 | `artifacts/wechat-shots/` | 微信风格示例核对截图（`wechat-light.png`，1 张，不纳入 CI 视觉基线） |
 | `tools/elqt_export.py` | 从 .NET / XAML 源数据导出 tokens.json / locales.json / icons.json 与 SVG 资源 |
@@ -111,7 +111,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `tools/ElPlus.ApiGen/` | 生成 WPF / WinForms Demo 的控件 API 目录（`Generated/ElApiCatalog.g.cs`、`ElWinApiCatalog.g.cs`） |
 | `tools/ElPlus.Mcp/` | 面向编码 Agent 的 stdio MCP 服务端（只读暴露 API 目录 / 令牌 / 文档 / Demo 源码 / 截图，零第三方依赖） |
 | `tests/ElPlus.Mcp.Tests/` | MCP 协议、工具、资源与 stdio 集成测试 |
-| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 136 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
+| `tools/contact_sheet.py` | 把 `artifacts/shots` 的基线截图（当前 138 张）拼成带标签的总览图（`artifacts/m1-contact-sheet.png`） |
 | `assets/icons/` | Element Plus 官方图标 SVG（MIT，保留 LICENSE） |
 
 ## 延伸阅读

@@ -4,6 +4,19 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · 新增组件扩充：ElKbd / ElNoticeBar / ElPinBox（2026-12-31）
+
+> 在四端（WPF / WinForms / ElQT / QtCpp）同步新增三个真实组件，WPF 控件数 118 → 121；无破坏性变更。
+
+### 新增
+
+- **ElKbd（键盘按键 / 键帽）**：WPF `Control` + 渐变描边键帽模板（`ElKbdBorderThickness` 下边 2px 模拟厚度）；WinForms GDI+ 自绘；ElQT / QtCpp 自绘。支持三档尺寸（18 / 22 / 26）、禁用态与等宽字体令牌；`ElSizeScope` 继承。
+- **ElNoticeBar（公告条）**：单行公告条，支持 `Text` / `Type`（复用 `ElAlertType` 四类语义色）/ `ShowIcon` / `Closable` 与三档高度（24 / 32 / 40）；点击关闭触发 `Close` / `closed` 并折叠（隐藏）自身；颜色与图标全部由令牌 / 模板触发器驱动。
+- **ElPinBox（PIN / 验证码分格输入）**：仅接受数字，`Value` 自动去非数字并截断到 `Length`（1–12，默认 6）；支持 `Mask` 掩码、键盘数字输入、退格 / 删除、左右 / Home / End 移动活动格、`InputText` 多字符输入；`ValueChanged` / `Completed` 事件；WPF 用 `ElPinBoxCell` 只读模型 + `ItemsControl` 数据模板触发器呈现活动 / 已填充 / 禁用 / 三档尺寸，WinForms 与 Qt 端原生自绘。
+- **组件级令牌**：`ElKbd*`（9 个）、`ElNoticeBar*`（15 个）、`ElPinBox*`（14 个）全部加入 `ElComponentTokens.cs` 并导出到 `tokens.json`。
+- **Demo 与测试**：WPF 新增「新增 · Kbd / NoticeBar / PinBox」页（截图 `137-new-components-light.png` / `138-new-components-dark.png`）；WinForms 新增「新增 · Kbd / NoticeBar / PinBox」页（`wf-43-new-components-light.png` / `wf-44-new-components-dark.png`）；ElQT 杂项页与 QtCpp 更多组件页加入三项演示；QtCpp 新增 `newBasicWidgets` 行为测试。
+- **测试**：WPF +13（`ElKbdTests` / `ElNoticeBarTests` / `ElPinBoxTests`）、WinForms +4、ElQT +4（`test_new_widgets.py`）、QtCpp +1 个测试函数，全量测试 WPF 1089 / WinForms 398 × 2 / DiaryDemo 38 / MCP 13 / ElQT 124 / QtCpp 36 个测试函数；覆盖对照 121/121（`docs/COVERAGE.md`、`docs/COVERAGE-QTCPP.md`）。
+
 ## [未发布] · 四套风格主题与主题页细节强化（2026-12-31）
 
 > 参考其他主流组件库与设计系统的风格差异，补充第 10–13 套内置主题，并强化主题页的视觉预览与当前态反馈；无破坏性变更。

@@ -13,6 +13,7 @@ class QDragEnterEvent;
 class QDragMoveEvent;
 class QDropEvent;
 class QLineEdit;
+class QFocusEvent;
 class QMouseEvent;
 class QPlainTextEdit;
 
@@ -677,6 +678,46 @@ private:
     QList<ElModelPickerItem> m_models;
     int m_currentIndex = 0;
     mutable QPointer<QWidget> m_popup;
+};
+
+/** @brief PIN / 验证码分格输入框（对应 ElPinBox）。 */
+class ElPinBox : public ElWidget {
+    Q_OBJECT
+public:
+    explicit ElPinBox(const QString& value = QString(), int length = 6, QWidget* parent = nullptr);
+    int length() const { return m_length; }
+    void setLength(int length);
+    QString value() const { return m_value; }
+    void setValue(const QString& value);
+    bool isMask() const { return m_mask; }
+    void setMask(bool mask);
+    void inputText(const QString& text);
+    QSize sizeHint() const override;
+
+signals:
+    /** @brief 输入值变化。 */
+    void valueChanged(const QString& value);
+    /** @brief 输入值达到 length 位。 */
+    void completed(const QString& value);
+
+protected:
+    void paintContent(QPainter* painter) override;
+    void keyPressEvent(QKeyEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void focusInEvent(QFocusEvent* event) override;
+    void focusOutEvent(QFocusEvent* event) override;
+
+private:
+    QString sanitize(const QString& raw) const;
+    void setValueInternal(const QString& next, bool keepActive);
+    double cellWidth() const;
+    double cellHeight() const;
+    double cellGap() const;
+
+    int m_length = 6;
+    QString m_value;
+    bool m_mask = false;
+    int m_activeIndex = 0;
 };
 
 } // namespace ElPlus

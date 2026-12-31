@@ -1089,3 +1089,46 @@ override ElPlus.WinForms.ElIcon.OnHandleDestroyed(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElIcon.OnThemeChanged() -> void
 override ElPlus.WinForms.ElIcon.OnVisibleChanged(System.EventArgs! e) -> void
 override ElPlus.WinForms.ElIcon.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElNoticeBar.Close -> System.EventHandler?
+ElPlus.WinForms.ElPinBox.ValueChanged -> System.EventHandler?
+ElPlus.WinForms.ElPinBox.Completed -> System.EventHandler?
+ElPlus.WinForms.ElNoticeBar
+ElPlus.WinForms.ElPinBox
+ElPlus.WinForms.ElKbd
+ElPlus.WinForms.ElKbd.ElKbd() -> void
+ElPlus.WinForms.ElKbd.Text.get -> string!
+ElPlus.WinForms.ElKbd.Text.set -> void
+override ElPlus.WinForms.ElKbd.GetPreferredSize(System.Drawing.Size proposedSize) -> System.Drawing.Size
+override ElPlus.WinForms.ElKbd.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElKbd.OnThemeChanged() -> void
+override ElPlus.WinForms.ElKbd.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElKbd.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElNoticeBar.ElNoticeBar() -> void
+ElPlus.WinForms.ElNoticeBar.Text.get -> string?
+ElPlus.WinForms.ElNoticeBar.Text.set -> void
+ElPlus.WinForms.ElNoticeBar.Type.get -> ElPlus.WinForms.ElAlertType
+ElPlus.WinForms.ElNoticeBar.Type.set -> void
+ElPlus.WinForms.ElNoticeBar.ShowIcon.get -> bool
+ElPlus.WinForms.ElNoticeBar.ShowIcon.set -> void
+ElPlus.WinForms.ElNoticeBar.Closable.set -> void
+override ElPlus.WinForms.ElNoticeBar.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElNoticeBar.OnControlSizeChanged() -> void
+ElPlus.WinForms.ElNoticeBar.Closable.get -> bool
+override ElPlus.WinForms.ElNoticeBar.OnThemeChanged() -> void
+override ElPlus.WinForms.ElNoticeBar.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+ElPlus.WinForms.ElPinBox.ElPinBox() -> void
+ElPlus.WinForms.ElPinBox.Length.get -> int
+ElPlus.WinForms.ElPinBox.Length.set -> void
+ElPlus.WinForms.ElPinBox.Value.get -> string!
+ElPlus.WinForms.ElPinBox.Value.set -> void
+ElPlus.WinForms.ElPinBox.Mask.get -> bool
+ElPlus.WinForms.ElPinBox.Mask.set -> void
+override ElPlus.WinForms.ElNoticeBar.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void
+ElPlus.WinForms.ElPinBox.InputText(string? text) -> void
+override ElPlus.WinForms.ElPinBox.OnControlSizeChanged() -> void
+override ElPlus.WinForms.ElPinBox.OnHandleCreated(System.EventArgs! e) -> void
+override ElPlus.WinForms.ElPinBox.OnKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override ElPlus.WinForms.ElPinBox.OnThemeChanged() -> void
+override ElPlus.WinForms.ElPinBox.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override ElPlus.WinForms.ElPinBox.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override ElPlus.WinForms.ElPinBox.Render(System.Drawing.Graphics! g, ElPlus.WinForms.ElWinTheme! theme, System.Drawing.RectangleF bounds) -> void

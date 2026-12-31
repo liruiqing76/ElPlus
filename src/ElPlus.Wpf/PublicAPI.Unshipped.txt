@@ -963,3 +963,68 @@ static ElPlus.ElThemes.Material.get -> ElPlus.ElThemeDefinition!
 static ElPlus.ElThemes.Carbon.get -> ElPlus.ElThemeDefinition!
 static ElPlus.ElThemes.Nord.get -> ElPlus.ElThemeDefinition!
 static ElPlus.ElThemes.Catppuccin.get -> ElPlus.ElThemeDefinition!
+const ElPlus.ElKbd.PartRoot = "PART_Root" -> string!
+const ElPlus.ElKbd.PartText = "PART_Text" -> string!
+static readonly ElPlus.ElKbd.TextProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElKbd.SizeProperty -> System.Windows.DependencyProperty!
+ElPlus.ElKbd
+ElPlus.ElKbd.ElKbd() -> void
+const ElPlus.ElNoticeBar.PartIcon = "PART_Icon" -> string!
+const ElPlus.ElNoticeBar.PartText = "PART_Text" -> string!
+const ElPlus.ElNoticeBar.PartRoot = "PART_Root" -> string!
+const ElPlus.ElNoticeBar.PartClose = "PART_Close" -> string!
+static readonly ElPlus.ElNoticeBar.ClosableProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElNoticeBar.SizeProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElNoticeBar.CloseEvent -> System.Windows.RoutedEvent!
+static readonly ElPlus.ElNoticeBar.TypeProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElNoticeBar.ShowIconProperty -> System.Windows.DependencyProperty!
+ElPlus.ElNoticeBar.Close -> System.Windows.RoutedEventHandler!
+static readonly ElPlus.ElNoticeBar.TextProperty -> System.Windows.DependencyProperty!
+ElPlus.ElNoticeBar
+ElPlus.ElNoticeBar.ElNoticeBar() -> void
+const ElPlus.ElPinBox.MinLength = 1 -> int
+const ElPlus.ElPinBox.PartCells = "PART_Cells" -> string!
+const ElPlus.ElPinBox.MaxLength = 12 -> int
+static readonly ElPlus.ElPinBox.MaskProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPinBox.SizeProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPinBox.LengthProperty -> System.Windows.DependencyProperty!
+static readonly ElPlus.ElPinBox.ValueProperty -> System.Windows.DependencyProperty!
+ElPlus.ElPinBox.Completed -> System.EventHandler?
+ElPlus.ElPinBox.ValueChanged -> System.EventHandler?
+ElPlus.ElPinBoxCell
+ElPlus.ElPinBox
+ElPlus.ElKbd.Text.set -> void
+ElPlus.ElKbd.Text.get -> string!
+ElPlus.ElKbd.Size.get -> ElPlus.ElSize?
+ElPlus.ElKbd.Size.set -> void
+override ElPlus.ElKbd.OnApplyTemplate() -> void
+ElPlus.ElNoticeBar.Text.get -> string?
+ElPlus.ElNoticeBar.Type.set -> void
+ElPlus.ElNoticeBar.Text.set -> void
+ElPlus.ElNoticeBar.ShowIcon.get -> bool
+ElPlus.ElNoticeBar.Closable.get -> bool
+ElPlus.ElNoticeBar.Closable.set -> void
+ElPlus.ElNoticeBar.Type.get -> ElPlus.ElAlertType
+ElPlus.ElNoticeBar.Size.get -> ElPlus.ElSize?
+ElPlus.ElNoticeBar.ShowIcon.set -> void
+ElPlus.ElNoticeBar.Size.set -> void
+override ElPlus.ElNoticeBar.OnApplyTemplate() -> void
+ElPlus.ElPinBoxCell.Index.get -> int
+ElPlus.ElPinBoxCell.DisplayText.get -> string!
+ElPlus.ElPinBoxCell.IsFilled.get -> bool
+ElPlus.ElPinBoxCell.IsActive.get -> bool
+ElPlus.ElPinBox.Length.get -> int
+ElPlus.ElPinBox.ElPinBox() -> void
+ElPlus.ElPinBox.Length.set -> void
+ElPlus.ElPinBox.Value.set -> void
+ElPlus.ElPinBox.Mask.get -> bool
+ElPlus.ElPinBox.Value.get -> string!
+ElPlus.ElPinBox.Mask.set -> void
+ElPlus.ElPinBox.Size.set -> void
+ElPlus.ElPinBox.Size.get -> ElPlus.ElSize?
+ElPlus.ElPinBox.Cells.get -> System.Collections.ObjectModel.ReadOnlyObservableCollection<ElPlus.ElPinBoxCell!>!
+ElPlus.ElPinBox.InputText(string? text) -> void
+override ElPlus.ElPinBox.OnApplyTemplate() -> void
+override ElPlus.ElPinBox.OnTextInput(System.Windows.Input.TextCompositionEventArgs! e) -> void
+override ElPlus.ElPinBox.OnKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+override ElPlus.ElPinBox.OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs! e) -> void

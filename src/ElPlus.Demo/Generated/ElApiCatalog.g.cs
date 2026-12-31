@@ -782,6 +782,14 @@ public static class ElApiCatalog
             new("ai", "AI · 提示词 / 推理轨迹"),
             new("extras", "扩展 · Popconfirm / Anchor 等"),
         }),
+        new("ElKbd", "Element Plus 风格键盘按键（keycap）。用法：<el:ElKbd Text=\"Ctrl\" />。 对应用户习惯的快捷键展示：键帽通过 PART_Root 的边框与底部加厚描边模拟按键厚度， 字体使用等宽字体令牌；尺寸走 Size 或祖先的 SizeProperty，三档高度 18 / 22 / 26。", new ElApiMember[]
+        {
+            new("Size", "属性", "控件尺寸；null 表示继承 ElSizeScope 作用域，默认 null。"),
+            new("Text", "属性", "按键文本，默认空字符串。"),
+        }, new ElApiDemoPage[]
+        {
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
+        }),
         new("ElLedLabel", "LED 指示灯 + 状态文本（工业小件）：圆点灯亮灭 + 右侧单行文本。 灯色默认走语义色（点亮为成功色、熄灭为中性填充），可用 LedColor 覆盖； 点亮时在圆点外加一圈同色半透明光晕。", new ElApiMember[]
         {
             new("LedColor", "属性", "灯色覆盖；null（默认）时点亮走成功色、熄灭走中性填充。"),
@@ -871,6 +879,18 @@ public static class ElApiCatalog
         {
             new("ai-m3", "AI · 产物 / 计划 / 用量"),
         }),
+        new("ElNoticeBar", "Element Plus 风格公告条（notice bar）。用法：<el:ElNoticeBar Text=\"系统将于 22:00 维护\" Type=\"Warning\" Closable=\"True\" />。 与 ElAlert 的区别：公告条是单行顶部 / 行内通告，固定单行高度（三档 24 / 32 / 40）， 支持 ShowIcon、Closable 与类型语义色；点击关闭按钮触发冒泡的 Close 事件并把自身折叠， 与 ElAlert 保持一致。颜色全部由 XAML 样式触发器按 ElAlertType 映射到语义令牌。", new ElApiMember[]
+        {
+            new("Close", "事件", "关闭按钮被点击时触发（冒泡）；随后控件自身折叠为 Collapsed。"),
+            new("Closable", "属性", "是否显示关闭按钮，默认 false。"),
+            new("ShowIcon", "属性", "是否显示类型图标，默认 true。"),
+            new("Size", "属性", "控件尺寸；null 表示继承 ElSizeScope 作用域，默认 null。"),
+            new("Text", "属性", "公告文本，默认 null。"),
+            new("Type", "属性", "公告类型（配色与图标），默认 Info。"),
+        }, new ElApiDemoPage[]
+        {
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
+        }),
         new("ElNotificationCenter", "通知中心：持久化消息列表（区别于瞬时 ElNotification）。", new ElApiMember[]
         {
             new("EmptyText", "属性", "空状态文本，默认取 ElLocale 文案（中文为“暂无通知”）。"),
@@ -931,6 +951,16 @@ public static class ElApiCatalog
         }, new ElApiDemoPage[]
         {
             new("chart", "图表 · 柱 / 饼 / 雷达"),
+        }),
+        new("ElPinBox", "Element Plus 风格 PIN / 验证码分格输入框。用法：<el:ElPinBox Length=\"6\" Mask=\"True\" />。 仅接受数字字符，Value 会被规范化（去除非数字并截断到 Length）； 支持键盘数字输入、退格 / 删除、左右 / Home / End 移动活动格与多字符粘贴（String）； 输入满 Length 位时触发 Completed，任意值变化触发 ValueChanged。 单元格通过 ElPinBoxCell 集合暴露给模板，活动格 / 已填充 / 掩码状态全部由 XAML 数据触发器完成。", new ElApiMember[]
+        {
+            new("Length", "属性", "分格数量（1–12），默认 6。"),
+            new("Mask", "属性", "是否以圆点掩码显示已输入字符，默认 false。"),
+            new("Size", "属性", "控件尺寸；null 表示继承 ElSizeScope 作用域，默认 null。"),
+            new("Value", "属性", "当前输入值（仅数字，长度不超过 Length），默认空字符串。"),
+        }, new ElApiDemoPage[]
+        {
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
         }),
         new("ElPopconfirm", "气泡确认框，对应 Element Plus 的 el-popconfirm。 用法：<el:ElPopconfirm Title=\"确定删除吗？\" Confirm=\"OnConfirm\"><el:ElButton Content=\"删除\" /></el:ElPopconfirm>。 继承 ElPopover：Title 作为确认提示文案，默认点击触发； 点击确认 / 取消按钮分别触发 Confirm / Cancel 并自动关闭气泡。 浮层统一经 OverlayManager 显示，样式见 Themes/Controls/ElPopconfirm.xaml。", new ElApiMember[]
         {
@@ -1279,6 +1309,7 @@ public static class ElApiCatalog
             new("layout", "组件 · Space / Divider"),
             new("modern", "现代 · 布局 / 富文本 / V2"),
             new("native", "原生 · 窗口 / 系统消息"),
+            new("new", "新增 · Kbd / NoticeBar / PinBox"),
         }),
         new("ElSplitter", "可拖拽分栏面板，对应 Element Plus 的 el-splitter（2.10+）。 用法：<el:ElSplitter><el:ElSplitter.First>左侧</el:ElSplitter.First><el:ElSplitter.Second>右侧</el:ElSplitter.Second></el:ElSplitter>。 通过 Ratio（0~1，双向绑定默认开启）控制两栏占比，拖动中间分隔条实时更新； MinFirst / MinSecond 限制两栏最小像素尺寸；Orientation 切换左右 / 上下。", new ElApiMember[]
         {

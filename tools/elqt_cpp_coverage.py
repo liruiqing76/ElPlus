@@ -4,7 +4,7 @@
 数据来源：
 - WPF：src/ElPlus.Wpf/Controls/El*.cs 中的 public class / record / struct 名称（El*），
   过滤规则与 tools/elqt_coverage.py 保持一致（按基类判定真实控件，排除 10 个模型 / 静态服务），
-  得到 118 个对照控件。
+  得到 121 个对照控件。
 - C++：src/ElPlus.QtCpp/include/ElPlus/*.h 中 class / struct / enum class 定义。
 - Demo：src/ElPlus.QtCpp/demo/DemoPages.cpp 中出现的类名。
 - 测试：tests/test_widgets.cpp（125 工厂渲染）与 tests/test_behavior.cpp（行为测试）。
@@ -141,7 +141,7 @@ def main() -> int:
     lines.append("## 说明")
     lines.append("")
     lines.append("- ElPlus.QtCpp 为 Qt 6 C++17 原生自绘实现，令牌 / 语言 / 图标数据复用 `src/ElPlus.Qt/elqt/data`（由 `tools/elqt_export.py` 导出）。")
-    lines.append("- 对照控件按基类判定真实控件（118 个），与 WPF / Python ElQT 口径一致；`ElHeader`、`ElInput`、`ElSidePanel` 等均为真实控件并已纳入统计与渲染测试。")
+    lines.append("- 对照控件按基类判定真实控件（121 个），与 WPF / Python ElQT 口径一致；`ElHeader`、`ElInput`、`ElSidePanel` 等均为真实控件并已纳入统计与渲染测试。")
     lines.append("- “同名类 / 枚举”反映类型存在与渲染覆盖；行为覆盖见 `行为测试引用` 列，不等同于逐属性行为等价。")
     lines.append("- Demo 共 24 页（`src/ElPlus.QtCpp/demo/DemoPages.cpp`），另有独立浮层展示图（`overlay-showcase-*`）。")
     lines.append("- 复现验证：`dotnet` 与 CMake 说明见 `src/ElPlus.QtCpp/README.md`。")

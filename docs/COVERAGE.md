@@ -2,9 +2,9 @@
 
 > 本文件由 `python tools/elqt_coverage.py` 生成，请勿手工修改。
 
-- WPF 控件类（去重，按基类判定真实控件，排除模型 / 静态服务 / EventArgs）：**118**
-- WPF 非控件类型（单列）：**10** 个
-- ElQT 已实现同名类 / 别名：**118**（100%）
+- WPF 控件类（去重，按基类判定真实控件，排除模型 / 静态服务 / EventArgs）：**121**
+- WPF 非控件类型（单列）：**11** 个
+- ElQT 已实现同名类 / 别名：**121**（100%）
 - ElQT 额外提供（含模型 / 静态服务 / 事件参数）：ElAnchorLink, ElBreadcrumbItem, ElCarouselItem, ElChartSeries, ElCollapseItem, ElCommand, ElCommandGroup, ElCommandPaletteExecutedEventArgs, ElCommandPaletteItem, ElDatePickerType, ElDateShortcut, ElDescriptionsItem, ElDropdownItem, ElFormRule, ElFormTrigger, ElFormValidateResult, ElLoading, ElLoadingHandle, ElMentionOption, ElMenuItem, ElMessage, ElMessageBox, ElMessageBoxOptions, ElMessageHandle, ElNotification, ElNotificationHandle, ElNotificationItem, ElOverlay, ElOverlayManager, ElPieSlice, ElRadarSeries, ElSelectOption, ElStep, ElSubMenu, ElTabPane, ElTableColumn, ElTimelineItem, ElTreeNode, ElUploadFile, ElValidationState
 
 ## 已覆盖
@@ -63,6 +63,7 @@
 | ElInput | `ElInput.cs` | `input.py` |
 | ElInputNumber | `ElInputNumber.cs` | `input.py` |
 | ElInputTag | `ElInputTag.cs` | `inputs_extra.py` |
+| ElKbd | `ElKbd.cs` | `typography.py` |
 | ElLedLabel | `ElIndustrial.cs` | `industrial.py` |
 | ElLink | `ElLink.cs` | `typography.py` |
 | ElListBox | `ElListBox.cs` | `misc.py` |
@@ -71,11 +72,13 @@
 | ElMention | `ElMention.cs` | `misc.py` |
 | ElMenu | `ElMenu.cs` | `navigation.py` |
 | ElModelPicker | `ElModelPicker.cs` | `ai_widgets.py` |
+| ElNoticeBar | `ElNoticeBar.cs` | `card.py` |
 | ElNotificationCenter | `ElNotificationCenter.cs` | `misc.py` |
 | ElPagination | `ElPagination.cs` | `navigation.py` |
 | ElParagraph | `ElParagraph.cs` | `typography.py` |
 | ElPathPicker | `ElPathPicker.cs` | `misc.py` |
 | ElPieChart | `ElPieChart.cs` | `charts.py` |
+| ElPinBox | `ElPinBox.cs` | `input.py` |
 | ElPopconfirm | `ElPopconfirm.cs` | `overlay.py` |
 | ElPopover | `ElPopover.cs` | `overlay.py` |
 | ElProgress | `ElProgress.cs` | `progress.py` |

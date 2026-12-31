@@ -72,7 +72,7 @@ public class DemoDeliveryTests
         Assert.DoesNotContain("ElPlus 1.0.0", text);
         Assert.DoesNotContain("M6 · 交付与稳定化", text);
         Assert.Contains("v1.4.0 · 全端组件库", text);
-        Assert.Contains("118 控件 · 13 主题 · 8 语言", text);
+        Assert.Contains("121 控件 · 13 主题 · 8 语言", text);
         Assert.Contains("293 图标", text);
         Assert.Contains("ElPlus 1.4.0", text);
 

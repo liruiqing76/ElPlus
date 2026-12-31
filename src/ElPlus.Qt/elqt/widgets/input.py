@@ -1091,3 +1091,234 @@ class ElInputNumber(ElWidget):
             event.accept()
             return
         super().keyPressEvent(event)
+
+
+class ElPinBox(ElWidget):
+    """PIN / 验证码分格输入框（对应 ``ElPinBox``）。
+
+    仅接受数字字符；支持键盘数字输入、退格 / 删除、左右 / Home / End 移动活动格与
+    ``input_text`` 多字符输入；输入满 ``length`` 位时触发 ``completed``。
+    """
+
+    def __init__(
+        self,
+        value: str = "",
+        *,
+        length: int = 6,
+        mask: bool = False,
+        size=None,
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.value_changed = ElSignal()
+        self.completed = ElSignal()
+        self._length = max(1, min(12, int(length)))
+        self._value = ""
+        self._mask = bool(mask)
+        self._active_index = 0
+        if size is not None:
+            self.el_size = size
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setCursor(Qt.CursorShape.IBeamCursor)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        if value:
+            self.value = value
+
+    @property
+    def length(self) -> int:
+        return self._length
+
+    @length.setter
+    def length(self, value: int) -> None:
+        normalized = max(1, min(12, int(value)))
+        if normalized == self._length:
+            return
+        self._length = normalized
+        if len(self._value) > self._length:
+            self._set_value(self._value[: self._length], keep_active=False)
+        self._active_index = min(self._active_index, self._length - 1)
+        self._refresh()
+
+    @property
+    def value(self) -> str:
+        return self._value
+
+    @value.setter
+    def value(self, value: str) -> None:
+        self._set_value(self._sanitize(value), keep_active=False)
+        self._refresh()
+
+    @property
+    def mask(self) -> bool:
+        return self._mask
+
+    @mask.setter
+    def mask(self, value: bool) -> None:
+        self._mask = bool(value)
+        self._refresh()
+
+    def input_text(self, text: str) -> None:
+        """输入一段文本（仅保留数字字符，非数字忽略）。"""
+        if not self.isEnabled() or not text:
+            return
+        digits = "".join(ch for ch in str(text) if ch.isdigit())
+        if not digits:
+            return
+        chars = list(self._value)
+        position = min(self._active_index, len(chars))
+        for ch in digits:
+            if position >= self._length:
+                break
+            if position < len(chars):
+                chars[position] = ch
+            else:
+                chars.append(ch)
+            position += 1
+        self._set_value("".join(chars), keep_active=True)
+        self._active_index = max(0, min(position, self._length - 1))
+        self._refresh()
+
+    def _sanitize(self, raw) -> str:
+        text = "" if raw is None else str(raw)
+        digits = [ch for ch in text if ch.isdigit()]
+        return "".join(digits[: self._length])
+
+    def _set_value(self, next_value: str, *, keep_active: bool) -> None:
+        if next_value == self._value:
+            if not keep_active:
+                self._active_index = min(len(self._value), self._length - 1)
+            return
+        previous = self._value
+        self._value = next_value
+        if not keep_active:
+            self._active_index = min(len(self._value), self._length - 1)
+        self.update()
+        self.value_changed.emit(self._value)
+        if len(self._value) == self._length and len(previous) != self._length:
+            self.completed.emit(self._value)
+
+    def _metrics(self):
+        variant = self.size_variant
+        cell_w = float(self.token(f"ElPinBoxCellWidth{variant}"))
+        cell_h = float(self.token(f"ElPinBoxCellHeight{variant}"))
+        gap = float(self.token(f"ElPinBoxCellGap{variant}")[2])
+        font = self.make_font(f"ElPinBoxFontSize{variant}", 500)
+        return cell_w, cell_h, gap, font
+
+    def _cell_rects(self):
+        cell_w, cell_h, gap, _font = self._metrics()
+        top = (self.height() - cell_h) / 2.0
+        return [
+            QRectF(i * (cell_w + gap), top, cell_w, cell_h) for i in range(self._length)
+        ]
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        cell_w, cell_h, gap, _font = self._metrics()
+        width = self._length * cell_w + max(0, self._length - 1) * gap
+        return QSize(int(round(width)), int(round(cell_h)))
+
+    def paint_content(self, painter) -> None:
+        cell_w, cell_h, _gap, font = self._metrics()
+        radius = float(self.token("ElPinBoxRadius"))
+        border_w = float(self.token("ElPinBoxBorderWidth")[0])
+        active_w = float(self.token("ElPinBoxActiveBorderWidth")[0])
+        disabled = not self.isEnabled()
+        focused = self.hasFocus() and not disabled
+        for index, rect in enumerate(self._cell_rects()):
+            filled = index < len(self._value)
+            active = index == self._active_index
+            bg = self.color("DisabledBg") if disabled else self.color("BgBase")
+            if disabled:
+                border = self.color("DisabledBorder")
+            elif active:
+                border = self.color("Primary")
+            elif filled:
+                border = self.color("PrimaryLight5")
+            else:
+                border = self.color("Border")
+            fg = self.color("DisabledText") if disabled else self.color("TextPrimary")
+            paint_box(
+                painter,
+                rect,
+                bg=bg,
+                border=border,
+                border_width=active_w if (active and focused) else border_w,
+                radius=radius,
+            )
+            if filled:
+                display = "●" if self._mask else self._value[index]
+                draw_text(
+                    painter,
+                    rect,
+                    display,
+                    font,
+                    fg,
+                    align=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter,
+                )
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if not self.isEnabled():
+            super().keyPressEvent(event)
+            return
+        key = event.key()
+        if key == Qt.Key.Key_Backspace:
+            if self._value:
+                self._set_value(self._value[:-1], keep_active=True)
+                self._active_index = min(len(self._value), self._length - 1)
+                self._refresh()
+            event.accept()
+            return
+        if key == Qt.Key.Key_Delete:
+            if self._value:
+                index = min(self._active_index, len(self._value) - 1)
+                self._set_value(self._value[:index] + self._value[index + 1 :], keep_active=True)
+                self._active_index = max(0, min(index, self._length - 1))
+                self._refresh()
+            event.accept()
+            return
+        if key == Qt.Key.Key_Left:
+            self._active_index = max(0, self._active_index - 1)
+            self._refresh()
+            event.accept()
+            return
+        if key == Qt.Key.Key_Right:
+            self._active_index = min(self._length - 1, self._active_index + 1)
+            self._refresh()
+            event.accept()
+            return
+        if key == Qt.Key.Key_Home:
+            self._active_index = 0
+            self._refresh()
+            event.accept()
+            return
+        if key == Qt.Key.Key_End:
+            self._active_index = min(len(self._value), self._length - 1)
+            self._refresh()
+            event.accept()
+            return
+        text = event.text()
+        if text and any(ch.isdigit() for ch in text):
+            self.input_text(text)
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        if event.button() == Qt.MouseButton.LeftButton and self.isEnabled():
+            self.setFocus()
+            cell_w, cell_h, gap, _font = self._metrics()
+            x = event.position().x()
+            index = int(x // (cell_w + gap)) if (cell_w + gap) > 0 else 0
+            self._active_index = max(0, min(index, self._length - 1))
+            self.update()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def focusInEvent(self, event) -> None:  # noqa: N802
+        super().focusInEvent(event)
+        self.update()
+
+    def focusOutEvent(self, event) -> None:  # noqa: N802
+        super().focusOutEvent(event)
+        self.update()

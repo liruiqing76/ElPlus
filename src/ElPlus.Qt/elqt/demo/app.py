@@ -99,14 +99,14 @@ def build_overview_page() -> Page:
     page.add(
         ElParagraph(
             "PySide6 自绘 · 与 WPF / WinForms / QtCpp 同源令牌 / 主题 / 图标 / 语言包 · "
-            "118 个真实控件 · 15 页 Demo"
+            "121 个真实控件 · 15 页 Demo"
         )
     )
 
     card = page.add_section("概览统计")
     row = ElRow(gutter=12)
     for value, title, suffix in [
-        (118, "控件覆盖", " 个"),
+        (121, "控件覆盖", " 个"),
         (13, "内置主题", " 套"),
         (8, "语言包", " 种"),
         (293, "图标", " 枚"),
@@ -863,6 +863,39 @@ def build_misc_page() -> Page:
             ElScrollbar,
             ElWatermark,
         )
+        from ..widgets import ElKbd, ElNoticeBar, ElPinBox
+
+        card = page.add_section("新增组件 · Kbd / NoticeBar / PinBox")
+        kbd_row = ElHBox()
+        for kbd in (
+            ElKbd("Ctrl"),
+            ElKbd("Shift"),
+            ElKbd("P"),
+            ElKbd("Small", size="Small"),
+            ElKbd("Large", size="Large"),
+        ):
+            kbd_row.add_widget(kbd)
+        card.add(kbd_row)
+        card.add(
+            ElNoticeBar(
+                "系统将于今晚 22:00 进行例行维护，预计持续 30 分钟。",
+                notice_type="Warning",
+                closable=True,
+            )
+        )
+        card.add(
+            ElNoticeBar(
+                "版本 v1.4.0 已发布：新增 PinBox / NoticeBar / Kbd 三个组件。",
+                notice_type="Success",
+            )
+        )
+        pin_row = ElHBox()
+        pin = ElPinBox(length=6, value="12")
+        pin_row.add_widget(pin)
+        pin_row.add_widget(ElPinBox(length=4, mask=True, value="2026"))
+        pin_row.add_widget(ElPinBox(length=4, size="Small", value="2026"))
+        pin_row.add_widget(ElPinBox(length=4, size="Large"))
+        card.add(pin_row)
 
         card = page.add_section("列表与通知中心")
         row = ElHBox()
