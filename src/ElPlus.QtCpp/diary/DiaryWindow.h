@@ -33,7 +33,7 @@ public:
     explicit DiaryWindow(QWidget* parent = nullptr);
     ~DiaryWindow() override;
 
-    /** @brief 加载 `.edf` 日记本；加密文件需传 password。不存在时按 createIfMissing 决定是否创建示例数据。 */
+    /** @brief 加载 SQLite 日记本（`.db`，兼容读取旧版 `.edf` 文本格式）；加密文件需传 password。不存在时按 createIfMissing 决定是否创建示例数据。 */
     bool loadNotebook(const QString& path, bool createIfMissing = true,
                       const QString& password = QString());
     /** @brief 新建空白日记本并保存到当前路径。 */
@@ -123,7 +123,7 @@ public:
                     int repeat = 0, int remindMinutes = 0);
     /** @brief 备份当前日记本；返回备份路径。 */
     QString backupNow();
-    /** @brief 合并另一个 `.edf` 文件到当前日记本。 */
+    /** @brief 合并另一个 SQLite 日记本文件（`.db`）到当前日记本。 */
     int mergeNotebookFile(const QString& path, const QString& password = QString());
     /** @brief 按年份导出分卷到目录；返回生成文件列表。 */
     QStringList splitNotebook(const QString& directory);

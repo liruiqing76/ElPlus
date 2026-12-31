@@ -83,7 +83,7 @@ struct DiaryTodoItem {
  * @brief 日记本数据与业务规则（与界面无关，便于单元测试）。
  *
  * 负责条目的增删改查、按年 / 月 / 日分组、标签统计、关键词搜索（支持空格多词与 `|` 或匹配）、
- * 附件与日历备忘、Markdown 互转、加密存储（`ELDIARY-EDF 1` 明文 / `ELDIARY-EDF 2` 加密）、
+ * 附件与日历备忘、Markdown 互转、SQLite 存储（`.db`，可选字段级加密，兼容读取旧版 `ELDIARY-EDF 1/2` 文本格式）、
  * 备份、合并 / 分卷、统计与导入导出。
  */
 class DiaryNotebook {
@@ -97,20 +97,20 @@ public:
     /** @brief 创建与 eDiary 欢迎页一致的示例日记本（32 篇：2023=19、2024=4、2025=7、2026=2）。 */
     static DiaryNotebook createSample();
 
-    /** @brief 从 `.edf` 文件加载；加密文件需提供 password。失败返回 false 并写入 error。 */
+    /** @brief 从 SQLite `.db` 文件加载（兼容旧版 `.edf` 文本格式）；加密文件需提供 password。失败返回 false 并写入 error。 */
     static bool loadFromFile(const QString& path, DiaryNotebook* out, QString* error = nullptr,
                              const QString& password = QString());
-    /** @brief 保存到 `.edf` 文件；password 非空时写入加密格式。失败返回 false 并写入 error。 */
+    /** @brief 保存到 SQLite `.db` 文件；password 非空时对敏感字段加密后写入。失败返回 false 并写入 error。 */
     bool saveToFile(const QString& path, QString* error = nullptr,
                     const QString& password = QString()) const;
-    /** @brief 判断文件是否为加密格式（`ELDIARY-EDF 2`）。 */
+    /** @brief 判断文件是否需要密码（SQLite 加密标记或旧版 `ELDIARY-EDF 2`）。 */
     static bool isEncryptedFile(const QString& path);
     /** @brief 判断文件是否需要密码才能读取。 */
     static bool needsPassword(const QString& path) { return isEncryptedFile(path); }
 
-    /** @brief 序列化为 `.edf` 文本；password 非空时输出加密格式。 */
+    /** @brief 序列化为旧版 `ELDIARY-EDF` 文本快照（兼容 / 导入导出用）；password 非空时输出加密文本。 */
     static QString serialize(const DiaryNotebook& notebook, const QString& password = QString());
-    /** @brief 从 `.edf` 文本反序列化；兼容无文件头的纯 JSON 与加密格式。 */
+    /** @brief 从旧版文本快照反序列化；兼容无文件头的纯 JSON 与加密格式。 */
     static bool deserialize(const QString& text, DiaryNotebook* out, QString* error = nullptr,
                             const QString& password = QString());
 

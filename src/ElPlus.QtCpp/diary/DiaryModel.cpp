@@ -15,6 +15,9 @@
 #include <QPdfWriter>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 #include <QTextBlock>
 #include <QTextDocument>
 #include <QTextFragment>
@@ -231,6 +234,339 @@ QString stripBom(const QByteArray& data) {
     return QString::fromUtf8(bytes);
 }
 
+QString sqliteConnectionName() {
+    return QStringLiteral("eldiary-sqlite-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+}
+
+QByteArray encodeSqliteText(const QString& text, const QByteArray& key) {
+    if (key.isEmpty()) return text.toUtf8();
+    return QByteArrayLiteral("E1:") + xorStream(text.toUtf8(), key).toBase64();
+}
+
+QString decodeSqliteText(const QByteArray& raw, const QByteArray& key) {
+    if (key.isEmpty()) return QString::fromUtf8(raw);
+    if (raw.startsWith("E1:")) return QString::fromUtf8(xorStream(QByteArray::fromBase64(raw.mid(3)), key));
+    return QString::fromUtf8(raw);
+}
+
+QString tagsToJsonText(const QStringList& tags) {
+    QJsonArray array;
+    for (const QString& tag : tags) array.append(tag);
+    return QString::fromUtf8(QJsonDocument(array).toJson(QJsonDocument::Compact));
+}
+
+QStringList tagsFromJsonText(const QString& text) {
+    QStringList result;
+    const QJsonDocument document = QJsonDocument::fromJson(text.toUtf8());
+    if (document.isArray()) {
+        for (const QJsonValue& value : document.array()) {
+            const QString tag = value.toString().trimmed();
+            if (!tag.isEmpty() && !result.contains(tag)) result.append(tag);
+        }
+    } else if (!text.trimmed().isEmpty()) {
+        result.append(text.trimmed());
+    }
+    return result;
+}
+
+QDateTime parseStoredDateTime(const QString& text) {
+    QDateTime value = QDateTime::fromString(text, Qt::ISODateWithMs);
+    if (!value.isValid()) value = QDateTime::fromString(text, Qt::ISODate);
+    return value;
+}
+
+bool saveSqliteFile(const QString& path, const DiaryNotebook& notebook, const QString& password,
+                    QString* error) {
+    const QString connectionName = sqliteConnectionName();
+    bool ok = true;
+    QString message;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connectionName);
+        db.setDatabaseName(path);
+        if (!db.open()) {
+            ok = false;
+            message = QStringLiteral("无法打开 SQLite 数据库：%1").arg(db.lastError().text());
+        } else {
+            QSqlQuery query(db);
+            query.exec(QStringLiteral("PRAGMA journal_mode=MEMORY"));
+            query.exec(QStringLiteral("PRAGMA synchronous=FULL"));
+            if (!db.transaction()) {
+                ok = false;
+                message = QStringLiteral("无法开始数据库事务：%1").arg(db.lastError().text());
+            } else {
+                const QStringList schemaStatements = {
+                    QStringLiteral("DROP TABLE IF EXISTS attachments"),
+                    QStringLiteral("DROP TABLE IF EXISTS entries"),
+                    QStringLiteral("DROP TABLE IF EXISTS memos"),
+                    QStringLiteral("DROP TABLE IF EXISTS tags"),
+                    QStringLiteral("DROP TABLE IF EXISTS meta"),
+                    QStringLiteral("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)"),
+                    QStringLiteral("CREATE TABLE entries (id TEXT PRIMARY KEY, ord INTEGER, title TEXT, created TEXT, updated TEXT, html TEXT, markdown INTEGER, tags TEXT, deleted INTEGER, starred INTEGER, document INTEGER)"),
+                    QStringLiteral("CREATE TABLE attachments (id TEXT PRIMARY KEY, entry_id TEXT NOT NULL, ord INTEGER, kind TEXT, name TEXT, target TEXT, created TEXT, size INTEGER)"),
+                    QStringLiteral("CREATE TABLE memos (id TEXT PRIMARY KEY, ord INTEGER, title TEXT, content TEXT, when_text TEXT, repeat INTEGER, remind_minutes INTEGER, enabled INTEGER, done INTEGER)"),
+                    QStringLiteral("CREATE TABLE tags (name TEXT PRIMARY KEY, ord INTEGER)"),
+                    QStringLiteral("CREATE INDEX idx_attachments_entry ON attachments(entry_id)"),
+                };
+                for (const QString& statement : schemaStatements) {
+                    if (!query.exec(statement)) {
+                        ok = false;
+                        message = QStringLiteral("创建数据库表失败：%1").arg(query.lastError().text());
+                        break;
+                    }
+                }
+                QByteArray salt;
+                QByteArray key;
+                QString verifier;
+                if (ok && !password.isEmpty()) {
+                    salt = QUuid::createUuid().toRfc4122();
+                    key = deriveKey(password, salt);
+                    verifier = QString::fromLatin1(
+                        QCryptographicHash::hash(key + QByteArrayLiteral("eldiary-sqlite-verifier"),
+                                                 QCryptographicHash::Sha256).toBase64());
+                }
+                auto insertMeta = [&](const QString& name, const QString& value) {
+                    if (!ok) return;
+                    query.prepare(QStringLiteral("INSERT INTO meta(key,value) VALUES(?,?)"));
+                    query.addBindValue(name);
+                    query.addBindValue(value.isNull() ? QStringLiteral("") : value);
+                    if (!query.exec()) {
+                        ok = false;
+                        message = QStringLiteral("写入元数据失败：%1").arg(query.lastError().text());
+                    }
+                };
+                if (ok) {
+                    insertMeta(QStringLiteral("schema"), QStringLiteral("1"));
+                    insertMeta(QStringLiteral("app"), QStringLiteral("ElDiary"));
+                    insertMeta(QStringLiteral("name"),
+                               QString::fromUtf8(encodeSqliteText(notebook.name.isEmpty() ? QStringLiteral("我的日记本") : notebook.name, key)));
+                    insertMeta(QStringLiteral("encrypted"), password.isEmpty() ? QStringLiteral("0") : QStringLiteral("1"));
+                    insertMeta(QStringLiteral("salt"), QString::fromLatin1(salt.toBase64()));
+                    insertMeta(QStringLiteral("verifier"), verifier);
+                }
+                if (ok) {
+                    QSqlQuery tagInsert(db);
+                    tagInsert.prepare(QStringLiteral("INSERT INTO tags(name,ord) VALUES(?,?)"));
+                    for (int i = 0; i < notebook.tagDefinitions.size(); ++i) {
+                        tagInsert.addBindValue(QString::fromUtf8(encodeSqliteText(notebook.tagDefinitions.at(i), key)));
+                        tagInsert.addBindValue(i);
+                        if (!tagInsert.exec()) {
+                            ok = false;
+                            message = QStringLiteral("写入标签失败：%1").arg(tagInsert.lastError().text());
+                            break;
+                        }
+                    }
+                }
+                if (ok) {
+                    QSqlQuery entryInsert(db);
+                    QSqlQuery attachmentInsert(db);
+                    entryInsert.prepare(QStringLiteral(
+                        "INSERT INTO entries(id,ord,title,created,updated,html,markdown,tags,deleted,starred,document) "
+                        "VALUES(?,?,?,?,?,?,?,?,?,?,?)"));
+                    attachmentInsert.prepare(QStringLiteral(
+                        "INSERT INTO attachments(id,entry_id,ord,kind,name,target,created,size) VALUES(?,?,?,?,?,?,?,?)"));
+                    for (int i = 0; i < notebook.entries.size() && ok; ++i) {
+                        const DiaryEntry& entry = notebook.entries.at(i);
+                        entryInsert.addBindValue(entry.id);
+                        entryInsert.addBindValue(i);
+                        entryInsert.addBindValue(QString::fromUtf8(encodeSqliteText(entry.title, key)));
+                        entryInsert.addBindValue(entry.created.toString(Qt::ISODateWithMs));
+                        entryInsert.addBindValue(entry.updated.toString(Qt::ISODateWithMs));
+                        entryInsert.addBindValue(QString::fromUtf8(encodeSqliteText(entry.html, key)));
+                        entryInsert.addBindValue(entry.markdown ? 1 : 0);
+                        entryInsert.addBindValue(QString::fromUtf8(encodeSqliteText(tagsToJsonText(entry.tags), key)));
+                        entryInsert.addBindValue(entry.deleted ? 1 : 0);
+                        entryInsert.addBindValue(entry.starred ? 1 : 0);
+                        entryInsert.addBindValue(entry.document ? 1 : 0);
+                        if (!entryInsert.exec()) {
+                            ok = false;
+                            message = QStringLiteral("写入日记条目失败：%1").arg(entryInsert.lastError().text());
+                            break;
+                        }
+                        for (int j = 0; j < entry.attachments.size(); ++j) {
+                            const DiaryAttachment& attachment = entry.attachments.at(j);
+                            attachmentInsert.addBindValue(attachment.id);
+                            attachmentInsert.addBindValue(entry.id);
+                            attachmentInsert.addBindValue(j);
+                            attachmentInsert.addBindValue(attachment.kind);
+                            attachmentInsert.addBindValue(QString::fromUtf8(encodeSqliteText(attachment.name, key)));
+                            attachmentInsert.addBindValue(QString::fromUtf8(encodeSqliteText(attachment.target, key)));
+                            attachmentInsert.addBindValue(attachment.created.toString(Qt::ISODateWithMs));
+                            attachmentInsert.addBindValue(attachment.size);
+                            if (!attachmentInsert.exec()) {
+                                ok = false;
+                                message = QStringLiteral("写入附件失败：%1").arg(attachmentInsert.lastError().text());
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (ok) {
+                    QSqlQuery memoInsert(db);
+                    memoInsert.prepare(QStringLiteral(
+                        "INSERT INTO memos(id,ord,title,content,when_text,repeat,remind_minutes,enabled,done) "
+                        "VALUES(?,?,?,?,?,?,?,?,?)"));
+                    for (int i = 0; i < notebook.memos.size() && ok; ++i) {
+                        const DiaryMemo& memo = notebook.memos.at(i);
+                        memoInsert.addBindValue(memo.id);
+                        memoInsert.addBindValue(i);
+                        memoInsert.addBindValue(QString::fromUtf8(encodeSqliteText(memo.title, key)));
+                        memoInsert.addBindValue(QString::fromUtf8(encodeSqliteText(memo.content, key)));
+                        memoInsert.addBindValue(memo.when.toString(Qt::ISODateWithMs));
+                        memoInsert.addBindValue(memo.repeat);
+                        memoInsert.addBindValue(memo.remindMinutes);
+                        memoInsert.addBindValue(memo.enabled ? 1 : 0);
+                        memoInsert.addBindValue(memo.done ? 1 : 0);
+                        if (!memoInsert.exec()) {
+                            ok = false;
+                            message = QStringLiteral("写入备忘失败：%1").arg(memoInsert.lastError().text());
+                        }
+                    }
+                }
+                if (ok) {
+                    if (!db.commit()) {
+                        ok = false;
+                        message = QStringLiteral("提交数据库事务失败：%1").arg(db.lastError().text());
+                    }
+                } else {
+                    db.rollback();
+                }
+            }
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(connectionName);
+    if (!ok && error) *error = message;
+    return ok;
+}
+
+bool loadSqliteFile(const QString& path, DiaryNotebook* out, QString* error, const QString& password) {
+    const QString connectionName = sqliteConnectionName();
+    bool ok = true;
+    QString message;
+    DiaryNotebook notebook;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connectionName);
+        db.setDatabaseName(path);
+        if (!db.open()) {
+            ok = false;
+            message = QStringLiteral("无法打开 SQLite 数据库：%1").arg(db.lastError().text());
+        } else {
+            QHash<QString, QString> meta;
+            QSqlQuery query(db);
+            if (query.exec(QStringLiteral("SELECT key,value FROM meta"))) {
+                while (query.next()) meta.insert(query.value(0).toString(), query.value(1).toString());
+            } else {
+                ok = false;
+                message = QStringLiteral("日记本数据库格式错误：%1").arg(query.lastError().text());
+            }
+            QByteArray key;
+            if (ok && meta.value(QStringLiteral("encrypted")) == QLatin1String("1")) {
+                if (password.isEmpty()) {
+                    ok = false;
+                    message = QStringLiteral("日记本已加密，需要密码");
+                } else {
+                    const QByteArray salt = QByteArray::fromBase64(meta.value(QStringLiteral("salt")).toLatin1());
+                    key = deriveKey(password, salt);
+                    const QString verifier = QString::fromLatin1(
+                        QCryptographicHash::hash(key + QByteArrayLiteral("eldiary-sqlite-verifier"),
+                                                 QCryptographicHash::Sha256).toBase64());
+                    if (verifier != meta.value(QStringLiteral("verifier"))) {
+                        ok = false;
+                        key.clear();
+                        message = QStringLiteral("密码错误或日记本已损坏");
+                    }
+                }
+            }
+            if (ok) {
+                notebook.name = decodeSqliteText(meta.value(QStringLiteral("name")).toUtf8(), key);
+                if (notebook.name.trimmed().isEmpty()) notebook.name = QStringLiteral("我的日记本");
+                notebook.tagDefinitions.clear();
+                if (query.exec(QStringLiteral("SELECT name FROM tags ORDER BY ord"))) {
+                    while (query.next()) {
+                        const QString tag = decodeSqliteText(query.value(0).toByteArray(), key).trimmed();
+                        if (!tag.isEmpty() && !notebook.tagDefinitions.contains(tag)) notebook.tagDefinitions.append(tag);
+                    }
+                }
+                QHash<QString, int> indexById;
+                if (query.exec(QStringLiteral(
+                        "SELECT id,title,created,updated,html,markdown,tags,deleted,starred,document "
+                        "FROM entries ORDER BY ord"))) {
+                    while (query.next()) {
+                        DiaryEntry entry;
+                        entry.id = query.value(0).toString();
+                        if (entry.id.isEmpty()) entry.id = entryId();
+                        entry.title = decodeSqliteText(query.value(1).toByteArray(), key);
+                        entry.created = parseStoredDateTime(query.value(2).toString());
+                        entry.updated = parseStoredDateTime(query.value(3).toString());
+                        if (!entry.created.isValid()) entry.created = QDateTime::currentDateTime();
+                        if (!entry.updated.isValid()) entry.updated = entry.created;
+                        entry.html = decodeSqliteText(query.value(4).toByteArray(), key);
+                        entry.markdown = query.value(5).toInt() != 0;
+                        entry.tags = tagsFromJsonText(decodeSqliteText(query.value(6).toByteArray(), key));
+                        for (const QString& tag : entry.tags) {
+                            if (!notebook.tagDefinitions.contains(tag)) notebook.tagDefinitions.append(tag);
+                        }
+                        entry.deleted = query.value(7).toInt() != 0;
+                        entry.starred = query.value(8).toInt() != 0;
+                        entry.document = query.value(9).toInt() != 0;
+                        indexById.insert(entry.id, notebook.entries.size());
+                        notebook.entries.append(entry);
+                    }
+                }
+                if (query.exec(QStringLiteral(
+                        "SELECT entry_id,id,kind,name,target,created,size FROM attachments ORDER BY entry_id, ord"))) {
+                    while (query.next()) {
+                        const auto found = indexById.constFind(query.value(0).toString());
+                        if (found == indexById.constEnd()) continue;
+                        DiaryAttachment attachment;
+                        attachment.id = query.value(1).toString();
+                        if (attachment.id.isEmpty()) attachment.id = entryId();
+                        attachment.kind = query.value(2).toString();
+                        attachment.name = decodeSqliteText(query.value(3).toByteArray(), key);
+                        attachment.target = decodeSqliteText(query.value(4).toByteArray(), key);
+                        attachment.created = parseStoredDateTime(query.value(5).toString());
+                        attachment.size = query.value(6).toLongLong();
+                        notebook.entries[found.value()].attachments.append(attachment);
+                    }
+                }
+                if (query.exec(QStringLiteral(
+                        "SELECT id,title,content,when_text,repeat,remind_minutes,enabled,done FROM memos ORDER BY ord"))) {
+                    while (query.next()) {
+                        DiaryMemo memo;
+                        memo.id = query.value(0).toString();
+                        if (memo.id.isEmpty()) memo.id = entryId();
+                        memo.title = decodeSqliteText(query.value(1).toByteArray(), key);
+                        memo.content = decodeSqliteText(query.value(2).toByteArray(), key);
+                        memo.when = parseStoredDateTime(query.value(3).toString());
+                        memo.repeat = query.value(4).toInt();
+                        memo.remindMinutes = query.value(5).toInt();
+                        memo.enabled = query.value(6).toInt() != 0;
+                        memo.done = query.value(7).toInt() != 0;
+                        if (memo.when.isValid()) notebook.memos.append(memo);
+                    }
+                }
+            }
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(connectionName);
+    if (!ok) {
+        if (error) *error = message;
+        return false;
+    }
+    if (out == nullptr) return false;
+    *out = notebook;
+    return true;
+}
+
+bool isSqliteDatabase(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const QByteArray head = file.read(16);
+    file.close();
+    return head.startsWith("SQLite format 3");
+}
+
 } // namespace
 
 bool DiaryMemo::occursOn(const QDate& date) const {
@@ -372,12 +708,31 @@ DiaryNotebook DiaryNotebook::createSample() {
 bool DiaryNotebook::isEncryptedFile(const QString& path) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) return false;
-    const QByteArray head = file.readLine(64);
+    const QByteArray head = file.read(64);
+    file.close();
+    if (head.startsWith("SQLite format 3")) {
+        const QString connectionName = sqliteConnectionName();
+        bool encrypted = false;
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connectionName);
+            db.setDatabaseName(path);
+            if (db.open()) {
+                QSqlQuery query(db);
+                if (query.exec(QStringLiteral("SELECT value FROM meta WHERE key='encrypted'")) && query.next()) {
+                    encrypted = query.value(0).toString() == QLatin1String("1");
+                }
+                db.close();
+            }
+        }
+        QSqlDatabase::removeDatabase(connectionName);
+        return encrypted;
+    }
     return head.startsWith(kEncryptedHeader.toUtf8());
 }
 
 bool DiaryNotebook::loadFromFile(const QString& path, DiaryNotebook* out, QString* error,
                                  const QString& password) {
+    if (isSqliteDatabase(path)) return loadSqliteFile(path, out, error, password);
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         if (error) *error = QStringLiteral("无法读取日记本文件：%1").arg(file.errorString());
@@ -389,22 +744,12 @@ bool DiaryNotebook::loadFromFile(const QString& path, DiaryNotebook* out, QStrin
 }
 
 bool DiaryNotebook::saveToFile(const QString& path, QString* error, const QString& password) const {
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly)) {
-        if (error) *error = QStringLiteral("无法写入日记本文件：%1").arg(file.errorString());
+    QFileInfo info(path);
+    if (!info.absolutePath().isEmpty() && !QDir().mkpath(info.absolutePath())) {
+        if (error) *error = QStringLiteral("无法创建目录：%1").arg(info.absolutePath());
         return false;
     }
-    const QByteArray data = serialize(*this, password).toUtf8();
-    if (file.write(data) != data.size()) {
-        if (error) *error = QStringLiteral("写入日记本文件失败：%1").arg(file.errorString());
-        file.cancelWriting();
-        return false;
-    }
-    if (!file.commit()) {
-        if (error) *error = QStringLiteral("保存日记本文件失败：%1").arg(file.errorString());
-        return false;
-    }
-    return true;
+    return saveSqliteFile(path, *this, password, error);
 }
 
 QString DiaryNotebook::serialize(const DiaryNotebook& notebook, const QString& password) {
@@ -1634,7 +1979,7 @@ QStringList DiaryNotebook::splitByYear(const QString& directory, QString* error)
         for (const DiaryMemo& memo : memos) {
             if (memo.when.date().year() == year) part.memos.append(memo);
         }
-        const QString path = dir.filePath(QStringLiteral("%1-%2.edf").arg(name).arg(year));
+        const QString path = dir.filePath(QStringLiteral("%1-%2.db").arg(name).arg(year));
         QString saveError;
         if (!part.saveToFile(path, &saveError)) {
             if (error) *error = saveError;

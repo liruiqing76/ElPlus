@@ -683,7 +683,7 @@ void DiarySyncPage::paintContent(QPainter* painter) {
                      QStringLiteral("本地优先 + 文件夹同步"), pageFont(15, 600), elColor(skin.panelText),
                      int(Qt::AlignLeft | Qt::AlignVCenter));
     ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 50, card.width() - 40, 20),
-                     QStringLiteral("数据保存在本地 .edf 文件；可选择一个同步文件夹（网盘映射目录或共享目录）合并同步。"),
+                     QStringLiteral("数据保存在本地 SQLite 数据库（.db）；可选择一个同步文件夹（网盘映射目录或共享目录）合并同步。"),
                      pageFont(12), elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
     ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 84, card.width() - 40, 20),
                      QStringLiteral("数据文件：%1").arg(m_dataPath), pageFont(11),
@@ -692,7 +692,7 @@ void DiarySyncPage::paintContent(QPainter* painter) {
                      QStringLiteral("同步文件夹：%1").arg(m_syncFolder.isEmpty() ? QStringLiteral("未设置") : m_syncFolder),
                      pageFont(11), elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter), true);
     const QStringList steps = {
-        QStringLiteral("同步方式：读取对方 .edf 并按条目 id 合并（较新的 updated 覆盖旧版本）"),
+        QStringLiteral("同步方式：读取对方 .db（SQLite）并按条目 id 合并（较新的 updated 覆盖旧版本）"),
         QStringLiteral("冲突处理：同一篇两条都修改时保留较新版本，旧版本可在备份中找回"),
         QStringLiteral("自动同步：%1；上次同步：%2").arg(m_autoSync ? QStringLiteral("已开启（每 10 分钟）") : QStringLiteral("未开启"), m_lastSync),
         QStringLiteral("状态：%1").arg(m_status),
@@ -876,7 +876,7 @@ void DiarySettingsPage::paintContent(QPainter* painter) {
     ElPlus::drawText(painter, QRectF(28, 372, width() - 56, 22), QStringLiteral("安全与同步"), pageFont(14, 600),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
     ElPlus::drawText(painter, QRectF(352, 404, width() - 380, 24),
-                     QStringLiteral("加密状态：%1").arg(m_passwordEnabled ? QStringLiteral("已启用（ELDIARY-EDF 2 加密存储）") : QStringLiteral("未启用")),
+                     QStringLiteral("加密状态：%1").arg(m_passwordEnabled ? QStringLiteral("已启用（SQLite 字段级加密存储）") : QStringLiteral("未启用")),
                      pageFont(12), elColor(m_passwordEnabled ? skin.accent : skin.panelMuted),
                      int(Qt::AlignLeft | Qt::AlignVCenter), true);
     ElPlus::drawText(painter, QRectF(28, 450, width() - 56, 20),
@@ -970,7 +970,7 @@ void DiaryAccountPage::paintContent(QPainter* painter) {
         : QStringLiteral("%1 KB").arg(m_fileSize / 1024.0, 0, 'f', 1);
     const QStringList values = {QString::number(total), QString::number(docs), QString::number(words),
                                 QString::number(starred), QString::number(deleted),
-                                m_encrypted ? QStringLiteral("已加密（ELDIARY-EDF 2）") : QStringLiteral("未加密"),
+                                m_encrypted ? QStringLiteral("已加密（字段级加密）") : QStringLiteral("未加密"),
                                 sizeText, m_dataPath};
     for (int i = 0; i < labels.size(); ++i) {
         const double y = card.top() + 106 + i * 32;

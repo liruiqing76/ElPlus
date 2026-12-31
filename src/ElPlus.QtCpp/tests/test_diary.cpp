@@ -106,16 +106,34 @@ void TestDiary::serializeAndFileRoundTrip() {
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
     QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
+    {
+        QFile databaseFile(path);
+        QVERIFY(databaseFile.open(QIODevice::ReadOnly));
+        QVERIFY(databaseFile.read(16).startsWith("SQLite format 3"));
+    }
     DiaryNotebook loaded;
     QVERIFY2(DiaryNotebook::loadFromFile(path, &loaded, &error), qPrintable(error));
     QCOMPARE(loaded.entries.size(), notebook.entries.size());
+    QCOMPARE(loaded.entries.first().title, notebook.entries.first().title);
+    QCOMPARE(loaded.entries.first().tags, notebook.entries.first().tags);
+
+    // 兼容读取旧版 ELDIARY-EDF 文本格式。
+    const QString legacyPath = QDir(dir.path()).filePath(QStringLiteral("legacy.edf"));
+    {
+        QFile legacyFile(legacyPath);
+        QVERIFY(legacyFile.open(QIODevice::WriteOnly));
+        legacyFile.write(DiaryNotebook::serialize(notebook).toUtf8());
+    }
+    DiaryNotebook legacyLoaded;
+    QVERIFY2(DiaryNotebook::loadFromFile(legacyPath, &legacyLoaded, &error), qPrintable(error));
+    QCOMPARE(legacyLoaded.entries.size(), notebook.entries.size());
 
     DiaryNotebook broken;
     QVERIFY(!DiaryNotebook::deserialize(QStringLiteral("not json"), &broken, &error));
     QVERIFY(!error.isEmpty());
-    QVERIFY(!DiaryNotebook::loadFromFile(QDir(dir.path()).filePath(QStringLiteral("missing.edf")), &broken, &error));
+    QVERIFY(!DiaryNotebook::loadFromFile(QDir(dir.path()).filePath(QStringLiteral("missing.db")), &broken, &error));
 }
 
 void TestDiary::entryCrudAndRecycleBin() {
@@ -290,7 +308,7 @@ void TestDiary::dialogPickers() {
 void TestDiary::windowLoadsSampleAndLayout() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
 
     DiaryWindow window;
     QVERIFY(window.loadNotebook(path, true));
@@ -302,7 +320,7 @@ void TestDiary::windowLoadsSampleAndLayout() {
     QCOMPARE(window.notebook().totalCount(), 32);
     QVERIFY(QFile::exists(path));
     QCOMPARE(window.currentPage(), QStringLiteral("diary"));
-    QVERIFY(window.titleBar()->windowTitleText().contains(QStringLiteral("我的日记本.edf")));
+    QVERIFY(window.titleBar()->windowTitleText().contains(QStringLiteral("我的日记本.db")));
     QVERIFY(!window.currentEntryId().isEmpty());
     const DiaryEntry* current = window.notebook().findEntry(window.currentEntryId());
     QVERIFY(current != nullptr);
@@ -330,7 +348,7 @@ void TestDiary::windowLoadsSampleAndLayout() {
 void TestDiary::windowEntryOperationsAndSave() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
 
     DiaryWindow window;
     QVERIFY(window.loadNotebook(path, true));
@@ -377,7 +395,7 @@ void TestDiary::windowEntryOperationsAndSave() {
 void TestDiary::windowSearchPagesAndSkins() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
 
     DiaryWindow window;
     QVERIFY(window.loadNotebook(path, true));
@@ -426,7 +444,7 @@ void TestDiary::windowSearchPagesAndSkins() {
 void TestDiary::windowFormattingTemplatesAndCommands() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
 
     DiaryWindow window;
     QVERIFY(window.loadNotebook(path, true));
@@ -484,10 +502,18 @@ void TestDiary::windowFormattingTemplatesAndCommands() {
 void TestDiary::modelEncryptionAndPassword() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString plainPath = QDir(dir.path()).filePath(QStringLiteral("plain.edf"));
-    const QString encPath = QDir(dir.path()).filePath(QStringLiteral("enc.edf"));
+    const QString plainPath = QDir(dir.path()).filePath(QStringLiteral("plain.db"));
+    const QString encPath = QDir(dir.path()).filePath(QStringLiteral("enc.db"));
     DiaryNotebook notebook = DiaryNotebook::createSample();
     QVERIFY(notebook.saveToFile(plainPath));
+    {
+        QFile plainFile(plainPath);
+        QVERIFY(plainFile.open(QIODevice::ReadOnly));
+        const QByteArray bytes = plainFile.readAll();
+        QVERIFY(bytes.startsWith("SQLite format 3"));
+        QVERIFY(bytes.contains("CREATE TABLE entries"));
+        QVERIFY(bytes.contains("欢迎使用 eDiary"));
+    }
     QVERIFY(!DiaryNotebook::isEncryptedFile(plainPath));
     QVERIFY(!DiaryNotebook::needsPassword(plainPath));
 
@@ -496,8 +522,14 @@ void TestDiary::modelEncryptionAndPassword() {
     QVERIFY(error.isEmpty());
     QVERIFY(DiaryNotebook::isEncryptedFile(encPath));
     QVERIFY(DiaryNotebook::needsPassword(encPath));
-    QVERIFY(DiaryNotebook::serialize(notebook, QStringLiteral("secret-123"))
-                .startsWith(QStringLiteral("ELDIARY-EDF 2\n")));
+    {
+        QFile encryptedFile(encPath);
+        QVERIFY(encryptedFile.open(QIODevice::ReadOnly));
+        const QByteArray bytes = encryptedFile.readAll();
+        QVERIFY(bytes.startsWith("SQLite format 3"));
+        QVERIFY(!bytes.contains("欢迎使用 eDiary"));
+        QVERIFY(!bytes.contains("软件特点"));
+    }
 
     DiaryNotebook loaded;
     error.clear();
@@ -610,7 +642,7 @@ void TestDiary::modelBackupMergeSplitImportExport() {
     QVERIFY(dir.isValid());
     DiaryNotebook notebook = DiaryNotebook::createSample();
     QString error;
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("book.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("book.db"));
     QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
 
     const QString firstBackup = DiaryNotebook::createBackup(path);
@@ -790,7 +822,7 @@ void TestDiary::secondaryDialogs() {
 void TestDiary::windowAdvancedFeatures() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.db"));
     DiaryWindow window;
     QVERIFY(window.loadNotebook(path, true));
     window.resize(1090, 750);
@@ -852,7 +884,7 @@ void TestDiary::windowAdvancedFeatures() {
 
     DiaryNotebook other;
     other.addEntry(QDate(2026, 12, 30), QStringLiteral("外部条目"), QStringLiteral("<p>外部内容</p>"));
-    const QString otherPath = QDir(dir.path()).filePath(QStringLiteral("other.edf"));
+    const QString otherPath = QDir(dir.path()).filePath(QStringLiteral("other.db"));
     QVERIFY(other.saveToFile(otherPath));
     const int totalBefore = window.notebook().totalCount();
     QCOMPARE(window.mergeNotebookFile(otherPath), 1);
@@ -887,7 +919,7 @@ void TestDiary::windowAdvancedFeatures() {
     window.setSyncFolder(syncDir);
     QCOMPARE(window.syncFolder(), syncDir);
     QCOMPARE(window.syncToFolder(), 0);
-    const QString remotePath = QDir(syncDir).filePath(QStringLiteral("我的日记本.edf"));
+    const QString remotePath = QDir(syncDir).filePath(QStringLiteral("我的日记本.db"));
     QVERIFY(QFile::exists(remotePath));
     QVERIFY(window.lastSyncText() != QStringLiteral("尚未同步"));
     DiaryNotebook remote;
@@ -953,7 +985,7 @@ void TestDiary::windowAdvancedFeatures() {
 void TestDiary::windowEditorPowerFeatures() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("editor.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("editor.db"));
     DiaryWindow window;
     QVERIFY(window.loadNotebook(path, true));
     window.resize(1090, 750);
@@ -1058,7 +1090,7 @@ void TestDiary::windowEditorPowerFeatures() {
 void TestDiary::mcpServerReadsAndWritesEdf() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString path = QDir(dir.path()).filePath(QStringLiteral("mcp.edf"));
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("mcp.db"));
     DiaryNotebook notebook = DiaryNotebook::createSample();
     QString error;
     QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
@@ -1169,7 +1201,7 @@ void TestDiary::mcpServerReadsAndWritesEdf() {
     QVERIFY(deletedEntry->deleted);
     QCOMPARE(deletedEntry->title, QStringLiteral("MCP 修改"));
 
-    const QString encPath = QDir(dir.path()).filePath(QStringLiteral("mcp-enc.edf"));
+    const QString encPath = QDir(dir.path()).filePath(QStringLiteral("mcp-enc.db"));
     QVERIFY2(notebook.saveToFile(encPath, &error, QStringLiteral("mcp-pass")), qPrintable(error));
     QProcess encProcess;
     encProcess.start(exe, QStringList());

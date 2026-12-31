@@ -1,6 +1,6 @@
 # ElPlus.QtCpp（ElQT C++）
 
-ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库**，
+ElPlus 的 Qt 6 C++17 原生实现：**库本身只依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库**（ElDiary 应用另用官方 `Qt6::Sql` / `Qt6::PrintSupport`），
 控件全部基于 `QPainter` 自绘（需要文本编辑的控件内嵌透明 `QLineEdit` / `QPlainTextEdit` / `QTextEdit`）；
 设计令牌、主题、图标与语言包直接复用 ElQT（Python）导出的同一套数据，由 CMake 编译进 Qt 资源，
 运行期不依赖源码目录，也不引入任何第三方库。
@@ -10,7 +10,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
 - 24 页 Demo + 58 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
-- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图；Word 风格富文本 + Markdown 双模式 / 字体颜色行距缩进 / 打印预览 / 导出图片 PDF / 大纲 / 附件 / 日历备忘 / 加密 `.edf` / 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` MCP 服务端，详见 [diary/README.md](diary/README.md)）
+- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图；Word 风格富文本 + Markdown 双模式 / 字体颜色行距缩进 / 打印预览 / 导出图片 PDF / 大纲 / 附件 / 日历备忘 / SQLite 本地存储（`.db`，字段级加密）/ 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` MCP 服务端，详见 [diary/README.md](diary/README.md)）
 
 ## 目录结构
 
@@ -45,7 +45,7 @@ src/ElPlus.QtCpp/
     test_widgets.cpp             # 131 个工厂（121 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
     test_behavior.cpp            # 24 个测试函数（汇总 26 项）
     test_diary.cpp               # ElDiary 21 个测试函数（19 个用例 + init/cleanup）
-    diary/DiaryMcp.cpp           # ElDiaryMcp：stdio MCP 服务端（11 工具读写 .edf）
+    diary/DiaryMcp.cpp           # ElDiaryMcp：stdio MCP 服务端（11 工具读写 SQLite .db）
 ```
 
 ## 构建与运行

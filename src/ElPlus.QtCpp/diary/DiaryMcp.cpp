@@ -105,7 +105,7 @@ QJsonObject prop(const QString& type, const QString& description) {
 }
 
 QJsonArray toolDefinitions() {
-    const QJsonObject pathProp = prop(QStringLiteral("string"), QStringLiteral("日记本 .edf 文件路径；省略时使用 ELDIARY_MCP_FILE 环境变量"));
+    const QJsonObject pathProp = prop(QStringLiteral("string"), QStringLiteral("日记本 SQLite 文件（.db）路径；省略时使用 ELDIARY_MCP_FILE 环境变量"));
     const QJsonObject passwordProp = prop(QStringLiteral("string"), QStringLiteral("加密日记本的密码（可选）"));
     auto withBase = [&](const QJsonObject& extra = QJsonObject()) {
         QJsonObject props;
@@ -122,12 +122,12 @@ QJsonArray toolDefinitions() {
         return object;
     };
     QJsonArray tools;
-    tools.append(tool(QStringLiteral("list_entries"), QStringLiteral("列出一个 .edf 日记本的条目（不含正文全文）"),
+    tools.append(tool(QStringLiteral("list_entries"), QStringLiteral("列出一个 SQLite 日记本（.db）的条目（不含正文全文）"),
                       makeSchema(withBase({{QStringLiteral("includeDeleted"), prop(QStringLiteral("boolean"), QStringLiteral("是否包含回收站条目"))}}))));
     tools.append(tool(QStringLiteral("read_entry"), QStringLiteral("读取单篇日记的完整内容（HTML / Markdown、标签、附件）"),
                       makeSchema(withBase({{QStringLiteral("id"), prop(QStringLiteral("string"), QStringLiteral("条目 id"))}}),
                                  {QStringLiteral("id")})));
-    tools.append(tool(QStringLiteral("create_entry"), QStringLiteral("新建一篇日记并保存到 .edf"),
+    tools.append(tool(QStringLiteral("create_entry"), QStringLiteral("新建一篇日记并保存到 SQLite 数据库（.db）"),
                       makeSchema(withBase({{QStringLiteral("title"), prop(QStringLiteral("string"), QStringLiteral("标题"))},
                                            {QStringLiteral("content"), prop(QStringLiteral("string"), QStringLiteral("正文（HTML 或 Markdown 源码）"))},
                                            {QStringLiteral("date"), prop(QStringLiteral("string"), QStringLiteral("日期 yyyy-MM-dd；省略为今天"))},

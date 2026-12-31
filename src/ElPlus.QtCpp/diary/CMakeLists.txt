@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS PrintSupport)
+find_package(Qt6 REQUIRED COMPONENTS PrintSupport Sql)
 
 add_library(ElDiaryCore STATIC
     DiaryModel.cpp
@@ -7,7 +7,7 @@ add_library(ElDiaryCore STATIC
     DiarySkin.h
 )
 target_include_directories(ElDiaryCore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(ElDiaryCore PUBLIC ElPlusQt)
+target_link_libraries(ElDiaryCore PUBLIC ElPlusQt Qt6::Sql)
 
 add_library(ElDiaryUi STATIC
     DiaryWidgets.cpp
@@ -35,7 +35,7 @@ if(WIN32)
         add_custom_command(TARGET ElDiary POST_BUILD
             COMMAND "${ELDIARY_WINDEPLOYQT}" --release --compiler-runtime
                 --no-translations --no-system-d3d-compiler --no-opengl-sw
-                --include-plugins qoffscreen
+                --include-plugins qoffscreen,qsqlite
                 "$<TARGET_FILE:ElDiary>"
             COMMENT "Deploying Qt runtime for ElDiary"
             VERBATIM)

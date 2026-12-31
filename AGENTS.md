@@ -30,7 +30,7 @@ ElPlus = Element Plus 风格的桌面组件库：.NET 侧拆成 `ElPlus.Core`（
    - `ScreenshotRunner` 截图步骤（视觉类改动）
 8. **模板部件用 `PART_` 常量。** `[TemplatePart(Name = PartXxx, Type = ...)]` 列出所有部件，`OnApplyTemplate` 里 `GetTemplateChild`；模板换载时必须先退订旧部件事件再绑定新部件。仅用于样式/触发器、无 C# 访问的纯视觉层（如景深的 `PART_Shadow` / `PART_Highlight` / `PART_Inset`）可保留 `PART_` 命名，但须在 XAML 顶部注释注明为模板内部视觉层。
 9. **图标只能来自 `assets/icons`。** 通过 `tools/ElPlus.IconGen` 生成 `ElIcons.g.cs`（WPF）与 `ElWinIcons.g.cs`（WinForms 原始路径数据，由 `ElIcon` 解析缓存）；不要手改生成物，新增图标就放 SVG 再重新生成。
-10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.Wpf.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。`ElPlus.Qt` 仅依赖 Python 标准库 + PySide6，`ElPlus.QtCpp` 仅依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库，均不引入第三方运行时依赖。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
+10. **库零第三方运行时依赖。** 不引入任何 UI 库 / 工具库进 `ElPlus.Wpf.csproj`；确实需要时先写进 `docs/STANDARDS.md` 的依赖登记表并说明理由。`ElPlus.Qt` 仅依赖 Python 标准库 + PySide6，`ElPlus.QtCpp` 库仅依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库（ElDiary 应用另用官方 `Qt6::Sql` / `Qt6::PrintSupport`），均不引入第三方运行时依赖。参考其它库（HandyControl 等）只能参考思路，不得复制其代码。
 11. **UI 线程假设。** 所有控件、主题、浮层 API 只在 UI 线程调用，不做跨线程同步；后台线程先 `Dispatcher.Invoke`。
 12. **失败必须原子。** 任何主题 / 令牌 / 样式应用先完成全部校验（未知令牌、类型不符、别名环）再写入；抛异常时不得留下半应用状态。
 13. **公共 API 必须有中文 XML 文档**（`GenerateDocumentationFile=true`，无参数名缩写、写清默认值和异常）；标识符英文、注释中文。
@@ -100,7 +100,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.WeChatDemo/` | 用 ElPlus.Wpf 搭建的微信风格示例（客户端提效组件实战：会话列表 / 右键菜单 / 命令面板等；README / 基础测试 / `--screenshot artifacts\wechat-shots`） |
 | `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：121/121 WPF 真实控件覆盖、13 套主题、15 页 Demo、共享数据源 |
 | `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 4 套 QtTest + 58 张截图） |
-| `src/ElPlus.QtCpp/diary/` | ElDiary：用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（标题栏 / 菜单 / 导航 / 侧栏 / Word 风格富文本 + Markdown 双模式 / 大纲 / 附件 / 10 模板 / 6 皮肤 / 6 页面 / 日历备忘 / 打印预览 / 导出图片 PDF / 加密 `.edf` / 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` + 13 张截图） |
+| `src/ElPlus.QtCpp/diary/` | ElDiary：用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（标题栏 / 菜单 / 导航 / 侧栏 / Word 风格富文本 + Markdown 双模式 / 大纲 / 附件 / 10 模板 / 6 皮肤 / 6 页面 / 日历备忘 / 打印预览 / 导出图片 PDF / **SQLite 本地存储（`.db`，字段级加密）** / 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` + 13 张截图） |
 | `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 121 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
 | `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张）；ElDiary 基线在 `artifacts/ediary-shots/`（6 皮肤 + 6 页面 + 格式工具栏，共 13 张） |
 | `artifacts/wechat-shots/` | 微信风格示例核对截图（`wechat-light.png`，1 张，不纳入 CI 视觉基线） |

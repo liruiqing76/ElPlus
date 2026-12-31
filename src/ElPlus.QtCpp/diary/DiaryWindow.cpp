@@ -399,7 +399,7 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
     setWindowFlags(Qt::Window | Qt::FramelessWindowHint);
     setMinimumSize(960, 640);
     resize(1090, 750);
-    setWindowTitle(QStringLiteral("eDiary - 我的日记本.edf"));
+    setWindowTitle(QStringLiteral("eDiary - 我的日记本.db"));
     setAttribute(Qt::WA_DeleteOnClose, false);
     setAcceptDrops(true);
 
@@ -871,7 +871,7 @@ void DiaryWindow::refreshAll() {
 }
 
 void DiaryWindow::updateWindowTitle() {
-    const QString file = m_dataPath.isEmpty() ? QStringLiteral("我的日记本.edf") : QFileInfo(m_dataPath).fileName();
+    const QString file = m_dataPath.isEmpty() ? QStringLiteral("我的日记本.db") : QFileInfo(m_dataPath).fileName();
     const QString title = QStringLiteral("eDiary - %1").arg(file);
     m_titleBar->setWindowTitleText(title);
     m_titleBar->setDirty(m_dirty);
@@ -2371,7 +2371,7 @@ void DiaryWindow::showSplitMergeDialog() {
     connect(merge, &ElButton::clicked, this, [this, dialog]() {
         const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("选择要合并的日记本"),
                                                           QFileInfo(m_dataPath).absolutePath(),
-                                                          QStringLiteral("eDiary 日记本 (*.edf)"));
+                                                          QStringLiteral("ElDiary 日记本 (*.db)"));
         if (path.isEmpty()) return;
         dialog->closeOverlay();
         const int merged = mergeNotebookFile(path, m_password);
@@ -2489,8 +2489,8 @@ void DiaryWindow::showHelpDialog() {
         "• 编辑器右键菜单提供剪切 / 复制 / 粘贴、朗读文章、独立窗口阅读、导出 PDF。\n"
         "• Ctrl+鼠标滚轮缩放 50%-200%；Ctrl+S 保存；Ctrl+N 新建；Ctrl+F 查找；Ctrl+B/I/U 格式化；Alt+1~4 设置标题。\n\n"
         "【数据与安全】\n"
-        "• 每个日记本对应一个 .edf 文件（默认 data/我的日记本.edf），保存时自动保留 3 份 .bak 备份。\n"
-        "• 设置页可启用访问密码：文件以 ELDIARY-EDF 2 加密存储，打开加密日记本时需输入密码。\n"
+        "• 每个日记本对应一个 SQLite 数据库文件（默认 data/我的日记本.db），保存时自动保留 3 份 .bak 备份。\n"
+        "• 设置页可启用访问密码：启用后标题、正文、标签、附件与备忘以字段级加密写入 SQLite，打开加密日记本时需输入密码。\n"
         "• 同步页可配置同步文件夹（网盘映射目录 / 共享目录），按条目 id 合并并保留较新版本。\n"
         "• 文件菜单支持导入 txt / md / html、从 DayOne 导入、导出 HTML / TXT / Markdown / PDF、拆分与合并、备份与恢复。\n\n"
         "【工具】\n"
@@ -2512,7 +2512,7 @@ void DiaryWindow::showAboutDialog() {
              QStringLiteral("ElDiary 1.1\n"
                             "基于 ElPlus.QtCpp（Qt %1 / C++17）构建\n"
                             "1:1 复刻 eDiary 4.4.4 界面与本地功能\n"
-                            "本地存储优先；.edf 为自有格式（ELDIARY-EDF 1/2），不读取 eDiary 加密文件。")
+                            "本地存储优先；数据保存为标准 SQLite 数据库（.db），支持读取旧版 ELDIARY-EDF 文本格式。")
                  .arg(QString::fromLatin1(qVersion())));
 }
 
@@ -3212,7 +3212,7 @@ void DiaryWindow::handleCommand(const QString& command) {
         saveNotebook(true);
     } else if (command == QLatin1String("file.saveAs")) {
         const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("另存为"), m_dataPath,
-                                                          QStringLiteral("eDiary 日记本 (*.edf)"));
+                                                          QStringLiteral("ElDiary 日记本 (*.db)"));
         if (!path.isEmpty()) {
             const QString old = m_dataPath;
             m_dataPath = path;
@@ -3221,7 +3221,7 @@ void DiaryWindow::handleCommand(const QString& command) {
         }
     } else if (command == QLatin1String("file.open")) {
         const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("打开日记本"), dir,
-                                                          QStringLiteral("eDiary 日记本 (*.edf)"));
+                                                          QStringLiteral("ElDiary 日记本 (*.db)"));
         if (path.isEmpty()) return;
         if (DiaryNotebook::needsPassword(path)) {
             auto* content = new DiaryInputContent(QStringLiteral("请输入日记本密码"), QString(), true);
@@ -3449,7 +3449,7 @@ void DiaryWindow::handleCommand(const QString& command) {
         showAboutDialog();
     } else if (command == QLatin1String("member")) {
         showInfo(QStringLiteral("会员服务"),
-                 QStringLiteral("本地版无需登录与会员：数据保存在本地 .edf，可使用文件夹同步到网盘 / 共享目录；"
+                 QStringLiteral("本地版无需登录与会员：数据保存在本地 SQLite 数据库（.db），可使用文件夹同步到网盘 / 共享目录；"
                                 "AI 写作助手为本地离线规则实现，未上传任何内容。"));
     }
 }

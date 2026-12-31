@@ -1,12 +1,12 @@
 # ElDiary（eDiary 1:1 复刻 · Qt 6 / C++17）
 
-> 用 `ElPlus.QtCpp` 组件库与 Qt 6 / C++17 实现的 eDiary 桌面日记本。界面布局、配色、交互密度对齐本机 eDiary 4.4.4（2026-10-28）主窗口；数据、皮肤与菜单行为均使用自有实现，不读取或修改 eDiary 的加密 `.edf` 文件。
+> 用 `ElPlus.QtCpp` 组件库与 Qt 6 / C++17 实现的 eDiary 桌面日记本。界面布局、配色、交互密度对齐本机 eDiary 4.4.4（2026-10-28）主窗口；数据使用**本地 SQLite 数据库**（`.db`，Qt 官方 `Qt6::Sql` / `QSQLITE` 驱动，零第三方依赖）存储，皮肤与菜单行为均使用自有实现，不读取或修改 eDiary 的加密 `.edf` 文件。
 
 ## 界面 1:1 对照
 
 | eDiary 4.4.4 | ElDiary 实现 |
 |---|---|
-| 自绘标题栏（橙色 e 图标 + `eDiary - 我的日记本.edf` + 最小化 / 最大化 / 关闭） | `DiaryTitleBar`（28px，拖动窗口 / 双击最大化 / 关闭前自动保存，脏状态显示 `*`） |
+| 自绘标题栏（橙色 e 图标 + `eDiary - 我的日记本.db` + 最小化 / 最大化 / 关闭） | `DiaryTitleBar`（28px，拖动窗口 / 双击最大化 / 关闭前自动保存，脏状态显示 `*`） |
 | 菜单栏 11 项：文件 / 编辑 / 视图 / 日记 / 插入 / 附件 / 格式 / 表格 / 收藏 / 工具 / 帮助 + 右侧「会员服务」 | `DiaryMenuBar`（22px，`ElDropdown` 浮层；文件 16 项、编辑 10 项、视图 12 项、日记 7 项、插入 10 项、附件 4 项、格式 28 项、表格 7 项、收藏 2 项、工具 7 项、帮助 2 项，全部命令均有真实实现） |
 | 左侧 48px 导航栏（账号 / 首页 / 日记 / 文档 / 日历 + 底部 同步 / 设置 / 更多） | `DiaryNavRail`（`#006699` 蓝底，6 个页面 + 更多菜单） |
 | 左侧 190px 面板：搜索框、迷你日历、标签列表、快捷条、目录树、底部滚动条 | `DiarySidebar`（`ElSearchBox` + `DiaryCalendarWidget`（含备忘圆点）+ `DiaryTagListWidget` + `DiaryTreeWidget`（年/月/日、文档图标、收藏 ★、双击重命名）） |
@@ -34,16 +34,16 @@
 - **自动标题**：开启后「无标题」条目用正文首行自动命名；`Alt+1..4` 设置标题级别。
 
 ### 数据与安全
-- **自有 `.edf` 存储**：明文 `ELDIARY-EDF 1`（UTF-8 JSON，version 2：条目 / 标签 / 附件 / 备忘 / Markdown 标志）或加密 `ELDIARY-EDF 2`；默认路径 `<程序目录>/data/我的日记本.edf`。
-- **访问密码**：设置页 / 账号页可设置、修改、清除密码；加密采用 4096 轮 SHA-256 派生密钥 + SHA-256 计数器流加密 + 16 字节 MAC 校验，无密码 / 错误密码时拒绝打开并给出明确提示；密码绝不写入配置文件。
+- **SQLite 本地存储**：标准 SQLite 数据库文件（`.db`，`SQLite format 3` 文件头；Qt 官方 `Qt6::Sql` 的 `QSQLITE` 驱动），`meta` / `entries` / `attachments` / `memos` / `tags` 五张表，事务写入；默认路径 `<程序目录>/data/我的日记本.db`；同时兼容读取旧版 `ELDIARY-EDF 1/2`（JSON / 加密文本）文件，再次保存即迁移为 SQLite。
+- **访问密码（字段级加密）**：设置页 / 账号页可设置、修改、清除密码；启用后以随机盐 + 4096 轮 SHA-256 派生密钥，对日记标题 / 正文 / 标签、附件名称与目标、备忘标题与正文等字段加密（`E1:` 前缀 + 流加密 Base64）后写入 SQLite，`meta` 仅存盐与校验值；无密码 / 错误密码时拒绝打开并给出明确提示（「日记本已加密，需要密码」/「密码错误或日记本已损坏」）；密码绝不写入配置文件。
 - **自动保存与备份**：1 秒防抖自动保存；每次保存前轮换生成 `.bak` / `.bak1` / `.bak2` 三份备份；备份与恢复对话框列出备份并可一键恢复（恢复前另存 `.before-restore`）。
 - **导入**：批量导入 `.txt` / `.md` / `.html`（文件名可带 `yyyy-MM-dd` 时间戳）、从 DayOne JSON 导入（数组或 `{entries:[...]}`）。
 - **导出**：整本导出 HTML / TXT / Markdown / PDF（带目录、手动分页）；单篇导出 HTML / PDF。
-- **合并与分卷**：按年份导出分卷 `.edf`；合并其他 `.edf`（按条目 id 去重，较新的 `updated` 覆盖）。
-- **文件夹同步**：配置同步文件夹（网盘映射目录 / 共享目录），手动「立即同步」或每 10 分钟自动同步；按条目 id 合并双方较新版本后回写远端。纯本地文件同步，不依赖服务端。
+- **合并与分卷**：按年份导出分卷 `.db`（SQLite）；合并其他 `.db`（按条目 id 去重，较新的 `updated` 覆盖）。
+- **文件夹同步**：配置同步文件夹（网盘映射目录 / 共享目录），手动「立即同步」或每 10 分钟自动同步；读取对方 `.db`（SQLite）按条目 id 合并双方较新版本后回写同步目录。纯本地文件同步，不依赖服务端（远程服务器功能不在需求范围内）。
 - **配置持久化**：皮肤、自动保存、7 项设置开关、缩放、大纲 / 工具栏 / 侧栏显隐、同步文件夹、上次同步时间、窗口几何保存在数据目录 `eldiary-config.json`。
 - **模板**：10 个模板（空白日记 / 工作日志 / 旅行日记 / 感恩日记 / 学习笔记 / 晨间日记 / 周复盘 / 读书笔记 / 灵感记录 / 健身打卡）。
-- **MCP 服务端（ElDiaryMcp）**：控制台 stdio JSON-RPC 2.0 服务端（与 eDiary 4.4.4「通过 MCP 读写 edf 文件」对齐），无需 GUI；支持 `initialize` / `ping` / `tools/list` / `tools/call` / `resources/list` / `resources/read`，内置 11 个工具：`list_entries`、`read_entry`、`create_entry`、`update_entry`、`delete_entry`、`search_entries`、`list_tags`、`list_todos`、`stats`、`list_memos`、`create_memo`；支持加密日记本 `password` 参数、写入前自动备份、环境变量 `ELDIARY_MCP_FILE` 默认数据文件与 `edf://local` 资源。
+- **MCP 服务端（ElDiaryMcp）**：控制台 stdio JSON-RPC 2.0 服务端（读写 SQLite 日记本 `.db`，与 eDiary 4.4.4 的 MCP 能力对齐），无需 GUI；支持 `initialize` / `ping` / `tools/list` / `tools/call` / `resources/list` / `resources/read`，内置 11 个工具：`list_entries`、`read_entry`、`create_entry`、`update_entry`、`delete_entry`、`search_entries`、`list_tags`、`list_todos`、`stats`、`list_memos`、`create_memo`；支持加密日记本 `password` 参数、写入前自动备份、环境变量 `ELDIARY_MCP_FILE` 默认数据库文件与 `edf://local` 资源。
 - **本地写作助手（离线）**：摘要、关键词、写作建议、本周 / 本月 / 今年总结；全部本地规则生成，不联网、不上传内容。
 
 ### 快捷键
@@ -67,13 +67,13 @@
 ```
 src/ElPlus.QtCpp/diary/
 ├── CMakeLists.txt        # ElDiaryCore / ElDiaryUi 静态库 + ElDiary 可执行程序（Windows 自动 windeployqt）
-├── DiaryModel.h/.cpp     # 数据模型 v2：条目 / 标签 / 附件 / 备忘 / Markdown 转换 / 加密 .edf / 备份 / 合并分卷 / 统计 / 导入导出 / PDF
+├── DiaryModel.h/.cpp     # 数据模型 v2：条目 / 标签 / 附件 / 备忘 / Markdown 转换 / SQLite 存储与字段级加密 / 备份 / 合并分卷 / 统计 / 导入导出 / PDF
 ├── DiarySkin.h/.cpp      # 6 套皮肤配色 + ElTheme 主题映射
 ├── DiaryWidgets.h/.cpp   # 标题栏 / 菜单栏 / 导航栏 / 日历 / 标签 / 目录树 / 标签栏 / 标尺 / 富文本 / 格式栏 / 附件栏 / 状态栏 / 编辑区 / 侧栏
 ├── DiaryDialogs.h/.cpp   # 行列表 / 输入密码 / 查找替换 / 附件管理 / 统计图表 / 本地 AI / 大纲 / Markdown 编辑器 / 备忘表单 / 独立阅读窗 / 图片查看器
 ├── DiaryPages.h/.cpp     # 首页 / 文档 / 日历 / 同步 / 设置 / 账号 + 模板与皮肤选择器
 ├── DiaryWindow.h/.cpp    # 主窗口：布局、全部菜单命令、对话框、自动保存与备份、文件夹同步、配置持久化、右键菜单、拖放、快捷键
-├── DiaryMcp.cpp          # ElDiaryMcp：stdio MCP 服务端（11 个工具读写 .edf）
+├── DiaryMcp.cpp          # ElDiaryMcp：stdio MCP 服务端（11 个工具读写 SQLite .db）
 └── main.cpp              # 入口与 --screenshot / --data / --skin 参数
 ```
 
@@ -91,13 +91,13 @@ cmake --build src/ElPlus.QtCpp/build --target ElDiary
 src/ElPlus.QtCpp/build/diary/ElDiary.exe
 ```
 
-CMake 选项 `ELPLUS_QT_BUILD_DIARY` 默认在顶层构建开启；作为子工程引入时默认关闭。ElDiary 应用额外使用 Qt 官方模块 `Qt6::PrintSupport`（仅 `ElDiaryUi`，不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖）。
+CMake 选项 `ELPLUS_QT_BUILD_DIARY` 默认在顶层构建开启；作为子工程引入时默认关闭。ElDiary 应用额外使用 Qt 官方模块 `Qt6::Sql`（SQLite 存储，`ElDiaryCore`）与 `Qt6::PrintSupport`（打印，`ElDiaryUi`），不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖；Windows 构建自动部署 `sqldrivers/qsqlite.dll`。
 
 常用参数：
 
 ```bash
 ElDiary.exe --skin Dark                 # 以指定皮肤启动（Default/Dark/Warm/NeoStyle/Win10/Win98）
-ElDiary.exe --data D:/diary/我的日记本.edf
+ElDiary.exe --data D:/diary/我的日记本.db
 ElDiary.exe --screenshot artifacts/ediary-shots   # 离屏生成 13 张基线截图
 ```
 
@@ -113,7 +113,7 @@ src/ElPlus.QtCpp/build/tests/test_diary.exe
 ctest --test-dir src/ElPlus.QtCpp/build --output-on-failure
 ```
 
-`tests/test_diary.cpp` 共 21 个 QtTest 函数：示例数据计数、`.edf` 明文序列化往返、条目增删改 / 回收站、搜索 / 标签 / 导出、皮肤配色与主题映射、日历与目录树交互、模板 / 皮肤选择器、窗口加载与布局、条目操作与保存、搜索 / 页面 / 皮肤切换、格式化 / 模板 / 菜单命令、加密与密码（明文 / 加密 / 错误密码 / 清除密码）、附件与备忘重复规则、Markdown 互转与字数统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件（行列表 / 备忘表单 / 大纲 / Markdown 编辑器 / 统计 / AI / 附件管理 / 输入 / 查找）、窗口高级功能（Markdown 模式切换、大纲、链接 / 批注 / 文件附件、备忘、文档模式、备份、合并、分卷、导入、文件夹同步含远端合并、导出 MD / PDF、搜索、右键菜单、设置命令、加密保存与重载、配置持久化）、编辑器能力（字体 / 文字颜色 / 背景色 / 上标 / 缩进 / 行距 / 日期时间 / 代码块 / 粘贴纯文本 / 导出 PNG / 数学表达式 / Markdown 回车续行与 Tab 缩进）、MCP 服务端（initialize / tools/list / 11 工具中的读写改删查 / 统计 / 加密密码 / 未知方法错误）。
+`tests/test_diary.cpp` 共 21 个 QtTest 函数：示例数据计数、SQLite 数据库往返（校验 `SQLite format 3` 文件头、表结构、条目与标签一致）与旧版 `ELDIARY-EDF` 兼容读取、条目增删改 / 回收站、搜索 / 标签 / 导出、皮肤配色与主题映射、日历与目录树交互、模板 / 皮肤选择器、窗口加载与布局、条目操作与保存、搜索 / 页面 / 皮肤切换、格式化 / 模板 / 菜单命令、加密与密码（明文 SQLite / 字段级加密 SQLite 文件不出现明文正文 / 错误密码 / 清除密码）、附件与备忘重复规则、Markdown 互转与字数统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件（行列表 / 备忘表单 / 大纲 / Markdown 编辑器 / 统计 / AI / 附件管理 / 输入 / 查找）、窗口高级功能（Markdown 模式切换、大纲、链接 / 批注 / 文件附件、备忘、文档模式、备份、合并、分卷、导入、文件夹同步含远端合并、导出 MD / PDF、搜索、右键菜单、设置命令、加密保存与重载、配置持久化）、编辑器能力（字体 / 文字颜色 / 背景色 / 上标 / 缩进 / 行距 / 日期时间 / 代码块 / 粘贴纯文本 / 导出 PNG / 数学表达式 / Markdown 回车续行与 Tab 缩进）、MCP 服务端（initialize / tools/list / 11 工具中的读写改删查 / 统计 / 加密密码 / 未知方法错误）。
 
 ## 截图基线（13 张，`artifacts/ediary-shots/`）
 
@@ -123,8 +123,8 @@ ctest --test-dir src/ElPlus.QtCpp/build --output-on-failure
 
 ## 已知取舍（未实现部分，明确不冒充已实现）
 
-- **`.edf` 格式**：自有 `ELDIARY-EDF 1/2` 文本 / 加密格式，不兼容 eDiary 的加密二进制 `.edf`，也不读取 / 修改用户已有日记数据。
-- **服务端能力**：eDiary 官方账号登录、远程云同步、会员 / 增值服务、在线皮肤商店没有服务端支撑，因此未实现；「会员服务」菜单仅说明本地版能力。同步通过「文件夹同步」（网盘映射目录 / 共享目录合并）替代，数据不经过任何服务器。
+- **数据库格式**：本地数据使用标准 SQLite `.db`（不再使用自有 `ELDIARY-EDF 1/2` 文本格式写入，仅保留兼容读取）；不读取 / 修改 eDiary 用户已有的加密 `.edf` 文件。
+- **远程服务器功能不在范围内**：用户已明确不需要远程服务器，官方账号登录、远程云同步（WebDAV / FTP / S3）、会员 / 增值服务、在线皮肤商店均不做；「会员服务」菜单仅说明本地版能力。跨设备迁移可使用本地「文件夹同步」（网盘映射目录 / 共享目录合并），数据不经过任何服务器。
 - **AI 助手**：为本地离线规则实现（摘要 / 关键词 / 建议 / 周月年统计式总结），不调用在线大模型。
 - **语音朗读**：仅 Windows 使用系统 SAPI（`System.Speech`）；其他平台提示不支持。
 - **与 eDiary 仍非逐像素 / 逐功能等价的点**：没有农历 / 人生月历、纸纹管理器与模板宏、自定义工具栏、格式刷、样式下拉、简繁转换、Word 级分页视图、图片编辑器（裁剪 / 涂鸦）、WebDAV / FTP / S3 云同步与云账号、在线皮肤商店、VIP 会员。

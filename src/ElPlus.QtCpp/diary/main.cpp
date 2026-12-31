@@ -31,7 +31,7 @@ void renderWindowToPng(DiaryWindow& window, const QString& path, const QSize& si
 int captureScreenshots(const QString& directory) {
     QDir().mkpath(directory);
     QTemporaryDir temp;
-    const QString dataPath = QDir(temp.path()).filePath(QStringLiteral("我的日记本.edf"));
+    const QString dataPath = QDir(temp.path()).filePath(QStringLiteral("我的日记本.db"));
 
     DiaryWindow window;
     if (!window.loadNotebook(dataPath, true)) return 1;
@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
 
     if (!skinName.isEmpty()) DiarySkin::apply(skinName);
     if (dataPath.isEmpty()) {
-        dataPath = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("data/我的日记本.edf"));
+        dataPath = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("data/我的日记本.db"));
     }
     DiaryWindow window;
     if (!window.loadNotebook(dataPath, true)) return 1;

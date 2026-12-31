@@ -57,7 +57,7 @@ private:
     QRectF buttonRect(int index) const;
     int buttonAt(const QPointF& pos) const;
 
-    QString m_title = QStringLiteral("eDiary - 我的日记本.edf");
+    QString m_title = QStringLiteral("eDiary - 我的日记本.db");
     bool m_dirty = false;
     int m_hoverButton = -1;
     bool m_dragging = false;
