@@ -10,6 +10,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**只依赖 Qt 6 官方模块（Core / Gui 
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
 - 24 页 Demo + 58 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
+- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图，详见 [diary/README.md](diary/README.md)）
 
 ## 目录结构
 
@@ -32,10 +33,18 @@ src/ElPlus.QtCpp/
     DemoWindow.{h,cpp}           # 左侧导航 + 页面栈 + 浅色 / 深色切换
     DemoPages.{h,cpp}            # 24 个页面（见下）
     main.cpp                     # --screenshot <dir> 离屏截图；offscreen 下自动设置系统字体目录
+  diary/                         # ElDiary：eDiary 1:1 复刻应用（ElDiaryCore / ElDiaryUi 静态库 + ElDiary.exe）
+    DiaryModel.{h,cpp}           # 日记本模型 / 示例数据 / 搜索 / 导出 / 自有 .edf（ELDIARY-EDF 1 + JSON）
+    DiarySkin.{h,cpp}            # 6 套皮肤配色 + ElTheme 主题映射
+    DiaryWidgets.{h,cpp}         # 标题栏 / 菜单 / 导航 / 日历 / 标签 / 目录树 / 标尺 / 富文本 / 格式栏 / 附件栏 / 状态栏
+    DiaryPages.{h,cpp}           # 首页 / 文档 / 日历 / 同步 / 设置 / 账号 + 模板与皮肤选择器
+    DiaryWindow.{h,cpp}          # 主窗口布局、菜单命令、对话框、自动保存、快捷键
+    main.cpp                     # --screenshot / --data / --skin
   tests/
     test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
     test_widgets.cpp             # 131 个工厂（121 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
     test_behavior.cpp            # 24 个测试函数（汇总 26 项）
+    test_diary.cpp               # ElDiary 13 个测试函数（11 个用例 + init/cleanup）
 ```
 
 ## 构建与运行
@@ -62,6 +71,11 @@ build/demo/ElPlusQtDemo.exe
 
 # 离屏截图（58 张：24 页 × 深浅 + 8 张额外主题总览 + 2 张浮层展示）
 build/demo/ElPlusQtDemo.exe --screenshot ../../artifacts/qtcpp-shots
+
+# 运行 ElDiary（eDiary 1:1 复刻；Windows 自动 windeployqt）
+build/diary/ElDiary.exe
+# 离屏截图（13 张：6 皮肤 + 6 页面 + 格式工具栏）
+build/diary/ElDiary.exe --screenshot ../../artifacts/ediary-shots
 ```
 
 > 离屏（`offscreen`）平台没有默认字体目录，`demo/main.cpp` 在 Windows 上会自动把 `QT_QPA_FONTDIR`
@@ -79,7 +93,7 @@ python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.m
 
 1. 控件库（`src/`、`include/`）禁止十六进制颜色字面量与 Qt 命名颜色（仅调色板 / 主题默认色定义处白名单）；
 2. 禁止 `QMessageBox` / `QFileDialog` / `QDialog` 等系统对话框绕过 `ElOverlayManager`；
-3. 禁止 `TODO` / `FIXME` / `qDebug` / `qInfo` / `qWarning` / `printf` 等调试残留；
+3. 禁止 `TODO` / `FIXME` / `qDebug` / `qInfo` / `qWarning` / `printf` 等调试残留（库、Demo、ElDiary、测试均检查）；
 4. `token*` / `scalar` 的静态令牌键必须存在于 `tokens.json`（含 `+ sizeVariant()` / `.arg(suffix)` 的 Default / Small / Large 三档展开）；
 5. `color(...)` 引用的颜色名必须属于调色板允许集合；
 6. `localeText(...)` 引用的语言键必须存在于共享 `locales.json`（8 套语言均有）；
@@ -129,7 +143,7 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
   内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
-- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）共 36 个测试函数（QtTest 汇总 42 项）全部通过。
+- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（13 函数：11 个 ElDiary 用例 + init/cleanup）共 49 个测试函数（QtTest 汇总 55 项）全部通过。
 
 ## 已知取舍
 

@@ -4,6 +4,21 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary：用 ElPlus.QtCpp + C++17 1:1 复刻 eDiary 4.4.4（2026-12-31）
+
+> 新增独立实战应用 `src/ElPlus.QtCpp/diary/`（可执行程序 `ElDiary.exe`）：使用 `ElPlusQt` 组件库与 Qt 6 / C++17 复刻本机 eDiary 4.4.4 主界面与核心功能；不修改库公共 API，无破坏性变更。
+
+### 新增
+
+- **ElDiary 应用（`ElDiaryCore` / `ElDiaryUi` 静态库 + `ElDiary.exe`）**：CMake 选项 `ELPLUS_QT_BUILD_DIARY`（顶层默认 ON）。
+  - **1:1 主界面**：28px 自绘标题栏（橙色 e 图标、窗口标题、最小化 / 最大化 / 关闭）、22px 菜单栏（文件 / 编辑 / 视图 / 日记 / 插入 / 附件 / 格式 / 表格 / 收藏 / 工具 / 帮助 + 会员服务）、48px 蓝色导航栏（账号 / 首页 / 日记 / 文档 / 日历 + 同步 / 设置 / 更多）、190px 侧栏（`ElSearchBox` 搜索、迷你日历、标签列表、快捷条、年 → 月 → 日目录树、底部横向滚动条）、编辑区（标签栏、1–21cm 标尺、白色富文本编辑页、可选格式工具栏、附件栏链接 / 批注 / 待办 / 标签计数与纸张 / 模板入口）、28px 状态栏（`普通 | 100% | 已保存 | 字数 | 行 / 列`）。
+  - **6 套皮肤**：`Default` / `Dark` / `Warm` / `NeoStyle` / `Win10` / `Win98`，映射到 ElPlus 主题（Light / Dark / Material / Fluent / HighContrast）并叠加 eDiary 风格调色板。
+  - **核心功能**：32 篇示例日记与欢迎页；日记树 / 日历 / 标签 / 搜索（空格 AND、`|` OR）/ 收藏 / 回收站 / 克隆 / 重命名；富文本加粗 / 斜体 / 下划线 / 删除线 / H1–H3 / 对齐 / 列表 / 清除格式、插入日期时间 / 链接 / 图片 / 待办 / 分隔线 / 表格（增删行列）、暖纸纸张、Ctrl+滚轮缩放、格式工具栏开关；5 个日记模板；导入 / 导出 HTML 与 TXT；1 秒防抖自动保存与关闭前保存；快捷键 Ctrl+S/N/F/B/I/U、F11、Esc。
+  - **6 个导航页面**：首页（统计卡 / 最近日记 / 往年今日）、文档（全部有效日记）、日历（6×7 月历 + 每日前两条标题）、同步（本地模式说明）、设置（皮肤 + 自动保存 / 工具栏开关）、账号（本地用户与数据路径）。
+  - **自有 `.edf` 存储**：首行 `ELDIARY-EDF 1` + UTF-8 JSON；不读取 / 不修改 eDiary 加密二进制 `.edf`，默认路径 `<程序目录>/data/我的日记本.edf`。
+  - **测试与截图**：`tests/test_diary.cpp` 13 个 QtTest 函数（11 个用例 + init/cleanup）接入 ctest；`ElDiary.exe --screenshot` 生成 13 张基线截图（6 皮肤 + 6 页面 + 格式工具栏）到 `artifacts/ediary-shots/`；`tools/elqt_cpp_guard.py` 将 `diary/` 纳入调试残留与语言键检查。
+  - **已知取舍**：云同步 / 会员 / AI / PDF / MCP 等 eDiary 在线或高级功能未实现；同步页明确为「本地模式」；图片以 HTML 引用本地路径。
+
 ## [未发布] · 深度优化：QtCpp 行为覆盖 100% / WinForms 大列表绘制 / PinBox 粘贴（2026-12-31）
 
 > 在不改变控件数量与公共 API 的前提下，补齐 QtCpp 行为测试缺口、优化 WinForms 大列表绘制，并增强 `ElPinBox` 四端交互；无破坏性变更。

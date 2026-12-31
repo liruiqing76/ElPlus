@@ -58,8 +58,9 @@ cmake -S src\ElPlus.QtCpp -B src\ElPlus.QtCpp\build -G Ninja -DCMAKE_BUILD_TYPE=
   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe `
   -DELPLUS_QT_BUILD_DEMO=ON
 cmake --build src\ElPlus.QtCpp\build
-ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 3 套件（36 个测试函数；QtTest 汇总含 init/cleanup 为 42）
+ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 4 套件（49 个测试函数；QtTest 汇总含 init/cleanup 为 55）
 src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 58 张
+src\ElPlus.QtCpp\build\diary\ElDiary.exe --screenshot artifacts\ediary-shots      # 13 张（eDiary 1:1 复刻）
 python -X utf8 tools\elqt_cpp_guard.py
 python -X utf8 tools\elqt_cpp_coverage.py
 ```
@@ -97,9 +98,10 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `tests/ElPlus.DiaryDemo.Tests/` | DiaryDemo 的存储 / ViewModel / 真实窗口交互测试 |
 | `src/ElPlus.WeChatDemo/` | 用 ElPlus.Wpf 搭建的微信风格示例（客户端提效组件实战：会话列表 / 右键菜单 / 命令面板等；README / 基础测试 / `--screenshot artifacts\wechat-shots`） |
 | `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：121/121 WPF 真实控件覆盖、13 套主题、15 页 Demo、共享数据源 |
-| `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 3 套 QtTest + 58 张截图） |
+| `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 4 套 QtTest + 58 张截图） |
+| `src/ElPlus.QtCpp/diary/` | ElDiary：用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（标题栏 / 菜单 / 导航 / 侧栏 / 富文本编辑 / 6 皮肤 / 6 页面 / 自有 `.edf` 存储 + 13 张截图） |
 | `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 121 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
-| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张） |
+| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张）；ElDiary 基线在 `artifacts/ediary-shots/`（6 皮肤 + 6 页面 + 格式工具栏，共 13 张） |
 | `artifacts/wechat-shots/` | 微信风格示例核对截图（`wechat-light.png`，1 张，不纳入 CI 视觉基线） |
 | `tools/elqt_export.py` | 从 .NET / XAML 源数据导出 tokens.json / locales.json / icons.json 与 SVG 资源 |
 | `tools/elqt_cpp_guard.py` | ElPlus.QtCpp 静态规范守卫（颜色字面量 / 系统对话框 / 调试残留 / 令牌键 / 颜色名） |
@@ -133,6 +135,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 - **`docs/AUDIT-2026-12-30.md`**：2026-12-30 全仓库代码审核报告（P1/P2/P3 问题与整改状态）
 - **`docs/AUDIT-FIX-SDD.md`**：上述审核问题的 SDD 整改计划与执行日志
 - **`src/ElPlus.QtCpp/README.md`**：ElPlus.QtCpp 构建 / 测试 / 截图 / 24 页 Demo / 架构与取舍
+- **`src/ElPlus.QtCpp/diary/README.md`**：ElDiary（eDiary 1:1 复刻）界面对照 / 功能 / 皮肤 / 构建 / 测试 / 截图与已知取舍
 - **`src/ElPlus.Qt/README.md`**：ElQT（PySide6）安装 / 用法 / 主题 / 与 WPF 共享数据说明
 - **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
 - **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）

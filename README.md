@@ -26,13 +26,13 @@ Element Plus 风格的桌面组件库（.NET + Qt），零第三方运行时依�
 | `ElPlus.WinForms` | WinForms 原生自绘组件库（Phase 0–9 已交付，持续补齐） | `dotnet add package ElPlus.WinForms` |
 | `ElPlus.Core` | 与 UI 无关的公共核心：令牌 / 调色板 / 日期时间 / 浮层定位 | 由上面两个包自动带入，也可单独引用 |
 | `ElPlus.Qt` | Qt（PySide6）原生自绘组件库 ElQT（121/121 真实控件覆盖、13 套主题） | `pip install` / 直接 `import elqt` |
-| `ElPlus.QtCpp` | Qt 6 C++17 原生自绘静态库 `ElPlusQt`（121/121 真实控件覆盖、24 页 Demo） | CMake `add_subdirectory` 后链接 `ElPlus::Qt` |
+| `ElPlus.QtCpp` | Qt 6 C++17 原生自绘静态库 `ElPlusQt`（121/121 真实控件覆盖、24 页 Demo、附带 ElDiary 实战应用） | CMake `add_subdirectory` 后链接 `ElPlus::Qt` |
 
 **目标框架**：`ElPlus.Wpf` 为 `net9.0-windows`；`ElPlus.Core` 与 `ElPlus.WinForms` 双目标 `net9.0` / `net9.0-windows` + `net48`，NuGet 会按项目的目标框架自动选取对应程序集（老项目 .NET Framework 4.8 可直接 `dotnet add package ElPlus.WinForms`，无需改动代码；net48 下多行 TextArea 的占位提示由 `WM_PAINT` 自绘兜底）。WinForms 测试工程同为 `net9.0-windows;net48` 双目标，CI 对两个分支各跑一遍全量测试。
 
 - WPF 侧：132 个公开 `El*` 类型（121 个控件类 + 11 个模型 / 静态服务类型；`src/ElPlus.Wpf/Controls/` 共 126 个源文件，含 `ElDatePicker` 等 partial 拆分文件与 `ElTableRowsPanel` 内部辅助面板；按钮 / 表单 / 输入 / 选择 / 日期时间 / 浮层 / 反馈 / 表格 / 树 / 导航 / 数据展示 / 图表 / AI 场景 / 客户端提效组件 / 工业小件）
 - WinForms 侧：119 个控件源文件（`src/ElPlus.WinForms/Controls/El*.cs`，含 2 个聚合文件与 `ElSelect` / `ElTable` / `ElTree` 等 partial 拆分文件；`Controls/` 共 123 个源文件，另含 `DatePanel` / `TimeSelector` / `SelectDropdownList` / `ModelDropdownList` 辅助面板），GDI+ 自绘，共享 13 套主题，浮层统一走 `ElWinOverlayManager`；已覆盖 Phase 0–9 并补齐矢量图标控件 `ElIcon`
-- Qt 侧：`ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17，静态库 `ElPlusQt`）均实现 121/121 WPF 真实控件对照（另 11 个模型 / 静态服务类型单列），复用同一套令牌 / 语言 / 图标数据；`ElPlus.QtCpp` 含 13 套主题、`ElOverlayManager` 浮层系统、24 页 Demo、3 套 QtTest（36 个测试函数）与 58 张离屏截图；`ElPlus.Qt` 含 15 页 Demo 与 32 张离屏截图，详见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) 与 [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md)
+- Qt 侧：`ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17，静态库 `ElPlusQt`）均实现 121/121 WPF 真实控件对照（另 11 个模型 / 静态服务类型单列），复用同一套令牌 / 语言 / 图标数据；`ElPlus.QtCpp` 含 13 套主题、`ElOverlayManager` 浮层系统、24 页 Demo、ElDiary（eDiary 1:1 复刻应用，6 皮肤 / 6 页面 / 13 张截图）、4 套 QtTest（49 个测试函数）与 58 张 Demo 离屏截图；`ElPlus.Qt` 含 15 页 Demo 与 32 张离屏截图，详见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) 与 [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md)
 - WPF 原生能力单独成模块：`ElWindow` / `ElWindowService`（独立窗口）、`ElSystemMessage`（Win32 系统消息框）、`ElSystemNotification`（Windows 系统通知）
 - 三级设计令牌 + 运行时主题切换（内置 Light / Dark / Compact / Rounded / HighContrast / Ocean / Violet / Fluent / Midnight / Material / Carbon / Nord / Catppuccin，支持 JSON 导入导出）
 - 浮层统一走 `OverlayManager`（基于窗口 `AdornerLayer`，不创建 `Popup` / `Window`）
@@ -111,6 +111,9 @@ cmake -S src/ElPlus.QtCpp -B src/ElPlus.QtCpp/build -G Ninja -DCMAKE_BUILD_TYPE=
 cmake --build src/ElPlus.QtCpp/build
 # 运行 Demo 或离屏截图（58 张）
 src/ElPlus.QtCpp/build/demo/ElPlusQtDemo.exe --screenshot artifacts/qtcpp-shots
+# 运行 ElDiary（eDiary 1:1 复刻）或离屏截图（13 张）
+src/ElPlus.QtCpp/build/diary/ElDiary.exe
+src/ElPlus.QtCpp/build/diary/ElDiary.exe --screenshot artifacts/ediary-shots
 ```
 
 最小用法：在 `CMakeLists.txt` 中 `add_subdirectory(src/ElPlus.QtCpp)` 后 `target_link_libraries(app PRIVATE ElPlus::Qt)`，代码中 `ElTheme::apply("Light")`，然后使用 `ElButton` / `ElInput` / `ElTable` 等控件；浮层统一通过 `ElOverlayManager` 管理。完整说明见 [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md)。
@@ -175,6 +178,7 @@ ElWinLocale.Reset();
 | [docs/COVERAGE-QTCPP.md](docs/COVERAGE-QTCPP.md) | ElPlus.QtCpp ↔ WPF 121 控件覆盖对照（生成物） |
 | [src/ElPlus.WeChatDemo/README.md](src/ElPlus.WeChatDemo/README.md) | 微信风格示例说明（结构 / 颜色约定 / 测试与截图） |
 | [src/ElPlus.QtCpp/README.md](src/ElPlus.QtCpp/README.md) | ElPlus.QtCpp（Qt 6 C++）构建 / 测试 / 截图 / 架构说明 |
+| [src/ElPlus.QtCpp/diary/README.md](src/ElPlus.QtCpp/diary/README.md) | ElDiary：用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（界面 / 功能 / 皮肤 / 构建 / 截图） |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 路线图与里程碑 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新日志 |
 
@@ -196,6 +200,7 @@ dotnet test tests\ElPlus.Mcp.Tests\ElPlus.Mcp.Tests.csproj
 python -X utf8 -m unittest discover -s tests\ElPlus.Qt.Tests -t tests\ElPlus.Qt.Tests
 cmake --build src\ElPlus.QtCpp\build                            # Qt 6 C++（先按 README 配置）
 ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure
+src\ElPlus.QtCpp\build\diary\ElDiary.exe --screenshot artifacts\ediary-shots
 python -X utf8 tools\elqt_cpp_guard.py
 python -X utf8 tools\elqt_coverage.py
 python -X utf8 tools\elqt_export.py

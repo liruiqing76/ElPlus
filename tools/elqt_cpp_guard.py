@@ -25,7 +25,7 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parents[1]
 QT_CPP = ROOT / "src" / "ElPlus.QtCpp"
 LIB_DIRS = [QT_CPP / "src", QT_CPP / "include"]
-ALL_DIRS = LIB_DIRS + [QT_CPP / "demo", QT_CPP / "tests"]
+ALL_DIRS = LIB_DIRS + [QT_CPP / "demo", QT_CPP / "diary", QT_CPP / "tests"]
 TOKENS = ROOT / "src" / "ElPlus.Qt" / "elqt" / "data" / "tokens.json"
 LOCALES = ROOT / "src" / "ElPlus.Qt" / "elqt" / "data" / "locales.json"
 
