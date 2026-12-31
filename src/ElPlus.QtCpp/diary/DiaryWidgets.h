@@ -21,6 +21,9 @@ class QPainter;
 
 namespace DiaryUi {
 
+class DiaryMarkdownEditor;
+class DiaryOutlineWidget;
+
 inline ElPlus::ElColor elColor(const QColor& c) {
     return ElPlus::ElColor(c.alpha(), c.red(), c.green(), c.blue());
 }
@@ -234,6 +237,7 @@ public:
 
 signals:
     void entryActivated(const QString& entryId);
+    void entryDoubleClicked(const QString& entryId);
     void entryContextMenu(const QString& entryId, const QPoint& globalPos);
     void recycleRequested();
     void filterResetRequested();
@@ -258,6 +262,8 @@ private:
         int count = 0;
         bool expandable = false;
         bool expanded = false;
+        bool document = false;
+        bool starred = false;
         QDate date;
     };
     QList<Row> buildRows() const;
@@ -379,6 +385,7 @@ signals:
     void paperRequested();
     void templateRequested();
     void linkRequested();
+    void commentRequested();
     void todoRequested();
 
 protected:
@@ -437,11 +444,18 @@ public:
     explicit DiaryEditorPane(QWidget* parent = nullptr);
 
     DiaryRichText* richText() const { return m_richText; }
+    DiaryMarkdownEditor* markdownEditor() const { return m_markdownEditor; }
+    DiaryOutlineWidget* outline() const { return m_outline; }
     DiaryTabBar* tabBar() const { return m_tabBar; }
     DiaryAttachBar* attachBar() const { return m_attachBar; }
     DiaryFormatBar* formatBar() const { return m_formatBar; }
     bool formatBarVisible() const { return m_formatBarVisible; }
+    bool markdownMode() const { return m_markdownMode; }
+    bool outlineVisible() const { return m_outlineVisible; }
     void setFormatBarVisible(bool visible);
+    void setMarkdownMode(bool markdown, const QString& markdownText = QString());
+    void setOutlineVisible(bool visible);
+    void setWarmPaper(bool warm);
     void setEntry(const DiaryEntry* entry);
     void setZoomPercent(int percent);
     void setAttachCounts(int links, int comments, int todos, int tags);
@@ -449,10 +463,12 @@ public:
 
 signals:
     void editRequested();
+    void markdownModeChanged(bool markdown);
     void addTagRequested();
     void paperRequested();
     void templateRequested();
     void linkRequested();
+    void commentRequested();
     void todoRequested();
 
 protected:
@@ -460,12 +476,18 @@ protected:
     void resizeEvent(QResizeEvent* event) override;
 
 private:
+    void layoutContent();
+
     DiaryTabBar* m_tabBar = nullptr;
     DiaryFormatBar* m_formatBar = nullptr;
     DiaryRuler* m_ruler = nullptr;
     DiaryRichText* m_richText = nullptr;
+    DiaryMarkdownEditor* m_markdownEditor = nullptr;
+    DiaryOutlineWidget* m_outline = nullptr;
     DiaryAttachBar* m_attachBar = nullptr;
     bool m_formatBarVisible = false;
+    bool m_markdownMode = false;
+    bool m_outlineVisible = false;
 };
 
 /** @brief 左侧栏容器：搜索框 + 迷你日历 + 标签 + 快捷条 + 目录树 + 底部滚动条。 */
@@ -496,6 +518,7 @@ signals:
     void dateSelected(const QDate& date);
     void tagSelected(const QString& tag);
     void entryActivated(const QString& entryId);
+    void entryDoubleClicked(const QString& entryId);
     void entryContextMenu(const QString& entryId, const QPoint& globalPos);
     void prevDayRequested();
     void nextDayRequested();

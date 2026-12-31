@@ -1,14 +1,18 @@
+#include "DiaryDialogs.h"
 #include "DiaryModel.h"
 #include "DiaryPages.h"
 #include "DiarySkin.h"
 #include "DiaryWidgets.h"
 #include "DiaryWindow.h"
 
+#include <ElPlus/ElOverlay.h>
 #include <ElPlus/ElTheme.h>
 
 #include <QApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTextEdit>
@@ -32,6 +36,12 @@ private slots:
     void windowEntryOperationsAndSave();
     void windowSearchPagesAndSkins();
     void windowFormattingTemplatesAndCommands();
+    void modelEncryptionAndPassword();
+    void modelAttachmentsAndMemos();
+    void modelMarkdownAndStats();
+    void modelBackupMergeSplitImportExport();
+    void secondaryDialogs();
+    void windowAdvancedFeatures();
 };
 
 void TestDiary::initTestCase() {
@@ -251,7 +261,7 @@ void TestDiary::calendarAndTreeWidgets() {
 void TestDiary::dialogPickers() {
     DiaryTemplatePicker templates;
     templates.resize(340, 240);
-    QCOMPARE(templates.templates().size(), 5);
+    QCOMPARE(templates.templates().size(), 10);
     QSignalSpy templateSpy(&templates, &DiaryTemplatePicker::templateChosen);
     QTest::mouseClick(&templates, Qt::LeftButton, Qt::NoModifier, QPoint(60, 8 + 42 + 19));
     QCOMPARE(templateSpy.count(), 1);
@@ -459,6 +469,475 @@ void TestDiary::windowFormattingTemplatesAndCommands() {
     QCOMPARE(window.notebook().totalCount(), before + 2);
     QVERIFY(window.saveNotebook(false));
     window.close();
+}
+
+void TestDiary::modelEncryptionAndPassword() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString plainPath = QDir(dir.path()).filePath(QStringLiteral("plain.edf"));
+    const QString encPath = QDir(dir.path()).filePath(QStringLiteral("enc.edf"));
+    DiaryNotebook notebook = DiaryNotebook::createSample();
+    QVERIFY(notebook.saveToFile(plainPath));
+    QVERIFY(!DiaryNotebook::isEncryptedFile(plainPath));
+    QVERIFY(!DiaryNotebook::needsPassword(plainPath));
+
+    QString error;
+    QVERIFY2(notebook.saveToFile(encPath, &error, QStringLiteral("secret-123")), qPrintable(error));
+    QVERIFY(error.isEmpty());
+    QVERIFY(DiaryNotebook::isEncryptedFile(encPath));
+    QVERIFY(DiaryNotebook::needsPassword(encPath));
+    QVERIFY(DiaryNotebook::serialize(notebook, QStringLiteral("secret-123"))
+                .startsWith(QStringLiteral("ELDIARY-EDF 2\n")));
+
+    DiaryNotebook loaded;
+    error.clear();
+    QVERIFY(!DiaryNotebook::loadFromFile(encPath, &loaded, &error));
+    QVERIFY(error.contains(QStringLiteral("密码")));
+    error.clear();
+    QVERIFY(!DiaryNotebook::loadFromFile(encPath, &loaded, &error, QStringLiteral("wrong")));
+    QVERIFY(error.contains(QStringLiteral("密码")) || error.contains(QStringLiteral("损坏")));
+    error.clear();
+    QVERIFY2(DiaryNotebook::loadFromFile(encPath, &loaded, &error, QStringLiteral("secret-123")), qPrintable(error));
+    QCOMPARE(loaded.totalCount(), 32);
+    QCOMPARE(loaded.memos.size(), 1);
+
+    QVERIFY2(loaded.saveToFile(encPath, &error, QString()), qPrintable(error));
+    QVERIFY(!DiaryNotebook::isEncryptedFile(encPath));
+    DiaryNotebook again;
+    QVERIFY(DiaryNotebook::loadFromFile(encPath, &again));
+    QCOMPARE(again.totalCount(), 32);
+}
+
+void TestDiary::modelAttachmentsAndMemos() {
+    DiaryNotebook notebook = DiaryNotebook::createSample();
+    const QString firstId = notebook.entries.first().id;
+    const QString linkId = notebook.addAttachment(firstId, QStringLiteral("link"), QStringLiteral("官网"),
+                                                 QStringLiteral("https://element-plus.org"));
+    QVERIFY(!linkId.isEmpty());
+    const QString commentId = notebook.addAttachment(firstId, QStringLiteral("comment"), QStringLiteral("批注"),
+                                                    QStringLiteral("注意备份"));
+    QVERIFY(notebook.hasAttachment(firstId, linkId));
+    QCOMPARE(notebook.findEntry(firstId)->attachments.size(), 2);
+    QVERIFY(notebook.removeAttachment(firstId, commentId));
+    QVERIFY(!notebook.hasAttachment(firstId, commentId));
+    QCOMPARE(notebook.findEntry(firstId)->attachments.size(), 1);
+
+    const QDateTime when(QDate(2026, 3, 10), QTime(9, 0));
+    DiaryMemo memo;
+    memo.when = when;
+    memo.repeat = 0;
+    QVERIFY(memo.occursOn(QDate(2026, 3, 10)));
+    QVERIFY(!memo.occursOn(QDate(2026, 3, 11)));
+    memo.repeat = 1;
+    QVERIFY(memo.occursOn(QDate(2026, 3, 10)));
+    QVERIFY(memo.occursOn(QDate(2026, 3, 11)));
+    QVERIFY(!memo.occursOn(QDate(2026, 3, 9)));
+    memo.repeat = 2;
+    QVERIFY(memo.occursOn(QDate(2026, 3, 17)));
+    QVERIFY(!memo.occursOn(QDate(2026, 3, 11)));
+    memo.repeat = 3;
+    QVERIFY(memo.occursOn(QDate(2026, 4, 10)));
+    QVERIFY(!memo.occursOn(QDate(2026, 3, 11)));
+    memo.repeat = 4;
+    QVERIFY(memo.occursOn(QDate(2027, 3, 10)));
+    QVERIFY(!memo.occursOn(QDate(2027, 3, 11)));
+
+    const int before = notebook.memos.size();
+    const QString memoId = notebook.addMemo(QStringLiteral("体检"), QStringLiteral("上午空腹"), when, 4, 30);
+    QCOMPARE(notebook.memos.size(), before + 1);
+    QVERIFY(notebook.memosForDate(QDate(2026, 3, 10)).size() >= 1);
+    QVERIFY(notebook.memosForDate(QDate(2027, 3, 10)).size() >= 1);
+    QVERIFY(notebook.memosForMonth(2026, 3).size() >= 1);
+    QCOMPARE(notebook.searchMemos(QStringLiteral("体检")).size(), 1);
+    QVERIFY(notebook.updateMemo(memoId, QStringLiteral("体检改期"), QStringLiteral("下午"),
+                                when.addDays(1), 0, 60, false));
+    QCOMPARE(notebook.findMemo(memoId)->title, QStringLiteral("体检改期"));
+    QVERIFY(!notebook.findMemo(memoId)->enabled);
+    QVERIFY(notebook.removeMemo(memoId));
+    QVERIFY(notebook.findMemo(memoId) == nullptr);
+}
+
+void TestDiary::modelMarkdownAndStats() {
+    const QString md = QStringLiteral(
+        "# 标题\n\n这是**加粗**与*斜体*。\n\n- [ ] 待办一\n- [x] 待办二\n\n"
+        "> 引用一行\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\n```cpp\nint x = 1;\n```\n\n"
+        "![图片](a.png)\n\n[[双链]]\n");
+    const QString html = DiaryNotebook::markdownToHtml(md);
+    QVERIFY(html.contains(QStringLiteral("<h1")));
+    QVERIFY(html.contains(QStringLiteral("<b>加粗</b>")));
+    QVERIFY(html.contains(QStringLiteral("<i>斜体</i>")));
+    QVERIFY(html.contains(QStringLiteral("<blockquote")));
+    QVERIFY(html.contains(QStringLiteral("<table")));
+    QVERIFY(html.contains(QStringLiteral("<pre")));
+    QVERIFY(html.contains(QStringLiteral("☐")));
+    QVERIFY(html.contains(QStringLiteral("☑")));
+    QVERIFY(html.contains(QStringLiteral("<img")));
+    QVERIFY(html.contains(QStringLiteral("双链")));
+
+    const QString back = DiaryNotebook::htmlToMarkdown(html);
+    QVERIFY(back.contains(QStringLiteral("标题")));
+    QVERIFY(back.contains(QStringLiteral("加粗")));
+
+    DiaryEntry markdownEntry;
+    markdownEntry.markdown = true;
+    markdownEntry.html = md;
+    const QString plain = DiaryNotebook::entryPlainText(markdownEntry);
+    QVERIFY(plain.contains(QStringLiteral("标题")));
+    QVERIFY(plain.contains(QStringLiteral("加粗")));
+    QVERIFY(DiaryNotebook::entryWordCount(markdownEntry) > 0);
+
+    DiaryNotebook notebook = DiaryNotebook::createSample();
+    QVERIFY(notebook.totalWordCount() > 1000);
+    QCOMPARE(notebook.monthlyWordCounts(2023).size(), 12);
+    QVERIFY(notebook.wordCountForYear(2023) > 0);
+    QVERIFY(notebook.writingDays() >= 20);
+    QVERIFY(notebook.longestStreak() >= 1);
+    QVERIFY(notebook.currentStreak(QDate(2023, 1, 1)) >= 1);
+}
+
+void TestDiary::modelBackupMergeSplitImportExport() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    DiaryNotebook notebook = DiaryNotebook::createSample();
+    QString error;
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("book.edf"));
+    QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
+
+    const QString firstBackup = DiaryNotebook::createBackup(path);
+    QVERIFY(!firstBackup.isEmpty());
+    QVERIFY(QFile::exists(path + QStringLiteral(".bak")));
+    QVERIFY(notebook.saveToFile(path, &error));
+    QVERIFY(!DiaryNotebook::createBackup(path).isEmpty());
+    QVERIFY(QFile::exists(path + QStringLiteral(".bak1")));
+
+    const QString addedId = notebook.addEntry(QDate(2026, 12, 30), QStringLiteral("恢复前新增"),
+                                              QStringLiteral("<p>临时</p>"));
+    QVERIFY(!addedId.isEmpty());
+    QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
+    QString restoreError;
+    QVERIFY2(DiaryNotebook::restoreBackup(path + QStringLiteral(".bak"), path, &restoreError),
+             qPrintable(restoreError));
+    QVERIFY(QFile::exists(path + QStringLiteral(".before-restore")));
+    DiaryNotebook restored;
+    QVERIFY(DiaryNotebook::loadFromFile(path, &restored));
+    QCOMPARE(restored.totalCount(), 32);
+    notebook = restored;
+
+    DiaryNotebook other;
+    other.addEntry(QDate(2026, 12, 31), QStringLiteral("新条目"), QStringLiteral("<p>来自另一本</p>"));
+    QCOMPARE(notebook.mergeFrom(other), 1);
+    QCOMPARE(notebook.totalCount(), 33);
+    QCOMPARE(notebook.mergeFrom(other), 0);
+
+    const QString splitDir = QDir(dir.path()).filePath(QStringLiteral("split"));
+    QDir().mkpath(splitDir);
+    error.clear();
+    const QStringList parts = notebook.splitByYear(splitDir, &error);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QCOMPARE(parts.size(), 4);
+    for (const QString& part : parts) QVERIFY(QFile::exists(part));
+
+    const QByteArray dayOne = QByteArray(
+        "[{\"uuid\":\"d1\",\"creationDate\":\"2026-01-02T08:00:00Z\",\"text\":\"DayOne 第一条\","
+        "\"starred\":true,\"tags\":[\"导入\"]}]");
+    QString importError;
+    QCOMPARE(notebook.importDayOne(dayOne, &importError), 1);
+    QVERIFY2(importError.isEmpty(), qPrintable(importError));
+    QVERIFY(notebook.search(QStringLiteral("DayOne")).size() >= 1);
+
+    const QString textId = notebook.importTextContent(QStringLiteral("2026-02-03 日志"),
+                                                      QByteArray("第一行\n第二行"), QStringLiteral("txt"));
+    QVERIFY(!textId.isEmpty());
+    QVERIFY(notebook.findEntry(textId)->title.contains(QStringLiteral("日志")));
+
+    const QString pdfPath = QDir(dir.path()).filePath(QStringLiteral("book.pdf"));
+    QVERIFY2(notebook.exportPdf(pdfPath, QString(), &error), qPrintable(error));
+    QVERIFY(QFileInfo(pdfPath).size() > 500);
+    QVERIFY(notebook.exportEntryHtml(notebook.entries.first().id,
+                                     QDir(dir.path()).filePath(QStringLiteral("one.html"))));
+    QVERIFY(notebook.exportMarkdown().contains(QStringLiteral("欢迎使用 eDiary")));
+
+    const QList<DiarySearchHit> hits = notebook.searchWithSnippets(QStringLiteral("项目"));
+    QVERIFY(!hits.isEmpty());
+    QVERIFY(!hits.first().snippet.isEmpty());
+    const QList<const DiaryEntry*> past = notebook.pastTodayEntries(QDate(2025, 1, 1));
+    QVERIFY(past.size() >= 1);
+
+    notebook.addEntry(QDate(2026, 12, 31), QStringLiteral("待办测试"),
+                      QStringLiteral("<p>☐ 买牛奶</p><p>☑ 完成报告</p><p>- [ ] Markdown 风格</p>"));
+    const QList<DiaryTodoItem> todos = notebook.todos();
+    bool foundTodo = false;
+    bool foundDone = false;
+    for (const DiaryTodoItem& item : todos) {
+        if (item.text == QStringLiteral("买牛奶") && !item.done) foundTodo = true;
+        if (item.text == QStringLiteral("完成报告") && item.done) foundDone = true;
+    }
+    QVERIFY(foundTodo);
+    QVERIFY(foundDone);
+
+    const QString lastId = notebook.entries.last().id;
+    QVERIFY(notebook.toggleDocument(lastId));
+    QVERIFY(notebook.findEntry(lastId)->document);
+    QVERIFY(notebook.documentEntries().size() >= 1);
+    QVERIFY(notebook.toggleDocument(lastId));
+    QVERIFY(!notebook.findEntry(lastId)->document);
+}
+
+void TestDiary::secondaryDialogs() {
+    DiaryRowList list;
+    QList<DiaryRow> rows;
+    for (int i = 0; i < 3; ++i) {
+        DiaryRow row;
+        row.id = QString::number(i);
+        row.title = QStringLiteral("行%1").arg(i);
+        row.subtitle = QStringLiteral("sub");
+        rows.append(row);
+    }
+    list.setRows(rows);
+    list.resize(400, 300);
+    QCOMPARE(list.rows().size(), 3);
+    QSignalSpy rowSpy(&list, &DiaryRowList::rowActivated);
+    QTest::mouseClick(&list, Qt::LeftButton, Qt::NoModifier, QPoint(60, 10));
+    QCOMPARE(rowSpy.count(), 1);
+    QCOMPARE(rowSpy.first().at(0).toInt(), 0);
+
+    DiaryMemoForm form;
+    form.reset();
+    QVERIFY(form.enabled());
+    form.setDate(QDate(2026, 5, 1));
+    QCOMPARE(form.date(), QDate(2026, 5, 1));
+    DiaryMemo memo;
+    memo.title = QStringLiteral("m");
+    memo.content = QStringLiteral("c");
+    memo.when = QDateTime(QDate(2026, 5, 2), QTime(10, 30));
+    memo.repeat = 2;
+    memo.remindMinutes = 15;
+    memo.enabled = false;
+    form.setMemo(memo);
+    QCOMPARE(form.title(), QStringLiteral("m"));
+    QCOMPARE(form.time(), QTime(10, 30));
+    QCOMPARE(form.repeat(), 2);
+    QCOMPARE(form.remindMinutes(), 15);
+    QVERIFY(!form.enabled());
+
+    DiaryOutlineWidget outline;
+    outline.setContent(nullptr);
+    QCOMPARE(outline.itemCount(), 0);
+    DiaryEntry markdownEntry;
+    markdownEntry.markdown = true;
+    markdownEntry.html = QStringLiteral("# 大标题\n\n正文\n\n## 小标题\n- 列表");
+    outline.setContent(&markdownEntry);
+    QVERIFY(outline.itemCount() >= 2);
+
+    DiaryMarkdownEditor markdownEditor;
+    markdownEditor.resize(800, 500);
+    markdownEditor.setMarkdown(QStringLiteral("# 标题\n\n**粗体**"));
+    QVERIFY(markdownEditor.markdown().contains(QStringLiteral("**粗体**")));
+    QVERIFY(markdownEditor.preview() != nullptr);
+    markdownEditor.setPreviewVisible(false);
+    QVERIFY(!markdownEditor.previewVisible());
+    markdownEditor.setZoomPercent(120);
+
+    DiaryNotebook notebook = DiaryNotebook::createSample();
+    DiaryStatsContent stats;
+    stats.setNotebook(&notebook);
+    stats.setYear(2024);
+    QCOMPARE(stats.year(), 2024);
+    QVERIFY(stats.chart() != nullptr);
+
+    DiaryAiContent ai;
+    ai.setScopeText(QStringLiteral("scope"));
+    ai.setResult(QStringLiteral("结果"));
+    QVERIFY(ai.resultView() != nullptr);
+    QCOMPARE(ai.resultView()->text(), QStringLiteral("结果"));
+
+    DiaryAttachmentManager manager;
+    QList<DiaryAttachment> attachments;
+    DiaryAttachment attachment;
+    attachment.id = QStringLiteral("a1");
+    attachment.kind = QStringLiteral("link");
+    attachment.name = QStringLiteral("官网");
+    attachment.target = QStringLiteral("https://element-plus.org");
+    attachments.append(attachment);
+    manager.setAttachments(attachments);
+    manager.setEntryTitle(QStringLiteral("标题"));
+    QVERIFY(manager.sizeHint().width() > 0);
+
+    DiaryInputContent input(QStringLiteral("输入密码"), QString(), true);
+    input.setConfirmMode(true);
+    input.setPlaceholder(QStringLiteral("密码"));
+    input.setValue(QStringLiteral("abc"));
+    QCOMPARE(input.value(), QStringLiteral("abc"));
+    QVERIFY(input.input() != nullptr);
+    QVERIFY(input.confirmInput() != nullptr);
+
+    DiaryFindContent find;
+    find.setFindText(QStringLiteral("项目"));
+    QCOMPARE(find.findText(), QStringLiteral("项目"));
+    find.setStatus(QStringLiteral("已找到"));
+}
+
+void TestDiary::windowAdvancedFeatures() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("我的日记本.edf"));
+    DiaryWindow window;
+    QVERIFY(window.loadNotebook(path, true));
+    window.resize(1090, 750);
+    window.show();
+    QTest::qWait(20);
+    qApp->processEvents();
+
+    QTextEdit* rich = window.editorPane()->richText()->editor();
+    QVERIFY(rich != nullptr);
+    window.editorPane()->richText()->setHtml(QStringLiteral("<h1>标题</h1><p>正文内容</p>"));
+    QVERIFY(!window.isMarkdownMode());
+    QVERIFY(window.toggleMarkdownMode());
+    QVERIFY(window.isMarkdownMode());
+    QVERIFY(window.editorPane()->markdownEditor()->markdown().contains(QStringLiteral("标题")));
+    QPlainTextEdit* source = window.editorPane()->markdownEditor()->source();
+    QVERIFY(source != nullptr);
+    source->setPlainText(QStringLiteral("# 标题\n\n正文**加粗**\n"));
+    QVERIFY(!window.toggleMarkdownMode());
+    QVERIFY(!window.isMarkdownMode());
+    QVERIFY(rich->toHtml().contains(QStringLiteral("标题")));
+    QVERIFY(rich->toHtml().contains(QStringLiteral("加粗")));
+
+    window.setOutlineVisible(true);
+    QVERIFY(window.outlineVisible());
+    window.setOutlineVisible(false);
+    QVERIFY(!window.outlineVisible());
+
+    const QString linkId = window.addLinkAttachment(QStringLiteral("官网"), QStringLiteral("https://element-plus.org"));
+    QVERIFY(!linkId.isEmpty());
+    const QString commentId = window.addCommentAttachment(QStringLiteral("记得复盘"));
+    QVERIFY(!commentId.isEmpty());
+    const QString sampleFile = QDir(dir.path()).filePath(QStringLiteral("sample.txt"));
+    {
+        QFile file(sampleFile);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("attachment-data");
+    }
+    const QString relative = window.attachFileToEntry(sampleFile);
+    QVERIFY(!relative.isEmpty());
+    QVERIFY(QFile::exists(QDir(dir.path()).filePath(relative)));
+    QVERIFY(window.notebook().findEntry(window.currentEntryId())->attachments.size() >= 3);
+
+    const QString memoId = window.addMemo(QStringLiteral("演示备忘"), QStringLiteral("内容"),
+                                          QDateTime(QDate(2026, 12, 31), QTime(9, 0)), 0, 10);
+    QVERIFY(!memoId.isEmpty());
+    window.setPage(QStringLiteral("calendar"));
+    QCOMPARE(window.currentPage(), QStringLiteral("calendar"));
+    window.setPage(QStringLiteral("diary"));
+
+    const QString entryId = window.currentEntryId();
+    QVERIFY(window.toggleDocumentMode());
+    QVERIFY(window.notebook().findEntry(entryId)->document);
+    QVERIFY(!window.toggleDocumentMode());
+    QVERIFY(!window.notebook().findEntry(entryId)->document);
+
+    const QString backup = window.backupNow();
+    QVERIFY(!backup.isEmpty());
+    QVERIFY(QFile::exists(backup));
+
+    DiaryNotebook other;
+    other.addEntry(QDate(2026, 12, 30), QStringLiteral("外部条目"), QStringLiteral("<p>外部内容</p>"));
+    const QString otherPath = QDir(dir.path()).filePath(QStringLiteral("other.edf"));
+    QVERIFY(other.saveToFile(otherPath));
+    const int totalBefore = window.notebook().totalCount();
+    QCOMPARE(window.mergeNotebookFile(otherPath), 1);
+    QCOMPARE(window.notebook().totalCount(), totalBefore + 1);
+
+    const QString splitDir = QDir(dir.path()).filePath(QStringLiteral("split"));
+    QDir().mkpath(splitDir);
+    QVERIFY(window.splitNotebook(splitDir).size() >= 4);
+
+    const QByteArray dayOne = QByteArray(
+        "[{\"uuid\":\"d2\",\"creationDate\":\"2026-02-14T10:00:00Z\",\"text\":\"DayOne 窗口导入\","
+        "\"tags\":[\"导入\"]}]");
+    const QString dayOnePath = QDir(dir.path()).filePath(QStringLiteral("dayone.json"));
+    {
+        QFile file(dayOnePath);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(dayOne);
+    }
+    QCOMPARE(window.importDayOneFile(dayOnePath), 1);
+    const QString txtPath = QDir(dir.path()).filePath(QStringLiteral("2026-03-01 批量.txt"));
+    {
+        QFile file(txtPath);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("批量导入内容");
+    }
+    const int batchBefore = window.notebook().totalCount();
+    QCOMPARE(window.importBatchFiles(QStringList{txtPath}), 1);
+    QCOMPARE(window.notebook().totalCount(), batchBefore + 1);
+
+    const QString syncDir = QDir(dir.path()).filePath(QStringLiteral("sync"));
+    QDir().mkpath(syncDir);
+    window.setSyncFolder(syncDir);
+    QCOMPARE(window.syncFolder(), syncDir);
+    QCOMPARE(window.syncToFolder(), 0);
+    const QString remotePath = QDir(syncDir).filePath(QStringLiteral("我的日记本.edf"));
+    QVERIFY(QFile::exists(remotePath));
+    QVERIFY(window.lastSyncText() != QStringLiteral("尚未同步"));
+    DiaryNotebook remote;
+    QVERIFY(DiaryNotebook::loadFromFile(remotePath, &remote));
+    remote.addEntry(QDate(2026, 12, 29), QStringLiteral("远端新增"), QStringLiteral("<p>远端内容</p>"));
+    QString remoteError;
+    QVERIFY2(remote.saveToFile(remotePath, &remoteError), qPrintable(remoteError));
+    QVERIFY(window.syncToFolder() >= 1);
+    QVERIFY(window.notebook().search(QStringLiteral("远端新增")).size() >= 1);
+
+    QVERIFY(window.exportMarkdownFile(QDir(dir.path()).filePath(QStringLiteral("all.md"))));
+    QVERIFY(QFileInfo(QDir(dir.path()).filePath(QStringLiteral("all.md"))).size() > 100);
+    const QString pdfPath = QDir(dir.path()).filePath(QStringLiteral("entry.pdf"));
+    QVERIFY(window.exportPdfFile(pdfPath));
+    QVERIFY(QFileInfo(pdfPath).size() > 500);
+
+    QVERIFY(window.searchAndOpen(QStringLiteral("项目")) >= 1);
+    QVERIFY(!window.currentEntryId().isEmpty());
+
+    window.showEditorContextMenu(QPoint(200, 200));
+    qApp->processEvents();
+    ElPlus::ElOverlayManager::instance().closeAll();
+
+    window.handleCommand(QStringLiteral("view.markdown"));
+    QVERIFY(window.isMarkdownMode());
+    window.handleCommand(QStringLiteral("view.markdown"));
+    QVERIFY(!window.isMarkdownMode());
+    window.handleCommand(QStringLiteral("view.outline"));
+    QVERIFY(window.outlineVisible());
+    window.handleCommand(QStringLiteral("view.outline"));
+    window.handleCommand(QStringLiteral("view.warmPaper"));
+    QVERIFY(window.settingsPage()->warmPaper());
+    window.handleCommand(QStringLiteral("view.warmPaper"));
+    QVERIFY(!window.settingsPage()->warmPaper());
+
+    window.setAutoSaveEnabled(false);
+    QVERIFY(window.saveNotebook(false));
+    const int finalCount = window.notebook().totalCount();
+
+    QString pwdError;
+    QVERIFY2(window.setNotebookPassword(QStringLiteral("qa-pass-2026"), &pwdError), qPrintable(pwdError));
+    QVERIFY(window.isEncrypted());
+    QVERIFY(DiaryNotebook::isEncryptedFile(path));
+    QVERIFY(window.saveNotebook(false));
+    window.close();
+
+    DiaryWindow reloaded;
+    QVERIFY(!reloaded.loadNotebook(path, false));
+    ElPlus::ElOverlayManager::instance().closeAll();
+    QVERIFY(!reloaded.loadNotebook(path, false, QStringLiteral("wrong")));
+    ElPlus::ElOverlayManager::instance().closeAll();
+    QVERIFY2(reloaded.loadNotebook(path, false, QStringLiteral("qa-pass-2026")), "load encrypted notebook");
+    QVERIFY(reloaded.isEncrypted());
+    QCOMPARE(reloaded.notebook().totalCount(), finalCount);
+    QCOMPARE(reloaded.syncFolder(), syncDir);
+    QVERIFY(!reloaded.autoSaveEnabled());
+    QVERIFY(reloaded.setNotebookPassword(QString()));
+    QVERIFY(!DiaryNotebook::isEncryptedFile(path));
+    QVERIFY(!reloaded.isEncrypted());
+    reloaded.close();
 }
 
 QTEST_MAIN(TestDiary)

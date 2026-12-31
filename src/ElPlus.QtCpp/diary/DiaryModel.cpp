@@ -1,12 +1,25 @@
 #include "DiaryModel.h"
 
+#include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QFont>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
+#include <QPdfWriter>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QTextBlock>
 #include <QTextDocument>
+#include <QTextFragment>
+#include <QTextList>
+#include <QTextTable>
+#include <QUrl>
 #include <QUuid>
 
 #include <algorithm>
@@ -15,6 +28,8 @@
 namespace {
 
 const QString kFileHeader = QStringLiteral("ELDIARY-EDF 1");
+const QString kEncryptedHeader = QStringLiteral("ELDIARY-EDF 2");
+const int kKeyIterations = 4096;
 
 QString welcomeHtml() {
     return QString::fromUtf8(R"HTML(<h1 style="font-size:18px; font-weight:700;">欢迎使用 eDiary！</h1>
@@ -71,7 +86,173 @@ bool isCjk(QChar ch) {
         || (u >= 0xF900 && u <= 0xFAFF) || (u >= 0x20000 && u <= 0x2FA1F);
 }
 
+int countWords(const QString& text) {
+    int count = 0;
+    bool inWord = false;
+    for (const QChar ch : text) {
+        if (isCjk(ch)) {
+            if (inWord) inWord = false;
+            ++count;
+        } else if (ch.isLetterOrNumber()) {
+            if (!inWord) {
+                inWord = true;
+                ++count;
+            }
+        } else {
+            inWord = false;
+        }
+    }
+    return count;
+}
+
+QByteArray deriveKey(const QString& password, const QByteArray& salt) {
+    QByteArray hash = QCryptographicHash::hash(salt + password.toUtf8(), QCryptographicHash::Sha256);
+    for (int i = 0; i < kKeyIterations; ++i) {
+        hash = QCryptographicHash::hash(hash + salt, QCryptographicHash::Sha256);
+    }
+    return hash;
+}
+
+QByteArray xorStream(const QByteArray& data, const QByteArray& key) {
+    QByteArray out = data;
+    for (int offset = 0, counter = 0; offset < data.size(); offset += 32, ++counter) {
+        const QByteArray block = QCryptographicHash::hash(key + QByteArray::number(counter),
+                                                          QCryptographicHash::Sha256);
+        const int limit = qMin(32, data.size() - offset);
+        for (int i = 0; i < limit; ++i) {
+            out[offset + i] = static_cast<char>(data.at(offset + i) ^ block.at(i));
+        }
+    }
+    return out;
+}
+
+QString escapeHtml(const QString& text) {
+    return text.toHtmlEscaped();
+}
+
+QString formatInlineMarkdown(const QString& raw) {
+    QString text = raw;
+    QList<QString> tokens;
+    auto stash = [&tokens](const QString& html) {
+        tokens.append(html);
+        return QStringLiteral("\x01%1\x02").arg(tokens.size() - 1);
+    };
+
+    // 行内代码
+    static const QRegularExpression codeRe(QStringLiteral("`([^`]+)`"));
+    {
+        QRegularExpressionMatchIterator it = codeRe.globalMatch(text);
+        QString result;
+        int last = 0;
+        while (it.hasNext()) {
+            const QRegularExpressionMatch m = it.next();
+            result += text.mid(last, m.capturedStart() - last);
+            result += stash(QStringLiteral("<code>%1</code>").arg(escapeHtml(m.captured(1))));
+            last = m.capturedEnd();
+        }
+        result += text.mid(last);
+        text = result;
+    }
+    // 图片
+    static const QRegularExpression imageRe(QStringLiteral("!\\[([^\\]]*)\\]\\(([^)\\s]+)\\)"));
+    {
+        QRegularExpressionMatchIterator it = imageRe.globalMatch(text);
+        QString result;
+        int last = 0;
+        while (it.hasNext()) {
+            const QRegularExpressionMatch m = it.next();
+            result += text.mid(last, m.capturedStart() - last);
+            result += stash(QStringLiteral("<img src=\"%1\" alt=\"%2\" />")
+                                .arg(escapeHtml(m.captured(2)), escapeHtml(m.captured(1))));
+            last = m.capturedEnd();
+        }
+        result += text.mid(last);
+        text = result;
+    }
+    // 双链 [[标题]]
+    static const QRegularExpression linkRe(QStringLiteral("\\[\\[([^\\]|]+)(?:\\|([^\\]]+))?\\]\\]"));
+    {
+        QRegularExpressionMatchIterator it = linkRe.globalMatch(text);
+        QString result;
+        int last = 0;
+        while (it.hasNext()) {
+            const QRegularExpressionMatch m = it.next();
+            result += text.mid(last, m.capturedStart() - last);
+            const QString target = m.captured(1).trimmed();
+            const QString label = m.captured(2).isEmpty() ? target : m.captured(2);
+            result += stash(QStringLiteral("<a href=\"diary://link/%1\">%2</a>")
+                                .arg(QString::fromLatin1(QUrl::toPercentEncoding(target)),
+                                     escapeHtml(label)));
+            last = m.capturedEnd();
+        }
+        result += text.mid(last);
+        text = result;
+    }
+    // 普通链接 [文字](地址)
+    static const QRegularExpression mdLinkRe(QStringLiteral("\\[([^\\]]+)\\]\\(([^)\\s]+)\\)"));
+    {
+        QRegularExpressionMatchIterator it = mdLinkRe.globalMatch(text);
+        QString result;
+        int last = 0;
+        while (it.hasNext()) {
+            const QRegularExpressionMatch m = it.next();
+            result += text.mid(last, m.capturedStart() - last);
+            result += stash(QStringLiteral("<a href=\"%1\">%2</a>")
+                                .arg(escapeHtml(m.captured(2)), escapeHtml(m.captured(1))));
+            last = m.capturedEnd();
+        }
+        result += text.mid(last);
+        text = result;
+    }
+
+    text = escapeHtml(text);
+    static const QRegularExpression boldRe(QStringLiteral("\\*\\*([^*]+)\\*\\*|__([^_]+)__"));
+    text.replace(boldRe, QStringLiteral("<b>\\1\\2</b>"));
+    static const QRegularExpression strikeRe(QStringLiteral("~~([^~]+)~~"));
+    text.replace(strikeRe, QStringLiteral("<s>\\1</s>"));
+    static const QRegularExpression italicRe(QStringLiteral("\\*([^*\\s][^*]*)\\*|_([^_\\s][^_]*)_"));
+    text.replace(italicRe, QStringLiteral("<i>\\1\\2</i>"));
+
+    for (int i = 0; i < tokens.size(); ++i) {
+        text.replace(QStringLiteral("\x01%1\x02").arg(i), tokens.at(i));
+    }
+    return text;
+}
+
+bool isTableDivider(const QString& line) {
+    static const QRegularExpression re(QStringLiteral("^\\s*\\|?\\s*:?-{2,}:?\\s*(\\|\\s*:?-{2,}:?\\s*)*\\|?\\s*$"));
+    return re.match(line).hasMatch();
+}
+
+QString stripBom(const QByteArray& data) {
+    QByteArray bytes = data;
+    if (bytes.startsWith("\xEF\xBB\xBF")) bytes.remove(0, 3);
+    return QString::fromUtf8(bytes);
+}
+
 } // namespace
+
+bool DiaryMemo::occursOn(const QDate& date) const {
+    if (!enabled || !when.isValid() || !date.isValid()) return false;
+    const QDate start = when.date();
+    if (date < start) return false;
+    switch (repeat) {
+    case 1:
+        return true;
+    case 2:
+        return date.dayOfWeek() == start.dayOfWeek();
+    case 3: {
+        const int day = qMin(start.day(), date.daysInMonth());
+        return date.day() == day;
+    }
+    case 4: {
+        const int day = qMin(start.day(), date.daysInMonth());
+        return date.month() == start.month() && date.day() == day;
+    }
+    default:
+        return date == start;
+    }
+}
 
 QString DiaryNotebook::normalizeTag(const QString& tag) {
     return tag.trimmed();
@@ -180,10 +361,22 @@ DiaryNotebook DiaryNotebook::createSample() {
     add(QDateTime(QDate(2026, 12, 20), QTime(18, 0)), QStringLiteral("冬至"),
         sampleHtml(QStringLiteral("冬至吃饺子，窗外的天色很早就暗了下来，一年又快过去了。")));
 
+    notebook.memos.append({entryId(), QStringLiteral("整理年度相册"),
+                           QStringLiteral("把这几年旅行和生活的照片归档到移动硬盘。"),
+                           QDateTime(QDate(2023, 1, 1), QTime(9, 0)), 4, 0, true, false});
+
     return notebook;
 }
 
-bool DiaryNotebook::loadFromFile(const QString& path, DiaryNotebook* out, QString* error) {
+bool DiaryNotebook::isEncryptedFile(const QString& path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) return false;
+    const QByteArray head = file.readLine(64);
+    return head.startsWith(kEncryptedHeader.toUtf8());
+}
+
+bool DiaryNotebook::loadFromFile(const QString& path, DiaryNotebook* out, QString* error,
+                                 const QString& password) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
         if (error) *error = QStringLiteral("无法读取日记本文件：%1").arg(file.errorString());
@@ -191,16 +384,16 @@ bool DiaryNotebook::loadFromFile(const QString& path, DiaryNotebook* out, QStrin
     }
     const QByteArray data = file.readAll();
     file.close();
-    return deserialize(QString::fromUtf8(data), out, error);
+    return deserialize(QString::fromUtf8(data), out, error, password);
 }
 
-bool DiaryNotebook::saveToFile(const QString& path, QString* error) const {
+bool DiaryNotebook::saveToFile(const QString& path, QString* error, const QString& password) const {
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly)) {
         if (error) *error = QStringLiteral("无法写入日记本文件：%1").arg(file.errorString());
         return false;
     }
-    const QByteArray data = serialize(*this).toUtf8();
+    const QByteArray data = serialize(*this, password).toUtf8();
     if (file.write(data) != data.size()) {
         if (error) *error = QStringLiteral("写入日记本文件失败：%1").arg(file.errorString());
         file.cancelWriting();
@@ -213,9 +406,9 @@ bool DiaryNotebook::saveToFile(const QString& path, QString* error) const {
     return true;
 }
 
-QString DiaryNotebook::serialize(const DiaryNotebook& notebook) {
+QString DiaryNotebook::serialize(const DiaryNotebook& notebook, const QString& password) {
     QJsonObject root;
-    root.insert(QStringLiteral("version"), 1);
+    root.insert(QStringLiteral("version"), 2);
     root.insert(QStringLiteral("name"), notebook.name);
     QJsonArray tags;
     for (const QString& tag : notebook.tagDefinitions) tags.append(tag);
@@ -228,23 +421,82 @@ QString DiaryNotebook::serialize(const DiaryNotebook& notebook) {
         item.insert(QStringLiteral("created"), entry.created.toString(Qt::ISODateWithMs));
         item.insert(QStringLiteral("updated"), entry.updated.toString(Qt::ISODateWithMs));
         item.insert(QStringLiteral("html"), entry.html);
+        item.insert(QStringLiteral("markdown"), entry.markdown);
         QJsonArray entryTags;
         for (const QString& tag : entry.tags) entryTags.append(tag);
         item.insert(QStringLiteral("tags"), entryTags);
         item.insert(QStringLiteral("deleted"), entry.deleted);
         item.insert(QStringLiteral("starred"), entry.starred);
         item.insert(QStringLiteral("document"), entry.document);
+        QJsonArray attachments;
+        for (const DiaryAttachment& attachment : entry.attachments) {
+            QJsonObject a;
+            a.insert(QStringLiteral("id"), attachment.id);
+            a.insert(QStringLiteral("kind"), attachment.kind);
+            a.insert(QStringLiteral("name"), attachment.name);
+            a.insert(QStringLiteral("target"), attachment.target);
+            a.insert(QStringLiteral("created"), attachment.created.toString(Qt::ISODateWithMs));
+            a.insert(QStringLiteral("size"), static_cast<double>(attachment.size));
+            attachments.append(a);
+        }
+        item.insert(QStringLiteral("attachments"), attachments);
         entriesArray.append(item);
     }
     root.insert(QStringLiteral("entries"), entriesArray);
+    QJsonArray memosArray;
+    for (const DiaryMemo& memo : notebook.memos) {
+        QJsonObject m;
+        m.insert(QStringLiteral("id"), memo.id);
+        m.insert(QStringLiteral("title"), memo.title);
+        m.insert(QStringLiteral("content"), memo.content);
+        m.insert(QStringLiteral("when"), memo.when.toString(Qt::ISODateWithMs));
+        m.insert(QStringLiteral("repeat"), memo.repeat);
+        m.insert(QStringLiteral("remindMinutes"), memo.remindMinutes);
+        m.insert(QStringLiteral("enabled"), memo.enabled);
+        m.insert(QStringLiteral("done"), memo.done);
+        memosArray.append(m);
+    }
+    root.insert(QStringLiteral("memos"), memosArray);
+
     const QByteArray json = QJsonDocument(root).toJson(QJsonDocument::Indented);
-    return kFileHeader + QStringLiteral("\n") + QString::fromUtf8(json);
+    if (password.isEmpty()) {
+        return kFileHeader + QStringLiteral("\n") + QString::fromUtf8(json);
+    }
+    const QByteArray salt = QUuid::createUuid().toRfc4122();
+    const QByteArray key = deriveKey(password, salt);
+    const QByteArray cipher = xorStream(json, key);
+    const QByteArray mac = QCryptographicHash::hash(key + cipher, QCryptographicHash::Sha256).left(16);
+    const QByteArray blob = salt + mac + cipher;
+    return kEncryptedHeader + QStringLiteral("\n") + QString::fromLatin1(blob.toBase64()) + QStringLiteral("\n");
 }
 
-bool DiaryNotebook::deserialize(const QString& text, DiaryNotebook* out, QString* error) {
+bool DiaryNotebook::deserialize(const QString& text, DiaryNotebook* out, QString* error,
+                                const QString& password) {
     if (out == nullptr) return false;
     QString payload = text;
-    if (payload.startsWith(kFileHeader)) {
+    if (payload.startsWith(kEncryptedHeader)) {
+        if (password.isEmpty()) {
+            if (error) *error = QStringLiteral("日记本已加密，需要密码");
+            return false;
+        }
+        const int firstNewline = payload.indexOf(QLatin1Char('\n'));
+        const QString b64 = firstNewline >= 0 ? payload.mid(firstNewline + 1).trimmed() : QString();
+        const QByteArray blob = QByteArray::fromBase64(b64.toLatin1());
+        if (blob.size() < 33) {
+            if (error) *error = QStringLiteral("加密日记本文件已损坏");
+            return false;
+        }
+        const QByteArray salt = blob.left(16);
+        const QByteArray mac = blob.mid(16, 16);
+        const QByteArray cipher = blob.mid(32);
+        const QByteArray key = deriveKey(password, salt);
+        const QByteArray expected = QCryptographicHash::hash(key + cipher, QCryptographicHash::Sha256).left(16);
+        if (mac != expected) {
+            if (error) *error = QStringLiteral("密码错误或日记本文件已损坏");
+            return false;
+        }
+        payload = QString::fromUtf8(xorStream(cipher, key));
+    } else if (payload.startsWith(kFileHeader)) {
         const int newline = payload.indexOf(QLatin1Char('\n'));
         payload = newline >= 0 ? payload.mid(newline + 1) : QString();
     }
@@ -275,6 +527,7 @@ bool DiaryNotebook::deserialize(const QString& text, DiaryNotebook* out, QString
         if (!entry.created.isValid()) entry.created = QDateTime::currentDateTime();
         if (!entry.updated.isValid()) entry.updated = entry.created;
         entry.html = item.value(QStringLiteral("html")).toString();
+        entry.markdown = item.value(QStringLiteral("markdown")).toBool(false);
         for (const QJsonValue& tag : item.value(QStringLiteral("tags")).toArray()) {
             const QString normalized = normalizeTag(tag.toString());
             if (!normalized.isEmpty() && !entry.tags.contains(normalized)) entry.tags.append(normalized);
@@ -282,7 +535,33 @@ bool DiaryNotebook::deserialize(const QString& text, DiaryNotebook* out, QString
         entry.deleted = item.value(QStringLiteral("deleted")).toBool(false);
         entry.starred = item.value(QStringLiteral("starred")).toBool(false);
         entry.document = item.value(QStringLiteral("document")).toBool(false);
+        for (const QJsonValue& aValue : item.value(QStringLiteral("attachments")).toArray()) {
+            const QJsonObject a = aValue.toObject();
+            DiaryAttachment attachment;
+            attachment.id = a.value(QStringLiteral("id")).toString();
+            if (attachment.id.isEmpty()) attachment.id = entryId();
+            attachment.kind = a.value(QStringLiteral("kind")).toString(QStringLiteral("file"));
+            attachment.name = a.value(QStringLiteral("name")).toString();
+            attachment.target = a.value(QStringLiteral("target")).toString();
+            attachment.created = QDateTime::fromString(a.value(QStringLiteral("created")).toString(), Qt::ISODateWithMs);
+            attachment.size = static_cast<qint64>(a.value(QStringLiteral("size")).toDouble(0));
+            entry.attachments.append(attachment);
+        }
         notebook.entries.append(entry);
+    }
+    for (const QJsonValue& value : root.value(QStringLiteral("memos")).toArray()) {
+        const QJsonObject m = value.toObject();
+        DiaryMemo memo;
+        memo.id = m.value(QStringLiteral("id")).toString();
+        if (memo.id.isEmpty()) memo.id = entryId();
+        memo.title = m.value(QStringLiteral("title")).toString();
+        memo.content = m.value(QStringLiteral("content")).toString();
+        memo.when = QDateTime::fromString(m.value(QStringLiteral("when")).toString(), Qt::ISODateWithMs);
+        memo.repeat = m.value(QStringLiteral("repeat")).toInt(0);
+        memo.remindMinutes = m.value(QStringLiteral("remindMinutes")).toInt(0);
+        memo.enabled = m.value(QStringLiteral("enabled")).toBool(true);
+        memo.done = m.value(QStringLiteral("done")).toBool(false);
+        if (memo.when.isValid()) notebook.memos.append(memo);
     }
     *out = notebook;
     return true;
@@ -332,6 +611,22 @@ bool DiaryNotebook::updateEntry(const QString& id, const QString& title, const Q
     return true;
 }
 
+bool DiaryNotebook::updateEntryContent(const QString& id, const QString& html) {
+    DiaryEntry* entry = findEntry(id);
+    if (entry == nullptr) return false;
+    entry->html = html;
+    entry->updated = QDateTime::currentDateTime();
+    return true;
+}
+
+bool DiaryNotebook::toggleDocument(const QString& id) {
+    DiaryEntry* entry = findEntry(id);
+    if (entry == nullptr) return false;
+    entry->document = !entry->document;
+    entry->updated = QDateTime::currentDateTime();
+    return true;
+}
+
 bool DiaryNotebook::removeEntry(const QString& id) {
     DiaryEntry* entry = findEntry(id);
     if (entry == nullptr || entry->deleted) return false;
@@ -368,6 +663,7 @@ QString DiaryNotebook::cloneEntry(const QString& id) {
     copy.updated = copy.created;
     copy.deleted = false;
     copy.starred = false;
+    for (DiaryAttachment& attachment : copy.attachments) attachment.id = entryId();
     entries.append(copy);
     return copy.id;
 }
@@ -388,6 +684,151 @@ bool DiaryNotebook::addTag(const QString& id, const QString& tag) {
     if (!entry->tags.contains(normalized)) entry->tags.append(normalized);
     entry->updated = QDateTime::currentDateTime();
     return true;
+}
+
+bool DiaryNotebook::removeTag(const QString& id, const QString& tag) {
+    DiaryEntry* entry = findEntry(id);
+    if (entry == nullptr) return false;
+    const QString normalized = normalizeTag(tag);
+    if (!entry->tags.removeOne(normalized)) return false;
+    entry->updated = QDateTime::currentDateTime();
+    return true;
+}
+
+bool DiaryNotebook::setEntryMarkdown(const QString& id, bool markdown) {
+    DiaryEntry* entry = findEntry(id);
+    if (entry == nullptr) return false;
+    entry->markdown = markdown;
+    entry->updated = QDateTime::currentDateTime();
+    return true;
+}
+
+QString DiaryNotebook::addAttachment(const QString& entryId, const QString& kind, const QString& name,
+                                     const QString& target, qint64 size) {
+    DiaryEntry* entry = findEntry(entryId);
+    if (entry == nullptr) return QString();
+    DiaryAttachment attachment;
+    attachment.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    attachment.kind = kind;
+    attachment.name = name.trimmed();
+    attachment.target = target;
+    attachment.created = QDateTime::currentDateTime();
+    attachment.size = size;
+    if (attachment.name.isEmpty()) attachment.name = attachment.target;
+    entry->attachments.append(attachment);
+    entry->updated = attachment.created;
+    return attachment.id;
+}
+
+bool DiaryNotebook::removeAttachment(const QString& entryId, const QString& attachmentId) {
+    DiaryEntry* entry = findEntry(entryId);
+    if (entry == nullptr) return false;
+    for (int i = 0; i < entry->attachments.size(); ++i) {
+        if (entry->attachments.at(i).id == attachmentId) {
+            entry->attachments.removeAt(i);
+            entry->updated = QDateTime::currentDateTime();
+            return true;
+        }
+    }
+    return false;
+}
+
+bool DiaryNotebook::hasAttachment(const QString& entryId, const QString& attachmentId) const {
+    const DiaryEntry* entry = findEntry(entryId);
+    if (entry == nullptr) return false;
+    for (const DiaryAttachment& attachment : entry->attachments) {
+        if (attachment.id == attachmentId) return true;
+    }
+    return false;
+}
+
+QString DiaryNotebook::addMemo(const QString& title, const QString& content, const QDateTime& when,
+                               int repeat, int remindMinutes) {
+    DiaryMemo memo;
+    memo.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    memo.title = title.trimmed().isEmpty() ? QStringLiteral("备忘") : title.trimmed();
+    memo.content = content;
+    memo.when = when.isValid() ? when : QDateTime::currentDateTime();
+    memo.repeat = qBound(0, repeat, 4);
+    memo.remindMinutes = qMax(0, remindMinutes);
+    memos.append(memo);
+    return memo.id;
+}
+
+bool DiaryNotebook::updateMemo(const QString& id, const QString& title, const QString& content,
+                               const QDateTime& when, int repeat, int remindMinutes, bool enabled) {
+    DiaryMemo* memo = findMemo(id);
+    if (memo == nullptr) return false;
+    memo->title = title.trimmed().isEmpty() ? QStringLiteral("备忘") : title.trimmed();
+    memo->content = content;
+    if (when.isValid()) memo->when = when;
+    memo->repeat = qBound(0, repeat, 4);
+    memo->remindMinutes = qMax(0, remindMinutes);
+    memo->enabled = enabled;
+    return true;
+}
+
+bool DiaryNotebook::removeMemo(const QString& id) {
+    for (int i = 0; i < memos.size(); ++i) {
+        if (memos.at(i).id == id) {
+            memos.removeAt(i);
+            return true;
+        }
+    }
+    return false;
+}
+
+DiaryMemo* DiaryNotebook::findMemo(const QString& id) {
+    for (DiaryMemo& memo : memos) {
+        if (memo.id == id) return &memo;
+    }
+    return nullptr;
+}
+
+const DiaryMemo* DiaryNotebook::findMemo(const QString& id) const {
+    for (const DiaryMemo& memo : memos) {
+        if (memo.id == id) return &memo;
+    }
+    return nullptr;
+}
+
+QList<const DiaryMemo*> DiaryNotebook::memosForDate(const QDate& date) const {
+    QList<const DiaryMemo*> result;
+    for (const DiaryMemo& memo : memos) {
+        if (memo.occursOn(date)) result.append(&memo);
+    }
+    std::sort(result.begin(), result.end(), [](const DiaryMemo* a, const DiaryMemo* b) {
+        return a->when.time() < b->when.time();
+    });
+    return result;
+}
+
+QList<const DiaryMemo*> DiaryNotebook::memosForMonth(int year, int month) const {
+    QList<const DiaryMemo*> result;
+    const QDate first(year, month, 1);
+    const int days = first.daysInMonth();
+    for (int day = 1; day <= days; ++day) {
+        const QDate date(year, month, day);
+        for (const DiaryMemo* memo : memosForDate(date)) {
+            if (!result.contains(memo)) result.append(memo);
+        }
+    }
+    std::sort(result.begin(), result.end(), [](const DiaryMemo* a, const DiaryMemo* b) {
+        return a->when < b->when;
+    });
+    return result;
+}
+
+QList<const DiaryMemo*> DiaryNotebook::searchMemos(const QString& keyword) const {
+    const QString trimmed = keyword.trimmed();
+    QList<const DiaryMemo*> result;
+    for (const DiaryMemo& memo : memos) {
+        if (trimmed.isEmpty() || memo.title.contains(trimmed, Qt::CaseInsensitive)
+            || memo.content.contains(trimmed, Qt::CaseInsensitive)) {
+            result.append(&memo);
+        }
+    }
+    return result;
 }
 
 QList<const DiaryEntry*> DiaryNotebook::diaryEntries() const {
@@ -539,13 +980,28 @@ QList<const DiaryEntry*> DiaryNotebook::starredEntries() const {
     return result;
 }
 
+QList<const DiaryEntry*> DiaryNotebook::pastTodayEntries(const QDate& today) const {
+    QList<const DiaryEntry*> result;
+    for (const DiaryEntry& entry : entries) {
+        if (entry.deleted || entry.document) continue;
+        if (entry.date().month() == today.month() && entry.date().day() == today.day()
+            && entry.date().year() < today.year()) {
+            result.append(&entry);
+        }
+    }
+    std::sort(result.begin(), result.end(), [](const DiaryEntry* a, const DiaryEntry* b) {
+        return a->created < b->created;
+    });
+    return result;
+}
+
 QList<const DiaryEntry*> DiaryNotebook::search(const QString& keyword) const {
     const QString trimmed = keyword.trimmed();
     if (trimmed.isEmpty()) return sortedDiaryEntries();
     const QStringList orGroups = trimmed.split(QLatin1Char('|'), Qt::SkipEmptyParts);
     QList<const DiaryEntry*> result;
     for (const DiaryEntry* entry : sortedDiaryEntries()) {
-        const QString haystack = entry->title + QLatin1Char('\n') + plainText(entry->html)
+        const QString haystack = entry->title + QLatin1Char('\n') + entryPlainText(*entry)
             + QLatin1Char('\n') + entry->tags.join(QLatin1Char(' '));
         bool matched = false;
         for (const QString& group : orGroups) {
@@ -568,6 +1024,78 @@ QList<const DiaryEntry*> DiaryNotebook::search(const QString& keyword) const {
     return result;
 }
 
+QList<DiarySearchHit> DiaryNotebook::searchWithSnippets(const QString& keyword, int maxSnippet) const {
+    QList<DiarySearchHit> hits;
+    const QList<const DiaryEntry*> entriesList = search(keyword);
+    QStringList terms;
+    for (const QString& group : keyword.split(QLatin1Char('|'), Qt::SkipEmptyParts)) {
+        for (const QString& term : group.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts)) {
+            if (!terms.contains(term)) terms.append(term);
+        }
+    }
+    for (const DiaryEntry* entry : entriesList) {
+        DiarySearchHit hit;
+        hit.id = entry->id;
+        hit.title = entry->title;
+        hit.created = entry->created;
+        QString text = entryPlainText(*entry);
+        text.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral(" "));
+        int pos = -1;
+        int length = 0;
+        for (const QString& term : terms) {
+            const int index = text.indexOf(term, 0, Qt::CaseInsensitive);
+            if (index >= 0 && (pos < 0 || index < pos)) {
+                pos = index;
+                length = term.size();
+            }
+        }
+        if (pos < 0) {
+            hit.snippet = text.left(maxSnippet);
+        } else {
+            const int start = qMax(0, pos - maxSnippet / 2);
+            const int end = qMin(text.size(), pos + length + maxSnippet / 2);
+            hit.snippet = (start > 0 ? QStringLiteral("…") : QString())
+                + text.mid(start, end - start)
+                + (end < text.size() ? QStringLiteral("…") : QString());
+        }
+        hits.append(hit);
+    }
+    return hits;
+}
+
+QList<DiaryTodoItem> DiaryNotebook::todos() const {
+    QList<DiaryTodoItem> result;
+    static const QRegularExpression taskRe(QStringLiteral("^\\s*(?:[-*]\\s+)?\\[([ xX])\\]\\s+(.*)$"));
+    for (const DiaryEntry& entry : entries) {
+        if (entry.deleted) continue;
+        const QStringList lines = entryPlainText(entry).split(QLatin1Char('\n'));
+        for (const QString& line : lines) {
+            QString text = line.trimmed();
+            bool done = false;
+            bool matched = false;
+            if (text.startsWith(QStringLiteral("☐")) || text.startsWith(QStringLiteral("□"))) {
+                text = text.mid(1).trimmed();
+                matched = true;
+            } else if (text.startsWith(QStringLiteral("☑")) || text.startsWith(QStringLiteral("✓"))) {
+                text = text.mid(1).trimmed();
+                done = true;
+                matched = true;
+            } else {
+                const QRegularExpressionMatch match = taskRe.match(text);
+                if (match.hasMatch()) {
+                    done = match.captured(1).trimmed().toLower() == QStringLiteral("x");
+                    text = match.captured(2).trimmed();
+                    matched = true;
+                }
+            }
+            if (matched && !text.isEmpty()) {
+                result.append({entry.id, entry.title, text, done, entry.date()});
+            }
+        }
+    }
+    return result;
+}
+
 QList<const DiaryEntry*> DiaryNotebook::sortedDiaryEntries() const {
     QList<const DiaryEntry*> result = diaryEntries();
     std::sort(result.begin(), result.end(), [](const DiaryEntry* a, const DiaryEntry* b) {
@@ -582,24 +1110,327 @@ QString DiaryNotebook::plainText(const QString& html) {
     return document.toPlainText();
 }
 
+QString DiaryNotebook::markdownPlainText(const QString& markdown) {
+    QString text = markdown;
+    static const QRegularExpression multiLineCode(QStringLiteral("```[^\\n]*\\n([\\s\\S]*?)```"));
+    text.replace(multiLineCode, QStringLiteral("\\1"));
+    static const QRegularExpression imageRe(QStringLiteral("!\\[([^\\]]*)\\]\\([^)]*\\)"));
+    text.replace(imageRe, QStringLiteral("\\1"));
+    static const QRegularExpression linkRe(QStringLiteral("\\[([^\\]]+)\\]\\([^)]*\\)"));
+    text.replace(linkRe, QStringLiteral("\\1"));
+    static const QRegularExpression dualRe(QStringLiteral("\\[\\[([^\\]|]+)(\\|[^\\]]+)?\\]\\]"));
+    text.replace(dualRe, QStringLiteral("\\1"));
+    static const QRegularExpression inlineCode(QStringLiteral("`([^`]*)`"));
+    text.replace(inlineCode, QStringLiteral("\\1"));
+    text.replace(QStringLiteral("**"), QString());
+    text.replace(QStringLiteral("__"), QString());
+    text.replace(QStringLiteral("~~"), QString());
+    static const QRegularExpression headingRe(QStringLiteral("^\\s{0,3}#{1,6}\\s+"), QRegularExpression::MultilineOption);
+    text.remove(headingRe);
+    static const QRegularExpression quoteRe(QStringLiteral("^\\s*>\\s?"), QRegularExpression::MultilineOption);
+    text.remove(quoteRe);
+    static const QRegularExpression listRe(QStringLiteral("^\\s*(?:[-*+]|\\d+[.)])\\s+(?:\\[[ xX]\\]\\s+)?"),
+                                           QRegularExpression::MultilineOption);
+    text.remove(listRe);
+    text.replace(QStringLiteral("*"), QString());
+    text.replace(QStringLiteral("_"), QString());
+    text.replace(QStringLiteral("`"), QString());
+    return text;
+}
+
+QString DiaryNotebook::entryPlainText(const DiaryEntry& entry) {
+    return entry.markdown ? markdownPlainText(entry.html) : plainText(entry.html);
+}
+
 int DiaryNotebook::wordCount(const QString& html) {
-    const QString text = plainText(html);
-    int count = 0;
-    bool inWord = false;
-    for (const QChar ch : text) {
-        if (isCjk(ch)) {
-            if (inWord) inWord = false;
-            ++count;
-        } else if (ch.isLetterOrNumber()) {
-            if (!inWord) {
-                inWord = true;
-                ++count;
+    return countWords(plainText(html));
+}
+
+int DiaryNotebook::entryWordCount(const DiaryEntry& entry) {
+    return countWords(entryPlainText(entry));
+}
+
+QString DiaryNotebook::htmlToMarkdown(const QString& html) {
+    QTextDocument document;
+    document.setHtml(html);
+    QStringList lines;
+    for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+        QString line;
+        const QTextBlockFormat blockFormat = block.blockFormat();
+        const int heading = blockFormat.headingLevel();
+        const QTextList* list = block.textList();
+        if (list != nullptr) {
+            const bool ordered = list->format().style() == QTextListFormat::ListDecimal
+                || list->format().style() == QTextListFormat::ListLowerAlpha
+                || list->format().style() == QTextListFormat::ListUpperAlpha;
+            line += ordered ? QStringLiteral("%1. ").arg(list->itemNumber(block) + 1) : QStringLiteral("- ");
+        }
+        if (heading > 0) line = QString(heading, QLatin1Char('#')) + QLatin1Char(' ');
+
+        QString content;
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid()) continue;
+            const QTextCharFormat format = fragment.charFormat();
+            if (format.isImageFormat()) {
+                const QString name = format.toImageFormat().name();
+                content += QStringLiteral("![图片](%1)").arg(name);
+                continue;
             }
+            QString piece = fragment.text();
+            if (piece.isEmpty()) continue;
+            const bool bold = format.fontWeight() >= QFont::Bold;
+            const bool italic = format.fontItalic();
+            const bool strike = format.fontStrikeOut();
+            if (format.isAnchor()) {
+                piece = QStringLiteral("[%1](%2)").arg(piece, format.anchorHref());
+            } else {
+                if (bold) piece = QStringLiteral("**%1**").arg(piece);
+                if (italic) piece = QStringLiteral("*%1*").arg(piece);
+                if (strike) piece = QStringLiteral("~~%1~~").arg(piece);
+            }
+            content += piece;
+        }
+        if (content.isEmpty()) {
+            lines.append(QString());
         } else {
-            inWord = false;
+            lines.append(line + content);
         }
     }
-    return count;
+    QString result = lines.join(QLatin1Char('\n'));
+    static const QRegularExpression trailing(QStringLiteral("\\n{3,}"));
+    result.replace(trailing, QStringLiteral("\n\n"));
+    return result.trimmed() + QStringLiteral("\n");
+}
+
+QString DiaryNotebook::markdownToHtml(const QString& markdown) {
+    const QStringList lines = markdown.split(QLatin1Char('\n'));
+    QString html;
+    bool inCode = false;
+    QString codeLang;
+    QStringList codeLines;
+    bool inUl = false;
+    bool inOl = false;
+    bool inQuote = false;
+    bool inTable = false;
+    bool tableHeaderDone = false;
+
+    auto closeLists = [&]() {
+        if (inUl) { html += QStringLiteral("</ul>\n"); inUl = false; }
+        if (inOl) { html += QStringLiteral("</ol>\n"); inOl = false; }
+    };
+    auto closeQuote = [&]() {
+        if (inQuote) { html += QStringLiteral("</blockquote>\n"); inQuote = false; }
+    };
+    auto closeTable = [&]() {
+        if (inTable) { html += QStringLiteral("</table>\n"); inTable = false; tableHeaderDone = false; }
+    };
+
+    static const QRegularExpression headingRe(QStringLiteral("^(#{1,6})\\s+(.*)$"));
+    static const QRegularExpression ulRe(QStringLiteral("^\\s*[-*+]\\s+(.*)$"));
+    static const QRegularExpression olRe(QStringLiteral("^\\s*\\d+[.)]\\s+(.*)$"));
+    static const QRegularExpression taskRe(QStringLiteral("^\\s*[-*+]\\s+\\[([ xX])\\]\\s+(.*)$"));
+    static const QRegularExpression quoteRe(QStringLiteral("^\\s*>\\s?(.*)$"));
+    static const QRegularExpression hrRe(QStringLiteral("^\\s*([-*_]\\s*){3,}$"));
+    static const QRegularExpression fenceRe(QStringLiteral("^\\s*```\\s*([A-Za-z0-9_+-]*)\\s*$"));
+    static const QRegularExpression tableCellRe(QStringLiteral("\\s*\\|\\s*"));
+
+    for (int i = 0; i < lines.size(); ++i) {
+        const QString line = lines.at(i);
+        const QRegularExpressionMatch fence = fenceRe.match(line);
+        if (fence.hasMatch()) {
+            if (!inCode) {
+                closeLists();
+                closeQuote();
+                closeTable();
+                inCode = true;
+                codeLang = fence.captured(1);
+                codeLines.clear();
+            } else {
+                const QString code = escapeHtml(codeLines.join(QLatin1Char('\n')));
+                const QString langLabel = codeLang.isEmpty() ? QString()
+                    : QStringLiteral("<div style=\"font-size:11px; color:#777;\">%1</div>").arg(escapeHtml(codeLang));
+                html += QStringLiteral("<pre style=\"background:#F3F4F6; padding:8px; margin:6px 0;\">")
+                    + langLabel + QStringLiteral("<code>") + code + QStringLiteral("</code></pre>\n");
+                inCode = false;
+                codeLang.clear();
+            }
+            continue;
+        }
+        if (inCode) {
+            codeLines.append(line);
+            continue;
+        }
+
+        // 表格：当前行含 | 且下一行是分隔行
+        if (!inTable && line.contains(QLatin1Char('|')) && i + 1 < lines.size()
+            && isTableDivider(lines.at(i + 1))) {
+            closeLists();
+            closeQuote();
+            inTable = true;
+            tableHeaderDone = false;
+            html += QStringLiteral("<table border=\"1\" cellspacing=\"0\" cellpadding=\"4\" style=\"border-collapse:collapse;\">\n");
+        }
+        if (inTable) {
+            if (line.trimmed().isEmpty()) {
+                closeTable();
+                continue;
+            }
+            if (isTableDivider(line)) continue;
+            const QStringList cells = line.split(QLatin1Char('|'));
+            QString rowHtml = QStringLiteral("<tr>");
+            for (QString cell : cells) {
+                cell = cell.trimmed();
+                if (cell.isEmpty() && (&cell == &cells.first() || &cell == &cells.last())) continue;
+                if (!tableHeaderDone) rowHtml += QStringLiteral("<th>%1</th>").arg(formatInlineMarkdown(cell));
+                else rowHtml += QStringLiteral("<td>%1</td>").arg(formatInlineMarkdown(cell));
+            }
+            rowHtml += QStringLiteral("</tr>\n");
+            html += rowHtml;
+            tableHeaderDone = true;
+            continue;
+        }
+
+        const QString trimmed = line.trimmed();
+        if (trimmed.isEmpty()) {
+            closeLists();
+            closeQuote();
+            continue;
+        }
+        const QRegularExpressionMatch heading = headingRe.match(trimmed);
+        if (heading.hasMatch()) {
+            closeLists();
+            closeQuote();
+            const int level = heading.captured(1).size();
+            const int px = level == 1 ? 20 : (level == 2 ? 17 : (level == 3 ? 15 : 14));
+            html += QStringLiteral("<h%1 style=\"font-size:%2px; font-weight:700;\">%3</h%1>\n")
+                        .arg(level).arg(px).arg(formatInlineMarkdown(heading.captured(2)));
+            continue;
+        }
+        if (hrRe.match(trimmed).hasMatch()) {
+            closeLists();
+            closeQuote();
+            html += QStringLiteral("<hr />\n");
+            continue;
+        }
+        const QRegularExpressionMatch quote = quoteRe.match(line);
+        if (quote.hasMatch()) {
+            closeLists();
+            if (!inQuote) { html += QStringLiteral("<blockquote style=\"color:#666; margin-left:12px;\">\n"); inQuote = true; }
+            html += QStringLiteral("<p>%1</p>\n").arg(formatInlineMarkdown(quote.captured(1)));
+            continue;
+        }
+        closeQuote();
+        const QRegularExpressionMatch task = taskRe.match(line);
+        if (task.hasMatch()) {
+            if (inOl) { html += QStringLiteral("</ol>\n"); inOl = false; }
+            if (!inUl) { html += QStringLiteral("<ul style=\"list-style:none;\">\n"); inUl = true; }
+            const bool done = task.captured(1).trimmed().toLower() == QStringLiteral("x");
+            html += QStringLiteral("<li>%1 %2</li>\n").arg(done ? QStringLiteral("☑") : QStringLiteral("☐"),
+                                                             formatInlineMarkdown(task.captured(2)));
+            continue;
+        }
+        const QRegularExpressionMatch ul = ulRe.match(line);
+        if (ul.hasMatch()) {
+            if (inOl) { html += QStringLiteral("</ol>\n"); inOl = false; }
+            if (!inUl) { html += QStringLiteral("<ul>\n"); inUl = true; }
+            html += QStringLiteral("<li>%1</li>\n").arg(formatInlineMarkdown(ul.captured(1)));
+            continue;
+        }
+        const QRegularExpressionMatch ol = olRe.match(line);
+        if (ol.hasMatch()) {
+            if (inUl) { html += QStringLiteral("</ul>\n"); inUl = false; }
+            if (!inOl) { html += QStringLiteral("<ol>\n"); inOl = true; }
+            html += QStringLiteral("<li>%1</li>\n").arg(formatInlineMarkdown(ol.captured(1)));
+            continue;
+        }
+        closeLists();
+        html += QStringLiteral("<p style=\"margin:4px 0;\">%1</p>\n").arg(formatInlineMarkdown(trimmed));
+    }
+    if (inCode) {
+        html += QStringLiteral("<pre style=\"background:#F3F4F6; padding:8px;\"><code>%1</code></pre>\n")
+                    .arg(escapeHtml(codeLines.join(QLatin1Char('\n'))));
+    }
+    closeLists();
+    closeQuote();
+    closeTable();
+    return html;
+}
+
+QString DiaryNotebook::plainTextToHtml(const QString& text) {
+    QString html;
+    const QStringList lines = text.split(QLatin1Char('\n'));
+    for (const QString& line : lines) {
+        if (line.trimmed().isEmpty()) {
+            html += QStringLiteral("<p><br/></p>");
+        } else {
+            html += QStringLiteral("<p>%1</p>").arg(escapeHtml(line));
+        }
+    }
+    if (html.isEmpty()) html = QStringLiteral("<p><br/></p>");
+    return html;
+}
+
+int DiaryNotebook::totalWordCount() const {
+    int total = 0;
+    for (const DiaryEntry* entry : diaryEntries()) total += entryWordCount(*entry);
+    return total;
+}
+
+int DiaryNotebook::wordCountForYear(int year) const {
+    int total = 0;
+    for (const DiaryEntry* entry : entriesForYear(year)) total += entryWordCount(*entry);
+    return total;
+}
+
+QList<int> DiaryNotebook::monthlyWordCounts(int year) const {
+    QList<int> counts;
+    for (int month = 1; month <= 12; ++month) counts.append(0);
+    for (const DiaryEntry* entry : entriesForYear(year)) {
+        counts[entry->date().month() - 1] += entryWordCount(*entry);
+    }
+    return counts;
+}
+
+int DiaryNotebook::writingDays() const {
+    QList<QDate> dates;
+    for (const DiaryEntry* entry : diaryEntries()) {
+        if (!dates.contains(entry->date())) dates.append(entry->date());
+    }
+    return dates.size();
+}
+
+int DiaryNotebook::longestStreak() const {
+    QList<QDate> dates;
+    for (const DiaryEntry* entry : diaryEntries()) {
+        if (!dates.contains(entry->date())) dates.append(entry->date());
+    }
+    std::sort(dates.begin(), dates.end());
+    int best = 0;
+    int current = 0;
+    for (int i = 0; i < dates.size(); ++i) {
+        if (i > 0 && dates.at(i - 1).daysTo(dates.at(i)) == 1) {
+            ++current;
+        } else {
+            current = 1;
+        }
+        best = qMax(best, current);
+    }
+    return best;
+}
+
+int DiaryNotebook::currentStreak(const QDate& today) const {
+    QList<QDate> dates;
+    for (const DiaryEntry* entry : diaryEntries()) {
+        if (!dates.contains(entry->date())) dates.append(entry->date());
+    }
+    int streak = 0;
+    QDate cursor = today;
+    while (dates.contains(cursor)) {
+        ++streak;
+        cursor = cursor.addDays(-1);
+    }
+    return streak;
 }
 
 QString DiaryNotebook::exportHtml() const {
@@ -607,10 +1438,10 @@ QString DiaryNotebook::exportHtml() const {
                        .arg(name.toHtmlEscaped());
     const QList<const DiaryEntry*> list = sortedDiaryEntries();
     for (const DiaryEntry* entry : list) {
-        html += QStringLiteral("<h2>%1</h2><p>%2</p><hr/>")
+        html += QStringLiteral("<h2>%1</h2><p>%2</p>")
                     .arg(entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")),
                          entry->title.toHtmlEscaped());
-        html += entry->html;
+        html += entry->markdown ? markdownToHtml(entry->html) : entry->html;
         html += QStringLiteral("<hr/>");
     }
     html += QStringLiteral("</body></html>");
@@ -623,8 +1454,21 @@ QString DiaryNotebook::exportTxt() const {
     for (const DiaryEntry* entry : list) {
         text += QStringLiteral("%1  %2\n").arg(
             entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), entry->title);
-        text += plainText(entry->html);
+        text += entryPlainText(*entry);
         text += QStringLiteral("\n\n");
+    }
+    return text;
+}
+
+QString DiaryNotebook::exportMarkdown() const {
+    QString text = QStringLiteral("# %1\n\n").arg(name);
+    const QList<const DiaryEntry*> list = sortedDiaryEntries();
+    for (const DiaryEntry* entry : list) {
+        text += QStringLiteral("## %1  %2\n\n")
+                    .arg(entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), entry->title);
+        text += entry->markdown ? entry->html : htmlToMarkdown(entry->html);
+        if (!entry->tags.isEmpty()) text += QStringLiteral("\n标签：%1\n").arg(entry->tags.join(QStringLiteral("、")));
+        text += QStringLiteral("\n---\n\n");
     }
     return text;
 }
@@ -640,14 +1484,260 @@ bool DiaryNotebook::exportEntryHtml(const QString& id, const QString& path, QStr
         if (error) *error = QStringLiteral("无法写入文件：%1").arg(file.errorString());
         return false;
     }
+    const QString body = entry->markdown ? markdownToHtml(entry->html) : entry->html;
     const QString html = QStringLiteral("<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>%1</title></head><body><h1>%1</h1><p>%2</p>%3</body></html>")
                              .arg(entry->title.toHtmlEscaped(),
                                   entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")),
-                                  entry->html);
+                                  body);
     file.write(html.toUtf8());
     if (!file.commit()) {
         if (error) *error = QStringLiteral("保存文件失败：%1").arg(file.errorString());
         return false;
     }
     return true;
+}
+
+bool DiaryNotebook::exportPdf(const QString& path, const QString& entryId, QString* error) const {
+    QString html;
+    QString title;
+    if (!entryId.isEmpty()) {
+        const DiaryEntry* entry = findEntry(entryId);
+        if (entry == nullptr) {
+            if (error) *error = QStringLiteral("未找到日记条目");
+            return false;
+        }
+        title = entry->title;
+        const QString body = entry->markdown ? markdownToHtml(entry->html) : entry->html;
+        html = QStringLiteral("<h1 style=\"font-size:20px;\">%1</h1><p style=\"font-size:12px; color:#666;\">%2</p>%3")
+                   .arg(entry->title.toHtmlEscaped(),
+                        entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), body);
+    } else {
+        title = name;
+        html = QStringLiteral("<h1 style=\"font-size:22px;\">%1</h1><p style=\"font-size:12px; color:#666;\">导出时间：%2</p>")
+                   .arg(name.toHtmlEscaped(), QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm")));
+        const QList<const DiaryEntry*> list = sortedDiaryEntries();
+        int index = 1;
+        for (const DiaryEntry* entry : list) {
+            const QString body = entry->markdown ? markdownToHtml(entry->html) : entry->html;
+            if (index > 1) html += QStringLiteral("<div style=\"page-break-before:always;\"></div>");
+            html += QStringLiteral("<h2 style=\"font-size:17px;\">%1. %2</h2><p style=\"font-size:11px; color:#666;\">%3</p>%4")
+                        .arg(index++)
+                        .arg(entry->title.toHtmlEscaped(),
+                             entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), body);
+        }
+    }
+
+    QPdfWriter writer(path);
+    writer.setPageSize(QPageSize(QPageSize::A4));
+    writer.setResolution(96);
+    writer.setTitle(title);
+    writer.setCreator(QStringLiteral("ElDiary"));
+    QTextDocument document;
+    document.setDocumentMargin(48);
+    document.setHtml(html);
+    const double pageWidth = writer.width();
+    const double pageHeight = writer.height();
+    document.setTextWidth(pageWidth - 96);
+    const int pageCount = qMax(1, document.pageCount());
+    QPainter painter(&writer);
+    if (!painter.isActive()) {
+        if (error) *error = QStringLiteral("无法创建 PDF 文件：%1").arg(path);
+        return false;
+    }
+    for (int page = 0; page < pageCount; ++page) {
+        if (page > 0) writer.newPage();
+        painter.save();
+        painter.translate(0, -page * pageHeight);
+        document.drawContents(&painter, QRectF(0, page * pageHeight, pageWidth, pageHeight));
+        painter.restore();
+    }
+    painter.end();
+    return QFile::exists(path);
+}
+
+int DiaryNotebook::mergeFrom(const DiaryNotebook& other) {
+    int changed = 0;
+    for (const DiaryEntry& source : other.entries) {
+        DiaryEntry* existing = findEntry(source.id);
+        if (existing == nullptr) {
+            entries.append(source);
+            ++changed;
+        } else if (source.updated > existing->updated) {
+            *existing = source;
+            ++changed;
+        }
+        for (const QString& tag : source.tags) ensureTagDefinition(tag);
+    }
+    for (const DiaryMemo& memo : other.memos) {
+        DiaryMemo* existing = findMemo(memo.id);
+        if (existing == nullptr) {
+            memos.append(memo);
+            ++changed;
+        } else {
+            *existing = memo;
+        }
+    }
+    for (const QString& tag : other.tagDefinitions) ensureTagDefinition(tag);
+    return changed;
+}
+
+QStringList DiaryNotebook::splitByYear(const QString& directory, QString* error) const {
+    QStringList paths;
+    QDir dir(directory);
+    if (!dir.exists() && !dir.mkpath(QStringLiteral("."))) {
+        if (error) *error = QStringLiteral("无法创建目录：%1").arg(directory);
+        return paths;
+    }
+    QList<int> yearList = years();
+    for (const int year : yearList) {
+        DiaryNotebook part;
+        part.name = QStringLiteral("%1 - %2").arg(name).arg(year);
+        part.tagDefinitions = tagDefinitions;
+        for (const DiaryEntry& entry : entries) {
+            if (entry.date().year() == year) part.entries.append(entry);
+        }
+        for (const DiaryMemo& memo : memos) {
+            if (memo.when.date().year() == year) part.memos.append(memo);
+        }
+        const QString path = dir.filePath(QStringLiteral("%1-%2.edf").arg(name).arg(year));
+        QString saveError;
+        if (!part.saveToFile(path, &saveError)) {
+            if (error) *error = saveError;
+            return paths;
+        }
+        paths.append(path);
+    }
+    return paths;
+}
+
+QString DiaryNotebook::createBackup(const QString& path, int keep) {
+    if (!QFile::exists(path)) return QString();
+    const QString base = path + QStringLiteral(".bak");
+    for (int i = keep - 1; i >= 1; --i) {
+        const QString from = i == 1 ? base : QStringLiteral("%1%2").arg(base).arg(i - 1);
+        const QString to = QStringLiteral("%1%2").arg(base).arg(i);
+        if (QFile::exists(to)) QFile::remove(to);
+        if (QFile::exists(from)) QFile::rename(from, to);
+    }
+    if (QFile::exists(base)) QFile::remove(base);
+    return QFile::copy(path, base) ? base : QString();
+}
+
+bool DiaryNotebook::restoreBackup(const QString& backupPath, const QString& targetPath, QString* error) {
+    if (!QFile::exists(backupPath)) {
+        if (error) *error = QStringLiteral("备份文件不存在：%1").arg(backupPath);
+        return false;
+    }
+    if (QFile::exists(targetPath)) {
+        const QString saved = targetPath + QStringLiteral(".before-restore");
+        if (QFile::exists(saved)) QFile::remove(saved);
+        QFile::copy(targetPath, saved);
+    }
+    if (QFile::exists(targetPath) && !QFile::remove(targetPath)) {
+        if (error) *error = QStringLiteral("无法替换当前日记本文件");
+        return false;
+    }
+    if (!QFile::copy(backupPath, targetPath)) {
+        if (error) *error = QStringLiteral("无法从备份恢复日记本文件");
+        return false;
+    }
+    return true;
+}
+
+int DiaryNotebook::importDayOne(const QByteArray& json, QString* error) {
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(json, &parseError);
+    if (parseError.error != QJsonParseError::NoError) {
+        if (error) *error = QStringLiteral("DayOne JSON 解析失败：%1").arg(parseError.errorString());
+        return 0;
+    }
+    QJsonArray array;
+    if (document.isArray()) {
+        array = document.array();
+    } else if (document.isObject()) {
+        array = document.object().value(QStringLiteral("entries")).toArray();
+    }
+    int imported = 0;
+    for (const QJsonValue& value : array) {
+        const QJsonObject object = value.toObject();
+        const QString text = object.value(QStringLiteral("text")).toString();
+        if (text.trimmed().isEmpty()) continue;
+        QDateTime created;
+        const QJsonValue creationDate = object.value(QStringLiteral("creationDate"));
+        if (creationDate.isDouble()) {
+            created = QDateTime::fromSecsSinceEpoch(static_cast<qint64>(creationDate.toDouble()));
+        } else if (creationDate.isString()) {
+            created = QDateTime::fromString(creationDate.toString(), Qt::ISODate);
+        }
+        if (!created.isValid()) created = QDateTime::currentDateTime();
+        QString title = text.section(QLatin1Char('\n'), 0, 0).trimmed();
+        if (title.size() > 24) title = title.left(24) + QStringLiteral("…");
+        if (title.isEmpty()) title = QStringLiteral("DayOne 日记");
+        QStringList tags;
+        for (const QJsonValue& tag : object.value(QStringLiteral("tags")).toArray()) {
+            const QString normalized = normalizeTag(tag.toString());
+            if (!normalized.isEmpty() && !tags.contains(normalized)) tags.append(normalized);
+        }
+        DiaryEntry entry;
+        entry.id = entryId();
+        entry.title = title;
+        entry.created = created;
+        entry.updated = created;
+        entry.html = plainTextToHtml(text);
+        entry.tags = tags;
+        entry.starred = object.value(QStringLiteral("starred")).toBool(false);
+        for (const QString& tag : tags) ensureTagDefinition(tag);
+        entries.append(entry);
+        ++imported;
+    }
+    if (imported == 0 && error) *error = QStringLiteral("未在 DayOne 数据中找到可导入的日记");
+    return imported;
+}
+
+QString DiaryNotebook::importTextContent(const QString& title, const QByteArray& data,
+                                         const QString& suffix) {
+    const QString text = stripBom(data);
+    const QString ext = suffix.toLower();
+    QDate date = QDate::currentDate();
+    static const QRegularExpression dateRe(QStringLiteral("(\\d{4})[-_.年](\\d{1,2})[-_.月](\\d{1,2})"));
+    const QRegularExpressionMatch match = dateRe.match(title);
+    if (match.hasMatch()) {
+        const QDate parsed(match.captured(1).toInt(), match.captured(2).toInt(), match.captured(3).toInt());
+        if (parsed.isValid()) date = parsed;
+    }
+    QString entryTitle = title;
+    entryTitle.remove(dateRe);
+    entryTitle = entryTitle.trimmed();
+    if (entryTitle.isEmpty()) entryTitle = text.section(QLatin1Char('\n'), 0, 0).trimmed().left(24);
+    if (entryTitle.isEmpty()) entryTitle = QStringLiteral("导入日记");
+
+    DiaryEntry entry;
+    entry.id = entryId();
+    entry.title = entryTitle;
+    entry.created = QDateTime(date, QTime::currentTime());
+    entry.updated = entry.created;
+    if (ext == QLatin1String("md") || ext == QLatin1String("markdown")) {
+        entry.markdown = true;
+        entry.html = text;
+    } else if (ext == QLatin1String("html") || ext == QLatin1String("htm")) {
+        entry.html = text;
+    } else {
+        entry.html = plainTextToHtml(text);
+    }
+    entries.append(entry);
+    return entry.id;
+}
+
+void DiaryNotebook::normalizeTags() {
+    QStringList used;
+    for (const DiaryEntry& entry : entries) {
+        if (entry.deleted) continue;
+        for (const QString& tag : entry.tags) {
+            if (!used.contains(tag)) used.append(tag);
+        }
+    }
+    for (const QString& tag : tagDefinitions) {
+        if (!used.contains(tag)) used.append(tag);
+    }
+    tagDefinitions = used;
 }

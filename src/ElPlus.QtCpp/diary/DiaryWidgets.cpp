@@ -1,4 +1,5 @@
 #include "DiaryWidgets.h"
+#include "DiaryDialogs.h"
 
 #include <ElPlus/ElIcons.h>
 #include <ElPlus/ElPainting.h>
@@ -207,9 +208,16 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("保存"), QStringLiteral("file.save")),
         item(QStringLiteral("另存为..."), QStringLiteral("file.saveAs")),
         divider(),
-        item(QStringLiteral("导入..."), QStringLiteral("file.import")),
+        item(QStringLiteral("导入文本文件..."), QStringLiteral("file.import")),
+        item(QStringLiteral("从 DayOne 导入..."), QStringLiteral("file.importDayOne")),
+        divider(),
         item(QStringLiteral("导出为 HTML..."), QStringLiteral("file.exportHtml")),
         item(QStringLiteral("导出为纯文本..."), QStringLiteral("file.exportTxt")),
+        item(QStringLiteral("导出为 Markdown..."), QStringLiteral("file.exportMd")),
+        item(QStringLiteral("导出为 PDF..."), QStringLiteral("file.exportPdf")),
+        divider(),
+        item(QStringLiteral("备份与恢复..."), QStringLiteral("file.backup")),
+        item(QStringLiteral("拆分与合并..."), QStringLiteral("file.splitMerge")),
         divider(),
         item(QStringLiteral("退出"), QStringLiteral("file.exit")),
     });
@@ -224,6 +232,7 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("全选"), QStringLiteral("edit.selectAll")),
         divider(),
         item(QStringLiteral("查找与替换..."), QStringLiteral("edit.find")),
+        item(QStringLiteral("全局搜索..."), QStringLiteral("edit.search")),
     });
     menus.append({
         item(QStringLiteral("显示导航栏"), QStringLiteral("view.rail")),
@@ -232,6 +241,11 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("显示目录树"), QStringLiteral("view.tree")),
         divider(),
         item(QStringLiteral("编辑器工具栏"), QStringLiteral("view.toolbar")),
+        item(QStringLiteral("大纲"), QStringLiteral("view.outline")),
+        item(QStringLiteral("Markdown 实时预览"), QStringLiteral("view.markdownPreview")),
+        item(QStringLiteral("护眼纸张"), QStringLiteral("view.warmPaper")),
+        item(QStringLiteral("切换 Markdown 模式"), QStringLiteral("view.markdown")),
+        divider(),
         item(QStringLiteral("全屏"), QStringLiteral("view.fullscreen")),
         item(QStringLiteral("窗口置顶"), QStringLiteral("view.top")),
         divider(),
@@ -242,6 +256,7 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("写今天的日记"), QStringLiteral("diary.today")),
         divider(),
         item(QStringLiteral("克隆文章"), QStringLiteral("diary.clone")),
+        item(QStringLiteral("移动到文档 / 移回日记"), QStringLiteral("diary.toggleDocument")),
         item(QStringLiteral("删除日记"), QStringLiteral("diary.delete")),
         divider(),
         item(QStringLiteral("日记时光轴"), QStringLiteral("diary.timeline")),
@@ -257,6 +272,8 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
     });
     menus.append({
         item(QStringLiteral("插入附件..."), QStringLiteral("attach.add")),
+        item(QStringLiteral("添加链接附件..."), QStringLiteral("attach.addLink")),
+        item(QStringLiteral("添加批注..."), QStringLiteral("attach.addComment")),
         item(QStringLiteral("附件管理..."), QStringLiteral("attach.manage")),
     });
     menus.append({
@@ -268,7 +285,10 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
         item(QStringLiteral("标题 1"), QStringLiteral("format.h1")),
         item(QStringLiteral("标题 2"), QStringLiteral("format.h2")),
         item(QStringLiteral("标题 3"), QStringLiteral("format.h3")),
+        item(QStringLiteral("标题 4"), QStringLiteral("format.h4")),
         item(QStringLiteral("正文"), QStringLiteral("format.body")),
+        item(QStringLiteral("引用"), QStringLiteral("format.quote")),
+        item(QStringLiteral("代码块"), QStringLiteral("format.code")),
         divider(),
         item(QStringLiteral("左对齐"), QStringLiteral("format.alignLeft")),
         item(QStringLiteral("居中对齐"), QStringLiteral("format.alignCenter")),
@@ -296,6 +316,7 @@ QList<QList<ElPlus::ElDropdownItem>> buildMenuItems() {
     menus.append({
         item(QStringLiteral("字数统计"), QStringLiteral("tools.wordCount")),
         item(QStringLiteral("待办汇总"), QStringLiteral("tools.todoSummary")),
+        item(QStringLiteral("AI 写作助手"), QStringLiteral("tools.ai")),
         item(QStringLiteral("模板管理"), QStringLiteral("tools.templates")),
         item(QStringLiteral("皮肤与主题"), QStringLiteral("tools.skins")),
         item(QStringLiteral("设置"), QStringLiteral("tools.settings")),
@@ -641,6 +662,11 @@ void DiaryCalendarWidget::paintContent(QPainter* painter) {
             if (selected) color = skin.calendarMarkedText;
             ElPlus::drawText(painter, cell, QString::number(date.day()), font, elColor(color),
                              int(Qt::AlignCenter));
+            if (m_notebook != nullptr && !m_notebook->memosForDate(date).isEmpty()) {
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(skin.accent);
+                painter->drawEllipse(QRectF(cell.right() - 6, cell.top() + 2, 3.5, 3.5));
+            }
         }
     }
 }
@@ -903,6 +929,8 @@ QList<DiaryTreeWidget::Row> DiaryTreeWidget::buildRows() const {
         row.entryId = entry->id;
         row.date = entry->date();
         row.depth = depth;
+        row.document = entry->document;
+        row.starred = entry->starred;
         row.text = flat
             ? QStringLiteral("%1 - %2").arg(entry->date().toString(QStringLiteral("yyyy-MM-dd")), entry->title)
             : QStringLiteral("%1日 - %2").arg(entry->date().day(), 2, 10, QLatin1Char('0')).arg(entry->title);
@@ -1065,10 +1093,12 @@ void DiaryTreeWidget::paintContent(QPainter* painter) {
         }
         case Row::Type::Entry: {
             const double iconX = 24 + (row.depth == 1 ? -10 : 0);
-            paintIcon(painter, QRectF(iconX, rect.top() + 3, 12, 12), QStringLiteral("document"),
+            paintIcon(painter, QRectF(iconX, rect.top() + 3, 12, 12),
+                      row.document ? QStringLiteral("notebook") : QStringLiteral("document"),
                       selected ? skin.treeSelectedText : skin.treeText);
+            const QString rowText = row.starred ? row.text + QStringLiteral(" ★") : row.text;
             ElPlus::drawText(painter, QRectF(iconX + 16, rect.top(), width() - iconX - 20, rect.height()),
-                             row.text, font, elColor(textColor), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+                             rowText, font, elColor(textColor), int(Qt::AlignLeft | Qt::AlignVCenter), true);
             break;
         }
         case Row::Type::Section: {
@@ -1141,6 +1171,7 @@ void DiaryTreeWidget::mouseDoubleClickEvent(QMouseEvent* event) {
         const QList<Row> list = rows();
         if (index >= 0 && index < list.size() && list.at(index).type == Row::Type::Entry) {
             emit entryActivated(list.at(index).entryId);
+            emit entryDoubleClicked(list.at(index).entryId);
             event->accept();
             return;
         }
@@ -1583,6 +1614,7 @@ void DiaryAttachBar::mouseReleaseEvent(QMouseEvent* event) {
             else if (i == 5) emit paperRequested();
             else if (i == 6) emit templateRequested();
             else if (i == 0) emit linkRequested();
+            else if (i == 1) emit commentRequested();
             else if (i == 2) emit todoRequested();
             event->accept();
             return;
@@ -1671,12 +1703,17 @@ DiaryEditorPane::DiaryEditorPane(QWidget* parent) : ElWidget(parent) {
     m_formatBar->setVisible(false);
     m_ruler = new DiaryRuler(this);
     m_richText = new DiaryRichText(this);
+    m_markdownEditor = new DiaryMarkdownEditor(this);
+    m_markdownEditor->setVisible(false);
+    m_outline = new DiaryOutlineWidget(this);
+    m_outline->setVisible(false);
     m_attachBar = new DiaryAttachBar(this);
     connect(m_tabBar, &DiaryTabBar::editRequested, this, &DiaryEditorPane::editRequested);
     connect(m_attachBar, &DiaryAttachBar::addTagRequested, this, &DiaryEditorPane::addTagRequested);
     connect(m_attachBar, &DiaryAttachBar::paperRequested, this, &DiaryEditorPane::paperRequested);
     connect(m_attachBar, &DiaryAttachBar::templateRequested, this, &DiaryEditorPane::templateRequested);
     connect(m_attachBar, &DiaryAttachBar::linkRequested, this, &DiaryEditorPane::linkRequested);
+    connect(m_attachBar, &DiaryAttachBar::commentRequested, this, &DiaryEditorPane::commentRequested);
     connect(m_attachBar, &DiaryAttachBar::todoRequested, this, &DiaryEditorPane::todoRequested);
 }
 
@@ -1684,23 +1721,7 @@ void DiaryEditorPane::paintContent(QPainter* painter) {
     painter->fillRect(rect(), DiarySkin::current().editorBackdrop);
 }
 
-void DiaryEditorPane::setFormatBarVisible(bool visible) {
-    if (m_formatBarVisible == visible) return;
-    m_formatBarVisible = visible;
-    m_formatBar->setVisible(visible);
-    const int w = width();
-    const int h = height();
-    const int rulerY = visible ? 60 : 34;
-    if (visible) m_formatBar->setGeometry(0, 30, w, DiaryFormatBar::barHeight());
-    m_ruler->setGeometry(0, rulerY, w, DiaryRuler::rulerHeight());
-    const int pageTop = rulerY + 20;
-    const int pageBottom = h - DiaryAttachBar::barHeight();
-    m_richText->setGeometry(0, pageTop, w, qMax(10, pageBottom - pageTop));
-    m_attachBar->setGeometry(0, pageBottom, w, DiaryAttachBar::barHeight());
-}
-
-void DiaryEditorPane::resizeEvent(QResizeEvent* event) {
-    ElWidget::resizeEvent(event);
+void DiaryEditorPane::layoutContent() {
     const int w = width();
     const int h = height();
     m_tabBar->setGeometry(0, 0, w, DiaryTabBar::barHeight());
@@ -1710,35 +1731,84 @@ void DiaryEditorPane::resizeEvent(QResizeEvent* event) {
     m_ruler->setGeometry(0, rulerY, w, DiaryRuler::rulerHeight());
     const int pageTop = rulerY + 20;
     const int pageBottom = h - DiaryAttachBar::barHeight();
-    m_richText->setGeometry(0, pageTop, w, qMax(10, pageBottom - pageTop));
+    const int outlineW = m_outlineVisible ? 170 : 0;
+    const int contentW = qMax(40, w - outlineW);
+    const int contentH = qMax(10, pageBottom - pageTop);
+    m_richText->setVisible(!m_markdownMode);
+    m_markdownEditor->setVisible(m_markdownMode);
+    m_richText->setGeometry(0, pageTop, contentW, contentH);
+    m_markdownEditor->setGeometry(0, pageTop, contentW, contentH);
+    m_outline->setVisible(m_outlineVisible);
+    if (m_outlineVisible) m_outline->setGeometry(contentW, pageTop, outlineW, contentH);
     m_attachBar->setGeometry(0, pageBottom, w, DiaryAttachBar::barHeight());
+}
+
+void DiaryEditorPane::setFormatBarVisible(bool visible) {
+    if (m_formatBarVisible == visible) return;
+    m_formatBarVisible = visible;
+    layoutContent();
+}
+
+void DiaryEditorPane::setMarkdownMode(bool markdown, const QString& markdownText) {
+    if (m_markdownMode == markdown) {
+        if (markdown && !markdownText.isNull()) m_markdownEditor->setMarkdown(markdownText);
+        return;
+    }
+    m_markdownMode = markdown;
+    if (markdown && !markdownText.isNull()) m_markdownEditor->setMarkdown(markdownText);
+    layoutContent();
+    emit markdownModeChanged(markdown);
+}
+
+void DiaryEditorPane::setOutlineVisible(bool visible) {
+    if (m_outlineVisible == visible) return;
+    m_outlineVisible = visible;
+    layoutContent();
+}
+
+void DiaryEditorPane::setWarmPaper(bool warm) {
+    m_richText->setWarmPaper(warm);
+    m_markdownEditor->setWarmPaper(warm);
+}
+
+void DiaryEditorPane::resizeEvent(QResizeEvent* event) {
+    ElWidget::resizeEvent(event);
+    layoutContent();
 }
 
 void DiaryEditorPane::setEntry(const DiaryEntry* entry) {
     m_tabBar->setEntry(entry);
-    QSignalBlocker blocker(m_richText);
-    m_richText->setHtml(entry != nullptr ? entry->html : QString());
-    if (m_richText->editor() != nullptr) {
-        QTextDocument* document = m_richText->editor()->document();
-        for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
-            QTextCursor cursor(block);
-            QTextBlockFormat format = block.blockFormat();
-            const bool heading = block.begin().atEnd() ? false : block.begin().fragment().charFormat().fontPointSize() >= 13.0;
-            const double factor = block.text().trimmed().isEmpty() ? 105.0 : (heading ? 105.0 : 135.0);
-            format.setLineHeight(factor, QTextBlockFormat::ProportionalHeight);
-            format.setTopMargin(0);
-            format.setBottomMargin(heading ? 6 : 0);
-            cursor.setBlockFormat(format);
+    m_markdownMode = entry != nullptr && entry->markdown;
+    if (m_markdownMode) {
+        m_markdownEditor->setMarkdown(entry->html);
+    } else {
+        QSignalBlocker blocker(m_richText);
+        m_richText->setHtml(entry != nullptr ? entry->html : QString());
+        if (m_richText->editor() != nullptr) {
+            QTextDocument* document = m_richText->editor()->document();
+            for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+                QTextCursor cursor(block);
+                QTextBlockFormat format = block.blockFormat();
+                const bool heading = block.begin().atEnd() ? false : block.begin().fragment().charFormat().fontPointSize() >= 13.0;
+                const double factor = block.text().trimmed().isEmpty() ? 105.0 : (heading ? 105.0 : 135.0);
+                format.setLineHeight(factor, QTextBlockFormat::ProportionalHeight);
+                format.setTopMargin(0);
+                format.setBottomMargin(heading ? 6 : 0);
+                cursor.setBlockFormat(format);
+            }
+            QTextCursor cursor(document);
+            cursor.movePosition(QTextCursor::Start);
+            m_richText->editor()->setTextCursor(cursor);
+            m_richText->editor()->verticalScrollBar()->setValue(0);
         }
-        QTextCursor cursor(document);
-        cursor.movePosition(QTextCursor::Start);
-        m_richText->editor()->setTextCursor(cursor);
-        m_richText->editor()->verticalScrollBar()->setValue(0);
     }
+    m_outline->setContent(entry);
+    layoutContent();
 }
 
 void DiaryEditorPane::setZoomPercent(int percent) {
     m_richText->setZoomPercent(percent);
+    m_markdownEditor->setZoomPercent(percent);
 }
 
 void DiaryEditorPane::setAttachCounts(int links, int comments, int todos, int tags) {

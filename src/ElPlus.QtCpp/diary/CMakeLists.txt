@@ -12,6 +12,8 @@ add_library(ElDiaryUi STATIC
     DiaryWidgets.h
     DiaryPages.cpp
     DiaryPages.h
+    DiaryDialogs.cpp
+    DiaryDialogs.h
     DiaryWindow.cpp
     DiaryWindow.h
 )

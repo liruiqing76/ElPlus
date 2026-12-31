@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QPoint>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
 class QTimer;
@@ -21,7 +22,8 @@ namespace DiaryUi {
  * @brief eDiary 1:1 复刻主窗口。
  *
  * 布局与 eDiary 4.4.4 一致：自绘标题栏 + 菜单栏 + 左侧导航栏 + 左侧搜索 / 日历 / 标签 / 目录树 +
- * 右侧标签栏 / 标尺 / 富文本编辑页 / 附件栏 + 底部状态栏；同时提供首页 / 文档 / 日历 / 同步 / 设置 / 账号页面。
+ * 右侧标签栏 / 标尺 / 富文本或 Markdown 编辑页 / 大纲 / 附件栏 + 底部状态栏；同时提供首页 /
+ * 文档 / 日历 / 同步 / 设置 / 账号页面。
  */
 class DiaryWindow : public QWidget {
     Q_OBJECT
@@ -29,12 +31,15 @@ public:
     explicit DiaryWindow(QWidget* parent = nullptr);
     ~DiaryWindow() override;
 
-    /** @brief 加载 `.edf` 日记本；不存在时按 createIfMissing 决定是否创建示例数据。 */
-    bool loadNotebook(const QString& path, bool createIfMissing = true);
+    /** @brief 加载 `.edf` 日记本；加密文件需传 password。不存在时按 createIfMissing 决定是否创建示例数据。 */
+    bool loadNotebook(const QString& path, bool createIfMissing = true,
+                      const QString& password = QString());
     /** @brief 新建空白日记本并保存到当前路径。 */
     void createNewNotebook();
     /** @brief 保存当前日记本；showMessage 为 true 时显示成功提示。 */
     bool saveNotebook(bool showMessage = false);
+    /** @brief 设置 / 修改 / 清除当前日记本密码（newPassword 为空表示清除加密并保存为明文）。 */
+    bool setNotebookPassword(const QString& newPassword, QString* error = nullptr);
 
     QString dataPath() const { return m_dataPath; }
     DiaryNotebook& notebook() { return m_notebook; }
@@ -44,6 +49,13 @@ public:
     bool isDirty() const { return m_dirty; }
     bool autoSaveEnabled() const { return m_autoSave; }
     bool editorToolbarVisible() const { return m_editorToolbar; }
+    bool isEncrypted() const { return !m_password.isEmpty(); }
+    bool isMarkdownMode() const;
+    bool outlineVisible() const;
+    bool autoTitleEnabled() const { return m_autoTitle; }
+    bool doubleClickRenameEnabled() const { return m_doubleClickRename; }
+    QString syncFolder() const { return m_syncFolder; }
+    QString lastSyncText() const { return m_lastSync; }
 
     DiaryTitleBar* titleBar() const { return m_titleBar; }
     DiaryMenuBar* menuBar() const { return m_menuBar; }
@@ -66,6 +78,7 @@ public:
     void handleCommand(const QString& command);
     void setAutoSaveEnabled(bool enabled);
     void setEditorToolbarVisible(bool visible);
+    void setOutlineVisible(bool visible);
     void setRailVisible(bool visible);
     void setAlwaysOnTop(bool on);
     void toggleFullScreen();
@@ -77,6 +90,42 @@ public:
     bool renameCurrentEntry(const QString& title);
     void updateStatus();
 
+    /** @brief 切换当前条目的富文本 / Markdown 模式并转换内容；返回切换后的模式。 */
+    bool toggleMarkdownMode();
+    /** @brief 切换当前条目的日记 / 文档类型。 */
+    bool toggleDocumentMode();
+    /** @brief 导出当前条目（或整本）为 PDF。 */
+    bool exportPdfFile(const QString& path, const QString& entryId = QString());
+    /** @brief 导出整本为 Markdown。 */
+    bool exportMarkdownFile(const QString& path);
+
+    /** @brief 为当前条目添加链接附件（写入附件列表与正文链接）。 */
+    QString addLinkAttachment(const QString& name, const QString& target);
+    /** @brief 为当前条目添加批注。 */
+    QString addCommentAttachment(const QString& text);
+    /** @brief 复制文件到日记本附件目录并登记到当前条目；返回相对路径。 */
+    QString attachFileToEntry(const QString& filePath);
+    /** @brief 添加日历备忘并刷新页面；返回备忘 id。 */
+    QString addMemo(const QString& title, const QString& content, const QDateTime& when,
+                    int repeat = 0, int remindMinutes = 0);
+    /** @brief 备份当前日记本；返回备份路径。 */
+    QString backupNow();
+    /** @brief 合并另一个 `.edf` 文件到当前日记本。 */
+    int mergeNotebookFile(const QString& path, const QString& password = QString());
+    /** @brief 按年份导出分卷到目录；返回生成文件列表。 */
+    QStringList splitNotebook(const QString& directory);
+    /** @brief 从 DayOne JSON 文件导入；返回导入条数。 */
+    int importDayOneFile(const QString& path);
+    /** @brief 批量导入 txt / md / html 文件；返回导入条数。 */
+    int importBatchFiles(const QStringList& paths);
+    /** @brief 同步到配置的同步文件夹；返回合并条目数（失败返回 -1）。 */
+    int syncToFolder();
+
+    /** @brief 设置同步文件夹并保存配置。 */
+    void setSyncFolder(const QString& folder);
+    /** @brief 触发一次编辑器右键菜单（供测试 / 键盘调用）。 */
+    void showEditorContextMenu(const QPoint& globalPos);
+
 protected:
     void resizeEvent(QResizeEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
@@ -86,8 +135,13 @@ protected:
 private:
     void layoutChildren();
     void refreshAll();
+    void refreshPages();
     void updateWindowTitle();
     void updateAttachBar();
+    void syncCurrentEntryFromEditor();
+    QString currentEditorContent() const;
+    void setEditorContent(const QString& content);
+
     void onSearchTextChanged(const QString& text);
     void onSearchSubmitted(const QString& text);
     void onDateSelected(const QDate& date);
@@ -103,16 +157,43 @@ private:
     void onEntryCommand(const QString& command);
     void onTemplateChosen(int index);
     void onSkinChosen(const QString& name);
+    void onOutlineHeadingActivated(const QString& text, int line);
+    void onMemoRequested(const QDate& date);
+
     void showEntryContextMenu(const QString& entryId, const QPoint& globalPos);
     void showMoreMenu(const QPoint& globalPos);
     void showTemplateDialog();
     void showSkinDialog();
+    void showTimelineDialog();
+    void showPastTodayDialog();
+    void showFavoritesDialog();
+    void showTodoSummaryDialog();
+    void showStatsDialog();
+    void showAttachmentDialog();
+    void showSearchDialog();
+    void showAiDialog();
+    void showMemoDialog(const DiaryMemo* memo, const QDate& presetDate);
+    void showBackupDialog();
+    void showSplitMergeDialog();
+    void showFindDialog();
+    void showHelpDialog();
+    void showAboutDialog();
+    void showReaderWindow(const QString& entryId);
+    void showImageViewer(const QString& path);
     void addTagDialog();
     void insertLinkDialog();
     void insertImageDialog();
+    void attachFileDialog();
+    void addCommentDialog();
     void renameEntryDialog(const QString& entryId);
     void deleteEntry(const QString& entryId);
     void exportEntryHtmlDialog(const QString& entryId);
+    void exportEntryPdfDialog(const QString& entryId);
+    void passwordDialog();
+    void chooseSyncFolderDialog();
+    void importFilesDialog();
+    void importDayOneDialog();
+    void exportAllDialog(const QString& kind);
     void setFilterMode(DiaryTreeWidget::Mode mode, const QString& value = QString());
     void navigateDay(int delta);
     void newTodayEntry();
@@ -121,15 +202,29 @@ private:
     void applyFormat(const QString& command);
     void applyTableCommand(const QString& command);
     void applyPaperStyle();
+    void insertImageFromClipboard();
+    void insertImageFile(const QString& path);
+    void readAloud(const QString& text);
+    void toggleMarkdownPreview();
+    void checkDueMemos();
     void showInfo(const QString& title, const QString& message);
     void showError(const QString& message);
     QDate currentEntryDate() const;
 
+    void loadConfig();
+    void saveConfig() const;
+    QString configPath() const;
+    QString attachmentsRoot() const;
+    void showDialog(const QString& title, QWidget* content, int width);
+
     DiaryNotebook m_notebook;
     QString m_dataPath;
+    QString m_password;
     QString m_currentId;
     QString m_page = QStringLiteral("diary");
     QString m_searchText;
+    QString m_syncFolder;
+    QString m_lastSync = QStringLiteral("尚未同步");
     bool m_dirty = false;
     bool m_loading = false;
     bool m_autoSave = true;
@@ -141,9 +236,17 @@ private:
     bool m_alwaysOnTop = false;
     bool m_fullscreen = false;
     bool m_warmPaper = false;
+    bool m_autoTitle = false;
+    bool m_doubleClickRename = false;
+    bool m_rememberListStyle = true;
+    bool m_markdownPreview = true;
+    bool m_outlineVisible = false;
     int m_zoom = 100;
 
     QTimer* m_saveTimer = nullptr;
+    QTimer* m_memoTimer = nullptr;
+    QTimer* m_syncTimer = nullptr;
+    QList<QString> m_notifiedMemos;
 
     DiaryTitleBar* m_titleBar = nullptr;
     DiaryMenuBar* m_menuBar = nullptr;
@@ -161,7 +264,10 @@ private:
 
     ElPlus::ElDropdown* m_contextMenu = nullptr;
     ElPlus::ElDropdown* m_moreMenu = nullptr;
+    ElPlus::ElDropdown* m_editorMenu = nullptr;
+    ElPlus::ElDropdown* m_imageMenu = nullptr;
     QString m_contextEntryId;
+    QString m_contextImagePath;
 };
 
 } // namespace DiaryUi

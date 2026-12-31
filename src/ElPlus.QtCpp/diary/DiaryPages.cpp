@@ -10,6 +10,7 @@
 #include <QFontMetricsF>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QRegularExpression>
 #include <QResizeEvent>
 #include <QSignalBlocker>
 
@@ -27,6 +28,8 @@ void pageIcon(QPainter* painter, const QRectF& rect, const QString& name, const 
     ElPlus::ElIcons::paint(painter, rect, name, ElColor(color.alpha(), color.red(), color.green(), color.blue()));
 }
 
+const int kTemplateCount = 10;
+
 QString templateListName(int index) {
     switch (index) {
     case 0: return QStringLiteral("空白日记");
@@ -34,6 +37,11 @@ QString templateListName(int index) {
     case 2: return QStringLiteral("旅行日记");
     case 3: return QStringLiteral("感恩日记");
     case 4: return QStringLiteral("学习笔记");
+    case 5: return QStringLiteral("周计划");
+    case 6: return QStringLiteral("读书笔记");
+    case 7: return QStringLiteral("会议纪要");
+    case 8: return QStringLiteral("运动健身");
+    case 9: return QStringLiteral("心情记录");
     default: return QStringLiteral("空白日记");
     }
 }
@@ -45,11 +53,20 @@ QString templateListDesc(int index) {
     case 2: return QStringLiteral("地点、同行人与沿途见闻");
     case 3: return QStringLiteral("今天值得感谢的三件小事");
     case 4: return QStringLiteral("知识点、疑问与复盘");
+    case 5: return QStringLiteral("本周目标 / 每日安排 / 周末复盘");
+    case 6: return QStringLiteral("书名、作者、摘录与读后感");
+    case 7: return QStringLiteral("参会人、议题、结论与待办");
+    case 8: return QStringLiteral("运动项目、时长与身体感受");
+    case 9: return QStringLiteral("今日心情、原因与自我照顾");
     default: return QString();
     }
 }
 
 } // namespace
+
+int templateCount() {
+    return kTemplateCount;
+}
 
 QString templateName(int index) {
     return templateListName(index);
@@ -68,6 +85,23 @@ QString templateHtml(int index) {
     case 4:
         return QStringLiteral("<h2>学习笔记</h2><p><b>知识点</b></p><p> </p><p><b>疑问</b></p><p> </p>"
                               "<p><b>复盘</b></p><p> </p>");
+    case 5:
+        return QStringLiteral("<h2>周计划</h2><p><b>本周目标</b></p><ul><li> </li><li> </li><li> </li></ul>"
+                              "<p><b>每日安排</b></p><p>周一：</p><p>周二：</p><p>周三：</p><p>周四：</p>"
+                              "<p>周五：</p><p>周六：</p><p>周日：</p><p><b>周末复盘</b></p><p> </p>");
+    case 6:
+        return QStringLiteral("<h2>读书笔记</h2><p><b>书名：</b></p><p><b>作者：</b></p><p><b>精彩摘录</b></p>"
+                              "<blockquote> </blockquote><p><b>读后感</b></p><p> </p>");
+    case 7:
+        return QStringLiteral("<h2>会议纪要</h2><p><b>时间：</b></p><p><b>参会人：</b></p><p><b>议题</b></p>"
+                              "<ul><li> </li></ul><p><b>结论</b></p><p> </p><p><b>待办</b></p>"
+                              "<ul><li>☐ </li></ul>");
+    case 8:
+        return QStringLiteral("<h2>运动健身</h2><p><b>运动项目：</b></p><p><b>时长：</b></p>"
+                              "<p><b>身体感受</b></p><p> </p><p><b>明日安排</b></p><p> </p>");
+    case 9:
+        return QStringLiteral("<h2>心情记录</h2><p><b>今日心情：</b></p><p><b>发生的事</b></p><p> </p>"
+                              "<p><b>我的感受</b></p><p> </p><p><b>给自己的话</b></p><p> </p>");
     default:
         return QStringLiteral("<p> </p>");
     }
@@ -246,14 +280,34 @@ void DiaryDocsPage::setNotebook(const DiaryNotebook* notebook) {
     update();
 }
 
+void DiaryDocsPage::setCardMode(bool cardMode) {
+    if (m_cardMode == cardMode) return;
+    m_cardMode = cardMode;
+    update();
+}
+
+QRectF DiaryDocsPage::toggleRect() const {
+    return QRectF(width() - 144, 24, 116, 28);
+}
+
 QList<QPair<QRectF, QString>> DiaryDocsPage::entryRects() const {
     QList<QPair<QRectF, QString>> result;
     if (m_notebook == nullptr) return result;
     const QList<const DiaryEntry*> entries = m_notebook->sortedDiaryEntries();
-    double y = 92;
-    for (const DiaryEntry* entry : entries) {
-        result.append({QRectF(28, y, qMax(100.0, width() - 56.0), 38), entry->id});
-        y += 42;
+    if (m_cardMode) {
+        const double gap = 14;
+        const double cardW = (width() - 56 - gap * 2) / 3.0;
+        for (int i = 0; i < entries.size(); ++i) {
+            const int col = i % 3;
+            const int row = i / 3;
+            result.append({QRectF(28 + col * (cardW + gap), 92 + row * 108, cardW, 98), entries.at(i)->id});
+        }
+    } else {
+        double y = 92;
+        for (const DiaryEntry* entry : entries) {
+            result.append({QRectF(28, y, qMax(100.0, width() - 56.0), 38), entry->id});
+            y += 42;
+        }
     }
     return result;
 }
@@ -261,11 +315,17 @@ QList<QPair<QRectF, QString>> DiaryDocsPage::entryRects() const {
 void DiaryDocsPage::paintContent(QPainter* painter) {
     const DiarySkinColors skin = DiarySkin::current();
     painter->fillRect(rect(), skin.panelBg);
-    ElPlus::drawText(painter, QRectF(28, 20, width() - 56, 30), QStringLiteral("文档管理"), pageFont(20, 700),
+    ElPlus::drawText(painter, QRectF(28, 20, width() - 200, 30), QStringLiteral("文档管理"), pageFont(20, 700),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
     ElPlus::drawText(painter, QRectF(28, 48, width() - 56, 18),
                      QStringLiteral("简洁合理的文档管理，为您梳理日常信息。"), pageFont(11),
                      elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
+    const QRectF toggle = toggleRect();
+    ElPlus::paintBox(painter, toggle, elColor(m_hoverToggle ? skin.tagSelectedBg : skin.cardBg),
+                     elColor(skin.cardBorder), 1.0, 4.0);
+    ElPlus::drawText(painter, toggle, m_cardMode ? QStringLiteral("列表视图") : QStringLiteral("卡片视图"),
+                     pageFont(11, 600), elColor(skin.panelText), int(Qt::AlignCenter));
+
     const QList<QPair<QRectF, QString>> rects = entryRects();
     painter->save();
     painter->setClipRect(rect());
@@ -277,20 +337,48 @@ void DiaryDocsPage::paintContent(QPainter* painter) {
         const bool hover = entry->id == m_hoverEntry;
         ElPlus::paintBox(painter, r, elColor(hover ? skin.tagSelectedBg : skin.cardBg),
                          elColor(skin.cardBorder), 1.0, 4.0);
-        pageIcon(painter, QRectF(r.left() + 12, r.top() + 11, 16, 16), QStringLiteral("document"),
-                 skin.accent);
-        ElPlus::drawText(painter, QRectF(r.left() + 36, r.top(), 110, r.height()),
-                         entry->created.toString(QStringLiteral("yyyy-MM-dd")), pageFont(11),
-                         elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
-        ElPlus::drawText(painter, QRectF(r.left() + 152, r.top(), r.width() - 300, r.height()),
-                         entry->title, pageFont(12, 600), elColor(skin.panelText),
-                         int(Qt::AlignLeft | Qt::AlignVCenter), true);
-        const QString tags = entry->tags.isEmpty() ? QStringLiteral("未分类") : entry->tags.join(QStringLiteral(" / "));
-        ElPlus::drawText(painter, QRectF(r.right() - 220, r.top(), 120, r.height()), tags, pageFont(11),
-                         elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
-        ElPlus::drawText(painter, QRectF(r.right() - 92, r.top(), 80, r.height()),
-                         QStringLiteral("%1 字").arg(DiaryNotebook::wordCount(entry->html)), pageFont(11),
-                         elColor(skin.panelMuted), int(Qt::AlignRight | Qt::AlignVCenter));
+        const QString wordText = QStringLiteral("%1 字").arg(DiaryNotebook::entryWordCount(*entry));
+        if (m_cardMode) {
+            pageIcon(painter, QRectF(r.left() + 12, r.top() + 11, 16, 16),
+                     entry->document ? QStringLiteral("notebook") : QStringLiteral("document"), skin.accent);
+            if (entry->markdown) {
+                const QRectF badge(r.right() - 66, r.top() + 10, 54, 18);
+                ElPlus::paintBox(painter, badge, elColor(skin.tagSelectedBg), elColor(skin.cardBorder), 1.0, 9.0);
+                ElPlus::drawText(painter, badge, QStringLiteral("MD"), pageFont(9, 600),
+                                 elColor(skin.accent), int(Qt::AlignCenter));
+            }
+            ElPlus::drawText(painter, QRectF(r.left() + 36, r.top() + 8, r.width() - 110, 20),
+                             entry->title, pageFont(12, 600), elColor(skin.panelText),
+                             int(Qt::AlignLeft | Qt::AlignVCenter), true);
+            ElPlus::drawText(painter, QRectF(r.left() + 12, r.top() + 32, r.width() - 24, 16),
+                             entry->created.toString(QStringLiteral("yyyy-MM-dd HH:mm")), pageFont(10),
+                             elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
+            QString preview = DiaryNotebook::entryPlainText(*entry);
+            preview.replace(QRegularExpression(QStringLiteral("\\s+")), QStringLiteral(" "));
+            ElPlus::drawText(painter, QRectF(r.left() + 12, r.top() + 52, r.width() - 24, 18),
+                             preview.trimmed(), pageFont(10), elColor(skin.panelMuted),
+                             int(Qt::AlignLeft | Qt::AlignVCenter), true);
+            const QString tags = entry->tags.isEmpty() ? QStringLiteral("未分类") : entry->tags.join(QStringLiteral(" / "));
+            ElPlus::drawText(painter, QRectF(r.left() + 12, r.top() + 74, r.width() - 90, 16), tags,
+                             pageFont(10), elColor(skin.accent), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+            ElPlus::drawText(painter, QRectF(r.right() - 80, r.top() + 74, 68, 16), wordText, pageFont(10),
+                             elColor(skin.panelMuted), int(Qt::AlignRight | Qt::AlignVCenter));
+        } else {
+            pageIcon(painter, QRectF(r.left() + 12, r.top() + 11, 16, 16),
+                     entry->document ? QStringLiteral("notebook") : QStringLiteral("document"), skin.accent);
+            ElPlus::drawText(painter, QRectF(r.left() + 36, r.top(), 110, r.height()),
+                             entry->created.toString(QStringLiteral("yyyy-MM-dd")), pageFont(11),
+                             elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
+            const QString title = entry->markdown ? entry->title + QStringLiteral("  · MD") : entry->title;
+            ElPlus::drawText(painter, QRectF(r.left() + 152, r.top(), r.width() - 300, r.height()),
+                             title, pageFont(12, 600), elColor(skin.panelText),
+                             int(Qt::AlignLeft | Qt::AlignVCenter), true);
+            const QString tags = entry->tags.isEmpty() ? QStringLiteral("未分类") : entry->tags.join(QStringLiteral(" / "));
+            ElPlus::drawText(painter, QRectF(r.right() - 220, r.top(), 120, r.height()), tags, pageFont(11),
+                             elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+            ElPlus::drawText(painter, QRectF(r.right() - 92, r.top(), 80, r.height()), wordText, pageFont(11),
+                             elColor(skin.panelMuted), int(Qt::AlignRight | Qt::AlignVCenter));
+        }
     }
     painter->restore();
 }
@@ -300,8 +388,10 @@ void DiaryDocsPage::mouseMoveEvent(QMouseEvent* event) {
     for (const auto& item : entryRects()) {
         if (item.first.contains(event->position())) { hover = item.second; break; }
     }
-    if (hover != m_hoverEntry) {
+    const bool toggleHover = toggleRect().contains(event->position());
+    if (hover != m_hoverEntry || toggleHover != m_hoverToggle) {
         m_hoverEntry = hover;
+        m_hoverToggle = toggleHover;
         update();
     }
     ElWidget::mouseMoveEvent(event);
@@ -309,6 +399,11 @@ void DiaryDocsPage::mouseMoveEvent(QMouseEvent* event) {
 
 void DiaryDocsPage::mouseReleaseEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
+        if (toggleRect().contains(event->position())) {
+            setCardMode(!m_cardMode);
+            event->accept();
+            return;
+        }
         for (const auto& item : entryRects()) {
             if (item.first.contains(event->position())) {
                 emit entryActivated(item.second);
@@ -321,8 +416,9 @@ void DiaryDocsPage::mouseReleaseEvent(QMouseEvent* event) {
 }
 
 void DiaryDocsPage::leaveEvent(QEvent* event) {
-    if (!m_hoverEntry.isEmpty()) {
+    if (!m_hoverEntry.isEmpty() || m_hoverToggle) {
         m_hoverEntry.clear();
+        m_hoverToggle = false;
         update();
     }
     ElWidget::leaveEvent(event);
@@ -347,6 +443,12 @@ void DiaryCalendarPage::setMonth(int year, int month) {
     update();
 }
 
+void DiaryCalendarPage::setSelectedDate(const QDate& date) {
+    if (!date.isValid()) return;
+    m_selectedDate = date;
+    update();
+}
+
 QRectF DiaryCalendarPage::prevRect() const {
     return QRectF(width() - 160, 24, 30, 26);
 }
@@ -357,6 +459,10 @@ QRectF DiaryCalendarPage::nextRect() const {
 
 QRectF DiaryCalendarPage::todayRect() const {
     return QRectF(width() - 58, 24, 30, 26);
+}
+
+QRectF DiaryCalendarPage::memoRect() const {
+    return QRectF(width() - 286, 24, 118, 26);
 }
 
 QDate DiaryCalendarPage::dateAt(const QPointF& pos) const {
@@ -389,6 +495,10 @@ void DiaryCalendarPage::paintContent(QPainter* painter) {
     drawNav(prevRect(), QStringLiteral("‹"));
     drawNav(nextRect(), QStringLiteral("›"));
     drawNav(todayRect(), QStringLiteral("今"));
+    const QRectF memoButton = memoRect();
+    ElPlus::paintBox(painter, memoButton, elColor(skin.cardBg), elColor(skin.cardBorder), 1.0, 4.0);
+    ElPlus::drawText(painter, memoButton, QStringLiteral("＋ 添加备忘"), pageFont(11), elColor(skin.panelText),
+                     int(Qt::AlignCenter));
 
     const double gridLeft = 28;
     const double gridTop = 92;
@@ -424,11 +534,22 @@ void DiaryCalendarPage::paintContent(QPainter* painter) {
                              int(Qt::AlignLeft | Qt::AlignVCenter));
             if (m_notebook != nullptr && inMonth) {
                 const QList<const DiaryEntry*> entries = m_notebook->entriesForDate(date);
-                for (int i = 0; i < entries.size() && i < 2; ++i) {
+                int linesUsed = 0;
+                for (int i = 0; i < entries.size() && i < 2; ++i, ++linesUsed) {
                     const QRectF line(cell.left() + 6, cell.top() + 22 + i * 16, cell.width() - 12, 15);
                     ElPlus::drawText(painter, line, entries.at(i)->title, pageFont(10),
                                      elColor(date == m_selectedDate ? skin.calendarSelectedText : skin.accent),
                                      int(Qt::AlignLeft | Qt::AlignVCenter), true);
+                }
+                const QList<const DiaryMemo*> memos = m_notebook->memosForDate(date);
+                if (!memos.isEmpty() && linesUsed < 2) {
+                    const QRectF line(cell.left() + 6, cell.top() + 22 + linesUsed * 16, cell.width() - 12, 15);
+                    ElPlus::drawText(painter, line, QStringLiteral("◆ %1").arg(memos.first()->title), pageFont(10),
+                                     elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+                } else if (!memos.isEmpty()) {
+                    painter->setPen(Qt::NoPen);
+                    painter->setBrush(skin.panelMuted);
+                    painter->drawEllipse(QRectF(cell.right() - 14, cell.top() + 6, 5, 5));
                 }
             }
         }
@@ -466,6 +587,11 @@ void DiaryCalendarPage::mouseReleaseEvent(QMouseEvent* event) {
             event->accept();
             return;
         }
+        if (memoRect().contains(event->position())) {
+            emit memoRequested(m_selectedDate.isValid() ? m_selectedDate : QDate::currentDate());
+            event->accept();
+            return;
+        }
         const QDate date = dateAt(event->position());
         if (date.isValid()) {
             m_selectedDate = date;
@@ -479,6 +605,22 @@ void DiaryCalendarPage::mouseReleaseEvent(QMouseEvent* event) {
         }
     }
     ElWidget::mouseReleaseEvent(event);
+}
+
+void DiaryCalendarPage::mouseDoubleClickEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton) {
+        const QDate date = dateAt(event->position());
+        if (date.isValid()) {
+            m_selectedDate = date;
+            m_year = date.year();
+            m_month = date.month();
+            update();
+            emit memoRequested(date);
+            event->accept();
+            return;
+        }
+    }
+    ElWidget::mouseDoubleClickEvent(event);
 }
 
 void DiaryCalendarPage::leaveEvent(QEvent* event) {
@@ -502,8 +644,32 @@ void DiarySyncPage::setDataPath(const QString& path) {
     update();
 }
 
+void DiarySyncPage::setSyncFolder(const QString& folder) {
+    m_syncFolder = folder;
+    update();
+}
+
+void DiarySyncPage::setLastSync(const QString& text) {
+    m_lastSync = text;
+    update();
+}
+
+void DiarySyncPage::setAutoSync(bool enabled) {
+    m_autoSync = enabled;
+    update();
+}
+
+void DiarySyncPage::setStatus(const QString& text) {
+    m_status = text;
+    update();
+}
+
 QRectF DiarySyncPage::syncRect() const {
-    return QRectF(28, 312, 140, 34);
+    return QRectF(28, 368, 140, 34);
+}
+
+QRectF DiarySyncPage::chooseFolderRect() const {
+    return QRectF(180, 368, 168, 34);
 }
 
 void DiarySyncPage::paintContent(QPainter* painter) {
@@ -511,25 +677,29 @@ void DiarySyncPage::paintContent(QPainter* painter) {
     painter->fillRect(rect(), skin.panelBg);
     ElPlus::drawText(painter, QRectF(28, 20, width() - 56, 30), QStringLiteral("同步"), pageFont(20, 700),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
-    const QRectF card(28, 68, qMin(width() - 56.0, 620.0), 230);
+    const QRectF card(28, 68, qMin(width() - 56.0, 680.0), 276);
     ElPlus::paintBox(painter, card, elColor(skin.cardBg), elColor(skin.cardBorder), 1.0, 6.0);
     ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 18, card.width() - 40, 24),
-                     QStringLiteral("本地模式"), pageFont(15, 600), elColor(skin.panelText),
+                     QStringLiteral("本地优先 + 文件夹同步"), pageFont(15, 600), elColor(skin.panelText),
                      int(Qt::AlignLeft | Qt::AlignVCenter));
     ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 50, card.width() - 40, 20),
-                     QStringLiteral("数据仅保存在本地 .edf 文件，不依赖云端服务，离线也能正常使用。"),
+                     QStringLiteral("数据保存在本地 .edf 文件；可选择一个同步文件夹（网盘映射目录或共享目录）合并同步。"),
                      pageFont(12), elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
     ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 84, card.width() - 40, 20),
                      QStringLiteral("数据文件：%1").arg(m_dataPath), pageFont(11),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+    ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 110, card.width() - 40, 20),
+                     QStringLiteral("同步文件夹：%1").arg(m_syncFolder.isEmpty() ? QStringLiteral("未设置") : m_syncFolder),
+                     pageFont(11), elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter), true);
     const QStringList steps = {
-        QStringLiteral("1. 本地写入：编辑时自动保存到当前日记本"),
-        QStringLiteral("2. 数据文件：每个日记本对应一个单独的 .edf 文件"),
-        QStringLiteral("3. 云同步：可在设置中接入 WebDAV / S3 / FTP（当前版本仅本地）"),
+        QStringLiteral("同步方式：读取对方 .edf 并按条目 id 合并（较新的 updated 覆盖旧版本）"),
+        QStringLiteral("冲突处理：同一篇两条都修改时保留较新版本，旧版本可在备份中找回"),
+        QStringLiteral("自动同步：%1；上次同步：%2").arg(m_autoSync ? QStringLiteral("已开启（每 10 分钟）") : QStringLiteral("未开启"), m_lastSync),
+        QStringLiteral("状态：%1").arg(m_status),
     };
     for (int i = 0; i < steps.size(); ++i) {
-        ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 118 + i * 22, card.width() - 40, 20),
-                         steps.at(i), pageFont(12), elColor(skin.panelText),
+        ElPlus::drawText(painter, QRectF(card.left() + 20, card.top() + 144 + i * 24, card.width() - 40, 20),
+                         steps.at(i), pageFont(12), elColor(i == 3 ? skin.accent : skin.panelText),
                          int(Qt::AlignLeft | Qt::AlignVCenter), true);
     }
     const QRectF button = syncRect();
@@ -537,12 +707,20 @@ void DiarySyncPage::paintContent(QPainter* painter) {
                      elColor(QColor(0, 0, 0, 0)), 0, 4.0);
     ElPlus::drawText(painter, button, QStringLiteral("立即同步"), pageFont(12, 600),
                      elColor(QColor(255, 255, 255)), int(Qt::AlignCenter));
+    const QRectF choose = chooseFolderRect();
+    ElPlus::paintBox(painter, choose, elColor(m_hoverChoose ? skin.tagSelectedBg : skin.cardBg),
+                     elColor(skin.cardBorder), 1.0, 4.0);
+    ElPlus::drawText(painter, choose, QStringLiteral("选择同步文件夹"), pageFont(12), elColor(skin.panelText),
+                     int(Qt::AlignCenter));
 }
 
 void DiarySyncPage::mouseMoveEvent(QMouseEvent* event) {
     const bool hover = syncRect().contains(event->position());
-    if (hover != m_hoverSync) {
+    const bool hoverChoose = chooseFolderRect().contains(event->position());
+    if (hover != m_hoverSync || hoverChoose != m_hoverChoose) {
         m_hoverSync = hover;
+        m_hoverChoose = hoverChoose;
+        setCursor((hover || hoverChoose) ? Qt::PointingHandCursor : Qt::ArrowCursor);
         update();
     }
     ElWidget::mouseMoveEvent(event);
@@ -554,12 +732,19 @@ void DiarySyncPage::mouseReleaseEvent(QMouseEvent* event) {
         event->accept();
         return;
     }
+    if (event->button() == Qt::LeftButton && chooseFolderRect().contains(event->position())) {
+        emit chooseFolderRequested();
+        event->accept();
+        return;
+    }
     ElWidget::mouseReleaseEvent(event);
 }
 
 void DiarySyncPage::leaveEvent(QEvent* event) {
-    if (m_hoverSync) {
+    if (m_hoverSync || m_hoverChoose) {
         m_hoverSync = false;
+        m_hoverChoose = false;
+        setCursor(Qt::ArrowCursor);
         update();
     }
     ElWidget::leaveEvent(event);
@@ -576,10 +761,27 @@ DiarySettingsPage::DiarySettingsPage(QWidget* parent) : ElWidget(parent) {
         connect(button, &ElButton::clicked, this, [this, name]() { emit skinSelected(name); });
         m_skinButtons.append(button);
     }
-    m_autoSave = new ElSwitch(true, this);
-    connect(m_autoSave, &ElSwitch::toggled, this, &DiarySettingsPage::autoSaveToggled);
-    m_toolbar = new ElSwitch(false, this);
-    connect(m_toolbar, &ElSwitch::toggled, this, &DiarySettingsPage::toolbarToggled);
+    auto makeSwitch = [this](bool checked) {
+        return new ElSwitch(checked, this);
+    };
+    m_autoSave = makeSwitch(true);
+    m_toolbar = makeSwitch(false);
+    m_autoTitle = makeSwitch(false);
+    m_doubleClickRename = makeSwitch(false);
+    m_rememberListStyle = makeSwitch(true);
+    m_markdownPreview = makeSwitch(true);
+    m_warmPaper = makeSwitch(false);
+    connect(m_autoSave, &ElSwitch::toggled, this, [this](bool on) { m_autoSaveState = on; emit autoSaveToggled(on); });
+    connect(m_toolbar, &ElSwitch::toggled, this, [this](bool on) { m_editorToolbarState = on; emit toolbarToggled(on); });
+    connect(m_autoTitle, &ElSwitch::toggled, this, [this](bool on) { m_autoTitleState = on; emit autoTitleToggled(on); });
+    connect(m_doubleClickRename, &ElSwitch::toggled, this, [this](bool on) { m_doubleClickRenameState = on; emit doubleClickRenameToggled(on); });
+    connect(m_rememberListStyle, &ElSwitch::toggled, this, [this](bool on) { m_rememberListStyleState = on; emit rememberListStyleToggled(on); });
+    connect(m_markdownPreview, &ElSwitch::toggled, this, [this](bool on) { m_markdownPreviewState = on; emit markdownPreviewToggled(on); });
+    connect(m_warmPaper, &ElSwitch::toggled, this, [this](bool on) { m_warmPaperState = on; emit warmPaperToggled(on); });
+    m_passwordButton = new ElButton(QStringLiteral("设置 / 修改密码"), this);
+    m_syncFolderButton = new ElButton(QStringLiteral("选择同步文件夹"), this);
+    connect(m_passwordButton, &ElButton::clicked, this, &DiarySettingsPage::passwordRequested);
+    connect(m_syncFolderButton, &ElButton::clicked, this, &DiarySettingsPage::syncFolderRequested);
 }
 
 void DiarySettingsPage::setCurrentSkin(const QString& skin) {
@@ -591,13 +793,56 @@ void DiarySettingsPage::setCurrentSkin(const QString& skin) {
 }
 
 void DiarySettingsPage::setAutoSave(bool enabled) {
+    m_autoSaveState = enabled;
     QSignalBlocker blocker(m_autoSave);
     m_autoSave->setChecked(enabled);
 }
 
 void DiarySettingsPage::setEditorToolbar(bool enabled) {
+    m_editorToolbarState = enabled;
     QSignalBlocker blocker(m_toolbar);
     m_toolbar->setChecked(enabled);
+}
+
+void DiarySettingsPage::setAutoTitle(bool enabled) {
+    m_autoTitleState = enabled;
+    QSignalBlocker blocker(m_autoTitle);
+    m_autoTitle->setChecked(enabled);
+}
+
+void DiarySettingsPage::setDoubleClickRename(bool enabled) {
+    m_doubleClickRenameState = enabled;
+    QSignalBlocker blocker(m_doubleClickRename);
+    m_doubleClickRename->setChecked(enabled);
+}
+
+void DiarySettingsPage::setRememberListStyle(bool enabled) {
+    m_rememberListStyleState = enabled;
+    QSignalBlocker blocker(m_rememberListStyle);
+    m_rememberListStyle->setChecked(enabled);
+}
+
+void DiarySettingsPage::setMarkdownPreview(bool enabled) {
+    m_markdownPreviewState = enabled;
+    QSignalBlocker blocker(m_markdownPreview);
+    m_markdownPreview->setChecked(enabled);
+}
+
+void DiarySettingsPage::setWarmPaper(bool enabled) {
+    m_warmPaperState = enabled;
+    QSignalBlocker blocker(m_warmPaper);
+    m_warmPaper->setChecked(enabled);
+}
+
+void DiarySettingsPage::setPasswordEnabled(bool enabled) {
+    m_passwordEnabled = enabled;
+    m_passwordButton->setText(enabled ? QStringLiteral("修改密码 / 清除密码") : QStringLiteral("设置 / 修改密码"));
+    update();
+}
+
+void DiarySettingsPage::setSyncFolder(const QString& folder) {
+    m_syncFolder = folder;
+    update();
 }
 
 void DiarySettingsPage::paintContent(QPainter* painter) {
@@ -606,21 +851,39 @@ void DiarySettingsPage::paintContent(QPainter* painter) {
     ElPlus::drawText(painter, QRectF(28, 20, width() - 56, 30), QStringLiteral("设置"), pageFont(20, 700),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
 
-    ElPlus::drawText(painter, QRectF(28, 72, width() - 56, 22), QStringLiteral("皮肤与主题"), pageFont(14, 600),
+    ElPlus::drawText(painter, QRectF(28, 68, width() - 56, 22), QStringLiteral("皮肤与主题"), pageFont(14, 600),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
-    ElPlus::drawText(painter, QRectF(28, 96, width() - 56, 18),
+    ElPlus::drawText(painter, QRectF(28, 92, width() - 56, 18),
                      QStringLiteral("对应 eDiary 的 6 套皮肤，切换后立即生效。"), pageFont(11),
                      elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
 
-    const double rowY = 224;
-    ElPlus::drawText(painter, QRectF(28, rowY, width() - 56, 22), QStringLiteral("编辑"), pageFont(14, 600),
+    ElPlus::drawText(painter, QRectF(28, 222, width() - 56, 22), QStringLiteral("编辑与界面"), pageFont(14, 600),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
-    ElPlus::drawText(painter, QRectF(110, rowY + 34, 300, 22), QStringLiteral("自动保存（编辑后 1 秒写入本地文件）"),
-                     pageFont(12), elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
-    ElPlus::drawText(painter, QRectF(110, rowY + 74, 300, 22), QStringLiteral("显示编辑器工具栏"),
-                     pageFont(12), elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
-    ElPlus::drawText(painter, QRectF(28, rowY + 124, width() - 56, 20),
-                     QStringLiteral("提示：编辑器支持 Ctrl+鼠标滚轮缩放，Ctrl+S 保存，Ctrl+B / I / U 设置格式。"),
+    const QStringList labels = {
+        QStringLiteral("自动保存（1 秒）"), QStringLiteral("显示编辑器工具栏"), QStringLiteral("自动填写标题"),
+        QStringLiteral("双击目录树重命名"), QStringLiteral("记住列表样式"), QStringLiteral("Markdown 实时预览"),
+        QStringLiteral("暖纸背景"),
+    };
+    for (int i = 0; i < labels.size(); ++i) {
+        const int col = i % 3;
+        const int row = i / 3;
+        const double x = 28 + col * 236;
+        const double y = 252 + row * 36;
+        ElPlus::drawText(painter, QRectF(x + 52, y, 176, 26), labels.at(i), pageFont(12),
+                         elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+    }
+
+    ElPlus::drawText(painter, QRectF(28, 372, width() - 56, 22), QStringLiteral("安全与同步"), pageFont(14, 600),
+                     elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
+    ElPlus::drawText(painter, QRectF(352, 404, width() - 380, 24),
+                     QStringLiteral("加密状态：%1").arg(m_passwordEnabled ? QStringLiteral("已启用（ELDIARY-EDF 2 加密存储）") : QStringLiteral("未启用")),
+                     pageFont(12), elColor(m_passwordEnabled ? skin.accent : skin.panelMuted),
+                     int(Qt::AlignLeft | Qt::AlignVCenter), true);
+    ElPlus::drawText(painter, QRectF(28, 450, width() - 56, 20),
+                     QStringLiteral("同步文件夹：%1").arg(m_syncFolder.isEmpty() ? QStringLiteral("未设置") : m_syncFolder),
+                     pageFont(11), elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+    ElPlus::drawText(painter, QRectF(28, 486, width() - 56, 20),
+                     QStringLiteral("提示：编辑器支持 Ctrl+鼠标滚轮缩放，Ctrl+S 保存，Ctrl+B / I / U 设置格式，Alt+1~4 设置标题。"),
                      pageFont(11), elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
 }
 
@@ -628,19 +891,26 @@ void DiarySettingsPage::resizeEvent(QResizeEvent* event) {
     ElWidget::resizeEvent(event);
     const int cols = 3;
     const double startX = 28;
-    const double startY = 122;
+    const double startY = 118;
     const double gapX = 12;
-    const double gapY = 10;
+    const double gapY = 8;
     const double btnW = (qMin(width() - 56.0, 620.0) - gapX * (cols - 1)) / cols;
     for (int i = 0; i < m_skinButtons.size(); ++i) {
         const int col = i % cols;
         const int row = i / cols;
         m_skinButtons.at(i)->setGeometry(qRound(startX + col * (btnW + gapX)),
-                                         qRound(startY + row * (32 + gapY)),
-                                         qRound(btnW), 32);
+                                         qRound(startY + row * (30 + gapY)),
+                                         qRound(btnW), 30);
     }
-    m_autoSave->setGeometry(28, 260, 56, 28);
-    m_toolbar->setGeometry(28, 300, 56, 28);
+    const QList<ElSwitch*> switches = {m_autoSave, m_toolbar, m_autoTitle, m_doubleClickRename,
+                                       m_rememberListStyle, m_markdownPreview, m_warmPaper};
+    for (int i = 0; i < switches.size(); ++i) {
+        const int col = i % 3;
+        const int row = i / 3;
+        switches.at(i)->setGeometry(28 + col * 236, 252 + row * 36, 44, 24);
+    }
+    m_passwordButton->setGeometry(28, 400, 148, 32);
+    m_syncFolderButton->setGeometry(188, 400, 152, 32);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -659,12 +929,22 @@ void DiaryAccountPage::setDataPath(const QString& path) {
     update();
 }
 
+void DiaryAccountPage::setEncrypted(bool encrypted) {
+    m_encrypted = encrypted;
+    update();
+}
+
+void DiaryAccountPage::setFileSize(qint64 bytes) {
+    m_fileSize = bytes;
+    update();
+}
+
 void DiaryAccountPage::paintContent(QPainter* painter) {
     const DiarySkinColors skin = DiarySkin::current();
     painter->fillRect(rect(), skin.panelBg);
     ElPlus::drawText(painter, QRectF(28, 20, width() - 56, 30), QStringLiteral("账号"), pageFont(20, 700),
                      elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
-    const QRectF card(28, 68, qMin(width() - 56.0, 620.0), 280);
+    const QRectF card(28, 68, qMin(width() - 56.0, 680.0), 370);
     ElPlus::paintBox(painter, card, elColor(skin.cardBg), elColor(skin.cardBorder), 1.0, 6.0);
     const QRectF avatar(card.left() + 24, card.top() + 24, 56, 56);
     ElPlus::paintBox(painter, avatar, elColor(skin.accent), elColor(QColor(0, 0, 0, 0)), 0, 28.0);
@@ -678,21 +958,30 @@ void DiaryAccountPage::paintContent(QPainter* painter) {
                      elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
 
     const int total = m_notebook != nullptr ? m_notebook->totalCount() : 0;
+    const int docs = m_notebook != nullptr ? m_notebook->documentEntries().size() : 0;
     const int starred = m_notebook != nullptr ? m_notebook->starredEntries().size() : 0;
     const int deleted = m_notebook != nullptr ? m_notebook->deletedCount() : 0;
-    const QStringList labels = {QStringLiteral("日记总数"), QStringLiteral("收藏"), QStringLiteral("回收站"),
-                                QStringLiteral("数据文件")};
-    const QStringList values = {QString::number(total), QString::number(starred), QString::number(deleted),
-                                m_dataPath};
+    const int words = m_notebook != nullptr ? m_notebook->totalWordCount() : 0;
+    const QStringList labels = {QStringLiteral("日记总数"), QStringLiteral("文档"), QStringLiteral("总字数"),
+                                QStringLiteral("收藏"), QStringLiteral("回收站"), QStringLiteral("加密状态"),
+                                QStringLiteral("文件大小"), QStringLiteral("数据文件")};
+    const QString sizeText = m_fileSize > 1024 * 1024
+        ? QStringLiteral("%1 MB").arg(m_fileSize / (1024.0 * 1024.0), 0, 'f', 2)
+        : QStringLiteral("%1 KB").arg(m_fileSize / 1024.0, 0, 'f', 1);
+    const QStringList values = {QString::number(total), QString::number(docs), QString::number(words),
+                                QString::number(starred), QString::number(deleted),
+                                m_encrypted ? QStringLiteral("已加密（ELDIARY-EDF 2）") : QStringLiteral("未加密"),
+                                sizeText, m_dataPath};
     for (int i = 0; i < labels.size(); ++i) {
-        const double y = card.top() + 106 + i * 36;
+        const double y = card.top() + 106 + i * 32;
         ElPlus::drawText(painter, QRectF(card.left() + 24, y, 100, 24), labels.at(i), pageFont(12, 600),
                          elColor(skin.panelText), int(Qt::AlignLeft | Qt::AlignVCenter));
         ElPlus::drawText(painter, QRectF(card.left() + 132, y, card.width() - 156, 24), values.at(i),
-                         pageFont(12), elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter), true);
+                         pageFont(12), elColor(i == 7 ? skin.panelMuted : skin.panelText),
+                         int(Qt::AlignLeft | Qt::AlignVCenter), true);
     }
-    ElPlus::drawText(painter, QRectF(28, 370, width() - 56, 20),
-                     QStringLiteral("ElDiary 1.0 · 基于 ElPlus.QtCpp（Qt 6 / C++17）构建"), pageFont(11),
+    ElPlus::drawText(painter, QRectF(28, 462, width() - 56, 20),
+                     QStringLiteral("ElDiary 1.1 · 基于 ElPlus.QtCpp（Qt 6 / C++17）构建"), pageFont(11),
                      elColor(skin.panelMuted), int(Qt::AlignLeft | Qt::AlignVCenter));
 }
 
@@ -702,17 +991,18 @@ void DiaryAccountPage::paintContent(QPainter* painter) {
 
 DiaryTemplatePicker::DiaryTemplatePicker(QWidget* parent) : ElWidget(parent) {
     setMouseTracking(true);
-    setMinimumSize(320, 220);
+    setMinimumSize(340, 436);
 }
 
 QStringList DiaryTemplatePicker::templates() const {
-    return {templateListName(0), templateListName(1), templateListName(2),
-            templateListName(3), templateListName(4)};
+    QStringList names;
+    for (int i = 0; i < templateCount(); ++i) names.append(templateListName(i));
+    return names;
 }
 
 QList<QRectF> DiaryTemplatePicker::itemRects() const {
     QList<QRectF> rects;
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < templateCount(); ++i) {
         rects.append(QRectF(8, 8 + i * 42, width() - 16, 38));
     }
     return rects;
