@@ -793,7 +793,7 @@ DiarySettingsPage::DiarySettingsPage(QWidget* parent) : ElWidget(parent) {
         return new ElSwitch(checked, this);
     };
     m_autoSave = makeSwitch(true);
-    m_toolbar = makeSwitch(false);
+    m_toolbar = makeSwitch(true);
     m_autoTitle = makeSwitch(false);
     m_doubleClickRename = makeSwitch(false);
     m_rememberListStyle = makeSwitch(true);

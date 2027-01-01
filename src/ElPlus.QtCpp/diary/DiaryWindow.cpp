@@ -880,6 +880,10 @@ DiaryWindow::DiaryWindow(QWidget* parent) : QWidget(parent) {
     connect(m_editorPane, &DiaryEditorPane::todoRequested, this, &DiaryWindow::insertTodo);
     connect(m_editorPane->formatBar(), &DiaryFormatBar::commandTriggered, this, &DiaryWindow::handleCommand);
     connect(m_editorPane->formatBar(), &DiaryFormatBar::styleSelected, this, &DiaryWindow::applyParagraphStyle);
+    connect(m_editorPane->formatBar(), &DiaryFormatBar::fontFamilySelected, this,
+            [this](const QString& family) { setEditorFontFamily(family); });
+    connect(m_editorPane->formatBar(), &DiaryFormatBar::fontSizeSelected, this,
+            [this](const QString& preset) { setEditorFontSizePreset(preset); });
     m_editorPane->formatBar()->setCommands(m_toolbarCommands);
     m_editorPane->formatBar()->setStyleNames(DiaryUi::styleNames(m_styles));
     m_editorPane->formatBar()->setCurrentStyle(m_currentStyle);
@@ -985,6 +989,7 @@ void DiaryWindow::loadConfig() {
     const QJsonDocument document = QJsonDocument::fromJson(file.readAll());
     if (!document.isObject()) return;
     const QJsonObject root = document.object();
+    const int configVersion = root.value(QStringLiteral("configVersion")).toInt(1);
     const QString skin = root.value(QStringLiteral("skin")).toString();
     if (!skin.isEmpty()) DiarySkin::apply(skin);
     m_autoSave = root.value(QStringLiteral("autoSave")).toBool(true);
@@ -992,7 +997,8 @@ void DiaryWindow::loadConfig() {
     m_showCalendar = root.value(QStringLiteral("showCalendar")).toBool(true);
     m_showTags = root.value(QStringLiteral("showTags")).toBool(true);
     m_showTree = root.value(QStringLiteral("showTree")).toBool(true);
-    m_editorToolbar = root.value(QStringLiteral("editorToolbar")).toBool(false);
+    // v1 旧配置默认隐藏工具栏；升级到 v2 时改为默认显示，并忽略旧版默认命令列表。
+    m_editorToolbar = configVersion >= 2 ? root.value(QStringLiteral("editorToolbar")).toBool(true) : true;
     m_autoTitle = root.value(QStringLiteral("autoTitle")).toBool(false);
     m_doubleClickRename = root.value(QStringLiteral("doubleClickRename")).toBool(false);
     m_rememberListStyle = root.value(QStringLiteral("rememberListStyle")).toBool(true);
@@ -1076,18 +1082,20 @@ void DiaryWindow::loadConfig() {
         if (!updated && findStyle(m_styles, style.name) == nullptr) m_styles.append(style);
     }
 
-    // 自定义工具栏
+    // 自定义工具栏（v1 配置里的默认列表缺少字体字号 / 剪贴板 / 插入按钮，升级时重置为新默认）
     m_toolbarCommands = defaultToolbarCommands();
-    const QJsonArray commandArray = root.value(QStringLiteral("toolbarCommands")).toArray();
-    if (!commandArray.isEmpty()) {
-        QSet<QString> known;
-        for (const auto& item : allToolbarCommands()) known.insert(item.first);
-        QStringList loaded;
-        for (const QJsonValue& value : commandArray) {
-            const QString command = value.toString();
-            if (known.contains(command) && !loaded.contains(command)) loaded.append(command);
+    if (configVersion >= 2) {
+        const QJsonArray commandArray = root.value(QStringLiteral("toolbarCommands")).toArray();
+        if (!commandArray.isEmpty()) {
+            QSet<QString> known;
+            for (const auto& item : allToolbarCommands()) known.insert(item.first);
+            QStringList loaded;
+            for (const QJsonValue& value : commandArray) {
+                const QString command = value.toString();
+                if (known.contains(command) && !loaded.contains(command)) loaded.append(command);
+            }
+            if (!loaded.isEmpty()) m_toolbarCommands = loaded;
         }
-        if (!loaded.isEmpty()) m_toolbarCommands = loaded;
     }
     m_birthDate = QDate::fromString(root.value(QStringLiteral("birthDate")).toString(), QStringLiteral("yyyy-MM-dd"));
 
@@ -1105,6 +1113,7 @@ void DiaryWindow::saveConfig() const {
     const QString path = configPath();
     if (path.isEmpty()) return;
     QJsonObject root;
+    root.insert(QStringLiteral("configVersion"), 2);
     root.insert(QStringLiteral("skin"), DiarySkin::currentName());
     root.insert(QStringLiteral("autoSave"), m_autoSave);
     root.insert(QStringLiteral("railVisible"), m_railVisible);
@@ -1530,6 +1539,7 @@ void DiaryWindow::flushEditorUpdates() {
 void DiaryWindow::updateCursorStatus() {
     if (m_editorPane == nullptr) return;
     if (m_editorPane->markdownMode()) {
+        m_editorPane->formatBar()->setFontControlsEnabled(false);
         QPlainTextEdit* source = m_editorPane->markdownEditor()->source();
         if (source == nullptr) return;
         const QTextCursor cursor = source->textCursor();
@@ -1557,6 +1567,21 @@ void DiaryWindow::updateCursorStatus() {
             m_statusBar->setStyleText(styleName);
             m_editorPane->formatBar()->setCurrentStyle(styleName);
         }
+        const QTextCharFormat charFormat = cursor.charFormat();
+        QString family;
+        if (charFormat.hasProperty(QTextFormat::FontFamilies)) {
+            const QStringList families = charFormat.fontFamilies().toStringList();
+            if (!families.isEmpty()) family = families.first();
+        }
+        if (family.isEmpty()) family = charFormat.font().family();
+        if (family.isEmpty()) family = editor->font().family();
+        m_editorPane->formatBar()->setCurrentFontFamily(fontFamilyDisplayName(family));
+        double points = charFormat.fontPointSize();
+        if (points <= 0.0) points = charFormat.font().pointSizeF();
+        if (points <= 0.0) points = editor->font().pointSizeF();
+        if (points <= 0.0) points = 12.0;
+        m_editorPane->formatBar()->setCurrentFontSize(fontSizePresetNameForPoints(points));
+        m_editorPane->formatBar()->setFontControlsEnabled(true);
     }
     m_statusBar->update();
 }
@@ -1877,6 +1902,69 @@ bool DiaryWindow::exportEntryImage(const QString& path, const QString& entryId) 
     }
     showError(error);
     return false;
+}
+
+bool DiaryWindow::setEditorFontFamily(const QString& family) {
+    if (m_editorPane->markdownMode()) return false;
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr || family.trimmed().isEmpty()) return false;
+    const QString display = fontFamilyDisplayName(family);
+    QTextCharFormat format;
+    format.setFontFamilies(fontFamilyResolve(display));
+    editor->mergeCurrentCharFormat(format);
+    editor->setFocus();
+    m_editorPane->formatBar()->setCurrentFontFamily(display);
+    return true;
+}
+
+bool DiaryWindow::setEditorFontSizePreset(const QString& presetName) {
+    if (m_editorPane->markdownMode()) return false;
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return false;
+    const double points = fontSizePresetPoints(presetName);
+    if (points <= 0.0) return false;
+    QTextCharFormat format;
+    format.setFontPointSize(points);
+    editor->mergeCurrentCharFormat(format);
+    editor->setFocus();
+    m_editorPane->formatBar()->setCurrentFontSize(presetName.trimmed());
+    return true;
+}
+
+bool DiaryWindow::adjustEditorFontSize(int deltaPoints) {
+    if (m_editorPane->markdownMode()) return false;
+    QTextEdit* editor = m_editorPane->richText()->editor();
+    if (editor == nullptr) return false;
+    const QTextCharFormat current = editor->currentCharFormat();
+    double points = current.fontPointSize();
+    if (points <= 0.0) points = current.font().pointSizeF();
+    if (points <= 0.0) points = editor->font().pointSizeF();
+    if (points <= 0.0) points = 12.0;
+    // A+ / A- 按 Word 中文号数档位逐档调节（八号 5pt → 初号 42pt），与字号下拉显示保持一致。
+    static const double presets[] = {5.0, 5.5, 6.5, 7.5, 9.0, 10.5, 12.0, 14.0,
+                                     15.0, 16.0, 18.0, 22.0, 24.0, 26.0, 36.0, 42.0};
+    const int steps = qAbs(deltaPoints);
+    const bool up = deltaPoints > 0;
+    double next = points;
+    for (int step = 0; step < steps; ++step) {
+        bool found = false;
+        if (up) {
+            for (double preset : presets) {
+                if (preset > next + 1e-6) { next = preset; found = true; break; }
+            }
+        } else {
+            for (int i = int(sizeof(presets) / sizeof(presets[0])) - 1; i >= 0; --i) {
+                if (presets[i] < next - 1e-6) { next = presets[i]; found = true; break; }
+            }
+        }
+        if (!found) break;
+    }
+    QTextCharFormat format;
+    format.setFontPointSize(next);
+    editor->mergeCurrentCharFormat(format);
+    editor->setFocus();
+    m_editorPane->formatBar()->setCurrentFontSize(fontSizePresetNameForPoints(next));
+    return true;
 }
 
 void DiaryWindow::applyFont(const QFont& font) {
@@ -4337,6 +4425,10 @@ void DiaryWindow::handleCommand(const QString& command) {
         addCommentDialog();
     } else if (command == QLatin1String("format.font")) {
         showFontDialog();
+    } else if (command == QLatin1String("format.fontIncrease")) {
+        adjustEditorFontSize(1);
+    } else if (command == QLatin1String("format.fontDecrease")) {
+        adjustEditorFontSize(-1);
     } else if (command == QLatin1String("format.color")) {
         showColorDialog(false);
     } else if (command == QLatin1String("format.highlight")) {

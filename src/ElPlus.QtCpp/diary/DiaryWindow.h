@@ -188,6 +188,13 @@ public:
     /** @brief 把当前编辑器选中文本（无选区时整篇正文）转换为繁体 / 简体；返回处理的文本长度。 */
     int convertEditorText(bool toTraditional);
 
+    /** @brief 设置当前选区 / 光标处的字体族（接受 微软雅黑 / 宋体 / SimSun 等）；Markdown 模式返回 false。 */
+    bool setEditorFontFamily(const QString& family);
+    /** @brief 设置当前选区 / 光标处的字号预设（初号…小四…八号）；Markdown 模式返回 false。 */
+    bool setEditorFontSizePreset(const QString& presetName);
+    /** @brief 增大 / 减小当前选区或光标处的字号（deltaPoints 正为增大、负为减小）；Markdown 模式返回 false。 */
+    bool adjustEditorFontSize(int deltaPoints);
+
     /** @brief 开关 Word 风格分页视图（只读，双层渲染 A4 页面）。 */
     void setPageViewEnabled(bool enabled);
     bool pageViewEnabled() const;
@@ -349,7 +356,7 @@ private:
     bool m_showCalendar = true;
     bool m_showTags = true;
     bool m_showTree = true;
-    bool m_editorToolbar = false;
+    bool m_editorToolbar = true;
     bool m_alwaysOnTop = false;
     bool m_fullscreen = false;
     bool m_warmPaper = false;

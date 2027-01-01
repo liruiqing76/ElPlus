@@ -61,7 +61,7 @@ cmake --build src\ElPlus.QtCpp\build
 ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 4 套件（60 个测试函数；QtTest 汇总含 init/cleanup 为 66）
 src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 58 张
 src\ElPlus.QtCpp\build\diary\ElDiary.exe --screenshot artifacts\ediary-shots      # 13 张（eDiary 1:1 复刻）
-src\ElPlus.QtCpp\build\diary\ElDiaryMcp.exe                                          # ElDiary MCP stdio 服务端（读写 .edf）
+src\ElPlus.QtCpp\build\diary\ElDiaryMcp.exe                                          # ElDiary MCP stdio 服务端（读写 SQLite .db）
 python -X utf8 tools\elqt_cpp_guard.py
 python -X utf8 tools\elqt_cpp_coverage.py
 ```
@@ -100,7 +100,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.WeChatDemo/` | 用 ElPlus.Wpf 搭建的微信风格示例（客户端提效组件实战：会话列表 / 右键菜单 / 命令面板等；README / 基础测试 / `--screenshot artifacts\wechat-shots`） |
 | `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：121/121 WPF 真实控件覆盖、13 套主题、15 页 Demo、共享数据源 |
 | `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 4 套 QtTest + 58 张截图） |
-| `src/ElPlus.QtCpp/diary/` | ElDiary：用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（标题栏 / 菜单 / 导航 / 侧栏 / Word 风格富文本 + Markdown 双模式 / 样式下拉 / 自定义工具栏 / 格式刷 / 简繁转换 / 图片编辑器 / Word 分页视图 / 农历与人生月历 / 纸纹与模板宏管理 / 大纲 / 附件 / 10 模板 / 6 皮肤 / 6 页面 / 日历备忘 / 打印预览 / 导出图片 PDF / **SQLite 本地存储（`.db`，字段级加密）** / 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` + 13 张截图） |
+| `src/ElPlus.QtCpp/diary/` | ElDiary：用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（标题栏 / 菜单 / 导航 / 侧栏 / Word 风格富文本 + Markdown 双模式 / 默认格式工具栏（字体 / 字号下拉、A+ A-）/ 样式下拉 / 自定义工具栏 / 格式刷 / 简繁转换 / 图片编辑器 / Word 分页视图 / 农历与人生月历 / 纸纹与模板宏管理 / 大纲 / 附件 / 10 模板 / 6 皮肤 / 6 页面 / 日历备忘 / 打印预览 / 导出图片 PDF / **SQLite 本地存储（`.db`，字段级加密）** / 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` + 13 张截图） |
 | `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 121 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
 | `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张）；ElDiary 基线在 `artifacts/ediary-shots/`（6 皮肤 + 6 页面 + 格式工具栏，共 13 张） |
 | `artifacts/wechat-shots/` | 微信风格示例核对截图（`wechat-light.png`，1 张，不纳入 CI 视觉基线） |

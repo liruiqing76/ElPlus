@@ -201,7 +201,7 @@ private:
     ElPlus::ElButton* m_passwordButton = nullptr;
     ElPlus::ElButton* m_syncFolderButton = nullptr;
     bool m_autoSaveState = true;
-    bool m_editorToolbarState = false;
+    bool m_editorToolbarState = true;
     bool m_autoTitleState = false;
     bool m_doubleClickRenameState = false;
     bool m_rememberListStyleState = true;

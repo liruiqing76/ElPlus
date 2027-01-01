@@ -376,6 +376,14 @@ public:
     void setStyleNames(const QStringList& names);
     void setCurrentStyle(const QString& name);
     QString currentStyle() const;
+    /** @brief 设置 / 获取字体下拉框当前显示名（如 微软雅黑）。 */
+    void setCurrentFontFamily(const QString& family);
+    QString currentFontFamily() const;
+    /** @brief 设置 / 获取字号下拉框当前预设（如 小四）。 */
+    void setCurrentFontSize(const QString& name);
+    QString currentFontSize() const;
+    /** @brief 启用 / 禁用字体与字号下拉框（Markdown 模式禁用）。 */
+    void setFontControlsEnabled(bool enabled);
     /** @brief 标记格式刷是否处于激活状态（高亮格式刷按钮）。 */
     void setPainterActive(bool active);
     bool painterActive() const { return m_painterActive; }
@@ -383,6 +391,8 @@ public:
 signals:
     void commandTriggered(const QString& command);
     void styleSelected(const QString& styleName);
+    void fontFamilySelected(const QString& family);
+    void fontSizeSelected(const QString& presetName);
 
 protected:
     void paintContent(QPainter* painter) override;
@@ -399,6 +409,8 @@ private:
     bool m_painterActive = false;
     QStringList m_commands;
     ElPlus::ElSelect* m_styleSelect = nullptr;
+    ElPlus::ElSelect* m_fontFamilySelect = nullptr;
+    ElPlus::ElSelect* m_fontSizeSelect = nullptr;
 };
 
 /** @brief 编辑器底部附件 / 标签 / 纸张 / 模板栏。 */
@@ -522,7 +534,7 @@ private:
     DiaryOutlineWidget* m_outline = nullptr;
     DiaryAttachBar* m_attachBar = nullptr;
     DiaryPageView* m_pageView = nullptr;
-    bool m_formatBarVisible = false;
+    bool m_formatBarVisible = true;
     bool m_markdownMode = false;
     bool m_outlineVisible = false;
     bool m_pageViewEnabled = false;

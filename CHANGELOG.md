@@ -14,19 +14,21 @@
 - **人生月历**：`DiaryLifeCalendarWidget` / `DiaryLifeCalendarPanel`（100 年 × 12 个月，滚轮滚动，悬停查看已过 / 剩余月份，出生日期输入与持久化）；日历页新增「人生月历」按钮，工具菜单新增「人生月历」。
 - **纸纹管理器**：6 种内置纸张（白色 / 护眼暖纸 / 横线纸 / 方格纸 / 点阵纸 / 信纸）+ 自定义纸张（名称 / 类型 / 行距 / 底色 / 线色）新建 / 编辑 / 删除 / 预览 / 应用 / 设为默认；`DiaryRichText` 改用平铺纸纹（底色、横线、方格、点阵、信纸装订线）；纸张按条目保存在 SQLite `entries.paper`，旧库自动补列，未设置时跟随默认纸张。
 - **模板宏与模板管理**：10 个内置模板统一改用 `{{date}}` / `{{weekday}}` / `{{lunar}}` / `{{weather}}` / `{{quote}}` 等宏；`expandTemplateMacros` 支持 16 个英文宏 + 9 个中文别名（未知宏保留原样）；新增 `DiaryTemplateManager`（列表 / 名称 / 说明 / 内容 / 新建 / 保存 / 删除 / 插入 / 设为默认，内置模板受保护），模板选择器支持自定义模板与滚轮滚动。
-- **自定义工具栏与样式下拉**：格式工具栏左侧新增段落样式下拉（`ElSelect`，默认高度 32），新增 `DiaryFormatBar::setCommands / setStyleNames / setCurrentStyle / setPainterActive` 与横向滚轮滚动；`DiaryToolbarCustomize` 可勾选全部 27 个命令并恢复默认；格式栏默认 21 个命令、工具栏高度 32px。
+- **编辑器格式工具栏（默认显示）**：格式工具栏改为默认可见（设置页「显示编辑器工具栏」默认开启），左侧固定样式 / 字体 / 字号三个下拉，新增 `DiaryFormatBar` 字体下拉（微软雅黑 / 宋体 / 黑体 / 楷体 / 仿宋 / 等线 / Arial / Times New Roman / Consolas / Courier New，随光标同步）、字号下拉（Word 中文号数初号至八号 16 档，默认小四 12pt），以及 A+ / A- 按 Word 中文号数档位逐档调节（八号 5pt → 初号 42pt）、插入图片 / 表情 / 待办、剪切 / 复制 / 粘贴、撤销 / 重做等带图标按钮；新增 `DiaryWindow::setEditorFontFamily / setEditorFontSizePreset / adjustEditorFontSize` 公共接口；自定义工具栏可选命令扩充至 38 个，默认 27 个按钮；配置写入 `configVersion: 2`，读取 v1 旧配置时自动迁移为默认显示工具栏并重置为新默认命令列表。
+- **样式下拉**：格式工具栏左侧段落样式下拉（`ElSelect`，默认高度 32），新增 `DiaryFormatBar::setCommands / setStyleNames / setCurrentStyle / setPainterActive` 与横向滚轮滚动；`DiaryToolbarCustomize` 可勾选全部 38 个命令并恢复默认。
 - **样式管理**：7 个内置样式（正文 / 标题 1–4 / 引用 / 代码块）+ `DiaryStyleManager` 自定义样式；`applyParagraphStyle` 富文本整段重置应用（标题级别、字号比例、粗斜下划线删除线、颜色、行距、对齐、引用缩进、代码字体与背景），Markdown 映射标题 / 引用 / 代码块。
 - **格式刷**：`startFormatPainter(continuous)` / `applyFormatPainterToSelection` / `cancelFormatPainter` 捕获字符与段落格式并应用到选区或光标词组；格式菜单 / 右键菜单 / 工具栏均提供单次与连续格式刷，格式刷激活时按钮高亮，`Esc` 取消。
 - **简繁转换**：新增 `DiaryChinese`（OpenCC 单字一对一首选映射生成并过滤非 BMP 目标，简→繁 2601 对、繁→简 2929 对）；`convertEditorText(bool)` 支持富文本与 Markdown 选区 / 整篇转换并保留字符格式；格式菜单与右键菜单新增「转为繁体 / 转为简体」。
 - **图片编辑器**：新增 `DiaryImageEditor`（裁剪选区、涂鸦画笔 4 色 / 6 档粗细、20 步撤销、旋转 90°、缩放、保存）；双击正文图片或右键「编辑图片...」打开，保存后回写原图并刷新文档图片资源。
 - **Word 分页视图**：新增 `DiaryPageView`（A4 794×1123、正文区 666×995、自动分页、纸纹背景、页码、滚动条、`Ctrl+滚轮` 缩放、`renderPage(page, scale)` 离屏渲染）与 `view.pageView` / `Ctrl+Shift+P` 切换、双击页面或 `Esc` 返回编辑；缩放与纸张变化同步刷新。
-- **测试与文档**：`tests/test_diary.cpp` 新增 `lunarChineseAndWidgets`（农历 / 简繁 / 模板宏 / 人生月历 / 管理器 / 图片编辑器）与 `windowExtrasPersistenceAndTools`（模板、纸张、样式、工具栏、格式刷、简繁转换、农历插入、分页视图、Markdown 映射、配置与条目纸张重开恢复），共 24 个 QtTest 函数（22 个用例 + init/initTestCase），QtCpp 4 套件 60 个测试函数（QtTest 汇总 66 项）；重拍 13 张 `artifacts/ediary-shots/`；同步 `AGENTS.md`、`src/ElPlus.QtCpp/README.md`、`src/ElPlus.QtCpp/diary/README.md`、`docs/STANDARDS.md` 变更记录。
+- **测试与文档**：`tests/test_diary.cpp` 新增 `lunarChineseAndWidgets`（农历 / 简繁 / 模板宏 / 人生月历 / 管理器 / 图片编辑器）与 `windowExtrasPersistenceAndTools`（模板、纸张、样式、工具栏、格式刷、简繁转换、农历插入、分页视图、Markdown 映射、配置与条目纸张重开恢复），共 24 个 QtTest 函数（22 个用例 + init/initTestCase），QtCpp 4 套件 60 个测试函数（QtTest 汇总 66 项）；重拍 13 张 `artifacts/ediary-shots/`；同步 `AGENTS.md`、`src/ElPlus.QtCpp/README.md`、`src/ElPlus.QtCpp/diary/README.md`、`docs/STANDARDS.md` 变更记录；补充 Release 构建说明（`build-release` + `-s` 剥离符号，`.exe` 本体从 Debug 约 60 MB 降至数 MB，Qt 运行时由 `windeployqt` 动态部署）。
 
 ### 修复
 
 - 修复 `mergeFormatOnTextFragments` / `clearTextFragments` / `imageFragmentAt` 将 `QTextFragment::position()`（已是文档绝对位置）再次加上 `block.position()` 的问题，非首段落的整段格式、图片定位与样式应用不再错位。
 - 修复 `DiaryStyleManager::currentDef()` 编辑 / 保存时丢失未在表单展示的样式字段（`color` / `strikeOut` / `quote` / `code`）的问题。
 - 修复格式工具栏增高到 32px 后编辑区顶部布局偏移（期望值由 80 更新为 84，格式栏与标尺不再重叠）。
+- 修复暗色皮肤（Dark 等）下白色纸张上的正文仍使用浅色文字导致几乎不可读的问题：浅色纸张统一使用深色正文 / 选区配色（`DiaryRichText::applyPageStyle`）。
 
 ### 已知取舍
 

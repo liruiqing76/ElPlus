@@ -10,7 +10,7 @@
 | 菜单栏 11 项：文件 / 编辑 / 视图 / 日记 / 插入 / 附件 / 格式 / 表格 / 收藏 / 工具 / 帮助 + 右侧「会员服务」 | `DiaryMenuBar`（22px，`ElDropdown` 浮层；文件 16 项、编辑 10 项、视图 14 项、日记 7 项、插入 11 项、附件 4 项、格式 32 项、表格 7 项、收藏 2 项、工具 11 项、帮助 2 项，全部命令均有真实实现） |
 | 左侧 48px 导航栏（账号 / 首页 / 日记 / 文档 / 日历 + 底部 同步 / 设置 / 更多） | `DiaryNavRail`（`#006699` 蓝底，6 个页面 + 更多菜单） |
 | 左侧 190px 面板：搜索框、迷你日历、标签列表、快捷条、目录树、底部滚动条 | `DiarySidebar`（`ElSearchBox` + `DiaryCalendarWidget`（农历日 / 节日 + 备忘圆点 + 悬停农历提示）+ `DiaryTagListWidget` + `DiaryTreeWidget`（年/月/日、文档图标、收藏 ★、双击重命名）） |
-| 右侧：标签栏、标尺（1–21cm）、白色编辑页、右侧滚动条、底部附件栏（链接 / 批注 / 待办 / 标签 + 纸张 / 模板） | `DiaryEditorPane`（`DiaryTabBar` + `DiaryRuler` + `DiaryRichText` / `DiaryMarkdownEditor` / 只读分页视图 `DiaryPageView` + 大纲 `DiaryOutlineWidget` + `DiaryAttachBar` 真实计数，可选 `DiaryFormatBar`（含样式下拉与自定义命令）） |
+| 右侧：标签栏、标尺（1–21cm）、白色编辑页、右侧滚动条、底部附件栏（链接 / 批注 / 待办 / 标签 + 纸张 / 模板） | `DiaryEditorPane`（`DiaryTabBar` + `DiaryRuler` + `DiaryRichText` / `DiaryMarkdownEditor` / 只读分页视图 `DiaryPageView` + 大纲 `DiaryOutlineWidget` + `DiaryAttachBar` 真实计数，默认显示 `DiaryFormatBar`（样式 / 字体 / 字号下拉 + 可横向滚动的格式与编辑按钮）） |
 | 状态栏：左侧提示 + 右侧「普通 \| 100% \| 已保存 \| 字数: N \| 行: L 列: C」 | `DiaryStatusBar`（28px，实时字数 / 行列 / 缩放 / 保存状态 / 加密提示） |
 | 6 套皮肤：`Default` / `Dark` / `Warm` / `NeoStyle` / `Win10` / `Win98` | `DiarySkin` 调色板 + 映射到 ElPlus 主题（Light / Dark / Material / Fluent / HighContrast） |
 
@@ -30,12 +30,13 @@
 - **阅读、打印与导出**：编辑器右键菜单提供剪切 / 复制 / 粘贴 / 粘贴为纯文本 / 全选、查找与替换、插入待办 / 日期时间、朗读文章（Windows SAPI，`System.Speech`）、在独立窗口中阅读、导出为 PDF / 图片、浏览图片、清除格式；文件菜单提供打印与打印预览（Qt PrintSupport，官方模块）、导出单篇为一张长图（PNG / JPEG）。
 - **工具**：数学表达式计算（`+ - * / %` 与括号，支持全角括号与 `× ÷`）。
 - **查找与替换**：`DiaryFindContent` 支持大小写敏感、查找上一个 / 下一个、替换、全部替换；搜索自动回绕并提示，全部替换可撤销，富文本与 Markdown 模式均可用；`F3` / `Shift+F3` 快速跳转。
+- **格式工具栏（默认显示）**：左侧固定「样式 / 字体 / 字号」三个下拉——样式（正文 / 标题 1–4 / 引用 / 代码块 + 自定义样式）、字体（微软雅黑 / 宋体 / 黑体 / 楷体 / 仿宋 / 等线 / Arial / Times New Roman / Consolas / Courier New，随光标位置同步）、字号（初号 / 小初 / 一号 / 小一 / 二号 / 小二 / 三号 / 小三 / 四号 / 小四 / 五号 / 小五 / 六号 / 小六 / 七号 / 八号 共 16 档 Word 中文号数，默认小四 12pt）；按钮区含 A+ / A-（按 Word 中文号数档位逐档增大 / 减小：八号 5pt → 初号 42pt）、插入图片 / 表情 / 待办、剪切 / 复制 / 粘贴、撤销 / 重做、B/I/U/S、左中右对齐、无序 / 有序列表、引用 / 代码 / 颜色 / 高亮 / 格式刷 / 简繁转换 / 清除格式；Markdown 模式下自动禁用字体与字号下拉；工具栏支持横向滚轮滚动，可通过 `视图 -> 显示格式工具栏`（`view.toolbar`）或设置页开关隐藏 / 显示。
 - **样式与格式刷**：格式工具栏左侧样式下拉（正文 / 标题 1–4 / 引用 / 代码块 + 自定义样式），富文本整段重置应用（标题级别 / 字号比例 / 粗细斜体下划线删除线 / 颜色 / 行距 / 对齐 / 引用缩进 / 代码字体与背景），Markdown 模式映射标题 / 引用 / 代码块；格式刷单次与连续模式（再次点击或 `Esc` 取消），捕获字符与段落格式并可应用到选区 / 光标所在词组；`工具 -> 样式管理` 可查看 / 新建 / 编辑 / 删除自定义样式（内置样式受保护）。
 - **简繁转换**：`格式 -> 转为繁体 / 转为简体` 或右键菜单；富文本与 Markdown 均支持选区转换（无选区时转换整篇），保留字符格式，可连续撤销；词表来自 OpenCC 单字一对一首选映射（简→繁 2601 对、繁→简 2929 对，零第三方运行时依赖）。
 - **Word 分页视图**：`视图 -> Word 分页视图` 或 `Ctrl+Shift+P` 切换只读 A4 分页视图（794×1123 逻辑像素、正文区 666×995、自动分页、纸张底色 / 横线 / 方格 / 点阵 / 信纸纹理、页码与阴影）；支持滚轮 / 翻页、`Ctrl+滚轮` 与状态栏缩放同步、双击页面或 `Esc` / 再次执行命令返回编辑。
 - **纸纹与缩放**：6 种内置纸张（白色 / 护眼暖纸 / 横线纸 / 方格纸 / 点阵纸 / 信纸）+ `纸张管理` 自定义名称 / 类型 / 行距 / 底色 / 线色、实时预览、应用与设为默认（内置纸张受保护）；纸张按条目记录（SQLite `entries.paper` 列，旧库自动补列兼容），未设置时跟随默认纸张；护眼纸张快捷切换、`Ctrl+滚轮` 缩放 50%–200%、格式工具栏开关。
 - **模板与宏**：10 个内置模板（空白日记 / 工作日志 / 旅行日记 / 感恩日记 / 学习笔记 / 周计划 / 读书笔记 / 会议纪要 / 运动健身 / 心情记录）+ `模板管理` 新建 / 编辑 / 删除 / 插入 / 设为默认；模板内容支持 `{{date}}` / `{{time}}` / `{{datetime}}` / `{{year}}` / `{{month}}` / `{{day}}` / `{{weekday}}` / `{{lunar}}` / `{{lunarDate}}` / `{{ganzhi}}` / `{{zodiac}}` / `{{notebook}}` / `{{title}}` / `{{tags}}` / `{{weather}}` / `{{quote}}` 及中文别名，插入时展开。
-- **自定义工具栏**：`视图 -> 自定义工具栏...`（工具菜单同入口）可勾选全部 27 个可选命令并恢复默认，配置保存在 `eldiary-config.json`；工具栏支持横向滚轮滚动。
+- **自定义工具栏**：`视图 -> 自定义工具栏...`（工具菜单同入口）可勾选全部 38 个可选命令并恢复默认；默认显示 27 个按钮（含字体字号调节、插入图片 / 表情 / 待办、剪切 / 复制 / 粘贴 / 撤销 / 重做与全部常用格式命令），配置保存在 `eldiary-config.json`（`configVersion: 2`）；v1 旧配置升级时自动忽略旧的隐藏状态与旧命令列表，避免升级后编辑器仍看不到工具栏。
 - **自动标题**：开启后「无标题」条目用正文首行自动命名；`Alt+1..4` 设置标题级别。
 
 ### 数据与安全
@@ -46,7 +47,7 @@
 - **导出**：整本导出 HTML / TXT / Markdown / PDF（带目录、手动分页）；单篇导出 HTML / PDF，HTML 内嵌相对路径图片为 `data:` URI。
 - **合并与分卷**：按年份导出分卷 `.db`（SQLite）；合并其他 `.db`（按条目 id 去重，较新的 `updated` 覆盖）。
 - **文件夹同步**：配置同步文件夹（网盘映射目录 / 共享目录），手动「立即同步」或每 10 分钟自动同步；读取对方 `.db`（SQLite）按条目 id 合并双方较新版本后回写同步目录。纯本地文件同步，不依赖服务端（远程服务器功能不在需求范围内）。
-- **配置持久化**：皮肤、自动保存、7 项设置开关、缩放、大纲 / 工具栏 / 侧栏显隐、同步文件夹、上次同步时间、窗口几何、自定义模板 / 纸张 / 样式、默认模板 / 默认纸张、自定义工具栏命令、人生月历出生日期、天气文案保存在数据目录 `eldiary-config.json`。
+- **配置持久化**：皮肤、自动保存、7 项设置开关、缩放、大纲 / 工具栏 / 侧栏显隐、同步文件夹、上次同步时间、窗口几何、自定义模板 / 纸张 / 样式、默认模板 / 默认纸张、自定义工具栏命令、人生月历出生日期、天气文案保存在数据目录 `eldiary-config.json`（写入 `configVersion: 2`；读取 v1 配置时迁移为默认显示工具栏并使用新默认命令列表）。
 - **模板**：10 个内置模板（空白日记 / 工作日志 / 旅行日记 / 感恩日记 / 学习笔记 / 周计划 / 读书笔记 / 会议纪要 / 运动健身 / 心情记录），均支持模板宏，可在模板管理器中扩展自定义模板。
 - **MCP 服务端（ElDiaryMcp）**：控制台 stdio JSON-RPC 2.0 服务端（读写 SQLite 日记本 `.db`，与 eDiary 4.4.4 的 MCP 能力对齐），无需 GUI；支持 `initialize` / `ping` / `tools/list` / `tools/call` / `resources/list` / `resources/read`，内置 11 个工具：`list_entries`、`read_entry`、`create_entry`、`update_entry`、`delete_entry`、`search_entries`、`list_tags`、`list_todos`、`stats`、`list_memos`、`create_memo`；支持加密日记本 `password` 参数、写入前自动备份、环境变量 `ELDIARY_MCP_FILE` 默认数据库文件与 `edf://local` 资源。
 - **本地写作助手（离线）**：摘要、关键词、写作建议、本周 / 本月 / 今年总结；全部本地规则生成，不联网、不上传内容。
@@ -100,6 +101,16 @@ cmake --build src/ElPlus.QtCpp/build --target ElDiary
 src/ElPlus.QtCpp/build/diary/ElDiary.exe
 ```
 
+发布用 Release（去掉调试符号，体积远小于 Debug）可执行程序：
+
+```bash
+cmake -S src/ElPlus.QtCpp -B src/ElPlus.QtCpp/build-release -G Ninja -DCMAKE_BUILD_TYPE=Release   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64   -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe   -DCMAKE_EXE_LINKER_FLAGS=-s -DELPLUS_QT_BUILD_DEMO=OFF -DELPLUS_QT_BUILD_TESTS=OFF
+cmake --build src/ElPlus.QtCpp/build-release --target ElDiary ElDiaryMcp
+src/ElPlus.QtCpp/build-release/diary/ElDiary.exe
+```
+
+Debug 构建的 `ElDiary.exe` 含完整调试信息（约 60 MB）属于正常现象；Release 剥离符号后 `.exe` 本体很小，目录中其余体积来自 `windeployqt` 自动部署的 Qt 运行时 DLL（`Qt6Core/Gui/Widgets/Svg/Sql/PrintSupport` 等），分发时整个 `diary` 目录一起打包即可。
+
 CMake 选项 `ELPLUS_QT_BUILD_DIARY` 默认在顶层构建开启；作为子工程引入时默认关闭。ElDiary 应用额外使用 Qt 官方模块 `Qt6::Sql`（SQLite 存储，`ElDiaryCore`）与 `Qt6::PrintSupport`（打印，`ElDiaryUi`），不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖；Windows 构建自动部署 `sqldrivers/qsqlite.dll`。
 
 常用参数：
@@ -122,7 +133,7 @@ src/ElPlus.QtCpp/build/tests/test_diary.exe
 ctest --test-dir src/ElPlus.QtCpp/build --output-on-failure
 ```
 
-`tests/test_diary.cpp` 共 24 个 QtTest 函数（22 个用例 + init/initTestCase）：示例数据计数、SQLite 数据库往返（校验 `SQLite format 3` 文件头、表结构、条目与标签一致）与旧版 `ELDIARY-EDF` 兼容读取、条目增删改 / 回收站、搜索 / 标签 / 导出、皮肤配色与主题映射、日历与目录树交互、模板 / 皮肤选择器、窗口加载与布局、条目操作与保存、搜索 / 页面 / 皮肤切换、格式化 / 模板 / 菜单命令、加密与密码（明文 SQLite / 字段级加密 SQLite 文件不出现明文正文 / 错误密码 / 清除密码）、附件与备忘重复规则、Markdown 互转与字数统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件（行列表 / 备忘表单 / 大纲 / Markdown 编辑器 / 统计 / AI / 附件管理 / 输入 / 查找）、窗口高级功能（Markdown 模式切换、大纲、链接 / 批注 / 文件附件、备忘、文档模式、备份、合并、分卷、导入、文件夹同步含远端合并、导出 MD / PDF、搜索、右键菜单、设置命令、加密保存与重载、配置持久化）、编辑器能力（字体 / 文字颜色 / 背景色 / 上标 / 缩进 / 行距 / 日期时间 / 代码块 / 粘贴纯文本 / 导出 PNG / 数学表达式 / Markdown 回车续行与 Tab 缩进）、商用编辑区回归（行距 / 缩进切换条目后保留、整段格式与切换、查找替换区分大小写 / 回绕 / 反向 / 可撤销全部替换、表格 Tab 切换与末格加行、图片相对路径 / 宽度调整 / HTML 内嵌 / 迁移后 PDF 与 PNG 导出、Markdown 行号与语法高亮 / 空选区格式落点 / 图片预览、光标位置记忆与自动保存）、农历 / 简繁 / 部件（`lunarChineseAndWidgets`：农历已知春节 / 除夕 / 闰月 / 干支生肖 / 年龄月数、OpenCC 简繁转换、模板宏与中文别名、内置模板 / 纸张 / 样式 / 工具栏数据、人生月历与面板输入、日历页人生月历按钮、模板 / 纸张 / 样式管理器、自定义工具栏、图片编辑器裁剪 / 涂鸦 / 撤销 / 旋转 / 保存）、扩展功能与持久化（`windowExtrasPersistenceAndTools`：模板增删改默认与宏插入、纸张自定义 / 应用 / 默认 / 条目写入与内置保护、样式应用整段重置与自定义删除、工具栏命令白名单与回退、格式刷单次 / 连续与 `Esc` 取消、选区与整篇简繁转换、农历日期插入、Word 分页视图多页渲染 / 翻页 / 缩放 / 滚轮 / 返回编辑、Markdown 转换与样式映射、重开窗口后模板 / 纸张 / 样式 / 工具栏 / 出生日期 / 条目纸张恢复）、MCP 服务端（initialize / tools/list / 11 工具中的读写改删查 / 统计 / 加密密码 / 未知方法错误）。
+`tests/test_diary.cpp` 共 24 个 QtTest 函数（22 个用例 + init/initTestCase）：示例数据计数、SQLite 数据库往返（校验 `SQLite format 3` 文件头、表结构、条目与标签一致）与旧版 `ELDIARY-EDF` 兼容读取、条目增删改 / 回收站、搜索 / 标签 / 导出、皮肤配色与主题映射、日历与目录树交互、模板 / 皮肤选择器、窗口加载与布局、条目操作与保存、搜索 / 页面 / 皮肤切换、格式化 / 模板 / 菜单命令、加密与密码（明文 SQLite / 字段级加密 SQLite 文件不出现明文正文 / 错误密码 / 清除密码）、附件与备忘重复规则、Markdown 互转与字数统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件（行列表 / 备忘表单 / 大纲 / Markdown 编辑器 / 统计 / AI / 附件管理 / 输入 / 查找）、窗口高级功能（Markdown 模式切换、大纲、链接 / 批注 / 文件附件、备忘、文档模式、备份、合并、分卷、导入、文件夹同步含远端合并、导出 MD / PDF、搜索、右键菜单、设置命令、加密保存与重载、配置持久化）、编辑器能力（字体 / 文字颜色 / 背景色 / 上标 / 缩进 / 行距 / 日期时间 / 代码块 / 粘贴纯文本 / 导出 PNG / 数学表达式 / Markdown 回车续行与 Tab 缩进）、商用编辑区回归（行距 / 缩进切换条目后保留、整段格式与切换、查找替换区分大小写 / 回绕 / 反向 / 可撤销全部替换、表格 Tab 切换与末格加行、图片相对路径 / 宽度调整 / HTML 内嵌 / 迁移后 PDF 与 PNG 导出、Markdown 行号与语法高亮 / 空选区格式落点 / 图片预览、光标位置记忆与自动保存）、农历 / 简繁 / 部件（`lunarChineseAndWidgets`：农历已知春节 / 除夕 / 闰月 / 干支生肖 / 年龄月数、OpenCC 简繁转换、模板宏与中文别名、内置模板 / 纸张 / 样式 / 工具栏数据、人生月历与面板输入、日历页人生月历按钮、模板 / 纸张 / 样式管理器、自定义工具栏、图片编辑器裁剪 / 涂鸦 / 撤销 / 旋转 / 保存）、工具栏默认显示 / 字体字号下拉 / A+ A- / 字号预设与 v1→v2 配置迁移、扩展功能与持久化（`windowExtrasPersistenceAndTools`：模板增删改默认与宏插入、纸张自定义 / 应用 / 默认 / 条目写入与内置保护、样式应用整段重置与自定义删除、工具栏命令白名单与回退、格式刷单次 / 连续与 `Esc` 取消、选区与整篇简繁转换、农历日期插入、Word 分页视图多页渲染 / 翻页 / 缩放 / 滚轮 / 返回编辑、Markdown 转换与样式映射、重开窗口后模板 / 纸张 / 样式 / 工具栏 / 出生日期 / 条目纸张恢复、v1 旧配置迁移）、MCP 服务端（initialize / tools/list / 11 工具中的读写改删查 / 统计 / 加密密码 / 未知方法错误）。
 
 ## 截图基线（13 张，`artifacts/ediary-shots/`）
 

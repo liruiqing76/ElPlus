@@ -51,3 +51,4 @@ artifacts/release-pack/
 
 # CMake build output for ElPlus.QtCpp
 src/ElPlus.QtCpp/build/
+src/ElPlus.QtCpp/build-release/

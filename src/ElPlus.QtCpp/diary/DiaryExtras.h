@@ -75,6 +75,19 @@ QList<QPair<QString, QString>> allToolbarCommands();
 /** @brief 命令对应的工具栏标签；未知命令返回命令本身。 */
 QString toolbarCommandLabel(const QString& command);
 
+/** @brief 字体下拉预设（常见中文 / 英文字体显示名）。 */
+QStringList fontFamilyPresets();
+/** @brief 把 Windows / Qt 字体族名归一化为下拉显示名（如 Microsoft YaHei UI -> 微软雅黑）。 */
+QString fontFamilyDisplayName(const QString& family);
+/** @brief 下拉显示名展开为实际可写入 QTextCharFormat 的字体族候选列表。 */
+QStringList fontFamilyResolve(const QString& displayName);
+/** @brief 字号下拉预设（初号 / 小初 / 一号 ... 小四 / 五号 ... 八号）。 */
+QStringList fontSizePresetNames();
+/** @brief 字号预设对应的磅值（pt）；未知名称返回 0。 */
+double fontSizePresetPoints(const QString& presetName);
+/** @brief 按磅值找最接近的字号预设名称（用于同步工具栏显示）。 */
+QString fontSizePresetNameForPoints(double points);
+
 /** @brief 从样式列表取全部名称（用于样式下拉框）。 */
 QStringList styleNames(const QList<DiaryStyleDef>& styles);
 /** @brief 按名称查找样式；找不到返回 nullptr。 */

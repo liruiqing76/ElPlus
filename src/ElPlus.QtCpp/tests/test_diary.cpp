@@ -437,6 +437,8 @@ void TestDiary::windowSearchPagesAndSkins() {
     window.applySkin(QStringLiteral("Dark"));
     QCOMPARE(DiarySkin::currentName(), QStringLiteral("Dark"));
     QCOMPARE(ElPlus::ElTheme::mode(), ElPlus::ElThemeMode::Dark);
+    QVERIFY(window.editorPane()->richText()->editor()->styleSheet().contains(QStringLiteral("#1f232b"),
+                                                                           Qt::CaseInsensitive));
     window.applySkin(QStringLiteral("Default"));
     QCOMPARE(DiarySkin::currentName(), QStringLiteral("Default"));
 
@@ -448,6 +450,11 @@ void TestDiary::windowSearchPagesAndSkins() {
     window.setAutoSaveEnabled(false);
     QVERIFY(!window.autoSaveEnabled());
     window.setAutoSaveEnabled(true);
+    QVERIFY(window.editorToolbarVisible());
+    QVERIFY(window.editorPane()->formatBarVisible());
+    QVERIFY(window.editorPane()->formatBar()->isVisible());
+    window.setEditorToolbarVisible(false);
+    QVERIFY(!window.editorToolbarVisible());
     window.setEditorToolbarVisible(true);
     QVERIFY(window.editorToolbarVisible());
     window.close();
@@ -497,13 +504,47 @@ void TestDiary::windowFormattingTemplatesAndCommands() {
     window.handleCommand(QStringLiteral("view.dark"));
     QCOMPARE(DiarySkin::currentName(), QStringLiteral("Default"));
 
-    window.handleCommand(QStringLiteral("view.toolbar"));
+    // 编辑器格式工具栏默认可见（与 eDiary 一致）。
+    QVERIFY(window.editorToolbarVisible());
     QVERIFY(window.editorPane()->formatBarVisible());
     QVERIFY(window.editorPane()->formatBar()->isVisible());
     QCOMPARE(window.editorPane()->richText()->y(), 84);
     window.handleCommand(QStringLiteral("view.toolbar"));
     QVERIFY(!window.editorPane()->formatBarVisible());
     QCOMPARE(window.editorPane()->richText()->y(), 54);
+    window.handleCommand(QStringLiteral("view.toolbar"));
+    QVERIFY(window.editorPane()->formatBarVisible());
+    QCOMPARE(window.editorPane()->richText()->y(), 84);
+
+    // 字体 / 字号下拉框与 A+ / A- 字号调节。
+    DiaryFormatBar* formatBar = window.editorPane()->formatBar();
+    QCOMPARE(formatBar->currentFontFamily(), QStringLiteral("微软雅黑"));
+    QCOMPARE(formatBar->currentFontSize(), QStringLiteral("小四"));
+    editor->setPlainText(QStringLiteral("字体字号测试"));
+    QTextCursor selectAll(editor->document());
+    selectAll.select(QTextCursor::Document);
+    editor->setTextCursor(selectAll);
+    QVERIFY(window.setEditorFontFamily(QStringLiteral("宋体")));
+    QVERIFY(window.setEditorFontSizePreset(QStringLiteral("三号")));
+    QTextCursor fontProbe(editor->document());
+    fontProbe.setPosition(1);
+    QVERIFY(fontProbe.charFormat().fontFamilies().toStringList().contains(QStringLiteral("SimSun")));
+    QCOMPARE(fontProbe.charFormat().fontPointSize(), 16.0);
+    QCOMPARE(formatBar->currentFontFamily(), QStringLiteral("宋体"));
+    QCOMPARE(formatBar->currentFontSize(), QStringLiteral("三号"));
+    QVERIFY(window.adjustEditorFontSize(1));
+    fontProbe.setPosition(1);
+    QCOMPARE(fontProbe.charFormat().fontPointSize(), 18.0);
+    QCOMPARE(formatBar->currentFontSize(), QStringLiteral("小二"));
+    QVERIFY(window.adjustEditorFontSize(-1));
+    fontProbe.setPosition(1);
+    QCOMPARE(fontProbe.charFormat().fontPointSize(), 16.0);
+    QCOMPARE(formatBar->currentFontSize(), QStringLiteral("三号"));
+    QVERIFY(window.toggleMarkdownMode());
+    QVERIFY(!window.setEditorFontFamily(QStringLiteral("黑体")));
+    QVERIFY(!window.setEditorFontSizePreset(QStringLiteral("小四")));
+    QVERIFY(!window.adjustEditorFontSize(1));
+    QVERIFY(!window.toggleMarkdownMode());
 
     window.handleCommand(QStringLiteral("diary.new"));
     QCOMPARE(window.notebook().totalCount(), before + 2);
@@ -1410,8 +1451,11 @@ void TestDiary::lunarChineseAndWidgets() {
     QCOMPARE(defaultTemplates().size(), 10);
     QCOMPARE(defaultPapers().size(), 6);
     QCOMPARE(defaultStyles().size(), 7);
-    QCOMPARE(defaultToolbarCommands().size(), 21);
-    QCOMPARE(allToolbarCommands().size(), 27);
+    QCOMPARE(defaultToolbarCommands().size(), 27);
+    QCOMPARE(allToolbarCommands().size(), 38);
+    QVERIFY(defaultToolbarCommands().contains(QStringLiteral("edit.undo")));
+    QVERIFY(defaultToolbarCommands().contains(QStringLiteral("format.fontIncrease")));
+    QVERIFY(defaultToolbarCommands().contains(QStringLiteral("insert.todo")));
     QCOMPARE(toolbarCommandLabel(QStringLiteral("insert.lunarDate")), QStringLiteral("农历"));
     QCOMPARE(findPaper(defaultPapers(), QStringLiteral("横线纸"))->kind, QStringLiteral("lines"));
     QCOMPARE(findStyle(defaultStyles(), QStringLiteral("标题 1"))->headingLevel, 1);
@@ -1480,7 +1524,7 @@ void TestDiary::lunarChineseAndWidgets() {
     DiaryToolbarCustomize customize;
     customize.resize(460, 480);
     customize.setCommands(defaultToolbarCommands());
-    QCOMPARE(customize.commands().size(), 21);
+    QCOMPARE(customize.commands().size(), 27);
     customize.setCommands({QStringLiteral("format.bold"), QStringLiteral("insert.date")});
     QCOMPARE(customize.commands(), QStringList({QStringLiteral("format.bold"), QStringLiteral("insert.date")}));
 
@@ -1623,8 +1667,8 @@ void TestDiary::windowExtrasPersistenceAndTools() {
     QVERIFY(!window.removeStyle(QStringLiteral("正文")));
 
     // 4. 自定义工具栏：命令白名单过滤、持久化与空列表回退默认。
-    QCOMPARE(window.toolbarCommands().size(), 21);
-    QCOMPARE(window.availableToolbarCommands().size(), 27);
+    QCOMPARE(window.toolbarCommands().size(), 27);
+    QCOMPARE(window.availableToolbarCommands().size(), 38);
     window.setToolbarCommands({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate"),
                                QStringLiteral("unknown.command"), QStringLiteral("format.bold")});
     QCOMPARE(window.toolbarCommands(),
@@ -1632,7 +1676,7 @@ void TestDiary::windowExtrasPersistenceAndTools() {
     QCOMPARE(window.editorPane()->formatBar()->commands(),
              QStringList({QStringLiteral("format.bold"), QStringLiteral("insert.lunarDate")}));
     window.setToolbarCommands(QStringList({QStringLiteral("bad.only")}));
-    QVERIFY(window.toolbarCommands().size() >= 20);
+    QCOMPARE(window.toolbarCommands().size(), 27);
 
     // 5. 格式刷：单次与连续模式。
     editor->setPlainText(QStringLiteral("红色文本 目标文本"));
@@ -1775,6 +1819,22 @@ void TestDiary::windowExtrasPersistenceAndTools() {
     QVERIFY(reopened.removePaper(QStringLiteral("持久纸")));
     QVERIFY(reopened.removeTemplate(QStringLiteral("持久模板")));
     reopened.close();
+
+    // 10. v1 旧配置迁移：旧的 editorToolbar=false 与旧版 21 命令列表升级为默认可见 + 新工具栏。
+    QFile legacyFile(QDir(dir.path()).filePath(QStringLiteral("eldiary-config.json")));
+    QVERIFY(legacyFile.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    legacyFile.write("{\"skin\":\"Default\",\"editorToolbar\":false,"
+                     "\"toolbarCommands\":[\"format.bold\",\"insert.date\"]}");
+    legacyFile.close();
+    DiaryWindow migrated;
+    QVERIFY(migrated.loadNotebook(path, false));
+    QVERIFY(migrated.editorToolbarVisible());
+    QVERIFY(migrated.editorPane()->formatBarVisible());
+    QCOMPARE(migrated.toolbarCommands().size(), 27);
+    QVERIFY(migrated.toolbarCommands().contains(QStringLiteral("edit.undo")));
+    QVERIFY(migrated.toolbarCommands().contains(QStringLiteral("format.fontIncrease")));
+    QVERIFY(migrated.toolbarCommands().contains(QStringLiteral("insert.todo")));
+    migrated.close();
 }
 
 void TestDiary::mcpServerReadsAndWritesEdf() {

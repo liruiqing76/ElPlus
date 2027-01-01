@@ -177,14 +177,17 @@ QList<DiaryStyleDef> defaultStyles() {
 }
 
 QStringList defaultToolbarCommands() {
-    return {QStringLiteral("format.bold"), QStringLiteral("format.italic"),
+    return {QStringLiteral("format.fontIncrease"), QStringLiteral("format.fontDecrease"),
+            QStringLiteral("insert.image"), QStringLiteral("insert.symbol"),
+            QStringLiteral("insert.todo"), QStringLiteral("edit.cut"),
+            QStringLiteral("edit.copy"), QStringLiteral("edit.paste"),
+            QStringLiteral("edit.undo"), QStringLiteral("edit.redo"),
+            QStringLiteral("format.bold"), QStringLiteral("format.italic"),
             QStringLiteral("format.underline"), QStringLiteral("format.strike"),
-            QStringLiteral("format.h1"), QStringLiteral("format.h2"),
-            QStringLiteral("format.body"), QStringLiteral("format.alignLeft"),
-            QStringLiteral("format.alignCenter"), QStringLiteral("format.alignRight"),
-            QStringLiteral("format.ul"), QStringLiteral("format.ol"),
-            QStringLiteral("format.quote"), QStringLiteral("format.code"),
-            QStringLiteral("format.font"), QStringLiteral("format.color"),
+            QStringLiteral("format.alignLeft"), QStringLiteral("format.alignCenter"),
+            QStringLiteral("format.alignRight"), QStringLiteral("format.ul"),
+            QStringLiteral("format.ol"), QStringLiteral("format.quote"),
+            QStringLiteral("format.code"), QStringLiteral("format.color"),
             QStringLiteral("format.highlight"), QStringLiteral("format.painter"),
             QStringLiteral("format.toSimplified"), QStringLiteral("format.toTraditional"),
             QStringLiteral("format.clear")};
@@ -192,6 +195,12 @@ QStringList defaultToolbarCommands() {
 
 QList<QPair<QString, QString>> allToolbarCommands() {
     return {
+        {QStringLiteral("edit.undo"), QStringLiteral("撤销")},
+        {QStringLiteral("edit.redo"), QStringLiteral("重做")},
+        {QStringLiteral("edit.cut"), QStringLiteral("剪切")},
+        {QStringLiteral("edit.copy"), QStringLiteral("复制")},
+        {QStringLiteral("edit.paste"), QStringLiteral("粘贴")},
+        {QStringLiteral("edit.pastePlain"), QStringLiteral("纯文本")},
         {QStringLiteral("format.bold"), QStringLiteral("B")},
         {QStringLiteral("format.italic"), QStringLiteral("I")},
         {QStringLiteral("format.underline"), QStringLiteral("U")},
@@ -199,6 +208,7 @@ QList<QPair<QString, QString>> allToolbarCommands() {
         {QStringLiteral("format.h1"), QStringLiteral("H1")},
         {QStringLiteral("format.h2"), QStringLiteral("H2")},
         {QStringLiteral("format.h3"), QStringLiteral("H3")},
+        {QStringLiteral("format.h4"), QStringLiteral("H4")},
         {QStringLiteral("format.body"), QStringLiteral("正文")},
         {QStringLiteral("format.quote"), QStringLiteral("引用")},
         {QStringLiteral("format.code"), QStringLiteral("代码")},
@@ -208,6 +218,8 @@ QList<QPair<QString, QString>> allToolbarCommands() {
         {QStringLiteral("format.ul"), QStringLiteral("• 列表")},
         {QStringLiteral("format.ol"), QStringLiteral("1. 列表")},
         {QStringLiteral("format.font"), QStringLiteral("字体")},
+        {QStringLiteral("format.fontIncrease"), QStringLiteral("A+")},
+        {QStringLiteral("format.fontDecrease"), QStringLiteral("A-")},
         {QStringLiteral("format.color"), QStringLiteral("颜色")},
         {QStringLiteral("format.highlight"), QStringLiteral("高亮")},
         {QStringLiteral("format.painter"), QStringLiteral("格式刷")},
@@ -216,10 +228,96 @@ QList<QPair<QString, QString>> allToolbarCommands() {
         {QStringLiteral("format.clear"), QStringLiteral("清除")},
         {QStringLiteral("insert.link"), QStringLiteral("链接")},
         {QStringLiteral("insert.image"), QStringLiteral("图片")},
+        {QStringLiteral("insert.symbol"), QStringLiteral("表情")},
+        {QStringLiteral("insert.todo"), QStringLiteral("待办")},
         {QStringLiteral("insert.table"), QStringLiteral("表格")},
         {QStringLiteral("insert.date"), QStringLiteral("日期")},
         {QStringLiteral("insert.lunarDate"), QStringLiteral("农历")},
     };
+}
+
+QStringList fontFamilyPresets() {
+    return {QStringLiteral("微软雅黑"), QStringLiteral("宋体"), QStringLiteral("黑体"),
+            QStringLiteral("楷体"), QStringLiteral("仿宋"), QStringLiteral("等线"),
+            QStringLiteral("Arial"), QStringLiteral("Times New Roman"),
+            QStringLiteral("Consolas"), QStringLiteral("Courier New")};
+}
+
+QString fontFamilyDisplayName(const QString& family) {
+    const QString trimmed = family.trimmed();
+    const QString lower = trimmed.toLower();
+    if (lower == QLatin1String("microsoft yahei ui") || lower == QLatin1String("microsoft yahei")
+        || lower == QLatin1String("microsoft yahei ui light") || trimmed == QStringLiteral("微软雅黑")) {
+        return QStringLiteral("微软雅黑");
+    }
+    if (lower == QLatin1String("simsun") || trimmed == QStringLiteral("宋体")) return QStringLiteral("宋体");
+    if (lower == QLatin1String("simhei") || trimmed == QStringLiteral("黑体")) return QStringLiteral("黑体");
+    if (lower == QLatin1String("kaiti") || lower == QLatin1String("kaiti_gb2312") || trimmed == QStringLiteral("楷体")) {
+        return QStringLiteral("楷体");
+    }
+    if (lower == QLatin1String("fangsong") || trimmed == QStringLiteral("仿宋")) return QStringLiteral("仿宋");
+    if (lower == QLatin1String("dengxian") || trimmed == QStringLiteral("等线")) return QStringLiteral("等线");
+    return trimmed;
+}
+
+QStringList fontFamilyResolve(const QString& displayName) {
+    const QString name = fontFamilyDisplayName(displayName);
+    if (name == QStringLiteral("微软雅黑")) {
+        return {QStringLiteral("Microsoft YaHei UI"), QStringLiteral("Microsoft YaHei"), QStringLiteral("微软雅黑")};
+    }
+    if (name == QStringLiteral("宋体")) return {QStringLiteral("SimSun"), QStringLiteral("宋体")};
+    if (name == QStringLiteral("黑体")) return {QStringLiteral("SimHei"), QStringLiteral("黑体")};
+    if (name == QStringLiteral("楷体")) return {QStringLiteral("KaiTi"), QStringLiteral("楷体")};
+    if (name == QStringLiteral("仿宋")) return {QStringLiteral("FangSong"), QStringLiteral("仿宋")};
+    if (name == QStringLiteral("等线")) return {QStringLiteral("DengXian"), QStringLiteral("等线")};
+    return {displayName.trimmed()};
+}
+
+QStringList fontSizePresetNames() {
+    return {QStringLiteral("初号"), QStringLiteral("小初"), QStringLiteral("一号"), QStringLiteral("小一"),
+            QStringLiteral("二号"), QStringLiteral("小二"), QStringLiteral("三号"), QStringLiteral("小三"),
+            QStringLiteral("四号"), QStringLiteral("小四"), QStringLiteral("五号"), QStringLiteral("小五"),
+            QStringLiteral("六号"), QStringLiteral("小六"), QStringLiteral("七号"), QStringLiteral("八号")};
+}
+
+double fontSizePresetPoints(const QString& presetName) {
+    static const QList<QPair<QString, double>> presets = {
+        {QStringLiteral("初号"), 42.0}, {QStringLiteral("小初"), 36.0},
+        {QStringLiteral("一号"), 26.0}, {QStringLiteral("小一"), 24.0},
+        {QStringLiteral("二号"), 22.0}, {QStringLiteral("小二"), 18.0},
+        {QStringLiteral("三号"), 16.0}, {QStringLiteral("小三"), 15.0},
+        {QStringLiteral("四号"), 14.0}, {QStringLiteral("小四"), 12.0},
+        {QStringLiteral("五号"), 10.5}, {QStringLiteral("小五"), 9.0},
+        {QStringLiteral("六号"), 7.5}, {QStringLiteral("小六"), 6.5},
+        {QStringLiteral("七号"), 5.5}, {QStringLiteral("八号"), 5.0},
+    };
+    for (const auto& item : presets) {
+        if (item.first == presetName.trimmed()) return item.second;
+    }
+    return 0.0;
+}
+
+QString fontSizePresetNameForPoints(double points) {
+    static const QList<QPair<QString, double>> presets = {
+        {QStringLiteral("初号"), 42.0}, {QStringLiteral("小初"), 36.0},
+        {QStringLiteral("一号"), 26.0}, {QStringLiteral("小一"), 24.0},
+        {QStringLiteral("二号"), 22.0}, {QStringLiteral("小二"), 18.0},
+        {QStringLiteral("三号"), 16.0}, {QStringLiteral("小三"), 15.0},
+        {QStringLiteral("四号"), 14.0}, {QStringLiteral("小四"), 12.0},
+        {QStringLiteral("五号"), 10.5}, {QStringLiteral("小五"), 9.0},
+        {QStringLiteral("六号"), 7.5}, {QStringLiteral("小六"), 6.5},
+        {QStringLiteral("七号"), 5.5}, {QStringLiteral("八号"), 5.0},
+    };
+    QString best = QStringLiteral("小四");
+    double bestDiff = 1e9;
+    for (const auto& item : presets) {
+        const double diff = qAbs(item.second - points);
+        if (diff < bestDiff) {
+            bestDiff = diff;
+            best = item.first;
+        }
+    }
+    return best;
 }
 
 QString toolbarCommandLabel(const QString& command) {
