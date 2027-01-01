@@ -19,6 +19,7 @@
 #include <QString>
 
 class QPainter;
+class QSyntaxHighlighter;
 
 namespace DiaryUi {
 
@@ -342,6 +343,8 @@ public:
     QString baseDirectory() const { return m_baseDirectory; }
     /** @brief 重新解析并载入文档中的本地 / 相对图片资源（切换条目或设置基准目录后调用）。 */
     void syncImageResources();
+    /** @brief 重新执行富文本代码块语法高亮（切换代码块样式、纸张或皮肤后调用）。 */
+    void refreshCodeHighlight();
 
 signals:
     void zoomChanged(int percent);
@@ -360,6 +363,7 @@ private:
     bool m_warmPaper = false;
     DiaryPaperDef m_paper;
     QString m_baseDirectory;
+    QSyntaxHighlighter* m_codeHighlighter = nullptr;
 };
 
 /** @brief 编辑器格式工具栏：加粗 / 斜体 / 下划线 / 删除线 / 标题 / 对齐 / 列表 / 清除格式。 */

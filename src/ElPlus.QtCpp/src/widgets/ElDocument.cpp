@@ -2,6 +2,7 @@
 #include "ElPlus/ElIcons.h"
 #include "ElPlus/ElPainting.h"
 #include "ElPlus/ElTheme.h"
+#include "ElPlus/ElSyntax.h"
 
 #include <QClipboard>
 #include <QCursor>
@@ -271,12 +272,20 @@ QString ElMarkdown::toHtmlFragment() const {
     const QString preBg = color(QStringLiteral("FillLighter")).toHex();
     const QString border = color(QStringLiteral("BorderLighter")).toHex();
     const QString accent = color(QStringLiteral("Primary")).toHex();
+    ElSyntaxColors syntaxColors;
+    syntaxColors.keyword = accent;
+    syntaxColors.type = color(QStringLiteral("Info")).toHex();
+    syntaxColors.string = color(QStringLiteral("Success")).toHex();
+    syntaxColors.comment = color(QStringLiteral("TextPlaceholder")).toHex();
+    syntaxColors.number = color(QStringLiteral("Warning")).toHex();
+    syntaxColors.preprocessor = color(QStringLiteral("Danger")).toHex();
     auto px = [](double value) { return QString::number(value * 0.75, 'f', 1) + QStringLiteral("pt"); };
 
     QString html;
     html += QStringLiteral("<div style=\"color:%1;font-size:%2;\">").arg(textColor, px(basePx));
     const QStringList lines = m_text.split(QLatin1Char('\n'));
     bool inCode = false;
+    QString codeLang;
     QString codeBuffer;
     QString paragraph;
     QStringList listItems;
@@ -307,9 +316,19 @@ QString ElMarkdown::toHtmlFragment() const {
             flushParagraph();
             flushList();
             if (inCode) {
-                html += QStringLiteral("<pre style=\"background-color:%1;color:%2;padding:8px;margin:6px 0;border:1px solid %3;\">%4</pre>")
-                            .arg(preBg, headColor, border, escapeHtml(codeBuffer));
+                const QString label = codeLang.trimmed();
+                const QString labelHtml = label.isEmpty() ? QString()
+                    : QStringLiteral("<div style=\"font-size:11px;color:%1;margin-bottom:4px;\">%2</div>")
+                          .arg(muted, escapeHtml(label));
+                html += QStringLiteral("<pre style=\"background-color:%1;color:%2;padding:8px;margin:6px 0;border:1px solid %3;font-family:'Consolas','Courier New',monospace;\">")
+                    + labelHtml
+                    + QStringLiteral("<code style=\"font-family:'Consolas','Courier New',monospace;\">")
+                    + elSyntaxToHtml(codeBuffer, label, syntaxColors)
+                    + QStringLiteral("</code></pre>");
                 codeBuffer.clear();
+                codeLang.clear();
+            } else {
+                codeLang = trimmed.mid(3).trimmed();
             }
             inCode = !inCode;
             continue;
@@ -374,8 +393,15 @@ QString ElMarkdown::toHtmlFragment() const {
         paragraph += line;
     }
     if (inCode) {
-        html += QStringLiteral("<pre style=\"background-color:%1;color:%2;padding:8px;margin:6px 0;border:1px solid %3;\">%4</pre>")
-                    .arg(preBg, headColor, border, escapeHtml(codeBuffer));
+        const QString label = codeLang.trimmed();
+        const QString labelHtml = label.isEmpty() ? QString()
+            : QStringLiteral("<div style=\"font-size:11px;color:%1;margin-bottom:4px;\">%2</div>")
+                  .arg(muted, escapeHtml(label));
+        html += QStringLiteral("<pre style=\"background-color:%1;color:%2;padding:8px;margin:6px 0;border:1px solid %3;font-family:'Consolas','Courier New',monospace;\">")
+            + labelHtml
+            + QStringLiteral("<code style=\"font-family:'Consolas','Courier New',monospace;\">")
+            + elSyntaxToHtml(codeBuffer, label, syntaxColors)
+            + QStringLiteral("</code></pre>");
     }
     flushParagraph();
     flushList();

@@ -26,4 +26,5 @@
 #include "ElFeedback.h"
 #include "ElCharts.h"
 #include "ElDocument.h"
+#include "ElSyntax.h"
 #include "ElAi.h"

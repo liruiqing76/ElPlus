@@ -1312,6 +1312,65 @@ void TestDiary::editorCommercialFeatures() {
     QTest::qWait(20);
     QVERIFY(!markdownSource->document()->firstBlock().layout()->formats().isEmpty());
     QVERIFY(window.editorPane()->markdownEditor()->preview()->exportHtml().contains(QStringLiteral("<b>粗体</b>")));
+    // 代码块语法高亮：显式语言、无语言自动探测、跨行块注释与预览 HTML。
+    markdownSource->setPlainText(QStringLiteral("```cpp\nint main() {\n  /* 跨行\n     注释 */\n  return 0;\n}\n```"));
+    QTest::qWait(20);
+    const QTextBlock mdCodeLine = markdownSource->document()->findBlockByNumber(1);
+    QVERIFY(!mdCodeLine.layout()->formats().isEmpty());
+    bool mdKeyword = false;
+    for (const QTextLayout::FormatRange& range : mdCodeLine.layout()->formats()) {
+        if (range.start == 0 && range.length == 3 && range.format.foreground().style() != Qt::NoBrush) {
+            mdKeyword = true;
+        }
+    }
+    QVERIFY(mdKeyword);
+    bool mdBlockComment = false;
+    for (const QTextLayout::FormatRange& range : markdownSource->document()->findBlockByNumber(3).layout()->formats()) {
+        if (range.format.fontItalic()) mdBlockComment = true;
+    }
+    QVERIFY(mdBlockComment);
+    markdownSource->setPlainText(QStringLiteral("```\ndef run():\n    return 42\n```"));
+    QTest::qWait(20);
+    bool mdDetectedKeyword = false;
+    for (const QTextLayout::FormatRange& range : markdownSource->document()->findBlockByNumber(1).layout()->formats()) {
+        if (range.start == 0 && range.length == 3 && range.format.fontWeight() >= QFont::DemiBold) {
+            mdDetectedKeyword = true;
+        }
+    }
+    QVERIFY(mdDetectedKeyword);
+    const QString codePreviewHtml = window.editorPane()->markdownEditor()->preview()->exportHtml();
+    QVERIFY(codePreviewHtml.contains(QStringLiteral("font-weight:600")));
+    QVERIFY(codePreviewHtml.contains(QStringLiteral("Consolas")));
+    // Markdown -> 富文本 -> Markdown 往返保留围栏代码块与探测语言。
+    const QString roundTrip = DiaryNotebook::htmlToMarkdown(
+        DiaryNotebook::markdownToHtml(QStringLiteral("```cpp\nint main() { return 0; }\n```\n")));
+    QVERIFY(roundTrip.contains(QStringLiteral("```cpp")));
+    QVERIFY(roundTrip.contains(QStringLiteral("return 0")));
+
+    // 富文本代码块语法高亮（动态附加格式，不写入文档内容）。
+    QVERIFY(!window.toggleMarkdownMode());
+    rich->setPlainText(QStringLiteral("int main() {\n  // 注释\n  return 0;\n}"));
+    QTextCursor codeSel(rich->document());
+    codeSel.select(QTextCursor::Document);
+    rich->setTextCursor(codeSel);
+    window.handleCommand(QStringLiteral("format.code"));
+    const QTextBlock richCodeLine = rich->document()->findBlockByNumber(0);
+    QVERIFY(!richCodeLine.layout()->formats().isEmpty());
+    bool richKeyword = false;
+    for (const QTextLayout::FormatRange& range : richCodeLine.layout()->formats()) {
+        if (range.start == 0 && range.length == 3 && range.format.foreground().style() != Qt::NoBrush) {
+            richKeyword = true;
+        }
+    }
+    QVERIFY(richKeyword);
+    bool richComment = false;
+    for (const QTextLayout::FormatRange& range : rich->document()->findBlockByNumber(1).layout()->formats()) {
+        if (range.format.fontItalic()) richComment = true;
+    }
+    QVERIFY(richComment);
+    rich->setTextCursor(codeSel);
+    window.handleCommand(QStringLiteral("format.code"));
+    QVERIFY(rich->document()->findBlockByNumber(0).layout()->formats().isEmpty());
     markdownSource->setPlainText(QStringLiteral("![图片](我的日记本.attachments/%1/photo.png)").arg(imageEntryId));
     QTest::qWait(20);
     QVERIFY(window.editorPane()->markdownEditor()->preview()->exportHtml().contains(QStringLiteral("<img")));

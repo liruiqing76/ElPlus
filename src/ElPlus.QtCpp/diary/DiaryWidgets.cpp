@@ -7,6 +7,7 @@
 #include <ElPlus/ElIcons.h>
 #include <ElPlus/ElPainting.h>
 #include <ElPlus/ElTheme.h>
+#include <ElPlus/ElSyntax.h>
 
 #include <QApplication>
 #include <QContextMenuEvent>
@@ -22,6 +23,7 @@
 #include <QResizeEvent>
 #include <QScrollBar>
 #include <QSignalBlocker>
+#include <QSyntaxHighlighter>
 #include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTextCursor>
@@ -71,6 +73,109 @@ QString toolbarIconName(const QString& command) {
     };
     return icons.value(command);
 }
+
+bool diaryIsCodeBlock(const QTextBlock& block) {
+    if (!block.isValid()) return false;
+    const QTextBlock::iterator first = block.begin();
+    if (first.atEnd()) return false;
+    const QTextCharFormat format = first.fragment().charFormat();
+    const QStringList families = format.fontFamilies().toStringList();
+    return families.contains(QStringLiteral("Consolas")) || families.contains(QStringLiteral("Courier New"));
+}
+
+QString diaryCodeBlockLanguage(const QTextBlock& block) {
+    QTextBlock start = block;
+    while (start.previous().isValid() && diaryIsCodeBlock(start.previous())) start = start.previous();
+    QString sample;
+    int count = 0;
+    for (QTextBlock current = start; current.isValid() && diaryIsCodeBlock(current) && count < 30;
+         current = current.next(), ++count) {
+        sample += current.text();
+        sample += QLatin1Char('\n');
+    }
+    const QString detected = ElPlus::elSyntaxDetectLanguage(sample);
+    return detected.isEmpty() ? QStringLiteral("generic") : detected;
+}
+
+struct DiaryRichSyntaxPalette {
+    QColor keyword;
+    QColor type;
+    QColor string;
+    QColor comment;
+    QColor number;
+    QColor preprocessor;
+};
+
+DiaryRichSyntaxPalette diaryRichSyntaxPalette(bool dark) {
+    if (dark) {
+        return {QColor(0x56, 0x9C, 0xD6), QColor(0x4E, 0xC9, 0xB0), QColor(0xCE, 0x91, 0x78),
+                QColor(0x6A, 0x99, 0x55), QColor(0xB5, 0xCE, 0xA8), QColor(0xC5, 0x86, 0xC0)};
+    }
+    return {QColor(0x00, 0x66, 0xCC), QColor(0x7C, 0x3A, 0xED), QColor(0x0A, 0x7D, 0x32),
+            QColor(0x6E, 0x77, 0x81), QColor(0xB4, 0x53, 0x09), QColor(0x9A, 0x67, 0x00)};
+}
+
+QTextCharFormat diaryRichTokenFormat(ElSyntaxKind kind, const DiaryRichSyntaxPalette& palette) {
+    QTextCharFormat format;
+    switch (kind) {
+    case ElSyntaxKind::Keyword:
+        format.setForeground(palette.keyword);
+        format.setFontWeight(QFont::DemiBold);
+        break;
+    case ElSyntaxKind::Type:
+        format.setForeground(palette.type);
+        break;
+    case ElSyntaxKind::String:
+        format.setForeground(palette.string);
+        break;
+    case ElSyntaxKind::Comment:
+        format.setForeground(palette.comment);
+        format.setFontItalic(true);
+        break;
+    case ElSyntaxKind::Number:
+        format.setForeground(palette.number);
+        break;
+    case ElSyntaxKind::Preprocessor:
+        format.setForeground(palette.preprocessor);
+        format.setFontWeight(QFont::DemiBold);
+        break;
+    }
+    return format;
+}
+
+class DiaryRichCodeHighlighter : public QSyntaxHighlighter {
+public:
+    DiaryRichCodeHighlighter(QTextEdit* editor, QTextDocument* document)
+        : QSyntaxHighlighter(document), m_editor(editor) {}
+
+protected:
+    void highlightBlock(const QString& text) override {
+        const QTextBlock block = currentBlock();
+        if (!diaryIsCodeBlock(block)) return;
+        const QString language = diaryCodeBlockLanguage(block);
+        ElSyntaxState state;
+        QStringList previousLines;
+        for (QTextBlock prev = block.previous(); prev.isValid() && diaryIsCodeBlock(prev); prev = prev.previous()) {
+            previousLines.append(prev.text());
+        }
+        for (int i = previousLines.size() - 1; i >= 0; --i) {
+            ElPlus::elSyntaxTokenizeLine(previousLines.at(i), language, &state);
+        }
+        const QList<ElSyntaxToken> tokens = ElPlus::elSyntaxTokenizeLine(text, language, &state);
+        bool darkPalette = false;
+        if (m_editor != nullptr) {
+            // 浅色纸张使用深色正文，对应浅色语法配色；深色纸张使用深色调色板。
+            darkPalette = m_editor->palette().color(QPalette::Text).lightness() >= 128;
+        }
+        const DiaryRichSyntaxPalette palette = diaryRichSyntaxPalette(darkPalette);
+        for (const ElSyntaxToken& token : tokens) {
+            setFormat(token.start, token.length, diaryRichTokenFormat(token.kind, palette));
+        }
+    }
+
+private:
+    QTextEdit* m_editor = nullptr;
+};
 
 } // namespace
 
@@ -1404,6 +1509,7 @@ DiaryRichText::DiaryRichText(QWidget* parent) : ElRichText(QString(), parent) {
         editor()->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
         editor()->viewport()->installEventFilter(this);
         editor()->setContextMenuPolicy(Qt::NoContextMenu);
+        m_codeHighlighter = new DiaryRichCodeHighlighter(editor(), editor()->document());
     }
     m_paper = defaultPapers().first();
     applyPageStyle();
@@ -1447,6 +1553,12 @@ void DiaryRichText::syncImageResources() {
     editor()->viewport()->update();
 }
 
+void DiaryRichText::refreshCodeHighlight() {
+    if (auto* highlighter = dynamic_cast<DiaryRichCodeHighlighter*>(m_codeHighlighter)) {
+        highlighter->rehighlight();
+    }
+}
+
 void DiaryRichText::applyPageStyle() {
     if (editor() == nullptr) return;
     const DiarySkinColors skin = DiarySkin::current();
@@ -1484,6 +1596,7 @@ void DiaryRichText::applyPageStyle() {
     editor()->document()->setBaseUrl(m_baseDirectory.isEmpty()
                                          ? QUrl()
                                          : QUrl::fromLocalFile(QDir(m_baseDirectory).absolutePath() + QLatin1Char('/')));
+    refreshCodeHighlight();
 }
 
 void DiaryRichText::layoutEditor() {

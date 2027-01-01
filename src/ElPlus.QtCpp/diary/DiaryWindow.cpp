@@ -3777,6 +3777,10 @@ void DiaryWindow::applyFormat(const QString& command) {
     } else if (command == QLatin1String("format.clear")) {
         clearFormattingOnBlocks(editor);
     }
+    if (command == QLatin1String("format.code") || command == QLatin1String("format.clear")
+        || command == QLatin1String("format.body") || command == QLatin1String("format.quote")) {
+        m_editorPane->richText()->refreshCodeHighlight();
+    }
     editor->setFocus();
     updateCursorStatus();
 }
@@ -4837,6 +4841,7 @@ void DiaryWindow::applyParagraphStyle(const QString& name) {
     }
     edit.endEditBlock();
     editor->setTextCursor(saved);
+    m_editorPane->richText()->refreshCodeHighlight();
     editor->setFocus();
     onEditorTextChanged();
     updateCursorStatus();

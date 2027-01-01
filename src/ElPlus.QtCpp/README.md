@@ -10,7 +10,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**库本身只依赖 Qt 6 官方模块（Co
 - 浮层统一出口：`ElOverlayManager`；所有弹层继承 `ElOverlay`（`Qt::Popup` 无边框窗口）
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
 - 24 页 Demo + 58 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
-- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图；Word 风格富文本 + Markdown 双模式 / 样式下拉 / 自定义工具栏 / 格式刷 / 简繁转换 / 图片编辑器 / Word 分页视图 / 农历与人生月历 / 纸纹与模板宏管理 / 字体颜色行距缩进 / 打印预览 / 导出图片 PDF / 大纲 / 附件 / 日历备忘 / SQLite 本地存储（`.db`，字段级加密）/ 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` MCP 服务端，详见 [diary/README.md](diary/README.md)）
+- 附带实战应用 **ElDiary**（`diary/`）：用 `ElPlusQt` 组件与 C++17 1:1 复刻 eDiary 4.4.4（6 皮肤 / 6 页面 / 13 张截图；Word 风格富文本 + Markdown 双模式（含代码块语法高亮）/ 默认格式工具栏（字体 / 字号 / A+ A-）/ 样式下拉 / 自定义工具栏 / 格式刷 / 简繁转换 / 图片编辑器 / Word 分页视图 / 农历与人生月历 / 纸纹与模板宏管理 / 字体颜色行距缩进 / 打印预览 / 导出图片 PDF / 大纲 / 附件 / 日历备忘 / SQLite 本地存储（`.db`，字段级加密）/ 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` MCP 服务端，详见 [diary/README.md](diary/README.md)）
 
 ## 目录结构
 
@@ -26,8 +26,8 @@ src/ElPlus.QtCpp/
     ElOverlay.h                  # ElOverlayManager / ElOverlay / Tooltip / Popover / Dropdown / Popconfirm
     ElBasic.h / ElSelection.h / ElInputs.h / ElDateTime.h
     ElLayout.h / ElData.h / ElNavigation.h / ElFeedback.h
-    ElCharts.h / ElDocument.h / ElAi.h
-  src/core/                      # 颜色、令牌、调色板、主题、配置、语言、图标、绘制、浮层、基类
+    ElCharts.h / ElDocument.h / ElSyntax.h / ElAi.h
+  src/core/                      # 颜色、令牌、调色板、主题、配置、语言、图标、绘制、代码语法高亮（ElSyntax）、浮层、基类
   src/widgets/                   # 按领域拆分的控件实现
   demo/
     DemoWindow.{h,cpp}           # 左侧导航 + 页面栈 + 浅色 / 深色切换

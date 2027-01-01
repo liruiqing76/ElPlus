@@ -3,6 +3,7 @@
 #include <ElPlus/ElIcons.h>
 #include <ElPlus/ElPainting.h>
 #include <ElPlus/ElTheme.h>
+#include <ElPlus/ElSyntax.h>
 
 #include <QApplication>
 #include <QFileInfo>
@@ -820,27 +821,138 @@ private:
     DiaryMarkdownSource* m_editor = nullptr;
 };
 
+struct DiarySyntaxPalette {
+    QColor keyword;
+    QColor type;
+    QColor string;
+    QColor comment;
+    QColor number;
+    QColor preprocessor;
+};
+
+DiarySyntaxPalette diarySyntaxPalette(bool dark) {
+    if (dark) {
+        return {QColor(0x56, 0x9C, 0xD6), QColor(0x4E, 0xC9, 0xB0), QColor(0xCE, 0x91, 0x78),
+                QColor(0x6A, 0x99, 0x55), QColor(0xB5, 0xCE, 0xA8), QColor(0xC5, 0x86, 0xC0)};
+    }
+    return {QColor(0x00, 0x66, 0xCC), QColor(0x7C, 0x3A, 0xED), QColor(0x0A, 0x7D, 0x32),
+            QColor(0x6E, 0x77, 0x81), QColor(0xB4, 0x53, 0x09), QColor(0x9A, 0x67, 0x00)};
+}
+
+QTextCharFormat codeTokenFormat(ElSyntaxKind kind, const DiarySyntaxPalette& palette) {
+    QTextCharFormat format;
+    switch (kind) {
+    case ElSyntaxKind::Keyword:
+        format.setForeground(palette.keyword);
+        format.setFontWeight(QFont::DemiBold);
+        break;
+    case ElSyntaxKind::Type:
+        format.setForeground(palette.type);
+        break;
+    case ElSyntaxKind::String:
+        format.setForeground(palette.string);
+        break;
+    case ElSyntaxKind::Comment:
+        format.setForeground(palette.comment);
+        format.setFontItalic(true);
+        break;
+    case ElSyntaxKind::Number:
+        format.setForeground(palette.number);
+        break;
+    case ElSyntaxKind::Preprocessor:
+        format.setForeground(palette.preprocessor);
+        format.setFontWeight(QFont::DemiBold);
+        break;
+    }
+    return format;
+}
+
+QString fenceSampleAfter(const QTextBlock& block, int maxChars = 2000) {
+    QString sample;
+    for (QTextBlock next = block.next(); next.isValid(); next = next.next()) {
+        const QString line = next.text();
+        if (line.trimmed().startsWith(QStringLiteral("```"))) break;
+        sample += line;
+        sample += QLatin1Char('\n');
+        if (sample.size() >= maxChars) break;
+    }
+    return sample;
+}
+
 class DiaryMarkdownHighlighter : public QSyntaxHighlighter {
 public:
-    explicit DiaryMarkdownHighlighter(QTextDocument* document) : QSyntaxHighlighter(document) {}
+    explicit DiaryMarkdownHighlighter(QTextDocument* document)
+        : QSyntaxHighlighter(document), m_dark(DiarySkin::current().pageBg.lightness() < 128) {}
+
+    void setDarkPalette(bool dark) { m_dark = dark; }
 
 protected:
     void highlightBlock(const QString& text) override {
         const DiarySkinColors skin = DiarySkin::current();
+        const int previous = previousBlockState();
+        const int previousLang = previous >= 1000 ? previous - 1000 : previous;
+        const bool inCode = previous >= 1;
+        const bool inContent = previous >= 1000;
         const bool fenceLine = text.trimmed().startsWith(QStringLiteral("```"));
-        const bool inFence = previousBlockState() == 1;
         QTextCharFormat codeBlockFormat;
         codeBlockFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
         codeBlockFormat.setForeground(skin.panelText);
         codeBlockFormat.setBackground(QColor(0, 0, 0, 16));
         if (fenceLine) {
-            setFormat(0, text.size(), codeBlockFormat);
-            setCurrentBlockState(inFence ? 0 : 1);
+            QTextCharFormat fenceFormat = codeBlockFormat;
+            fenceFormat.setForeground(skin.rulerText);
+            setFormat(0, text.size(), fenceFormat);
+            if (inContent) {
+                // 结束围栏
+                setCurrentBlockState(0);
+                return;
+            }
+            if (inCode) {
+                // 开启围栏后紧跟另一个围栏行（空代码块），按结束处理
+                setCurrentBlockState(0);
+                return;
+            }
+            const QString tag = text.trimmed().mid(3).trimmed();
+            QString canonical = ElPlus::elSyntaxNormalizeLanguage(tag);
+            if (canonical.isEmpty()) {
+                const QString detected = ElPlus::elSyntaxDetectLanguage(fenceSampleAfter(currentBlock()));
+                canonical = detected.isEmpty() ? QStringLiteral("generic") : detected;
+            }
+            const QStringList languages = ElPlus::elSyntaxLanguages();
+            const int index = qMax(0, languages.indexOf(canonical));
+            setCurrentBlockState(1 + index);
             return;
         }
-        if (inFence) {
+        if (inCode) {
+            const QStringList languages = ElPlus::elSyntaxLanguages();
+            QString language = languages.value(qBound(0, previousLang - 1, languages.size() - 1),
+                                               QStringLiteral("generic"));
+            if (language == QLatin1String("generic")) {
+                // 无语言标记的围栏块：按整块内容自动探测
+                QTextBlock opening = currentBlock();
+                while (opening.previous().isValid() && opening.previous().userState() >= 1) {
+                    opening = opening.previous();
+                }
+                const QString sample = fenceSampleAfter(opening);
+                const QString detected = ElPlus::elSyntaxDetectLanguage(sample);
+                if (!detected.isEmpty()) language = detected;
+            }
+            ElSyntaxState state;
+            QStringList previousLines;
+            for (QTextBlock prev = currentBlock().previous(); prev.isValid(); prev = prev.previous()) {
+                if (prev.userState() >= 1000) previousLines.append(prev.text());
+                else break;
+            }
+            for (int i = previousLines.size() - 1; i >= 0; --i) {
+                ElPlus::elSyntaxTokenizeLine(previousLines.at(i), language, &state);
+            }
             setFormat(0, text.size(), codeBlockFormat);
-            setCurrentBlockState(1);
+            const DiarySyntaxPalette palette = diarySyntaxPalette(m_dark);
+            const QList<ElSyntaxToken> tokens = ElPlus::elSyntaxTokenizeLine(text, language, &state);
+            for (const ElSyntaxToken& token : tokens) {
+                setFormat(token.start, token.length, codeTokenFormat(token.kind, palette));
+            }
+            setCurrentBlockState(1000 + qBound(1, previousLang, languages.size()));
             return;
         }
         setCurrentBlockState(0);
@@ -890,6 +1002,9 @@ protected:
         apply(QStringLiteral("~~[^~\\n]+~~"), strikeFmt);
         apply(QStringLiteral("(?<!\\*)\\*(?!\\*)[^*\\n]+\\*(?!\\*)"), italicFmt);
     }
+
+private:
+    bool m_dark = false;
 };
 
 } // namespace
@@ -1049,7 +1164,12 @@ void DiaryMarkdownEditor::applyStyle() {
     m_source->updateLineNumberAreaGeometry();
     m_preview->setBaseDirectory(m_baseDirectory);
     m_preview->setMarkdownFontSize(qBound(10.0, 14.0 * m_zoom / 100.0, 30.0));
-    if (m_highlighter != nullptr) m_highlighter->rehighlight();
+    if (m_highlighter != nullptr) {
+        if (auto* codeHighlighter = dynamic_cast<DiaryMarkdownHighlighter*>(m_highlighter)) {
+            codeHighlighter->setDarkPalette(page.lightness() < 128);
+        }
+        m_highlighter->rehighlight();
+    }
     updateCurrentLineHighlight();
 }
 

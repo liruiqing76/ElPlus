@@ -23,6 +23,8 @@
 #include <QTextFragment>
 #include <QTextList>
 #include <QTextTable>
+#include <ElPlus/ElSyntax.h>
+
 #include <QUrl>
 #include <QUuid>
 
@@ -1626,7 +1628,35 @@ QString DiaryNotebook::htmlToMarkdown(const QString& html) {
     QTextDocument document;
     document.setHtml(html);
     QStringList lines;
+    bool inCode = false;
+    QStringList codeLines;
+    auto flushCode = [&]() {
+        if (!inCode) return;
+        const QString code = codeLines.join(QLatin1Char('\n'));
+        const QString detected = ElPlus::elSyntaxDetectLanguage(code);
+        lines.append(QStringLiteral("```") + detected);
+        for (const QString& codeLine : codeLines) lines.append(codeLine);
+        lines.append(QStringLiteral("```"));
+        codeLines.clear();
+        inCode = false;
+    };
     for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+        bool codeBlock = false;
+        for (QTextBlock::iterator fit = block.begin(); !fit.atEnd(); ++fit) {
+            const QTextFragment fragment = fit.fragment();
+            if (!fragment.isValid() || fragment.charFormat().isImageFormat()) continue;
+            const QStringList families = fragment.charFormat().fontFamilies().toStringList();
+            if (families.contains(QStringLiteral("Consolas")) || families.contains(QStringLiteral("Courier New"))) {
+                codeBlock = true;
+            }
+            break;
+        }
+        if (codeBlock) {
+            inCode = true;
+            codeLines.append(block.text());
+            continue;
+        }
+        flushCode();
         QString line;
         const QTextBlockFormat blockFormat = block.blockFormat();
         const int heading = blockFormat.headingLevel();
@@ -1669,6 +1699,7 @@ QString DiaryNotebook::htmlToMarkdown(const QString& html) {
             lines.append(line + content);
         }
     }
+    flushCode();
     QString result = lines.join(QLatin1Char('\n'));
     static const QRegularExpression trailing(QStringLiteral("\\n{3,}"));
     result.replace(trailing, QStringLiteral("\n\n"));
@@ -1722,8 +1753,8 @@ QString DiaryNotebook::markdownToHtml(const QString& markdown) {
                 const QString code = escapeHtml(codeLines.join(QLatin1Char('\n')));
                 const QString langLabel = codeLang.isEmpty() ? QString()
                     : QStringLiteral("<div style=\"font-size:11px; color:#777;\">%1</div>").arg(escapeHtml(codeLang));
-                html += QStringLiteral("<pre style=\"background:#F3F4F6; padding:8px; margin:6px 0;\">")
-                    + langLabel + QStringLiteral("<code>") + code + QStringLiteral("</code></pre>\n");
+                html += QStringLiteral("<pre style=\"background:#F3F4F6; padding:8px; margin:6px 0; font-family:'Consolas','Courier New',monospace;\">")
+                    + langLabel + QStringLiteral("<code style=\"font-family:'Consolas','Courier New',monospace;\">") + code + QStringLiteral("</code></pre>\n");
                 inCode = false;
                 codeLang.clear();
             }

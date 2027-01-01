@@ -8,7 +8,7 @@
 - Demo 页面显式覆盖：**121** / 121
 - 渲染测试工厂覆盖：**121** / 121
 - 行为测试引用：**121** / 121
-- C++ 额外提供类型（含枚举 / 配置 / 辅助数据类）：**90** 个
+- C++ 额外提供类型（含枚举 / 配置 / 辅助数据类）：**94** 个
 - 测试函数：**36** 个（QtTest 汇总含每套 `initTestCase` / `cleanupTestCase` 共 42 项）
 
 ## 已覆盖
@@ -139,7 +139,7 @@
 
 ## 额外类型
 
-`ElAgentNode`, `ElAgentPlanStep`, `ElAlertEffect`, `ElAlertType`, `ElAnchorLink`, `ElAvatarShape`, `ElBadgeType`, `ElBreadcrumbItem`, `ElBuiltInThemes`, `ElButtonType`, `ElCardShadow`, `ElCarouselItem`, `ElCascaderOption`, `ElChartSeries`, `ElChatMessage`, `ElCitation`, `ElCollapseItem`, `ElColor`, `ElCommand`, `ElCommandGroup`, `ElCommandPaletteExecutedEventArgs`, `ElCommandPaletteItem`, `ElConfig`, `ElConfigScope`, `ElContentPosition`, `ElDatePickerType`, `ElDateShortcut`, `ElDescriptionsItem`, `ElDirection`, `ElDrawerDirection`, `ElDropdownItem`, `ElFormRule`, `ElFormTrigger`, `ElFormValidateResult`, `ElIcons`, `ElImageFit`, `ElInputType`, `ElLinkType`, `ElLoading`, `ElLocale`, `ElMentionOption`, `ElMenuItem`, `ElMessage`, `ElMessageBox`, `ElMessageType`, `ElModelPickerItem`, `ElNotification`, `ElNotificationItem`, `ElNotificationPosition`, `ElOverlay`, `ElOverlayManager`, `ElOverlayPlacement`, `ElOverlayPosition`, `ElOverlayTrigger`, `ElPalette`, `ElPieSlice`, `ElProgressStatus`, `ElProgressType`, `ElRadarSeries`, `ElReasoningStep`, `ElResolvedTheme`, `ElSelectOption`, `ElShadow`, `ElSize`, `ElSizeScope`, `ElStep`, `ElSubMenu`, `ElTabPane`, `ElTableColumn`, `ElTagEffect`, `ElTagType`, `ElTextType`, `ElTheme`, `ElThemeError`, `ElThemeMode`, `ElThemeNotifier`, `ElThemeSpec`, `ElThickness`, `ElTimelineItem`, `ElTokenError`, `ElTokenKeys`, `ElTokenKind`, `ElTokenValue`, `ElTokens`, `ElTransferItem`, `ElTreeNode`, `ElTreeSelectNode`, `ElUploadFile`, `ElValidationState`, `ElWidget`
+`ElAgentNode`, `ElAgentPlanStep`, `ElAlertEffect`, `ElAlertType`, `ElAnchorLink`, `ElAvatarShape`, `ElBadgeType`, `ElBreadcrumbItem`, `ElBuiltInThemes`, `ElButtonType`, `ElCardShadow`, `ElCarouselItem`, `ElCascaderOption`, `ElChartSeries`, `ElChatMessage`, `ElCitation`, `ElCollapseItem`, `ElColor`, `ElCommand`, `ElCommandGroup`, `ElCommandPaletteExecutedEventArgs`, `ElCommandPaletteItem`, `ElConfig`, `ElConfigScope`, `ElContentPosition`, `ElDatePickerType`, `ElDateShortcut`, `ElDescriptionsItem`, `ElDirection`, `ElDrawerDirection`, `ElDropdownItem`, `ElFormRule`, `ElFormTrigger`, `ElFormValidateResult`, `ElIcons`, `ElImageFit`, `ElInputType`, `ElLinkType`, `ElLoading`, `ElLocale`, `ElMentionOption`, `ElMenuItem`, `ElMessage`, `ElMessageBox`, `ElMessageType`, `ElModelPickerItem`, `ElNotification`, `ElNotificationItem`, `ElNotificationPosition`, `ElOverlay`, `ElOverlayManager`, `ElOverlayPlacement`, `ElOverlayPosition`, `ElOverlayTrigger`, `ElPalette`, `ElPieSlice`, `ElProgressStatus`, `ElProgressType`, `ElRadarSeries`, `ElReasoningStep`, `ElResolvedTheme`, `ElSelectOption`, `ElShadow`, `ElSize`, `ElSizeScope`, `ElStep`, `ElSubMenu`, `ElSyntaxColors`, `ElSyntaxKind`, `ElSyntaxState`, `ElSyntaxToken`, `ElTabPane`, `ElTableColumn`, `ElTagEffect`, `ElTagType`, `ElTextType`, `ElTheme`, `ElThemeError`, `ElThemeMode`, `ElThemeNotifier`, `ElThemeSpec`, `ElThickness`, `ElTimelineItem`, `ElTokenError`, `ElTokenKeys`, `ElTokenKind`, `ElTokenValue`, `ElTokens`, `ElTransferItem`, `ElTreeNode`, `ElTreeSelectNode`, `ElUploadFile`, `ElValidationState`, `ElWidget`
 
 ## 说明
 

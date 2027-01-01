@@ -1486,6 +1486,30 @@ void TestBehavior::markdownAndRichText() {
     markdown.clear();
     QVERIFY(markdown.text().isEmpty());
 
+    // 代码块语法高亮：语言归一化 / 自动探测 / Token 化 / ElMarkdown 预览 HTML。
+    QCOMPARE(elSyntaxNormalizeLanguage(QStringLiteral("hpp")), QStringLiteral("cpp"));
+    QCOMPARE(elSyntaxNormalizeLanguage(QStringLiteral("py")), QStringLiteral("python"));
+    QCOMPARE(elSyntaxDetectLanguage(QStringLiteral("#include <vector>\nint main() {}")),
+             QStringLiteral("cpp"));
+    const QList<ElSyntaxToken> pyTokens = elSyntaxTokenizeLine(QStringLiteral("def run(x): # 注释"),
+                                                               QStringLiteral("python"));
+    QVERIFY(pyTokens.size() >= 2);
+    QCOMPARE(pyTokens.first().kind, ElSyntaxKind::Keyword);
+    QCOMPARE(pyTokens.first().start, 0);
+    QCOMPARE(pyTokens.first().length, 3);
+    bool hasPythonComment = false;
+    for (const ElSyntaxToken& token : pyTokens) {
+        if (token.kind == ElSyntaxKind::Comment) hasPythonComment = true;
+    }
+    QVERIFY(hasPythonComment);
+    ElMarkdown codeMarkdown(QStringLiteral("```cpp\nint main() {\n  // 注释\n  return 0;\n}\n```"));
+    const QString codeHtml = codeMarkdown.exportHtml();
+    QVERIFY(codeHtml.contains(QStringLiteral("Consolas")));
+    QVERIFY(codeHtml.contains(QStringLiteral("font-weight:600")));
+    QVERIFY(codeHtml.contains(QStringLiteral("font-style:italic")));
+    QVERIFY(codeHtml.contains(QStringLiteral("color:")));
+    QVERIFY(codeHtml.contains(QStringLiteral("cpp")));
+
     ElRichText rich(QStringLiteral("初始文本"));
     QCOMPARE(rich.text(), QStringLiteral("初始文本"));
     rich.setText(QStringLiteral("修改后的文本"));

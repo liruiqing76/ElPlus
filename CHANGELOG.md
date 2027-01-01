@@ -4,6 +4,19 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary：代码块语法高亮（Markdown 源码 / 预览 / 富文本动态高亮）（2027-01-01）
+
+> 补上「代码块语法高亮」缺口：库新增零依赖代码语法 Token 化模块 `ElSyntax`，ElMarkdown 预览与导出 HTML、ElDiary Markdown 源码编辑器与富文本代码块均支持多语言语法高亮；无破坏性变更。
+
+### 新增
+
+- **ElSyntax（公共工具）**：新增 `include/ElPlus/ElSyntax.h` + `src/core/ElSyntax.cpp`（仅依赖 Qt Core）：`elSyntaxNormalizeLanguage` / `elSyntaxLanguages` / `elSyntaxDetectLanguage` / `elSyntaxTokenizeLine` / `elSyntaxToHtml`，支持 14 种语言（通用、C/C++、C#、Java、JavaScript、TypeScript、Python、Rust、Go、SQL、Bash、HTML/XML、CSS、JSON），识别关键字、内置类型、字符串、单行 / 块注释、数字与预处理指令；跨行块注释、Python 三引号字符串与逐行状态可保持；根据首行特征自动探测语言；`ElPlus.h` 总入口同步包含该头文件。
+- **ElMarkdown 预览 / 导出**：`ElMarkdown::toHtmlFragment` 的围栏代码块改用 `elSyntaxToHtml` 输出内联着色与 Consolas 等宽字体，保留语言标签，空语言时自动探测；主题颜色全部取自语义令牌（Primary / Info / Success / Warning / Danger / TextPlaceholder）。
+- **ElDiary Markdown 源码编辑器**：`DiaryMarkdownHighlighter` 对围栏代码块按语言 Token 着色（深 / 浅色自适应配色、关键字加粗、注释斜体、跨行块注释 / 三引号字符串状态重建），无语言标记时按整块内容自动探测；普通 Markdown 语法高亮保持不变。
+- **ElDiary 富文本代码块**：`DiaryRichText` 挂载 `DiaryRichCodeHighlighter`，对代码块按内容自动探测语言并动态叠加语法着色（不写入文档内容，保存 HTML 不污染）；切换代码块 / 正文 / 引用 / 清除格式、应用段落样式、切换纸张或皮肤时自动刷新。
+- **代码块往返**：`DiaryNotebook::markdownToHtml` 的围栏代码块输出 Consolas 字体族（供富文本识别为代码块）；`htmlToMarkdown` 将富文本代码块还原为带探测语言标记的 ``` 围栏代码块，富文本 ↔ Markdown 双向保留代码块。
+- **测试**：`tests/test_behavior.cpp` 在既有 `markdownAndRichText` 用例中增加语言归一化 / 自动探测 / Token 化 / ElMarkdown 代码块 HTML 断言；`tests/test_diary.cpp` 在既有 `editorCommercialFeatures` 用例中增加 Markdown 源码显式语言 / 无语言探测 / 跨行块注释 / 预览 HTML / 往返转换与富文本动态高亮 / 关闭还原断言；测试函数总数不变（ElDiary 24 / QtCpp 4 套件 60 函数 / 汇总 66 项）。同步 `src/ElPlus.QtCpp/README.md`、`src/ElPlus.QtCpp/diary/README.md`、`docs/STANDARDS.md` 变更记录。
+
 ## [未发布] · ElDiary：非云功能补齐（农历 / 人生月历 / 纸纹模板宏 / 自定义工具栏 / 样式 / 格式刷 / 简繁转换 / 图片编辑 / 分页视图）（2027-01-01）
 
 > 按「除云账号与远程同步外全部实现」要求补齐 eDiary 4.4.4 剩余本地功能；`ElPlusQt` 公共库与依赖不变，ElDiary 文件仍为 SQLite `.db`（`entries` 表新增可选 `paper` 列，旧库加载时自动识别并按空值兼容）。
