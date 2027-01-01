@@ -83,8 +83,9 @@ src/ElPlus.QtCpp/diary/
 ├── DiaryPages.h/.cpp     # 首页 / 文档 / 日历 / 同步 / 设置 / 账号 + 模板与皮肤选择器（日历含农历 / 人生月历入口）
 ├── DiaryTools.h/.cpp     # 人生月历 / 图片编辑器 / Word 分页视图 / 模板管理器 / 纸张管理器与预览 / 样式管理器 / 自定义工具栏
 ├── DiaryWindow.h/.cpp    # 主窗口：布局、全部菜单命令、对话框、自动保存与备份、文件夹同步、配置持久化、右键菜单、拖放、快捷键
+├── DiaryMemory.h/.cpp    # 进程内存统计 / 像素缓存预算（16 MB）/ Windows Job Object 内存硬上限
 ├── DiaryMcp.cpp          # ElDiaryMcp：stdio MCP 服务端（11 个工具读写 SQLite .db）
-└── main.cpp              # 入口与 --screenshot / --data / --skin 参数
+└── main.cpp              # 入口与 --screenshot / --data / --skin / --memory-limit-mb 参数
 ```
 
 ## 构建与运行
@@ -118,22 +119,33 @@ CMake 选项 `ELPLUS_QT_BUILD_DIARY` 默认在顶层构建开启；作为子工�
 ```bash
 ElDiary.exe --skin Dark                 # 以指定皮肤启动（Default/Dark/Warm/NeoStyle/Win10/Win98）
 ElDiary.exe --data D:/diary/我的日记本.db
+ElDiary.exe --memory-limit-mb 100                 # 可选：Windows Job Object 硬限制进程提交内存为 100 MB（也可用 --memory-limit-mb=100 或环境变量 ELDIARY_MEMORY_LIMIT_MB=100）
 ElDiary.exe --screenshot artifacts/ediary-shots   # 离屏生成 13 张基线截图
 ```
 
 离屏截图需要设置 `QT_QPA_PLATFORM=offscreen`（程序会在离屏模式下自动设置 `QT_QPA_FONTDIR=C:/Windows/Fonts`）。
 
+**内存预算与上限**：启动时默认把 Qt 像素缓存限制为 16 MB（`configureMemoryBudget`），实测 Release 启动工作集约 37 MB / 私有约 17 MB，完整功能测试峰值约 42 MB，正常使用低于 100 MB；`--memory-limit-mb 100` 通过 Windows Job Object（`JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_JOB_MEMORY`）设置进程提交内存硬上限，超限时内存分配会失败（因此默认不强制开启，避免插入超大图片 / 导出大文件时直接退出）；`test_functional` 用例会同时验证实际用量 ≤ 100 MB 与硬上限生效。
+
 ## 测试
 
 ```bash
-cmake --build src/ElPlus.QtCpp/build --target test_diary
+cmake --build src/ElPlus.QtCpp/build --target test_diary test_functional
 export QT_QPA_PLATFORM=offscreen QT_QPA_FONTDIR=C:/Windows/Fonts
 src/ElPlus.QtCpp/build/tests/test_diary.exe
+src/ElPlus.QtCpp/build/tests/test_functional.exe     # 真实鼠标 / 键盘功能流 + 100 MB 内存守卫
 # 或全量：
 ctest --test-dir src/ElPlus.QtCpp/build --output-on-failure
 ```
 
 `tests/test_diary.cpp` 共 24 个 QtTest 函数（22 个用例 + init/initTestCase）：示例数据计数、SQLite 数据库往返（校验 `SQLite format 3` 文件头、表结构、条目与标签一致）与旧版 `ELDIARY-EDF` 兼容读取、条目增删改 / 回收站、搜索 / 标签 / 导出、皮肤配色与主题映射、日历与目录树交互、模板 / 皮肤选择器、窗口加载与布局、条目操作与保存、搜索 / 页面 / 皮肤切换、格式化 / 模板 / 菜单命令、加密与密码（明文 SQLite / 字段级加密 SQLite 文件不出现明文正文 / 错误密码 / 清除密码）、附件与备忘重复规则、Markdown 互转与字数统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件（行列表 / 备忘表单 / 大纲 / Markdown 编辑器 / 统计 / AI / 附件管理 / 输入 / 查找）、窗口高级功能（Markdown 模式切换、大纲、链接 / 批注 / 文件附件、备忘、文档模式、备份、合并、分卷、导入、文件夹同步含远端合并、导出 MD / PDF、搜索、右键菜单、设置命令、加密保存与重载、配置持久化）、编辑器能力（字体 / 文字颜色 / 背景色 / 上标 / 缩进 / 行距 / 日期时间 / 代码块 / 粘贴纯文本 / 导出 PNG / 数学表达式 / Markdown 回车续行与 Tab 缩进）、商用编辑区回归（行距 / 缩进切换条目后保留、整段格式与切换、查找替换区分大小写 / 回绕 / 反向 / 可撤销全部替换、表格 Tab 切换与末格加行、图片相对路径 / 宽度调整 / HTML 内嵌 / 迁移后 PDF 与 PNG 导出、Markdown 行号与语法高亮 / 代码块语法高亮（显式语言、无语言自动探测、跨行块注释、预览与导出 HTML、往返转换、富文本动态高亮与关闭还原）/ 空选区格式落点 / 图片预览、光标位置记忆与自动保存）、农历 / 简繁 / 部件（`lunarChineseAndWidgets`：农历已知春节 / 除夕 / 闰月 / 干支生肖 / 年龄月数、OpenCC 简繁转换、模板宏与中文别名、内置模板 / 纸张 / 样式 / 工具栏数据、人生月历与面板输入、日历页人生月历按钮、模板 / 纸张 / 样式管理器、自定义工具栏、图片编辑器裁剪 / 涂鸦 / 撤销 / 旋转 / 保存）、工具栏默认显示 / 字体字号下拉 / A+ A- / 字号预设与 v1→v2 配置迁移、扩展功能与持久化（`windowExtrasPersistenceAndTools`：模板增删改默认与宏插入、纸张自定义 / 应用 / 默认 / 条目写入与内置保护、样式应用整段重置与自定义删除、工具栏命令白名单与回退、格式刷单次 / 连续与 `Esc` 取消、选区与整篇简繁转换、农历日期插入、Word 分页视图多页渲染 / 翻页 / 缩放 / 滚轮 / 返回编辑、Markdown 转换与样式映射、重开窗口后模板 / 纸张 / 样式 / 工具栏 / 出生日期 / 条目纸张恢复、v1 旧配置迁移）、MCP 服务端（initialize / tools/list / 11 工具中的读写改删查 / 统计 / 加密密码 / 未知方法错误）。
+
+`tests/test_functional.cpp` 共 6 个 QtTest 函数（4 个真实交互功能用例 + init/initTestCase），全部通过 `QTest::mouseClick` / `QTest::keyClicks` / `QTest::keyClick` 驱动真实控件：
+
+- `navigationWritingAndToolbarFlow`：鼠标点击导航栏（首页 / 日历 / 日记）、点击「写今天的日记」、富文本键入、`Ctrl+A` 后点击工具栏加粗与 A+、`Ctrl+=` / `Ctrl+0` 缩放；
+- `searchSaveAndReopenFlow`：`Ctrl+N` 新建、键入、`Ctrl+S` 保存、侧栏搜索框输入命中并点击打开、清空恢复，关闭后重开 SQLite 校验持久化；
+- `markdownPreviewAndPageViewFlow`：切 Markdown、真实键盘输入源码、预览 HTML、工具栏斜体包裹、`Ctrl+Shift+P` 分页视图往返、切回富文本、导出 Markdown 与 PNG；
+- `memoryStaysUnder100Mb`：连续新建 / 输入 / 切换主题 / 导出后断言工作集 / 私有内存 / 峰值工作集 ≤ 100 MB；Windows 下本套件启动时即对测试进程应用 100 MB Job Object 硬上限并校验生效。
 
 ## 截图基线（13 张，`artifacts/ediary-shots/`）
 

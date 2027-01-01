@@ -4,6 +4,22 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary：真实交互功能测试与 100 MB 内存守卫（2027-01-01）
+
+> 回应用户两个问题：「Qt 没有好的自动化测试吗（主要是功能测试）」与「能限制内存不大于 100M 吗」。Qt 侧继续使用官方 Qt Test（QTestLib，无商业依赖、可离屏运行）并补上独立的真实鼠标 / 键盘功能测试套件；ElDiary 增加进程内存统计、像素缓存预算与可选 Windows Job Object 硬上限。
+
+### 新增
+
+- **真实交互功能测试 `tests/test_functional.cpp`**：独立 CTest 套件 `test_functional`（6 个 QtTest 函数：4 个真实操作流用例 + init/initTestCase），使用 `QTest::mouseClick` / `QTest::keyClicks` / `QTest::keyClick` 走真实控件事件：
+  - `navigationWritingAndToolbarFlow`：鼠标点击左侧导航栏（首页 / 日历 / 日记）、点击侧栏「写今天的日记」、富文本真实键入、`Ctrl+A` 全选后点击格式工具栏加粗与 A+、`Ctrl+=` / `Ctrl+0` 缩放；
+  - `searchSaveAndReopenFlow`：`Ctrl+N` 新建条目、键入内容、`Ctrl+S` 保存、侧栏搜索框键盘输入命中新条目并鼠标点击打开、清空恢复目录，关闭后重新打开 SQLite 日记本校验持久化；
+  - `markdownPreviewAndPageViewFlow`：菜单命令切 Markdown、源码真实键入标题 / 粗体、预览 HTML 断言、点击工具栏斜体包裹、`Ctrl+Shift+P` 分页视图往返、切回富文本、导出 Markdown 与 PNG；
+  - `memoryStaysUnder100Mb`：连续新建 / 输入 / 切换主题 / 导出后断言工作集、私有内存与峰值工作集均 ≤ 100 MB，并验证环境变量与像素缓存约定。
+- **内存预算与可选硬限制 `DiaryMemory.h/.cpp`**：`currentProcessMemory`（Windows `GetProcessMemoryInfo` 读取工作集 / 私有内存 / 峰值）、`configureMemoryBudget`（`QPixmapCache` 上限 16 MB）、`limitProcessMemoryMb`（Windows Job Object `ProcessMemoryLimit` + `JobMemoryLimit` 硬限制，`initTestCase` 实测对测试进程生效）、`processMemoryLimitMb`、`memoryLimitFromEnvironment`、`formatMemoryStats`。
+- **CLI / 环境变量**：`ElDiary.exe --memory-limit-mb 100`（或 `--memory-limit-mb=100`、环境变量 `ELDIARY_MEMORY_LIMIT_MB=100`）在启动时应用硬上限；默认仍执行像素缓存预算但不强制 Job 硬限制，避免插入超大图片 / 导出大文件时内存分配失败导致进程退出。
+- **快捷键补齐**：`DiaryWindow::eventFilter` 补齐编辑器焦点下的 `Ctrl+Shift+P` 分页视图切换（此前仅窗口级按键处理）。
+- **文档与计数**：`tests/CMakeLists.txt` 注册 `test_functional`；`ElDiaryUi` 在 Windows 链接 `psapi`；QtCpp 测试函数 60 → 66（5 套件，QtTest 汇总 66 → 72 项）；同步 `AGENTS.md`、`src/ElPlus.QtCpp/README.md`、`src/ElPlus.QtCpp/diary/README.md`、`docs/STANDARDS.md` 变更记录。
+
 ## [未发布] · ElDiary：代码块语法高亮（Markdown 源码 / 预览 / 富文本动态高亮）（2027-01-01）
 
 > 补上「代码块语法高亮」缺口：库新增零依赖代码语法 Token 化模块 `ElSyntax`，ElMarkdown 预览与导出 HTML、ElDiary Markdown 源码编辑器与富文本代码块均支持多语言语法高亮；无破坏性变更。

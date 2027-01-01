@@ -1,3 +1,4 @@
+#include "DiaryMemory.h"
 #include "DiarySkin.h"
 #include "DiaryWindow.h"
 
@@ -9,6 +10,9 @@
 #include <QImage>
 #include <QPainter>
 #include <QTemporaryDir>
+#include <QTextStream>
+
+#include <cstdio>
 
 using namespace DiaryUi;
 
@@ -86,6 +90,8 @@ int main(int argc, char** argv) {
     QString screenshotDir;
     QString dataPath;
     QString skinName;
+    int memoryLimitMb = 0;
+    const QString memoryPrefix = QStringLiteral("--memory-limit-mb=");
     const QStringList args = app.arguments();
     for (int i = 1; i < args.size(); ++i) {
         if (args.at(i) == QStringLiteral("--screenshot") && i + 1 < args.size()) {
@@ -94,7 +100,17 @@ int main(int argc, char** argv) {
             dataPath = args.at(++i);
         } else if (args.at(i) == QStringLiteral("--skin") && i + 1 < args.size()) {
             skinName = args.at(++i);
+        } else if (args.at(i) == QStringLiteral("--memory-limit-mb") && i + 1 < args.size()) {
+            memoryLimitMb = args.at(++i).toInt();
+        } else if (args.at(i).startsWith(memoryPrefix)) {
+            memoryLimitMb = args.at(i).mid(memoryPrefix.size()).toInt();
         }
+    }
+    if (memoryLimitMb <= 0) memoryLimitMb = memoryLimitFromEnvironment();
+    configureMemoryBudget();
+    if (memoryLimitMb > 0 && !limitProcessMemoryMb(memoryLimitMb)) {
+        QTextStream(stderr) << "ElDiary: unable to apply " << memoryLimitMb
+                            << " MB process memory limit" << Qt::endl;
     }
 
     if (!screenshotDir.isEmpty()) return captureScreenshots(screenshotDir);

@@ -5461,6 +5461,10 @@ bool DiaryWindow::eventFilter(QObject* watched, QEvent* event) {
             }
             if (key->key() == Qt::Key_Minus) { setEditorZoom(m_zoom - 10); return true; }
             if (key->key() == Qt::Key_0) { setEditorZoom(100); return true; }
+            if (key->key() == Qt::Key_P && (key->modifiers() & Qt::ShiftModifier)) {
+                setPageViewEnabled(!pageViewEnabled());
+                return true;
+            }
             if (key->key() == Qt::Key_V && (key->modifiers() & Qt::ShiftModifier)) {
                 handleCommand(QStringLiteral("edit.pastePlain"));
                 return true;

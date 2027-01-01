@@ -39,12 +39,14 @@ src/ElPlus.QtCpp/
     DiaryWidgets.{h,cpp}         # 标题栏 / 菜单 / 导航 / 日历 / 标签 / 目录树 / 标尺 / 富文本 / 格式栏 / 附件栏 / 状态栏
     DiaryPages.{h,cpp}           # 首页 / 文档 / 日历 / 同步 / 设置 / 账号 + 模板与皮肤选择器
     DiaryWindow.{h,cpp}          # 主窗口布局、菜单命令、对话框、自动保存、快捷键
-    main.cpp                     # --screenshot / --data / --skin
+    DiaryMemory.{h,cpp}          # 进程内存统计 / 像素缓存预算 / Windows Job Object 内存硬上限
+    main.cpp                     # --screenshot / --data / --skin / --memory-limit-mb
   tests/
     test_core.cpp                # 8 个测试函数（QtTest 汇总 10 项）
     test_widgets.cpp             # 131 个工厂（121 控件 + 10 额外类型占位），3 个测试函数（汇总 5 项）
     test_behavior.cpp            # 25 个测试函数（汇总 27 项）
     test_diary.cpp               # ElDiary 24 个测试函数（22 个用例 + init/initTestCase）
+    test_functional.cpp          # ElDiary 6 个功能测试函数（4 个真实鼠标 / 键盘操作流 + init/initTestCase）
     diary/DiaryMcp.cpp           # ElDiaryMcp：stdio MCP 服务端（11 工具读写 SQLite .db）
 ```
 
@@ -144,7 +146,9 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
   内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
-- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（24 函数：22 个 ElDiary 用例 + init/initTestCase）共 60 个测试函数（QtTest 汇总 66 项）全部通过。
+- **测试**：`test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（25 函数 / 27 项）、`test_diary`（24 函数：22 个 ElDiary 用例 + init/initTestCase）、`test_functional`（6 函数：4 个真实鼠标 / 键盘功能流用例 + init/initTestCase）共 66 个测试函数（QtTest 汇总 72 项）全部通过。
+- **自动化测试策略**：控件 / 模型 / 渲染测试使用 Qt 官方 **Qt Test（QTestLib）**——进程内驱动控件、`QSignalSpy` 断言信号、`QTest::mouseClick` / `QTest::keyClicks` / `QTest::keyClick` 模拟真实鼠标键盘、`QT_QPA_PLATFORM=offscreen` 无桌面运行并接入 CTest；`test_functional` 专测用户级功能操作流（点击导航 / 写今天 / 工具栏加粗与 A+ / 搜索保存重开 / Markdown 与分页视图 / 导出），并在 Windows 上给测试进程挂 100 MB Job Object 硬上限、断言工作集与私有内存 ≤ 100 MB。需要跨进程黑盒录制回放时可另选 Squish（商业）或 WinAppDriver / Appium（Windows UI Automation）；Python 侧可用 pytest-qt（ElQT 已有 unittest）。
+- **ElDiary 内存上限**：默认启动即把 Qt 像素缓存限制为 16 MB（实测 Release 启动工作集约 37 MB、私有约 17 MB，功能测试全程远低于 100 MB）；需要进程级硬上限时使用 `ElDiary.exe --memory-limit-mb 100`（或 `--memory-limit-mb=100` / 环境变量 `ELDIARY_MEMORY_LIMIT_MB=100`，Windows Job Object 限制提交内存，超出时分配失败），默认可选以避免插入超大图片 / 导出大文件时崩溃。
 
 ## 已知取舍
 

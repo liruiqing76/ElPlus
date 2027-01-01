@@ -24,11 +24,16 @@ add_library(ElDiaryUi STATIC
     DiaryExtras.h
     DiaryTools.cpp
     DiaryTools.h
+    DiaryMemory.cpp
+    DiaryMemory.h
     DiaryWindow.cpp
     DiaryWindow.h
 )
 target_include_directories(ElDiaryUi PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(ElDiaryUi PUBLIC ElDiaryCore ElPlusQt Qt6::PrintSupport)
+if(WIN32)
+    target_link_libraries(ElDiaryUi PUBLIC psapi)
+endif()
 
 add_executable(ElDiary main.cpp)
 target_link_libraries(ElDiary PRIVATE ElDiaryUi ElDiaryCore ElPlusQt)
