@@ -327,42 +327,6 @@ jobs:
             exit 1
           }
 
-      - name: Configure & Build ElDiary（独立 CMake 项目，不构建 ElPlusQt Demo / 库测试）
-        run: |
-          $env:PATH = "C:\Qt\6.8.3\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
-          cmake -S src/ElDiary -B src/ElDiary/build -G Ninja -DCMAKE_BUILD_TYPE=Release `
-            -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 `
-            -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          cmake --build src/ElDiary/build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Test ElDiary（test_diary / test_functional）
-        run: |
-          $env:PATH = "C:\Qt\6.8.3\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
-          ctest --test-dir src/ElDiary/build --output-on-failure
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Capture ElDiary screenshots（13 张：6 皮肤 + 6 页面 + 格式工具栏）
-        run: |
-          New-Item -ItemType Directory -Force -Path artifacts/ediary-shots-ci | Out-Null
-          $env:PATH = "C:\Qt\6.8.3\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;$env:PATH"
-          $env:QT_QPA_PLATFORM = "offscreen"
-          $env:QT_QPA_FONTDIR = "C:/Windows/Fonts"
-          $log = & src/ElDiary/build/ElDiary.exe --screenshot artifacts/ediary-shots-ci 2>&1 | Out-String
-          Write-Host $log
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::error::ElDiary --screenshot 退出码 $LASTEXITCODE"
-            exit 1
-          }
-          $count = (Get-ChildItem artifacts/ediary-shots-ci -Filter *.png -ErrorAction SilentlyContinue | Measure-Object).Count
-          Write-Host "ElDiary screenshots: $count"
-          if ($count -ne 13) {
-            Write-Host "::error::ElDiary 截图数量应为 13，实际 $count"
-            Get-ChildItem artifacts/ediary-shots-ci -ErrorAction SilentlyContinue
-            exit 1
-          }
-
       - name: Upload ElPlus.QtCpp screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -370,5 +334,4 @@ jobs:
           name: elqt-cpp-shots
           path: |
             artifacts/qtcpp-shots-ci
-            artifacts/ediary-shots-ci
           if-no-files-found: ignore

@@ -5,7 +5,7 @@
 
 ## 项目一句话
 
-ElPlus = Element Plus 风格的桌面组件库：.NET 侧拆成 `ElPlus.Core`（纯公共核心）、`ElPlus.Wpf`（WPF 完整实现）、`ElPlus.WinForms`（WinForms 原生自绘）；Qt 侧拆成 `ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17 原生自绘）；ElDiary 为独立 CMake 项目 `src/ElDiary`（仅依赖 `ElPlusQt` 静态库，可单独构建与测试）。各端共享同一套设计令牌 / 主题 / 图标 / 语言包数据，**行为 / API 对齐 Element Plus，底层用各自 UI 框架的原生机制重新实现**（不是照搬 CSS/DOM）。
+ElPlus = Element Plus 风格的桌面组件库：.NET 侧拆成 `ElPlus.Core`（纯公共核心）、`ElPlus.Wpf`（WPF 完整实现）、`ElPlus.WinForms`（WinForms 原生自绘）；Qt 侧拆成 `ElPlus.Qt`（PySide6，Python）与 `ElPlus.QtCpp`（Qt 6 C++17 原生自绘）；ElDiary 已拆为仓库外独立 CMake 项目（本机 `D:\code\ElDiary`，相对本仓库 `../ElDiary`，仅依赖 `ElPlusQt` 静态库；不随本仓库分发，也不在本仓库 CI 中构建）。各端共享同一套设计令牌 / 主题 / 图标 / 语言包数据，**行为 / API 对齐 Element Plus，底层用各自 UI 框架的原生机制重新实现**（不是照搬 CSS/DOM）。
 仓库根：本仓库根目录（唯一开发目录，不要再往别处复制代码）。
 
 ## 铁律（违反即返工）
@@ -61,13 +61,13 @@ cmake --build src\ElPlus.QtCpp\build
 ctest --test-dir src\ElPlus.QtCpp\build --output-on-failure   # 3 套件（37 个测试函数；QtTest 汇总含 init/cleanup 为 43）
 src\ElPlus.QtCpp\build\demo\ElPlusQtDemo.exe --screenshot artifacts\qtcpp-shots   # 58 张
 
-# ElDiary（独立 CMake 项目，只构建 ElPlusQt 静态库依赖 + ElDiary 自身，不构建库 Demo / 库测试）
-cmake -S src\ElDiary -B src\ElDiary\build -G Ninja -DCMAKE_BUILD_TYPE=Debug `
+# ElDiary（仓库外独立 CMake 项目：本机 D:\code\ElDiary，相对本仓库 ..\ElDiary；只构建 ElPlusQt 静态库依赖 + ElDiary 自身，不构建库 Demo / 库测试）
+cmake -S ..\ElDiary -B ..\ElDiary\build -G Ninja -DCMAKE_BUILD_TYPE=Debug `
   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
-cmake --build src\ElDiary\build
-ctest --test-dir src\ElDiary\build --output-on-failure   # 2 套件（30 个测试函数 / 30 项）
-src\ElDiary\build\ElDiary.exe --screenshot artifacts\ediary-shots      # 13 张（eDiary 1:1 复刻）
-src\ElDiary\build\ElDiaryMcp.exe                                       # ElDiary MCP stdio 服务端（读写 SQLite .db）
+cmake --build ..\ElDiary\build
+ctest --test-dir ..\ElDiary\build --output-on-failure   # 2 套件（30 个测试函数 / 30 项）
+..\ElDiary\build\ElDiary.exe --screenshot ..\ElDiary\artifacts\ediary-shots      # 13 张（eDiary 1:1 复刻）
+..\ElDiary\build\ElDiaryMcp.exe                                                  # ElDiary MCP stdio 服务端（读写 SQLite .db）
 python -X utf8 tools\elqt_cpp_guard.py
 python -X utf8 tools\elqt_cpp_coverage.py
 ```
@@ -78,7 +78,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 
 - [ ] `dotnet build ElPlus.sln`：0 error / 0 warning
 - [ ] `dotnet test`：全部通过（`ElPlus.Tests` / `ElPlus.WinForms.Tests` 双 TFM / `ElPlus.DiaryDemo.Tests` / `ElPlus.Mcp.Tests`；守卫测试会拦住硬编码颜色、静态令牌引用、未注册样式、未成套的控件）
-- [ ] `cmake --build src/ElPlus.QtCpp/build` + `ctest` 全绿 + `python -X utf8 tools/elqt_cpp_guard.py` / `elqt_cpp_coverage.py` 通过（Qt C++ 改动）；ElDiary 改动：`cmake --build src/ElDiary/build` + `ctest --test-dir src/ElDiary/build` 全绿（独立项目，不全量构建库 Demo / 库测试）；`python -X utf8 -m unittest discover -s tests/ElPlus.Qt.Tests -t tests/ElPlus.Qt.Tests`（Qt Python 改动）
+- [ ] `cmake --build src/ElPlus.QtCpp/build` + `ctest` 全绿 + `python -X utf8 tools/elqt_cpp_guard.py` / `elqt_cpp_coverage.py` 通过（Qt C++ 改动）；ElDiary（仓库外 `..\ElDiary`）改动：`cmake --build ..\ElDiary\build` + `ctest --test-dir ..\ElDiary\build` 全绿（独立项目，不在本仓库 CI 中，不全量构建库 Demo / 库测试）；`python -X utf8 -m unittest discover -s tests/ElPlus.Qt.Tests -t tests/ElPlus.Qt.Tests`（Qt Python 改动）
 - [ ] 新 / 改控件：有模板装载测试 + 至少 1 个行为测试 + Demo 示例 + 截图确认（深浅两套主题都看）
 - [ ] 无 `TODO` / 调试输出 / 注释掉的死代码残留
 - [ ] 公共 API 变更同步 XML 文档；破坏性变更已登记
@@ -106,9 +106,9 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 | `src/ElPlus.WeChatDemo/` | 用 ElPlus.Wpf 搭建的微信风格示例（客户端提效组件实战：会话列表 / 右键菜单 / 命令面板等；README / 基础测试 / `--screenshot artifacts\wechat-shots`） |
 | `src/ElPlus.Qt/` | Qt（PySide6）原生自绘组件库 ElQT：121/121 WPF 真实控件覆盖、13 套主题、15 页 Demo、共享数据源 |
 | `src/ElPlus.QtCpp/` | Qt 6 C++17 原生自绘组件库 ElPlus.QtCpp（静态库 `ElPlusQt` + 24 页 Demo + 3 套 QtTest（37 个测试函数 / 43 项，含真实鼠标 / 键盘功能测试）+ 58 张截图） |
-| `src/ElDiary/` | ElDiary：独立 CMake 项目（仅依赖 `ElPlusQt` 静态库），用 ElPlusQt + C++17 1:1 复刻 eDiary 4.4.4（标题栏 / 菜单 / 导航 / 侧栏 / Word 风格富文本 + Markdown 双模式 / 默认格式工具栏（字体 / 字号下拉、A+ A-）/ 样式下拉 / 自定义工具栏 / 格式刷 / 简繁转换 / 图片编辑器 / Word 分页视图 / 农历与人生月历 / 纸纹与模板宏管理 / 大纲 / 附件 / 10 模板 / 6 皮肤 / 6 页面 / 日历备忘 / 打印预览 / 导出图片 PDF / **SQLite 本地存储（`.db`，字段级加密）** / 备份合并 / 文件夹同步 / 本地写作助手 / `ElDiaryMcp` + 2 套 QtTest（30 个测试函数 / 30 项）+ 内存预算与 `--memory-limit-mb` 硬限制 + 13 张截图） |
+| `../ElDiary/` | ElDiary：仓库外独立 CMake 项目（本机 `D:\code\ElDiary`，不随本仓库分发 / 不在本仓库 CI 中；仅依赖 `ElPlusQt` 静态库；2 套 QtTest 30 函数 / 30 项 + 13 张截图） |
 | `docs/COVERAGE-QTCPP.md` | ElPlus.QtCpp 与 WPF 121 控件覆盖对照（由 `tools/elqt_cpp_coverage.py` 生成） |
-| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张）；ElDiary 基线在 `artifacts/ediary-shots/`（6 皮肤 + 6 页面 + 格式工具栏，共 13 张） |
+| `artifacts/qtcpp-shots/` | ElPlus.QtCpp Demo 基线截图（24 页 × 深浅 + 8 额外主题 + 浮层展示，共 58 张）；ElQT 基线在 `artifacts/qt-shots-demo/`（15 页 × 深浅 + Dialog 2 张，共 32 张）；ElDiary 基线随外部项目在 `../ElDiary/artifacts/ediary-shots/`（6 皮肤 + 6 页面 + 格式工具栏，共 13 张） |
 | `artifacts/wechat-shots/` | 微信风格示例核对截图（`wechat-light.png`，1 张，不纳入 CI 视觉基线） |
 | `tools/elqt_export.py` | 从 .NET / XAML 源数据导出 tokens.json / locales.json / icons.json 与 SVG 资源 |
 | `tools/elqt_cpp_guard.py` | ElPlus.QtCpp 静态规范守卫（颜色字面量 / 系统对话框 / 调试残留 / 令牌键 / 颜色名） |
@@ -142,7 +142,7 @@ Windows 下 git-bash 里路径按 `/d/...` 形式书写。
 - **`docs/AUDIT-2026-12-30.md`**：2026-12-30 全仓库代码审核报告（P1/P2/P3 问题与整改状态）
 - **`docs/AUDIT-FIX-SDD.md`**：上述审核问题的 SDD 整改计划与执行日志
 - **`src/ElPlus.QtCpp/README.md`**：ElPlus.QtCpp 构建 / 测试 / 截图 / 24 页 Demo / 架构与取舍
-- **`src/ElDiary/README.md`**：ElDiary（eDiary 1:1 复刻，独立 CMake 项目）界面对照 / 功能 / 皮肤 / 构建 / 测试 / 截图与已知取舍
+- **`../ElDiary/README.md`**：ElDiary（eDiary 1:1 复刻，仓库外独立 CMake 项目，本机 `D:\code\ElDiary`）界面对照 / 功能 / 皮肤 / 构建 / 测试 / 截图与已知取舍
 - **`src/ElPlus.Qt/README.md`**：ElQT（PySide6）安装 / 用法 / 主题 / 与 WPF 共享数据说明
 - **`CHANGELOG.md`**：按里程碑记新增 / 破坏性变更 / 修复 / 已知取舍
 - **`docs/RELEASE_NOTES_M1.md`**：M1（v0.2）变更说明（逐批控件、破坏性变更与迁移、修复、取舍、49 张截图索引、验证命令）

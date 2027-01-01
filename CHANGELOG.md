@@ -4,6 +4,15 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary 实体迁出到 D:\code\ElDiary（2027-01-01）
+
+> 应用户「我要的真实的」：ElDiary 不再使用目录联接，已整体移动到同级独立目录 `D:\code\ElDiary`（相对 ElPlus 仓库 `../ElDiary`），成为真实独立项目；ElPlus 仓库移除 `src/ElDiary/` 与 `artifacts/ediary-shots/`，本仓库 CI 不再构建 ElDiary。
+
+### 变更（含破坏性变更）
+
+- **实体迁移**：源文件、`tests/`、`README.md` 与 13 张 `artifacts/ediary-shots/` 基线迁移到 `D:\code\ElDiary`；ElDiary 仍是独立 CMake 项目，仅依赖 `ElPlusQt` 静态库，`ELPLUS_QTCPP_DIR` 默认自动探测 `../ElPlus/src/ElPlus.QtCpp`；在外部目录完成配置、构建与测试（`test_diary` 24 + `test_functional` 6，2 套件 30 函数 / 30 项）。
+- **仓库清理**：`.github/workflows/ci.yml` 移除 ElDiary 独立构建、测试与截图步骤；`tools/elqt_cpp_guard.py` 移除 `src/ElDiary` 扫描；`.gitignore` 移除 `src/ElDiary/build*` 项；文档同步 `AGENTS.md` / `README.md` / `src/ElPlus.QtCpp/README.md`。**破坏性变更**：本仓库不再包含 ElDiary 源码与截图基线；ElDiary 后续迭代在 `D:\code\ElDiary` 单独构建与测试。
+
 ## [未发布] · ElDiary 拆为独立 CMake 项目 + 编辑器能力内化到 ElPlusQt（2027-01-01）
 
 > 回应「把这个日志工具单立一个项目吧不要每次都全量构建。但是你开发时候遇到的这些问题包括编辑器的问题有没有优化我的组件工具」。ElDiary 迁出为 `src/ElDiary` 独立 CMake 项目，单独构建只编译 `ElPlusQt` 静态库与 ElDiary 自身目标；开发 ElDiary 时沉淀的编辑器通用能力（富文本代码块语法高亮、相对路径图片资源解析）上移到 `ElRichText` / `ElMarkdown` 公共 API。

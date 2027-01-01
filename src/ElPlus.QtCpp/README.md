@@ -1,6 +1,6 @@
 # ElPlus.QtCpp（ElQT C++）
 
-ElPlus 的 Qt 6 C++17 原生实现：**库本身只依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库**（ElDiary 已拆为独立 CMake 项目 `src/ElDiary`，另用官方 `Qt6::Sql` / `Qt6::PrintSupport`），
+ElPlus 的 Qt 6 C++17 原生实现：**库本身只依赖 Qt 6 官方模块（Core / Gui / Widgets / Svg）+ C++ 标准库**（ElDiary 已拆为仓库外独立 CMake 项目，本机 `D:\code\ElDiary`，相对本仓库 `../ElDiary`，另用官方 `Qt6::Sql` / `Qt6::PrintSupport`），
 控件全部基于 `QPainter` 自绘（需要文本编辑的控件内嵌透明 `QLineEdit` / `QPlainTextEdit` / `QTextEdit`）；
 设计令牌、主题、图标与语言包直接复用 ElQT（Python）导出的同一套数据，由 CMake 编译进 Qt 资源，
 运行期不依赖源码目录，也不引入任何第三方库。
@@ -11,7 +11,7 @@ ElPlus 的 Qt 6 C++17 原生实现：**库本身只依赖 Qt 6 官方模块（Co
 - 共享数据：`src/ElPlus.Qt/elqt/data/{tokens,locales,icons}.json` 与 `src/ElPlus.Qt/elqt/assets/icons/*.svg`（`tools/elqt_export.py` 导出）
 - 24 页 Demo + 58 张离屏截图（深浅主题、额外主题与浮层展示）；窗口与 WPF / WinForms / ElQT 统一为 1180×800
 - 富文本编辑器增强：`ElRichText` 内置代码块语法高亮（`ElSyntax` + 主题语义令牌，`setCodeHighlightEnabled` / `refreshCodeHighlight` 可开关与刷新）；新增 `setBaseDirectory` / `baseDirectory` / `syncImageResources` 与公共函数 `elResolveDocumentImages`（`ElMarkdown` 与外部富文本导出共用相对路径图片资源解析）
-- 实战应用 **ElDiary** 已拆为独立 CMake 项目 [../ElDiary/README.md](../ElDiary/README.md)：仅依赖本库 `ElPlusQt`，单独构建不会构建本库 Demo / 库测试
+- 实战应用 **ElDiary** 已拆为仓库外独立 CMake 项目 [../../../ElDiary/README.md](../../../ElDiary/README.md)（本机 `D:\code\ElDiary`）：仅依赖本库 `ElPlusQt`，单独构建不会构建本库 Demo / 库测试
 
 ## 目录结构
 
@@ -40,7 +40,7 @@ src/ElPlus.QtCpp/
     test_behavior.cpp            # 26 个测试函数（汇总 28 项）
 ```
 
-ElDiary（eDiary 1:1 复刻应用）位于仓库 `src/ElDiary/`，是独立 CMake 项目（只依赖本库 `ElPlusQt` 静态库），目录 / 构建 / 测试见 [../ElDiary/README.md](../ElDiary/README.md)。
+ElDiary（eDiary 1:1 复刻应用）已迁出为仓库外同级独立 CMake 项目（本机 `D:\code\ElDiary`，相对仓库 `../ElDiary`），只依赖本库 `ElPlusQt` 静态库，目录 / 构建 / 测试见 [../../../ElDiary/README.md](../../../ElDiary/README.md)。
 
 ## 构建与运行
 
@@ -75,14 +75,14 @@ ElDiary 为独立 CMake 项目，日常迭代只需构建它，不会构建本�
 # 回到仓库根目录
 cd ../..
 export PATH="/c/Qt/6.8.3/mingw_64/bin:/c/Qt/Tools/mingw1310_64/bin:$PATH"
-cmake -S src/ElDiary -B src/ElDiary/build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+cmake -S ../ElDiary -B ../ElDiary/build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 \
   -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
-cmake --build src/ElDiary/build
-ctest --test-dir src/ElDiary/build --output-on-failure
+cmake --build ../ElDiary/build
+ctest --test-dir ../ElDiary/build --output-on-failure
 # 运行 ElDiary（Windows 自动 windeployqt）或离屏截图（13 张：6 皮肤 + 6 页面 + 格式工具栏）
-src/ElDiary/build/ElDiary.exe
-src/ElDiary/build/ElDiary.exe --screenshot artifacts/ediary-shots
+../ElDiary/build/ElDiary.exe
+../ElDiary/build/ElDiary.exe --screenshot ../ElDiary/artifacts/ediary-shots
 ```
 
 > 离屏（`offscreen`）平台没有默认字体目录，`demo/main.cpp` 在 Windows 上会自动把 `QT_QPA_FONTDIR`
@@ -100,7 +100,7 @@ python -X utf8 tools/elqt_cpp_coverage.py   # 重新生成 docs/COVERAGE-QTCPP.m
 
 1. 控件库（`src/`、`include/`）禁止十六进制颜色字面量与 Qt 命名颜色（仅调色板 / 主题默认色定义处白名单）；
 2. 禁止 `QMessageBox` / `QFileDialog` / `QDialog` 等系统对话框绕过 `ElOverlayManager`；
-3. 禁止 `TODO` / `FIXME` / `qDebug` / `qInfo` / `qWarning` / `printf` 等调试残留（库、Demo、ElDiary、测试均检查）；
+3. 禁止 `TODO` / `FIXME` / `qDebug` / `qInfo` / `qWarning` / `printf` 等调试残留（库、Demo、测试均检查）；
 4. `token*` / `scalar` 的静态令牌键必须存在于 `tokens.json`（含 `+ sizeVariant()` / `.arg(suffix)` 的 Default / Small / Large 三档展开）；
 5. `color(...)` 引用的颜色名必须属于调色板允许集合；
 6. `localeText(...)` 引用的语言键必须存在于共享 `locales.json`（8 套语言均有）；
@@ -150,7 +150,7 @@ Dropdown / Tooltip / Notification / Message 的静态展示）与 `extra-overvie
   `tools/elqt_export.py`，C++ 侧通过 `qt_add_resources` 嵌进 `:/elplus/data` 与 `:/elplus/icons`。
 - **控件基类**：`ElWidget` 统一处理令牌解析、主题变更通知（`onThemeChanged`）、悬浮 / 禁用变化、焦点环绘制与尺寸档位继承；
   内嵌编辑器（Input / AutoComplete / InputNumber / InputTag / Mention / PathPicker / RichText 等）的颜色与字体在主题切换时刷新。
-- **测试**：本库 3 套 QtTest —— `test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（26 函数 / 28 项）共 37 个测试函数（QtTest 汇总 43 项）全部通过；ElDiary 独立项目另含 `test_diary`（24 函数：22 个 ElDiary 用例 + init/initTestCase）与 `test_functional`（6 函数：4 个真实鼠标 / 键盘功能流用例 + init/initTestCase），详见 [../ElDiary/README.md](../ElDiary/README.md)。
+- **测试**：本库 3 套 QtTest —— `test_core`（8 函数 / 10 项）、`test_widgets`（3 函数 / 5 项，131 工厂含 121 控件 × 2 主题渲染与主题切换）、`test_behavior`（26 函数 / 28 项）共 37 个测试函数（QtTest 汇总 43 项）全部通过；ElDiary 独立项目另含 `test_diary`（24 函数：22 个 ElDiary 用例 + init/initTestCase）与 `test_functional`（6 函数：4 个真实鼠标 / 键盘功能流用例 + init/initTestCase），详见 [../../../ElDiary/README.md](../../../ElDiary/README.md)。
 - **自动化测试策略**：控件 / 模型 / 渲染测试使用 Qt 官方 **Qt Test（QTestLib）**——进程内驱动控件、`QSignalSpy` 断言信号、`QTest::mouseClick` / `QTest::keyClicks` / `QTest::keyClick` 模拟真实鼠标键盘、`QT_QPA_PLATFORM=offscreen` 无桌面运行并接入 CTest；ElDiary 的 `test_functional` 专测用户级功能操作流（点击导航 / 写今天 / 工具栏加粗与 A+ / 搜索保存重开 / Markdown 与分页视图 / 导出），并在 Windows 上给测试进程挂 100 MB Job Object 硬上限、断言工作集与私有内存 ≤ 100 MB。需要跨进程黑盒录制回放时可另选 Squish（商业）或 WinAppDriver / Appium（Windows UI Automation）；Python 侧可用 pytest-qt（ElQT 已有 unittest）。
 - **ElDiary 内存上限**：独立项目默认启动即把 Qt 像素缓存限制为 16 MB（实测 Release 启动工作集约 37 MB、私有约 17 MB，功能测试全程远低于 100 MB）；需要进程级硬上限时使用 `ElDiary.exe --memory-limit-mb 100`（或 `--memory-limit-mb=100` / 环境变量 `ELDIARY_MEMORY_LIMIT_MB=100`，Windows Job Object 限制提交内存，超出时分配失败），默认可选以避免插入超大图片 / 导出大文件时崩溃。
 
