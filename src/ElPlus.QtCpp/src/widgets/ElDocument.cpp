@@ -5,6 +5,7 @@
 #include "ElPlus/ElSyntax.h"
 
 #include <QClipboard>
+#include <QColor>
 #include <QCursor>
 #include <QDir>
 #include <QEvent>
@@ -20,6 +21,7 @@
 #include <QResizeEvent>
 #include <QScreen>
 #include <QSignalBlocker>
+#include <QSyntaxHighlighter>
 #include <QTextBlock>
 #include <QTextBlockFormat>
 #include <QTextCharFormat>
@@ -32,6 +34,7 @@
 #include <QUrl>
 #include <QWheelEvent>
 #include <cmath>
+#include <functional>
 
 namespace ElPlus {
 
@@ -156,7 +159,111 @@ QString inlineMarkdown(const QString& text, const QString& codeBg, const QString
     return out;
 }
 
+bool richIsCodeBlock(const QTextBlock& block) {
+    if (!block.isValid()) return false;
+    const QTextBlock::iterator first = block.begin();
+    if (first.atEnd()) return false;
+    const QTextCharFormat format = first.fragment().charFormat();
+    const QStringList families = format.fontFamilies().toStringList();
+    return families.contains(QStringLiteral("Consolas")) || families.contains(QStringLiteral("Courier New"));
+}
+
+QString richCodeBlockLanguage(const QTextBlock& block) {
+    QTextBlock start = block;
+    while (start.previous().isValid() && richIsCodeBlock(start.previous())) start = start.previous();
+    QString sample;
+    int count = 0;
+    for (QTextBlock current = start; current.isValid() && richIsCodeBlock(current) && count < 30;
+         current = current.next(), ++count) {
+        sample += current.text();
+        sample += QLatin1Char('\n');
+    }
+    const QString detected = elSyntaxDetectLanguage(sample);
+    return detected.isEmpty() ? QStringLiteral("generic") : detected;
+}
+
+class ElRichCodeHighlighter : public QSyntaxHighlighter {
+public:
+    ElRichCodeHighlighter(QTextDocument* document, std::function<bool()> enabled,
+                          std::function<ElSyntaxColors()> colors)
+        : QSyntaxHighlighter(document), m_enabled(std::move(enabled)), m_colors(std::move(colors)) {}
+
+protected:
+    void highlightBlock(const QString& text) override {
+        if (m_enabled && !m_enabled()) return;
+        const QTextBlock block = currentBlock();
+        if (!richIsCodeBlock(block)) return;
+        const QString language = richCodeBlockLanguage(block);
+        ElSyntaxState state;
+        QStringList previousLines;
+        for (QTextBlock prev = block.previous(); prev.isValid() && richIsCodeBlock(prev); prev = prev.previous()) {
+            previousLines.append(prev.text());
+        }
+        for (int i = previousLines.size() - 1; i >= 0; --i) {
+            elSyntaxTokenizeLine(previousLines.at(i), language, &state);
+        }
+        const QList<ElSyntaxToken> tokens = elSyntaxTokenizeLine(text, language, &state);
+        const ElSyntaxColors colors = m_colors ? m_colors() : ElSyntaxColors();
+        for (const ElSyntaxToken& token : tokens) {
+            QString colorHex;
+            switch (token.kind) {
+            case ElSyntaxKind::Keyword: colorHex = colors.keyword; break;
+            case ElSyntaxKind::Type: colorHex = colors.type; break;
+            case ElSyntaxKind::String: colorHex = colors.string; break;
+            case ElSyntaxKind::Comment: colorHex = colors.comment; break;
+            case ElSyntaxKind::Number: colorHex = colors.number; break;
+            case ElSyntaxKind::Preprocessor: colorHex = colors.preprocessor; break;
+            }
+            QTextCharFormat format;
+            if (!colorHex.isEmpty()) format.setForeground(QColor(colorHex));
+            if (token.kind == ElSyntaxKind::Keyword || token.kind == ElSyntaxKind::Preprocessor) {
+                format.setFontWeight(QFont::DemiBold);
+            } else if (token.kind == ElSyntaxKind::Comment) {
+                format.setFontItalic(true);
+            }
+            setFormat(token.start, token.length, format);
+        }
+    }
+
+private:
+    std::function<bool()> m_enabled;
+    std::function<ElSyntaxColors()> m_colors;
+};
+
 } // namespace
+
+void elResolveDocumentImages(QTextDocument& document, const QString& baseDirectory) {
+    document.setBaseUrl(baseDirectory.isEmpty()
+                            ? QUrl()
+                            : QUrl::fromLocalFile(QDir(baseDirectory).absolutePath() + QLatin1Char('/')));
+    if (baseDirectory.isEmpty()) return;
+    for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
+        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
+            const QString name = fragment.charFormat().toImageFormat().name();
+            if (name.trimmed().isEmpty() || name.startsWith(QStringLiteral("data:"), Qt::CaseInsensitive)) continue;
+            const QString normalized = QDir::fromNativeSeparators(name);
+            QString path;
+            if (name.startsWith(QStringLiteral("file:"), Qt::CaseInsensitive)) {
+                path = QUrl(name).toLocalFile();
+            } else if (name.startsWith(QStringLiteral("http:"), Qt::CaseInsensitive)
+                       || name.startsWith(QStringLiteral("https:"), Qt::CaseInsensitive)) {
+                continue;
+            } else if (QDir::isAbsolutePath(normalized)) {
+                path = normalized;
+            } else {
+                path = QDir(baseDirectory).filePath(normalized);
+            }
+            if (path.isEmpty() || !QFileInfo::exists(path)) continue;
+            const QImage image(path);
+            if (!image.isNull()) {
+                document.addResource(QTextDocument::ImageResource, QUrl(name), image);
+            }
+        }
+    }
+    document.markContentsDirty(0, document.characterCount());
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ElMarkdown
@@ -416,28 +523,8 @@ void ElMarkdown::rebuildDocument() {
     const double basePx = m_fontSize > 0 ? m_fontSize : tokenNumber(QStringLiteral("ElMarkdownFontSize"));
     m_document->setDefaultFont(makePixelFont(basePx));
     m_document->setDocumentMargin(0);
-    m_document->setBaseUrl(m_baseDirectory.isEmpty()
-                               ? QUrl()
-                               : QUrl::fromLocalFile(QDir(m_baseDirectory).absolutePath() + QLatin1Char('/')));
     m_document->setHtml(toHtmlFragment());
-    if (!m_baseDirectory.isEmpty()) {
-        for (QTextBlock block = m_document->begin(); block.isValid(); block = block.next()) {
-            for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
-                const QTextFragment fragment = it.fragment();
-                if (!fragment.isValid() || !fragment.charFormat().isImageFormat()) continue;
-                const QString name = fragment.charFormat().toImageFormat().name();
-                const QUrl url(name);
-                if (url.isLocalFile() || name.isEmpty()) continue;
-                const QString path = QDir::isAbsolutePath(name)
-                    ? name : QDir(m_baseDirectory).filePath(name);
-                const QImage image(path);
-                if (!image.isNull()) {
-                    m_document->addResource(QTextDocument::ImageResource, QUrl(name), image);
-                }
-            }
-        }
-        m_document->markContentsDirty(0, m_document->characterCount());
-    }
+    elResolveDocumentImages(*m_document, m_baseDirectory);
     const ElThickness pad = tokenThickness(QStringLiteral("ElMarkdownPadding"));
     const double bodyW = qMax(80.0, width() - pad.left - pad.right);
     m_document->setTextWidth(bodyW);
@@ -559,8 +646,24 @@ ElRichText::ElRichText(const QString& text, QWidget* parent) : ElWidget(parent) 
     m_editor->setAcceptRichText(true);
     m_editor->setPlaceholderText(m_placeholder);
     if (!text.isEmpty()) m_editor->setPlainText(text);
+    m_codeHighlighter = new ElRichCodeHighlighter(
+        m_editor->document(),
+        [this]() { return m_codeHighlight; },
+        [this]() {
+            ElSyntaxColors colors;
+            colors.keyword = color(QStringLiteral("Primary")).toHex();
+            colors.type = color(QStringLiteral("Info")).toHex();
+            colors.string = color(QStringLiteral("Success")).toHex();
+            colors.comment = color(QStringLiteral("TextPlaceholder")).toHex();
+            colors.number = color(QStringLiteral("Warning")).toHex();
+            colors.preprocessor = color(QStringLiteral("Danger")).toHex();
+            return colors;
+        });
     connect(m_editor, &QTextEdit::textChanged, this, &ElRichText::textChanged);
-    connect(ElTheme::notifier(), &ElThemeNotifier::changed, this, [this]() { applyEditorStyle(); });
+    connect(ElTheme::notifier(), &ElThemeNotifier::changed, this, [this]() {
+        applyEditorStyle();
+        refreshCodeHighlight();
+    });
     applyEditorStyle();
     layoutEditor();
 }
@@ -568,10 +671,34 @@ ElRichText::ElRichText(const QString& text, QWidget* parent) : ElWidget(parent) 
 ElRichText::~ElRichText() = default;
 
 QString ElRichText::html() const { return m_editor->toHtml(); }
-void ElRichText::setHtml(const QString& htmlText) { m_editor->setHtml(htmlText); }
+void ElRichText::setHtml(const QString& htmlText) {
+    m_editor->setHtml(htmlText);
+    if (!m_baseDirectory.isEmpty()) syncImageResources();
+}
 QString ElRichText::text() const { return m_editor->toPlainText(); }
 void ElRichText::setText(const QString& value) { m_editor->setPlainText(value); }
 void ElRichText::clear() { m_editor->clear(); }
+
+void ElRichText::setCodeHighlightEnabled(bool enabled) {
+    if (m_codeHighlight == enabled) return;
+    m_codeHighlight = enabled;
+    refreshCodeHighlight();
+}
+
+void ElRichText::refreshCodeHighlight() {
+    if (m_codeHighlighter != nullptr) m_codeHighlighter->rehighlight();
+}
+
+void ElRichText::setBaseDirectory(const QString& directory) {
+    m_baseDirectory = directory;
+    syncImageResources();
+}
+
+void ElRichText::syncImageResources() {
+    if (m_editor == nullptr || m_editor->document() == nullptr) return;
+    elResolveDocumentImages(*m_editor->document(), m_baseDirectory);
+    m_editor->viewport()->update();
+}
 
 void ElRichText::setPlaceholder(const QString& placeholder) {
     m_placeholder = placeholder;
@@ -673,6 +800,7 @@ void ElRichText::resizeEvent(QResizeEvent* event) {
 
 void ElRichText::onThemeChanged() {
     applyEditorStyle();
+    refreshCodeHighlight();
 }
 
 void ElRichText::paintContent(QPainter* painter) {

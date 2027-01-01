@@ -1904,10 +1904,16 @@ void TestDiary::mcpServerReadsAndWritesEdf() {
     QString error;
     QVERIFY2(notebook.saveToFile(path, &error), qPrintable(error));
 
-    QString exe = QCoreApplication::applicationDirPath() + QStringLiteral("/../diary/ElDiaryMcp");
+    QString exe = QCoreApplication::applicationDirPath() + QStringLiteral("/../ElDiaryMcp");
 #ifdef Q_OS_WIN
     exe += QStringLiteral(".exe");
 #endif
+    if (!QFileInfo::exists(exe)) {
+        exe = QCoreApplication::applicationDirPath() + QStringLiteral("/../diary/ElDiaryMcp");
+#ifdef Q_OS_WIN
+        exe += QStringLiteral(".exe");
+#endif
+    }
     QVERIFY2(QFileInfo::exists(exe), qPrintable(exe));
     QProcess process;
     process.start(exe, QStringList());

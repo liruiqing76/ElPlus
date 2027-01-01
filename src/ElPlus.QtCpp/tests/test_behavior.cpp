@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QDir>
 #include <QDropEvent>
 #include <QFontMetricsF>
 #include <QImage>
@@ -10,7 +11,13 @@
 #include <QMimeData>
 #include <QPalette>
 #include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTextBlock>
+#include <QTextCharFormat>
+#include <QTextCursor>
+#include <QTextDocument>
 #include <QTextEdit>
+#include <QTextLayout>
 #include <QUrl>
 #include <QWheelEvent>
 #include <QtTest>
@@ -41,6 +48,7 @@ private slots:
     void feedbackMessageNotificationLoading();
     void chartsBehaviours();
     void markdownAndRichText();
+    void richTextCodeHighlightAndImages();
     void imageCropperTerminalAndWatermark();
     void tourWizardAndCommandPalette();
     void aiChatAndComposer();
@@ -1530,6 +1538,70 @@ void TestBehavior::markdownAndRichText() {
     QCOMPARE(rich.placeholder(), QStringLiteral("写点什么"));
     rich.clear();
     QVERIFY(rich.text().isEmpty());
+}
+
+void TestBehavior::richTextCodeHighlightAndImages() {
+    ElRichText rich;
+    rich.resize(520, 320);
+    QTextEdit* editor = rich.editor();
+    QVERIFY(editor != nullptr);
+    QVERIFY(rich.codeHighlightEnabled());
+    editor->setPlainText(QStringLiteral("int main() {\n  // 注释\n  return 0;\n}"));
+    QTextCursor select(editor->document());
+    select.select(QTextCursor::Document);
+    QTextCharFormat codeFormat;
+    codeFormat.setFontFamilies({QStringLiteral("Consolas"), QStringLiteral("Courier New")});
+    select.mergeCharFormat(codeFormat);
+    rich.refreshCodeHighlight();
+    QCoreApplication::processEvents();
+
+    auto blockHasForeground = [editor](int blockNumber) {
+        const QTextBlock block = editor->document()->findBlockByNumber(blockNumber);
+        for (const QTextLayout::FormatRange& range : block.layout()->formats()) {
+            if (range.format.foreground().style() != Qt::NoBrush) return true;
+        }
+        return false;
+    };
+    auto blockHasItalic = [editor](int blockNumber) {
+        const QTextBlock block = editor->document()->findBlockByNumber(blockNumber);
+        for (const QTextLayout::FormatRange& range : block.layout()->formats()) {
+            if (range.format.fontItalic()) return true;
+        }
+        return false;
+    };
+    QVERIFY(blockHasForeground(0));
+    QVERIFY(blockHasItalic(1));
+
+    // 关闭代码高亮后不再叠加语法格式，重新开启恢复。
+    rich.setCodeHighlightEnabled(false);
+    QCoreApplication::processEvents();
+    QVERIFY(!blockHasForeground(0));
+    rich.setCodeHighlightEnabled(true);
+    QCoreApplication::processEvents();
+    QVERIFY(blockHasForeground(0));
+
+    // 相对路径图片：设置基准目录后解析并注册 QTextDocument 图片资源。
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QImage image(32, 24, QImage::Format_ARGB32);
+    image.fill(QColor(64, 128, 192));
+    QVERIFY(image.save(QDir(dir.path()).filePath(QStringLiteral("pic.png"))));
+    rich.setBaseDirectory(dir.path());
+    QCOMPARE(rich.baseDirectory(), dir.path());
+    rich.setHtml(QStringLiteral("<p><img src=\"pic.png\" /></p>"));
+    const QVariant resource = editor->document()->resource(QTextDocument::ImageResource,
+                                                          QUrl(QStringLiteral("pic.png")));
+    QVERIFY(resource.canConvert<QImage>());
+    QVERIFY(!resource.value<QImage>().isNull());
+    QCOMPARE(resource.value<QImage>().size(), QSize(32, 24));
+
+    // 再次 setHtml 时仍按当前基准目录自动重新解析图片。
+    rich.setHtml(QStringLiteral("<p><img src=\"pic.png\" /></p><p>更新</p>"));
+    const QVariant resourceAfter = editor->document()->resource(QTextDocument::ImageResource,
+                                                               QUrl(QStringLiteral("pic.png")));
+    QVERIFY(!resourceAfter.value<QImage>().isNull());
+    rich.setBaseDirectory(QString());
+    QVERIFY(rich.baseDirectory().isEmpty());
 }
 
 void TestBehavior::imageCropperTerminalAndWatermark() {

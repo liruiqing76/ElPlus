@@ -24,8 +24,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 ROOT = Path(__file__).resolve().parents[1]
 QT_CPP = ROOT / "src" / "ElPlus.QtCpp"
+ELDIARY = ROOT / "src" / "ElDiary"
 LIB_DIRS = [QT_CPP / "src", QT_CPP / "include"]
-ALL_DIRS = LIB_DIRS + [QT_CPP / "demo", QT_CPP / "diary", QT_CPP / "tests"]
+ALL_DIRS = LIB_DIRS + [QT_CPP / "demo", QT_CPP / "tests", ELDIARY]
 TOKENS = ROOT / "src" / "ElPlus.Qt" / "elqt" / "data" / "tokens.json"
 LOCALES = ROOT / "src" / "ElPlus.Qt" / "elqt" / "data" / "locales.json"
 
@@ -88,14 +89,20 @@ def valid_color_names() -> set[str]:
 
 
 def rel(path: Path) -> str:
-    return path.relative_to(QT_CPP).as_posix()
+    if path.is_relative_to(QT_CPP):
+        return path.relative_to(QT_CPP).as_posix()
+    return path.relative_to(QT_CPP.parent).as_posix()
+
+
+def is_build_output(path: Path) -> bool:
+    return any(part == "build" or part.startswith("build-") for part in path.parts)
 
 
 def source_files(dirs: list[Path]) -> list[Path]:
     files: list[Path] = []
     for directory in dirs:
         for path in sorted(directory.rglob("*")):
-            if path.suffix in (".cpp", ".h"):
+            if path.suffix in (".cpp", ".h") and not is_build_output(path):
                 files.append(path)
     return files
 

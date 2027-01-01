@@ -11,10 +11,20 @@
 #include <QStringList>
 
 class QLineEdit;
+class QSyntaxHighlighter;
 class QTextDocument;
 class QTextEdit;
 
 namespace ElPlus {
+
+/**
+ * @brief 设置文档基准目录并加载文档中引用的相对 / 本地图片资源。
+ *
+ * baseDirectory 非空时会设置 `QTextDocument::baseUrl`，并把图片片段的相对路径、`file://` 与绝对路径
+ * 解析成 `QImage` 注册到 `QTextDocument::ImageResource`（资源键仍为文档里保存的原始名称，便于整体迁移）；
+ * 空字符串会清空基准目录。文档资源变化后会触发重新布局。
+ */
+void elResolveDocumentImages(QTextDocument& document, const QString& baseDirectory);
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Markdown
@@ -115,6 +125,18 @@ public:
     bool isItalicActive() const;
     bool isUnderlineActive() const;
     QTextEdit* editor() const { return m_editor; }
+    /** @brief 是否启用代码块语法高亮（默认开启；按 Consolas / Courier New 字体识别代码块并自动探测语言）。 */
+    bool codeHighlightEnabled() const { return m_codeHighlight; }
+    /** @brief 启用 / 关闭代码块语法高亮并立即刷新格式。 */
+    void setCodeHighlightEnabled(bool enabled);
+    /** @brief 重新执行代码块语法高亮（切换代码块样式或主题后调用）。 */
+    void refreshCodeHighlight();
+    /** @brief 文档中相对图片路径的基准目录；空字符串表示不解析相对路径。 */
+    QString baseDirectory() const { return m_baseDirectory; }
+    /** @brief 设置相对图片路径基准目录并重新加载文档内图片资源（与 ElMarkdown 保持一致）。 */
+    void setBaseDirectory(const QString& directory);
+    /** @brief 按当前基准目录重新解析文档内相对 / 本地图片资源并刷新视图。 */
+    void syncImageResources();
     QSize sizeHint() const override;
 
 signals:
@@ -141,8 +163,11 @@ private:
     void activateTool(const QString& id);
 
     QTextEdit* m_editor = nullptr;
+    QSyntaxHighlighter* m_codeHighlighter = nullptr;
     QString m_placeholder;
+    QString m_baseDirectory;
     bool m_toolbar = true;
+    bool m_codeHighlight = true;
     int m_hoverButton = -1;
 };
 

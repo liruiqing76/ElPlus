@@ -9,7 +9,7 @@
 - 渲染测试工厂覆盖：**121** / 121
 - 行为测试引用：**121** / 121
 - C++ 额外提供类型（含枚举 / 配置 / 辅助数据类）：**94** 个
-- 测试函数：**36** 个（QtTest 汇总含每套 `initTestCase` / `cleanupTestCase` 共 42 项）
+- 测试函数：**37** 个（QtTest 汇总含每套 `initTestCase` / `cleanupTestCase` 共 43 项）
 
 ## 已覆盖
 

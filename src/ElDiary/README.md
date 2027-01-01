@@ -1,6 +1,6 @@
 # ElDiary（eDiary 1:1 复刻 · Qt 6 / C++17）
 
-> 用 `ElPlus.QtCpp` 组件库与 Qt 6 / C++17 实现的 eDiary 桌面日记本。界面布局、配色、交互密度对齐本机 eDiary 4.4.4（2026-10-28）主窗口；数据使用**本地 SQLite 数据库**（`.db`，Qt 官方 `Qt6::Sql` / `QSQLITE` 驱动，零第三方依赖）存储，皮肤与菜单行为均使用自有实现，不读取或修改 eDiary 的加密 `.edf` 文件。
+> 独立 CMake 项目（`src/ElDiary/`），用 `ElPlus.QtCpp` 组件库（仅依赖其 `ElPlusQt` 静态库）与 Qt 6 / C++17 实现的 eDiary 桌面日记本；日常迭代单独构建即可，不会全量构建 ElPlusQt Demo / 库测试。界面布局、配色、交互密度对齐本机 eDiary 4.4.4（2026-10-28）主窗口；数据使用**本地 SQLite 数据库**（`.db`，Qt 官方 `Qt6::Sql` / `QSQLITE` 驱动，零第三方依赖）存储，皮肤与菜单行为均使用自有实现，不读取或修改 eDiary 的加密 `.edf` 文件。
 
 ## 界面 1:1 对照
 
@@ -24,7 +24,7 @@
 - 文档视图：列表 / 卡片（3 列，摘要、标签、字数、MD 徽标）两种布局。
 
 ### 编辑
-- **富文本（Word 风格能力）**：加粗 / 斜体 / 下划线 / 删除线 / 上标 / 下标 / 标题 H1–H4 / 正文 / 引用 / 代码块 / 左中右对齐 / 无序与有序列表 / 首行缩进 / 增加与减少缩进 / 单倍 / 1.5 倍 / 2 倍行距 / 字体（字体族 + 字号 + 粗斜下划线）/ 文字颜色 / 文字背景色 / 清除格式；插入日期、时间、日期时间、农历日期、超链接、图片、待办、代码块、符号 / 表情、分隔线、表格（增删行列）；粘贴为纯文本（Ctrl+Shift+V）；标题 / 正文 / 引用 / 代码块 / 对齐 / 列表 / 清除格式支持整段选区并再次执行切换；行距与首行缩进切换条目后保留；表格内 `Tab` / `Shift+Tab` 切换单元格（末格 `Tab` 自动追加一行）；图片支持双击打开图片编辑器（裁剪 / 涂鸦 / 撤销 / 旋转 / 缩放 / 保存回写）或右键调整显示宽度；插入链接使用「显示文字 + 链接地址」表单，`Ctrl+点击` / 双击链接打开；**代码块语法高亮**：富文本代码块自动探测语言并叠加关键字 / 类型 / 字符串 / 注释 / 数字 / 预处理指令配色（动态附加格式，不写入文档内容，切换代码块 / 样式后自动刷新）。
+- **富文本（Word 风格能力）**：加粗 / 斜体 / 下划线 / 删除线 / 上标 / 下标 / 标题 H1–H4 / 正文 / 引用 / 代码块 / 左中右对齐 / 无序与有序列表 / 首行缩进 / 增加与减少缩进 / 单倍 / 1.5 倍 / 2 倍行距 / 字体（字体族 + 字号 + 粗斜下划线）/ 文字颜色 / 文字背景色 / 清除格式；插入日期、时间、日期时间、农历日期、超链接、图片、待办、代码块、符号 / 表情、分隔线、表格（增删行列）；粘贴为纯文本（Ctrl+Shift+V）；标题 / 正文 / 引用 / 代码块 / 对齐 / 列表 / 清除格式支持整段选区并再次执行切换；行距与首行缩进切换条目后保留；表格内 `Tab` / `Shift+Tab` 切换单元格（末格 `Tab` 自动追加一行）；图片支持双击打开图片编辑器（裁剪 / 涂鸦 / 撤销 / 旋转 / 缩放 / 保存回写）或右键调整显示宽度；插入链接使用「显示文字 + 链接地址」表单，`Ctrl+点击` / 双击链接打开；**代码块语法高亮**：富文本代码块自动探测语言并叠加关键字 / 类型 / 字符串 / 注释 / 数字 / 预处理指令配色（由 `ElRichText` 公共能力内置，动态附加格式，不写入文档内容，切换代码块 / 样式后自动刷新）；相对路径图片资源由 `elResolveDocumentImages` 统一解析。
 - **Markdown 模式与代码高亮**：菜单或 `view.markdown` 一键切换，富文本与 Markdown 双向转换（标题、粗斜删除线、引用、列表、任务、表格、围栏代码、行内代码、图片、链接、双链 `[[标题]]`）；左侧 QPlainTextEdit 源码 + 右侧 `ElMarkdown` 实时预览（可关闭预览）；大纲面板实时提取标题并点击跳转；编辑增强：回车自动续写列表 / 任务 / 引用（空项回车退出列表）、有序列表自动递增、Tab 缩进与 Shift+Tab 反缩进选中行、插入代码块（```）、直接粘贴剪贴板图片；源码带行号、当前行高亮与 Markdown 语法高亮；**围栏代码块语法高亮**：源码编辑器与右侧预览 / 导出 HTML 均支持代码语法着色（14 种语言：通用、C/C++、C#、Java、JavaScript、TypeScript、Python、Rust、Go、SQL、Bash、HTML/XML、CSS、JSON；无语言标记时按代码内容自动探测，跨行块注释与 Python 三引号字符串状态跨行保持）；空选区点击格式按钮会自动把光标放入标记中间，再次执行可去包裹；多行标题 / 引用 / 列表 / 代码围栏可整段切换；富文本与 Markdown 往返保留围栏代码块与探测到的语言标记。
 - **附件与图片编辑**：附件管理对话框统一管理链接 / 文件 / 图片 / 批注；插入文件会复制到 `<日记本>.attachments/<条目 id>/`；批注以列表存储；支持拖放图片、粘贴剪贴板图片、插入图片对话框；右键图片「浏览图片」打开独立图片查看器（缩放 / 旋转）；双击正文图片或右键「编辑图片...」打开图片编辑器（裁剪选区、涂鸦画笔与 4 色 / 6 档粗细、撤销 20 步、旋转 90°、滚轮缩放、保存回写原图并刷新文档资源）；编辑器内图片以相对路径保存并随日记本迁移，HTML 导出内嵌为 `data:` URI，迁移数据库与附件目录后 PDF / 图片导出仍正常。
 - **阅读、打印与导出**：编辑器右键菜单提供剪切 / 复制 / 粘贴 / 粘贴为纯文本 / 全选、查找与替换、插入待办 / 日期时间、朗读文章（Windows SAPI，`System.Speech`）、在独立窗口中阅读、导出为 PDF / 图片、浏览图片、清除格式；文件菜单提供打印与打印预览（Qt PrintSupport，官方模块）、导出单篇为一张长图（PNG / JPEG）。
@@ -71,8 +71,9 @@
 ## 目录结构
 
 ```
-src/ElPlus.QtCpp/diary/
-├── CMakeLists.txt        # ElDiaryCore / ElDiaryUi 静态库 + ElDiary 可执行程序（Windows 自动 windeployqt）
+src/ElDiary/
+├── CMakeLists.txt        # 独立工程：找不到 ElPlusQt 时以 EXCLUDE_FROM_ALL 仅构建其静态库依赖；ElDiaryCore / ElDiaryUi 静态库 + ElDiary / ElDiaryMcp（Windows 自动 windeployqt）
+├── tests/CMakeLists.txt  # test_diary / test_functional 两套 QtTest（ELDIARY_BUILD_TESTS 顶层默认 ON）
 ├── DiaryModel.h/.cpp     # 数据模型 v2：条目（含 paper 列）/ 标签 / 附件 / 备忘 / Markdown 转换 / SQLite 存储与字段级加密 / 备份 / 合并分卷 / 统计 / 导入导出 / PDF
 ├── DiarySkin.h/.cpp      # 6 套皮肤配色 + ElTheme 主题映射
 ├── DiaryLunar.h/.cpp     # 农历转换 / 节日 / 干支 / 生肖 / 模板农历宏 / 年龄月数（1900–2100）
@@ -85,7 +86,10 @@ src/ElPlus.QtCpp/diary/
 ├── DiaryWindow.h/.cpp    # 主窗口：布局、全部菜单命令、对话框、自动保存与备份、文件夹同步、配置持久化、右键菜单、拖放、快捷键
 ├── DiaryMemory.h/.cpp    # 进程内存统计 / 像素缓存预算（16 MB）/ Windows Job Object 内存硬上限
 ├── DiaryMcp.cpp          # ElDiaryMcp：stdio MCP 服务端（11 个工具读写 SQLite .db）
-└── main.cpp              # 入口与 --screenshot / --data / --skin / --memory-limit-mb 参数
+├── main.cpp              # 入口与 --screenshot / --data / --skin / --memory-limit-mb 参数
+└── tests/
+    ├── test_diary.cpp      # 24 个 QtTest 函数（22 个用例 + init/initTestCase）
+    └── test_functional.cpp # 6 个功能测试函数（4 个真实鼠标 / 键盘操作流 + init/initTestCase）
 ```
 
 ## 构建与运行
@@ -94,25 +98,26 @@ src/ElPlus.QtCpp/diary/
 
 ```bash
 export PATH="/c/Qt/6.8.3/mingw_64/bin:/c/Qt/Tools/mingw1310_64/bin:$PATH"
-cmake -S src/ElPlus.QtCpp -B src/ElPlus.QtCpp/build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+cmake -S src/ElDiary -B src/ElDiary/build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 \
-  -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe \
-  -DELPLUS_QT_BUILD_DEMO=ON
-cmake --build src/ElPlus.QtCpp/build --target ElDiary
-src/ElPlus.QtCpp/build/diary/ElDiary.exe
+  -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
+cmake --build src/ElDiary/build --target ElDiary
+src/ElDiary/build/ElDiary.exe
 ```
+
+独立配置时 ElDiary 只以 `EXCLUDE_FROM_ALL` 构建所依赖的 `ElPlusQt` 静态库（自动关闭 `ELPLUS_QT_BUILD_DEMO` / `ELPLUS_QT_BUILD_TESTS`），不会构建 ElPlusQt Demo 与库测试；直接 `cmake --build src/ElDiary/build` 默认还会构建 `ElDiaryMcp` 与两套 ElDiary 测试（可用 `-DELDIARY_BUILD_TESTS=OFF` 关闭）。
 
 发布用 Release（去掉调试符号，体积远小于 Debug）可执行程序：
 
 ```bash
-cmake -S src/ElPlus.QtCpp -B src/ElPlus.QtCpp/build-release -G Ninja -DCMAKE_BUILD_TYPE=Release   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64   -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe   -DCMAKE_EXE_LINKER_FLAGS=-s -DELPLUS_QT_BUILD_DEMO=OFF -DELPLUS_QT_BUILD_TESTS=OFF
-cmake --build src/ElPlus.QtCpp/build-release --target ElDiary ElDiaryMcp
-src/ElPlus.QtCpp/build-release/diary/ElDiary.exe
+cmake -S src/ElDiary -B src/ElDiary/build-release -G Ninja -DCMAKE_BUILD_TYPE=Release   -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64   -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe   -DCMAKE_EXE_LINKER_FLAGS=-s -DELDIARY_BUILD_TESTS=OFF
+cmake --build src/ElDiary/build-release --target ElDiary ElDiaryMcp
+src/ElDiary/build-release/ElDiary.exe
 ```
 
-Debug 构建的 `ElDiary.exe` 含完整调试信息（约 60 MB）属于正常现象；Release 剥离符号后 `.exe` 本体很小，目录中其余体积来自 `windeployqt` 自动部署的 Qt 运行时 DLL（`Qt6Core/Gui/Widgets/Svg/Sql/PrintSupport` 等），分发时整个 `diary` 目录一起打包即可。
+Debug 构建的 `ElDiary.exe` 含完整调试信息（约 60 MB）属于正常现象；Release 剥离符号后 `.exe` 本体很小，目录中其余体积来自 `windeployqt` 自动部署的 Qt 运行时 DLL（`Qt6Core/Gui/Widgets/Svg/Sql/PrintSupport` 等），分发时整个 `src/ElDiary/build-release` 目录一起打包即可。
 
-CMake 选项 `ELPLUS_QT_BUILD_DIARY` 默认在顶层构建开启；作为子工程引入时默认关闭。ElDiary 应用额外使用 Qt 官方模块 `Qt6::Sql`（SQLite 存储，`ElDiaryCore`）与 `Qt6::PrintSupport`（打印，`ElDiaryUi`），不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖；Windows 构建自动部署 `sqldrivers/qsqlite.dll`。
+CMake 选项：`ELDIARY_BUILD_TESTS` 顶层独立构建默认 ON、作为子工程引入时默认 OFF；`ELPLUS_QTCPP_DIR` 默认 `${CMAKE_CURRENT_SOURCE_DIR}/../ElPlus.QtCpp`，可覆盖以复用外部库目录。ElDiary 应用额外使用 Qt 官方模块 `Qt6::Sql`（SQLite 存储，`ElDiaryCore`）与 `Qt6::PrintSupport`（打印，`ElDiaryUi`），不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖；Windows 构建自动部署 `sqldrivers/qsqlite.dll`。
 
 常用参数：
 
@@ -130,13 +135,18 @@ ElDiary.exe --screenshot artifacts/ediary-shots   # 离屏生成 13 张基线截
 ## 测试
 
 ```bash
-cmake --build src/ElPlus.QtCpp/build --target test_diary test_functional
+cmake -S src/ElDiary -B src/ElDiary/build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/mingw_64 \
+  -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
+cmake --build src/ElDiary/build --target test_diary test_functional
 export QT_QPA_PLATFORM=offscreen QT_QPA_FONTDIR=C:/Windows/Fonts
-src/ElPlus.QtCpp/build/tests/test_diary.exe
-src/ElPlus.QtCpp/build/tests/test_functional.exe     # 真实鼠标 / 键盘功能流 + 100 MB 内存守卫
-# 或全量：
-ctest --test-dir src/ElPlus.QtCpp/build --output-on-failure
+src/ElDiary/build/tests/test_diary.exe
+src/ElDiary/build/tests/test_functional.exe     # 真实鼠标 / 键盘功能流 + 100 MB 内存守卫
+# 或 ElDiary 全量（仅 2 套 ElDiary 测试，不含库测试）：
+ctest --test-dir src/ElDiary/build --output-on-failure
 ```
+
+> 库本身（`test_core` / `test_widgets` / `test_behavior`）仍在 `src/ElPlus.QtCpp/build` 用 `ctest --test-dir src/ElPlus.QtCpp/build --output-on-failure` 运行。
 
 `tests/test_diary.cpp` 共 24 个 QtTest 函数（22 个用例 + init/initTestCase）：示例数据计数、SQLite 数据库往返（校验 `SQLite format 3` 文件头、表结构、条目与标签一致）与旧版 `ELDIARY-EDF` 兼容读取、条目增删改 / 回收站、搜索 / 标签 / 导出、皮肤配色与主题映射、日历与目录树交互、模板 / 皮肤选择器、窗口加载与布局、条目操作与保存、搜索 / 页面 / 皮肤切换、格式化 / 模板 / 菜单命令、加密与密码（明文 SQLite / 字段级加密 SQLite 文件不出现明文正文 / 错误密码 / 清除密码）、附件与备忘重复规则、Markdown 互转与字数统计、备份 / 恢复 / 合并 / 分卷 / DayOne / 批量导入 / PDF、辅助对话框组件（行列表 / 备忘表单 / 大纲 / Markdown 编辑器 / 统计 / AI / 附件管理 / 输入 / 查找）、窗口高级功能（Markdown 模式切换、大纲、链接 / 批注 / 文件附件、备忘、文档模式、备份、合并、分卷、导入、文件夹同步含远端合并、导出 MD / PDF、搜索、右键菜单、设置命令、加密保存与重载、配置持久化）、编辑器能力（字体 / 文字颜色 / 背景色 / 上标 / 缩进 / 行距 / 日期时间 / 代码块 / 粘贴纯文本 / 导出 PNG / 数学表达式 / Markdown 回车续行与 Tab 缩进）、商用编辑区回归（行距 / 缩进切换条目后保留、整段格式与切换、查找替换区分大小写 / 回绕 / 反向 / 可撤销全部替换、表格 Tab 切换与末格加行、图片相对路径 / 宽度调整 / HTML 内嵌 / 迁移后 PDF 与 PNG 导出、Markdown 行号与语法高亮 / 代码块语法高亮（显式语言、无语言自动探测、跨行块注释、预览与导出 HTML、往返转换、富文本动态高亮与关闭还原）/ 空选区格式落点 / 图片预览、光标位置记忆与自动保存）、农历 / 简繁 / 部件（`lunarChineseAndWidgets`：农历已知春节 / 除夕 / 闰月 / 干支生肖 / 年龄月数、OpenCC 简繁转换、模板宏与中文别名、内置模板 / 纸张 / 样式 / 工具栏数据、人生月历与面板输入、日历页人生月历按钮、模板 / 纸张 / 样式管理器、自定义工具栏、图片编辑器裁剪 / 涂鸦 / 撤销 / 旋转 / 保存）、工具栏默认显示 / 字体字号下拉 / A+ A- / 字号预设与 v1→v2 配置迁移、扩展功能与持久化（`windowExtrasPersistenceAndTools`：模板增删改默认与宏插入、纸张自定义 / 应用 / 默认 / 条目写入与内置保护、样式应用整段重置与自定义删除、工具栏命令白名单与回退、格式刷单次 / 连续与 `Esc` 取消、选区与整篇简繁转换、农历日期插入、Word 分页视图多页渲染 / 翻页 / 缩放 / 滚轮 / 返回编辑、Markdown 转换与样式映射、重开窗口后模板 / 纸张 / 样式 / 工具栏 / 出生日期 / 条目纸张恢复、v1 旧配置迁移）、MCP 服务端（initialize / tools/list / 11 工具中的读写改删查 / 统计 / 加密密码 / 未知方法错误）。
 

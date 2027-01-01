@@ -23,6 +23,7 @@
 #include <QTextFragment>
 #include <QTextList>
 #include <QTextTable>
+#include <ElPlus/ElDocument.h>
 #include <ElPlus/ElSyntax.h>
 
 #include <QUrl>
@@ -301,23 +302,6 @@ QString imageMimeType(const QString& path) {
     return QStringLiteral("image/png");
 }
 
-void loadDocumentImageResources(QTextDocument& document, const QString& baseDirectory) {
-    for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
-        for (QTextBlock::iterator it = block.begin(); !it.atEnd(); ++it) {
-            const QTextFragment fragment = it.fragment();
-            if (!fragment.isValid()) continue;
-            const QTextCharFormat format = fragment.charFormat();
-            if (!format.isImageFormat()) continue;
-            const QString name = format.toImageFormat().name();
-            const QString path = localImagePathForName(name, baseDirectory);
-            if (path.isEmpty() || !QFileInfo::exists(path)) continue;
-            const QImage image(path);
-            if (!image.isNull()) {
-                document.addResource(QTextDocument::ImageResource, QUrl(name), image);
-            }
-        }
-    }
-}
 
 bool saveSqliteFile(const QString& path, const DiaryNotebook& notebook, const QString& password,
                     QString* error) {
@@ -1590,10 +1574,7 @@ int DiaryNotebook::entryWordCount(const DiaryEntry& entry) {
 }
 
 void DiaryNotebook::prepareDocumentImages(QTextDocument& document, const QString& baseDirectory) {
-    if (!baseDirectory.isEmpty()) {
-        document.setBaseUrl(QUrl::fromLocalFile(QDir(baseDirectory).absolutePath() + QLatin1Char('/')));
-    }
-    loadDocumentImageResources(document, baseDirectory);
+    ElPlus::elResolveDocumentImages(document, baseDirectory);
 }
 
 QString DiaryNotebook::embedHtmlImages(const QString& html, const QString& baseDirectory) {
@@ -2020,9 +2001,8 @@ bool DiaryNotebook::exportEntryImage(const QString& id, const QString& path, QSt
     QTextDocument document;
     document.setDocumentMargin(32);
     document.setTextWidth(720);
-    prepareDocumentImages(document, filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     document.setHtml(html);
-    loadDocumentImageResources(document, filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
+    prepareDocumentImages(document, filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath());
     const int width = 800;
     const int height = qMax(120, int(document.size().height()) + 64);
     QImage image(width, height, QImage::Format_ARGB32_Premultiplied);
@@ -2078,9 +2058,8 @@ bool DiaryNotebook::exportPdf(const QString& path, const QString& entryId, QStri
     QTextDocument document;
     document.setDocumentMargin(48);
     const QString baseDir = filePath.isEmpty() ? QString() : QFileInfo(filePath).absolutePath();
-    prepareDocumentImages(document, baseDir);
     document.setHtml(html);
-    loadDocumentImageResources(document, baseDir);
+    prepareDocumentImages(document, baseDir);
     const double pageWidth = writer.width();
     const double pageHeight = writer.height();
     document.setTextWidth(pageWidth - 96);

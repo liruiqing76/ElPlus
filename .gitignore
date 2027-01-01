@@ -49,6 +49,8 @@ artifacts/release-pack/
 *.nupkg
 *.snupkg
 
-# CMake build output for ElPlus.QtCpp
+# CMake build output for ElPlus.QtCpp / ElDiary
 src/ElPlus.QtCpp/build/
 src/ElPlus.QtCpp/build-release/
+src/ElDiary/build/
+src/ElDiary/build-release/

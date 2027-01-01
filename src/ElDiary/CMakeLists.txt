@@ -1,4 +1,28 @@
-find_package(Qt6 REQUIRED COMPONENTS PrintSupport Sql)
+cmake_minimum_required(VERSION 3.21)
+project(ElDiary VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(_eldiary_top_level ON)
+else()
+    set(_eldiary_top_level OFF)
+endif()
+option(ELDIARY_BUILD_TESTS "Build ElDiary tests (test_diary / test_functional)" ${_eldiary_top_level})
+set(ELPLUS_QTCPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ElPlus.QtCpp" CACHE PATH
+    "ElPlus.QtCpp 组件库目录（独立构建时仅构建其静态库 ElPlusQt 作为依赖，不构建 Demo / 库测试）")
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Svg PrintSupport Sql)
+
+if(NOT TARGET ElPlusQt)
+    set(ELPLUS_QT_BUILD_TESTS OFF CACHE BOOL "Build ElPlus.QtCpp tests" FORCE)
+    set(ELPLUS_QT_BUILD_DEMO OFF CACHE BOOL "Build ElPlus.QtCpp demo" FORCE)
+    add_subdirectory("${ELPLUS_QTCPP_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/ElPlus.QtCpp" EXCLUDE_FROM_ALL)
+endif()
 
 add_library(ElDiaryCore STATIC
     DiaryModel.cpp
@@ -40,6 +64,12 @@ target_link_libraries(ElDiary PRIVATE ElDiaryUi ElDiaryCore ElPlusQt)
 
 add_executable(ElDiaryMcp DiaryMcp.cpp)
 target_link_libraries(ElDiaryMcp PRIVATE ElDiaryCore ElPlusQt)
+
+if(ELDIARY_BUILD_TESTS)
+    find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
 
 if(WIN32)
     get_filename_component(_eldiary_qt_prefix "${Qt6_DIR}/../../.." ABSOLUTE)

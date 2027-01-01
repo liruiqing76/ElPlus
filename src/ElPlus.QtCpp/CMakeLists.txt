@@ -14,7 +14,6 @@ else()
 endif()
 option(ELPLUS_QT_BUILD_TESTS "Build ElPlus.QtCpp tests" ${_elplus_qt_top_level})
 option(ELPLUS_QT_BUILD_DEMO "Build ElPlus.QtCpp demo" ${_elplus_qt_top_level})
-option(ELPLUS_QT_BUILD_DIARY "Build ElDiary (eDiary 1:1 clone)" ${_elplus_qt_top_level})
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Svg)
 
@@ -55,10 +54,6 @@ qt_add_resources(ElPlusQt "elplus_icons"
     BASE "${ELQT_ICONS_DIR}"
     FILES ${ELQT_ICON_FILES}
 )
-
-if(ELPLUS_QT_BUILD_DIARY)
-    add_subdirectory(diary)
-endif()
 
 if(ELPLUS_QT_BUILD_TESTS)
     enable_testing()

@@ -4,6 +4,21 @@
 > 1.0 起按 SemVer 与 git tag 对齐（新增 = minor、修复 = patch、破坏性 = major），同一版本可按批次有多节，统一用 `## [vX.Y.Z]` 标注；
 > `## [未发布]` 仅用于最新 tag 之后的改动。每节按需包含：新增 / 变更（含破坏性变更）/ 修复 / 已知取舍。
 
+## [未发布] · ElDiary 拆为独立 CMake 项目 + 编辑器能力内化到 ElPlusQt（2027-01-01）
+
+> 回应「把这个日志工具单立一个项目吧不要每次都全量构建。但是你开发时候遇到的这些问题包括编辑器的问题有没有优化我的组件工具」。ElDiary 迁出为 `src/ElDiary` 独立 CMake 项目，单独构建只编译 `ElPlusQt` 静态库与 ElDiary 自身目标；开发 ElDiary 时沉淀的编辑器通用能力（富文本代码块语法高亮、相对路径图片资源解析）上移到 `ElRichText` / `ElMarkdown` 公共 API。
+
+### 变更（含破坏性变更）
+
+- **ElDiary 独立工程**：`src/ElPlus.QtCpp/diary/` → `src/ElDiary/`，新增 `src/ElDiary/CMakeLists.txt` 与 `tests/CMakeLists.txt`，独立配置 `cmake -S src/ElDiary -B src/ElDiary/build`；顶层的 `ELDIARY_BUILD_TESTS` 默认 ON，子工程引入时默认 OFF；`ELPLUS_QTCPP_DIR` 可指向其它 `ElPlus.QtCpp` 路径。未提供 `ElPlusQt` 目标时以 `EXCLUDE_FROM_ALL` 自动纳入库并强制关闭 `ELPLUS_QT_BUILD_DEMO` / `ELPLUS_QT_BUILD_TESTS`，只构建依赖的静态库，不构建 Demo / 库测试。**破坏性变更**：移除 `ELPLUS_QT_BUILD_DIARY` 选项与 `src/ElPlus.QtCpp/diary/` 目录，旧脚本请改用 `cmake -S src/ElDiary -B ...`；`ElDiary.exe` 输出路径由 `src/ElPlus.QtCpp/build/diary/ElDiary.exe` 变为 `src/ElDiary/build/ElDiary.exe`。
+- **ElPlusQt 库测试套件调整**：`test_diary` / `test_functional` 迁到 `src/ElDiary/tests/`；`src/ElPlus.QtCpp/tests` 保留 `test_core` / `test_widgets` / `test_behavior`（3 套件 37 个测试函数 / QtTest 汇总 43 项）。CI 与 `tools/elqt_cpp_guard.py` 同步覆盖独立目录并跳过构建输出。
+
+### 新增
+
+- **ElRichText 代码块语法高亮**：`ElRichText` 内置 `QSyntaxHighlighter`，自动识别等宽字体代码块并通过 `ElSyntax` 按语言着色（关键字 / 注释 / 字符串等，颜色取主题语义令牌，主题切换自动刷新）；新增 `codeHighlightEnabled()` / `setCodeHighlightEnabled(bool)` / `refreshCodeHighlight()`。原 ElDiary 私有 `DiaryRichCodeHighlighter` 删除，统一走库实现。
+- **相对路径图片资源解析**：新增公共函数 `elResolveDocumentImages(QTextDocument&, const QString& baseDirectory)`（`ElDocument.h`）；`ElRichText` 新增 `baseDirectory()` / `setBaseDirectory(const QString&)` / `syncImageResources()`，`ElMarkdown` 重建文档与 ElDiary 导出 / 预览共用同一解析逻辑。
+- **测试**：`tests/test_behavior.cpp` 新增 `richTextCodeHighlightAndImages`（验证默认开启、开关、布局格式、相对路径图片加载与切换目录）；ElDiary 两套测试（24 + 6）在独立项目下通过；文档同步 `AGENTS.md` / `README.md` / `src/ElPlus.QtCpp/README.md` / `src/ElDiary/README.md` / `docs/STANDARDS.md` 变更记录与 `docs/COVERAGE-QTCPP.md`。
+
 ## [未发布] · ElDiary：真实交互功能测试与 100 MB 内存守卫（2027-01-01）
 
 > 回应用户两个问题：「Qt 没有好的自动化测试吗（主要是功能测试）」与「能限制内存不大于 100M 吗」。Qt 侧继续使用官方 Qt Test（QTestLib，无商业依赖、可离屏运行）并补上独立的真实鼠标 / 键盘功能测试套件；ElDiary 增加进程内存统计、像素缓存预算与可选 Windows Job Object 硬上限。
