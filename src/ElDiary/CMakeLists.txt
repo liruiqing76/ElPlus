@@ -13,8 +13,12 @@ else()
     set(_eldiary_top_level OFF)
 endif()
 option(ELDIARY_BUILD_TESTS "Build ElDiary tests (test_diary / test_functional)" ${_eldiary_top_level})
-set(ELPLUS_QTCPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../ElPlus.QtCpp" CACHE PATH
-    "ElPlus.QtCpp 组件库目录（独立构建时仅构建其静态库 ElPlusQt 作为依赖，不构建 Demo / 库测试）")
+set(_eldiary_default_qtcpp "${CMAKE_CURRENT_SOURCE_DIR}/../ElPlus.QtCpp")
+if(NOT EXISTS "${_eldiary_default_qtcpp}/CMakeLists.txt")
+    set(_eldiary_default_qtcpp "${CMAKE_CURRENT_SOURCE_DIR}/../ElPlus/src/ElPlus.QtCpp")
+endif()
+set(ELPLUS_QTCPP_DIR "${_eldiary_default_qtcpp}" CACHE PATH
+    "ElPlus.QtCpp 组件库目录（独立构建时仅构建其静态库 ElPlusQt 作为依赖，不构建 Demo / 库测试；默认自动探测 ../ElPlus.QtCpp 或 ../ElPlus/src/ElPlus.QtCpp）")
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Svg PrintSupport Sql)
 

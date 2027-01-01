@@ -117,7 +117,7 @@ src/ElDiary/build-release/ElDiary.exe
 
 Debug 构建的 `ElDiary.exe` 含完整调试信息（约 60 MB）属于正常现象；Release 剥离符号后 `.exe` 本体很小，目录中其余体积来自 `windeployqt` 自动部署的 Qt 运行时 DLL（`Qt6Core/Gui/Widgets/Svg/Sql/PrintSupport` 等），分发时整个 `src/ElDiary/build-release` 目录一起打包即可。
 
-CMake 选项：`ELDIARY_BUILD_TESTS` 顶层独立构建默认 ON、作为子工程引入时默认 OFF；`ELPLUS_QTCPP_DIR` 默认 `${CMAKE_CURRENT_SOURCE_DIR}/../ElPlus.QtCpp`，可覆盖以复用外部库目录。ElDiary 应用额外使用 Qt 官方模块 `Qt6::Sql`（SQLite 存储，`ElDiaryCore`）与 `Qt6::PrintSupport`（打印，`ElDiaryUi`），不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖；Windows 构建自动部署 `sqldrivers/qsqlite.dll`。
+CMake 选项：`ELDIARY_BUILD_TESTS` 顶层独立构建默认 ON、作为子工程引入时默认 OFF；`ELPLUS_QTCPP_DIR` 默认自动探测 `../ElPlus.QtCpp`（位于 ElPlus 仓库 `src/ElDiary`）或 `../ElPlus/src/ElPlus.QtCpp`（位于 `D:\code\ElDiary` 等仓库外目录），也可用 `-DELPLUS_QTCPP_DIR=...` 覆盖。ElDiary 应用额外使用 Qt 官方模块 `Qt6::Sql`（SQLite 存储，`ElDiaryCore`）与 `Qt6::PrintSupport`（打印，`ElDiaryUi`），不影响 `ElPlusQt` 库的 Core / Gui / Widgets / Svg 依赖；Windows 构建自动部署 `sqldrivers/qsqlite.dll`。
 
 常用参数：
 

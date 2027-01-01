@@ -10,7 +10,7 @@
 
 ### 变更（含破坏性变更）
 
-- **ElDiary 独立工程**：`src/ElPlus.QtCpp/diary/` → `src/ElDiary/`，新增 `src/ElDiary/CMakeLists.txt` 与 `tests/CMakeLists.txt`，独立配置 `cmake -S src/ElDiary -B src/ElDiary/build`；顶层的 `ELDIARY_BUILD_TESTS` 默认 ON，子工程引入时默认 OFF；`ELPLUS_QTCPP_DIR` 可指向其它 `ElPlus.QtCpp` 路径。未提供 `ElPlusQt` 目标时以 `EXCLUDE_FROM_ALL` 自动纳入库并强制关闭 `ELPLUS_QT_BUILD_DEMO` / `ELPLUS_QT_BUILD_TESTS`，只构建依赖的静态库，不构建 Demo / 库测试。**破坏性变更**：移除 `ELPLUS_QT_BUILD_DIARY` 选项与 `src/ElPlus.QtCpp/diary/` 目录，旧脚本请改用 `cmake -S src/ElDiary -B ...`；`ElDiary.exe` 输出路径由 `src/ElPlus.QtCpp/build/diary/ElDiary.exe` 变为 `src/ElDiary/build/ElDiary.exe`。
+- **ElDiary 独立工程**：`src/ElPlus.QtCpp/diary/` → `src/ElDiary/`，新增 `src/ElDiary/CMakeLists.txt` 与 `tests/CMakeLists.txt`，独立配置 `cmake -S src/ElDiary -B src/ElDiary/build`；顶层的 `ELDIARY_BUILD_TESTS` 默认 ON，子工程引入时默认 OFF；`ELPLUS_QTCPP_DIR` 默认自动探测 `../ElPlus.QtCpp`（仓库内）或 `../ElPlus/src/ElPlus.QtCpp`（`D:\code\ElDiary` 等仓库外位置）并可手动覆盖。未提供 `ElPlusQt` 目标时以 `EXCLUDE_FROM_ALL` 自动纳入库并强制关闭 `ELPLUS_QT_BUILD_DEMO` / `ELPLUS_QT_BUILD_TESTS`，只构建依赖的静态库，不构建 Demo / 库测试。**破坏性变更**：移除 `ELPLUS_QT_BUILD_DIARY` 选项与 `src/ElPlus.QtCpp/diary/` 目录，旧脚本请改用 `cmake -S src/ElDiary -B ...`；`ElDiary.exe` 输出路径由 `src/ElPlus.QtCpp/build/diary/ElDiary.exe` 变为 `src/ElDiary/build/ElDiary.exe`。
 - **ElPlusQt 库测试套件调整**：`test_diary` / `test_functional` 迁到 `src/ElDiary/tests/`；`src/ElPlus.QtCpp/tests` 保留 `test_core` / `test_widgets` / `test_behavior`（3 套件 37 个测试函数 / QtTest 汇总 43 项）。CI 与 `tools/elqt_cpp_guard.py` 同步覆盖独立目录并跳过构建输出。
 
 ### 新增
